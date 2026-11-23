@@ -31,3 +31,40 @@ Guías completas: [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUI
 **¿Qué verifica la firma?** El asistente verifica la integridad de los archivos antes de instalar. El PHP de esta edición se distribuye sin cifrado.
 
 **¿Qué licencia tiene?** La descarga es pública. El uso está sujeto a la licencia comercial de Eolo Hosting, incluida como `LICENSE` en el ZIP.
+
+
+---
+
+## English — Eolo Web CMS 2.2 for cPanel
+
+Eolo Web CMS is a PHP and MySQL content management system for creating and managing websites on cPanel hosting. Use the web dashboard to edit pages by section, manage menus, and customize your site branding. It is designed for site administrators, PHP developers, and hosting providers.
+
+**[Download Eolo Web CMS 2.2](https://github.com/jorgesoro/eolo-cms/releases/download/v2.2/eolo-cms-2.2-cpanel-firmado-trilingue.zip)** · [Release notes](https://github.com/jorgesoro/eolo-cms/releases/tag/v2.2)
+
+### What’s included
+
+- A section-based page builder and menu manager.
+- Seven sample pages with content and linked menus.
+- A setup wizard for choosing a language, creating the administrator account, and setting the site name and colors.
+- Installation guides in Spanish, English, and Portuguese.
+
+### How to install on cPanel
+
+You need Apache with `mod_rewrite`, PHP 8.3 or later, and an empty MySQL database. The wizard checks the required extensions and permissions.
+
+1. Download the ZIP and verify its [SHA-256 checksum](https://github.com/jorgesoro/eolo-cms/releases/download/v2.2/eolo-cms-2.2-cpanel-firmado-trilingue.zip.sha256).
+2. Extract it into your site’s public folder using cPanel File Manager.
+3. Create an empty `config/install.enable` file and open `/eolo-setup/` at your site’s public URL.
+4. Complete the wizard and open the dashboard at `/admin`.
+
+**Installation guides:** [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
+
+### Frequently asked questions
+
+**Can I use shared hosting?** Yes, if your cPanel plan meets the requirements in the guide.
+
+**Which file should I download?** Choose the signed installer ZIP under Assets. GitHub’s automatic “Source code” archives contain the distribution repository.
+
+**What does the signature verify?** The wizard checks the package files before installation. This edition ships PHP without encryption.
+
+**What license applies?** The download is public. Use is subject to Eolo Hosting’s commercial license, included as `LICENSE` in the ZIP.
