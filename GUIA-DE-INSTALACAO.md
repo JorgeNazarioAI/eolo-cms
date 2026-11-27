@@ -1,4 +1,4 @@
-# Guia de instalação do Eolo CMS 2.2
+# Guia de instalação do Eolo CMS 2.5
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -25,7 +25,7 @@ O instalador verifica o PHP, as extensões e as permissões na etapa 2. As vers�
 ## 3. Enviar os arquivos
 
 1. Em **cPanel → File Manager** (Gerenciador de arquivos), abra `public_html` para o domínio principal ou a pasta atribuída ao subdomínio ou site.
-2. Envie o ZIP do **Eolo CMS 2.2**. O pacote destina-se a uma instalação nova em um banco vazio.
+2. Envie o ZIP do **Eolo CMS 2.5**. O pacote destina-se a uma instalação nova em um banco vazio.
 3. Selecione o ZIP e clique em **Extract** (Extrair). Confira se `index.php` e `eolo-setup/` ficaram diretamente na pasta do site. O `.htaccess` incluído funciona na raiz ou em uma subpasta.
 4. Remova o ZIP enviado da pasta pública depois de extrair os arquivos.
 
@@ -45,7 +45,7 @@ O instalador verifica o PHP, as extensões e as permissões na etapa 2. As vers�
    6. **Confirmar** — revise os dados e aceite os termos de uso para instalar.
    7. **Concluir** — abra o site público ou o painel `/admin`.
 
-O painel inclui sete páginas de exemplo com seções de conteúdo e itens de menu vinculados.
+O painel inclui sete páginas de exemplo com seções de conteúdo e itens de menu vinculados. A página inicial e a galeria mostram fotos do Nissan 350Z que você pode trocar no editor.
 
 ## 5. Após a instalação
 

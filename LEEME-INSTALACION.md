@@ -1,4 +1,4 @@
-# Guía de instalación de Eolo CMS 2.2
+# Guía de instalación de Eolo CMS 2.5
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -38,7 +38,7 @@ Instalación en hosting compartido (cPanel / Apache / Linux). ~10 minutos.
 1. En **cPanel → File Manager**, entra a la carpeta pública:
    - Dominio principal → `public_html`
    - Subdominio o carpeta → la carpeta que corresponda
-2. Sube el ZIP de **Eolo CMS 2.2**. El paquete es para una instalación nueva en una base de datos vacía.
+2. Sube el ZIP de **Eolo CMS 2.5**. El paquete es para una instalación nueva en una base de datos vacía.
 3. Selecciónalo y pulsa **Extract** (Extraer).
 4. Borra el `.zip` después de extraer.
 
@@ -74,7 +74,7 @@ Por seguridad, el asistente **no responde hasta que lo actives manualmente**
    6. **Confirmar** — revisa el resumen y acepta la política de uso para instalar.
    7. **¡Listo!** — enlaces a la web y al panel `/admin`.
 
-El panel incluye siete páginas de ejemplo con secciones y menús ya vinculados.
+El panel incluye siete páginas de ejemplo con secciones y menús ya vinculados. La portada y la galería muestran fotos del Nissan 350Z que puedes cambiar desde el constructor.
 
 ---
 
