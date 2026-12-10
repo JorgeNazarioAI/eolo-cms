@@ -682,22 +682,29 @@ final class TemplateInstaller
         }
 
         $pdo = $this->db->getPdo();
+        // Fixed allowlist: the JSON on disk never decides which tables or
+        // columns reach the SQL string.
+        $allowedTables = ['sections', 'pages', 'nav_menus', 'custom_icons', 'media', 'settings', 'custom_form_fields', 'custom_forms', 'reusable_sections'];
         $pdo->beginTransaction();
         try {
             // Order matters: child tables first.
             $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
-            foreach (['sections', 'pages', 'nav_menus', 'custom_icons', 'media', 'settings', 'custom_form_fields', 'custom_forms', 'reusable_sections'] as $tbl) {
+            foreach ($allowedTables as $tbl) {
                 if (!array_key_exists($tbl, $data['tables'])) continue;
-                $pdo->exec("DELETE FROM $tbl");
+                $pdo->exec("DELETE FROM `$tbl`");
             }
             foreach ($data['tables'] as $tbl => $rows) {
-                if (!is_array($rows)) continue;
+                if (!in_array($tbl, $allowedTables, true) || !is_array($rows)) continue;
+                $existingColumns = $pdo->query("SHOW COLUMNS FROM `$tbl`")->fetchAll(\PDO::FETCH_COLUMN, 0);
                 foreach ($rows as $row) {
-                    $cols = array_keys($row);
+                    if (!is_array($row)) continue;
+                    $cols = array_values(array_intersect(array_keys($row), $existingColumns));
+                    if (!$cols) continue;
                     $colsSql = '`' . implode('`,`', $cols) . '`';
                     $vals = ':' . implode(', :', $cols);
-                    $pdo->prepare("INSERT INTO `$tbl` ($colsSql) VALUES ($vals)")
-                        ->execute(array_combine(array_map(fn($c) => ':' . $c, $cols), array_values($row)));
+                    $params = [];
+                    foreach ($cols as $c) $params[':' . $c] = $row[$c];
+                    $pdo->prepare("INSERT INTO `$tbl` ($colsSql) VALUES ($vals)")->execute($params);
                 }
             }
             $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
