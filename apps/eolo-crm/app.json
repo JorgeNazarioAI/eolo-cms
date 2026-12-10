@@ -1,0 +1,11 @@
+{
+    "slug": "eolo-crm",
+    "name": "Eolo Leads - CRM",
+    "version": "1.0.0",
+    "description": "Embudo de ventas Kanban con arrastrar y soltar, captura automática de leads desde los formularios del sitio y bitácora de seguimiento por prospecto.",
+    "author": "Eolo",
+    "icon": "users-2",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloCrm\\CRMApp",
+    "capabilities": ["admin", "hooks", "tables"]
+}

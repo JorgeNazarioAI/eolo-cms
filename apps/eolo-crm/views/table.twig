@@ -1,0 +1,131 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ url('apps/eolo-crm/assets/crm.css') }}">
+{% endblock %}
+
+{% block content %}
+{# Status key → label/color map for badges + filter. #}
+{% set statusMap = {} %}
+{% for col in columns %}{% set statusMap = statusMap|merge({(col.key): col}) %}{% endfor %}
+
+{# Base query params preserved across sort links (form_id, status, q). #}
+{% set baseQ = [] %}
+{% if form_id %}{% set baseQ = baseQ|merge(['form_id=' ~ form_id]) %}{% endif %}
+{% if f_status %}{% set baseQ = baseQ|merge(['status=' ~ f_status]) %}{% endif %}
+{% if q %}{% set baseQ = baseQ|merge(['q=' ~ q|url_encode]) %}{% endif %}
+{% set baseQ = baseQ|join('&') %}
+
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="table-2"></i> Leads (CRM) — Tabla</h1>
+        <p>Filtra, busca y ordena tus leads. Haz clic en una fila para ver el detalle.</p>
+    </div>
+</div>
+
+<div class="crm-toolbar">
+    <div class="crm-viewtabs">
+        <a href="{{ url('admin/apps/eolo-crm') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab"><i data-lucide="kanban-square" style="width:15px;"></i> Kanban</a>
+        <a href="{{ url('admin/apps/eolo-crm/dashboard') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab"><i data-lucide="bar-chart-3" style="width:15px;"></i> Panel</a>
+        <a href="{{ url('admin/apps/eolo-crm/table') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab is-active"><i data-lucide="table-2" style="width:15px;"></i> Tabla</a>
+        <a href="{{ url('admin/apps/eolo-crm/fields') }}" class="crm-viewtab"><i data-lucide="sliders-horizontal" style="width:15px;"></i> Campos</a>
+        <a href="{{ url('admin/apps/eolo-crm/settings') }}" class="crm-viewtab"><i data-lucide="settings" style="width:15px;"></i> Configuración</a>
+    </div>
+    <form method="get" class="crm-tablefilters">
+        {% if forms is not empty %}
+            <select name="form_id" data-submit-on-change>
+                <option value="">Todos los formularios</option>
+                {% for f in forms %}<option value="{{ f.id }}" {{ form_id == f.id ? 'selected' }}>{{ f.title }}</option>{% endfor %}
+            </select>
+        {% endif %}
+        <select name="status" data-submit-on-change>
+            <option value="">Todos los estados</option>
+            {% for col in columns %}<option value="{{ col.key }}" {{ f_status == col.key ? 'selected' }}>{{ col.label }}</option>{% endfor %}
+        </select>
+        <input type="search" name="q" value="{{ q }}" placeholder="Buscar nombre, email, teléfono…">
+        <button type="submit" class="btn btn-outline" style="padding:8px 14px;"><i data-lucide="search" style="width:15px;"></i></button>
+        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+        {% if dir %}<input type="hidden" name="dir" value="{{ dir }}">{% endif %}
+    </form>
+    <div class="crm-toolbar__spacer"></div>
+    <button type="button" class="btn btn-primary" id="btnCreateLead" style="padding:8px 16px; margin-right: 8px;">
+        <i data-lucide="plus" style="width:15px;"></i> Nuevo Lead
+    </button>
+    <a href="{{ url('admin/apps/eolo-crm/export') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="download" style="width:15px;"></i> Exportar CSV
+    </a>
+    <a href="{{ url('admin/apps/eolo-crm/import') }}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="upload" style="width:15px;"></i> Importar
+    </a>
+</div>
+
+{% macro sortlink(col, label, sort, dir, baseQ) %}
+    {% set nextDir = (sort == col and dir == 'asc') ? 'desc' : 'asc' %}
+    {% set arrow = sort == col ? (dir == 'asc' ? ' ▲' : ' ▼') : '' %}
+    <a class="crm-th__sort" href="?{{ baseQ ? baseQ ~ '&' }}sort={{ col }}&dir={{ nextDir }}">{{ label }}{{ arrow }}</a>
+{% endmacro %}
+{% import _self as t %}
+{% import '@app_eolo_crm/_money.twig' as money %}
+
+<div class="seo-glass-card" style="padding:0; overflow:hidden;">
+    <table class="crm-table">
+        <thead>
+            <tr>
+                <th>{{ t.sortlink('title', 'Título', sort, dir, baseQ) }}</th>
+                <th>{{ t.sortlink('client_name', 'Nombre', sort, dir, baseQ) }}</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>{{ t.sortlink('status', 'Estado', sort, dir, baseQ) }}</th>
+                <th style="text-align:right;">{{ t.sortlink('value', 'Valor', sort, dir, baseQ) }}</th>
+                <th>{{ t.sortlink('created_at', 'Creado', sort, dir, baseQ) }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+                {% set st = statusMap[r.status]|default({'label': r.status, 'color': '#94a3b8'}) %}
+                <tr class="crm-row" data-id="{{ r.id }}">
+                    <td class="crm-row__title">{{ r.title }}</td>
+                    <td>{{ r.client_name }}</td>
+                    <td>{{ r.client_email }}</td>
+                    <td>
+                        {% if r.client_phone %}
+                            <div class="crm-table-contact">
+                                <a href="tel:{{ r.client_phone }}" class="crm-table-phone-link" title="Llamar al número" data-stop-click>
+                                    {{ r.client_phone }}
+                                </a>
+                                {% set waPhone = r.client_phone|replace({'+': '', ' ': '', '-': '', '(': '', ')': ''}) %}
+                                <a href="https://wa.me/{{ waPhone }}" target="_blank" rel="noopener noreferrer" class="crm-table-wa-link" title="Abrir WhatsApp" data-stop-click>
+                                    <i data-lucide="message-circle"></i>
+                                </a>
+                            </div>
+                        {% else %}
+                            <span class="crm-table-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="crm-badge" style="--c: {{ st.color }};">{{ st.label }}</span></td>
+                    <td style="text-align:right;">{{ r.value > 0 ? money.m(r.value, cur) : '—' }}</td>
+                    <td class="crm-row__date">{{ r.created_at|date('d/m/Y') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="crm-table__empty">No hay leads que coincidan con los filtros.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p style="margin-top:10px; color:var(--text-muted); font-size:13px;">{{ rows|length }} lead(s)</p>
+
+{# Drawer de detalle — desliza desde el lateral, poblado por crm.js #}
+<div class="crm-drawer-container" id="crmModal" hidden
+     data-lead-url="{{ url('admin/apps/eolo-crm/lead') }}" data-csrf="{{ csrf_token() }}">
+    <div class="crm-drawer__backdrop" data-close></div>
+    <div class="crm-drawer" role="dialog" aria-modal="true">
+        <button class="crm-drawer__x" data-close aria-label="Cerrar"><i data-lucide="x"></i></button>
+        <div class="crm-drawer__body" id="crmModalBody">
+            <div class="crm-drawer__loading">Cargando…</div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}" src="{{ url('apps/eolo-crm/assets/crm.js') }}" defer></script>
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

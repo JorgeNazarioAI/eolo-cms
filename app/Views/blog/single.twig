@@ -1,0 +1,590 @@
+{% extends "layout/base.twig" %}
+
+{# Single article page.
+
+   SEO: Open Graph + Twitter Card + JSON-LD Article. Without these the
+   share component (LinkedIn, FB, X, WhatsApp) renders previews without
+   image/title and looks broken. Canonical URL drives the share URL too.
+#}
+
+{% block head_extra %}
+    {# canonical + og:url are emitted once by layout/base.twig from canonical_url. #}
+
+    {# Open Graph — Facebook, LinkedIn, WhatsApp. #}
+    <meta property="og:title" content="{{ post.title }}">
+    <meta property="og:description" content="{{ meta_description }}">
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+    <meta property="article:published_time" content="{{ post.published_at|default('') }}">
+    {% if show_author and post.author_name %}
+        <meta property="article:author" content="{{ post.author_name }}">
+    {% endif %}
+    {% for c in categories %}
+        <meta property="article:section" content="{{ c.name }}">
+    {% endfor %}
+    {% for t in tags %}
+        <meta property="article:tag" content="{{ t.name }}">
+    {% endfor %}
+
+    {# Twitter / X Card #}
+    <meta name="twitter:card" content="{{ og_image ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ post.title }}">
+    <meta name="twitter:description" content="{{ meta_description }}">
+    {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
+
+    {# JSON-LD Article — Google rich results eligibility #}
+    <script type="application/ld+json" nonce="{{ csp_nonce() }}">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ canonical_url|default('') }}" },
+        "headline": {{ post.title|json_encode|raw }},
+        "description": {{ meta_description|json_encode|raw }},
+        {% if og_image %}"image": [{{ og_image|json_encode|raw }}],{% endif %}
+        "datePublished": "{{ post.published_at|default('') }}",
+        "dateModified": "{{ post.updated_at|default(post.published_at)|default('') }}"
+        {% if show_author and post.author_name %},
+        "author": [{ "@type": "Person", "name": {{ post.author_name|json_encode|raw }} }]
+        {% endif %},
+        "publisher": { "@type": "Organization", "name": "{{ SITENAME|default('') }}" }
+    }
+    </script>
+
+    {# Breadcrumbs JSON-LD #}
+    <script type="application/ld+json" nonce="{{ csp_nonce() }}">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ URLROOT }}/" },
+            { "@type": "ListItem", "position": 2, "name": "Blog",   "item": "{{ URLROOT }}/blog" }
+            {% if categories|length > 0 %},
+            { "@type": "ListItem", "position": 3, "name": {{ (categories|first).name|json_encode|raw }}, "item": "{{ URLROOT }}/blog/categoria/{{ (categories|first).slug }}" },
+            { "@type": "ListItem", "position": 4, "name": {{ post.title|json_encode|raw }} }
+            {% else %},
+            { "@type": "ListItem", "position": 3, "name": {{ post.title|json_encode|raw }} }
+            {% endif %}
+        ]
+    }
+    </script>
+
+    <style nonce="{{ csp_nonce() }}">
+        .single-wrap { max-width: 800px; margin: 50px auto; padding: 0 20px; }
+
+        .single-breadcrumbs {
+            font-size: 13px; color: #94a3b8; margin-bottom: 18px;
+        }
+        .single-breadcrumbs a { color: #64748b; text-decoration: none; }
+        .single-breadcrumbs a:hover { color: var(--brand-orange, #d4752f); }
+
+        .single-cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .single-cats a {
+            display: inline-block; padding: 4px 12px; background: var(--brand-orange, #d4752f);
+            color: #fff; text-decoration: none; font-size: 11.5px; font-weight: 700;
+            letter-spacing: 0.5px; text-transform: uppercase; border-radius: 14px;
+        }
+
+        .single-title {
+            font-size: clamp(30px, 5vw, 52px); line-height: 1.15; font-weight: 800;
+            letter-spacing: -0.8px; color: var(--text-main, #0f172a); margin: 0 0 24px;
+        }
+
+        .single-author {
+            display: flex; align-items: center; gap: 14px; margin-bottom: 36px;
+            padding-bottom: 24px; border-bottom: 1px solid #e2e8f0;
+        }
+        .single-author img { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+        .single-author .who { font-weight: 700; font-size: 15px; color: var(--text-main); }
+        .single-author .when { font-size: 13px; color: #64748b; margin-top: 2px;
+            display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+        .single-author .when i { width: 13px; height: 13px; }
+
+        .single-cover {
+            display: block; width: 100%; max-width: 1100px; margin: 0 auto 40px;
+            border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 8; background: #f1f5f9;
+        }
+        .single-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .single-cover.placeholder { display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 64px; font-weight: 800; }
+
+        .single-content {
+            font-size: 18px; line-height: 1.75; color: #1f2937; max-width: 70ch; margin: 0 auto;
+        }
+        .single-content h2 { font-size: 28px; line-height: 1.25; margin: 38px 0 16px; font-weight: 700; }
+        .single-content h3 { font-size: 22px; line-height: 1.3; margin: 30px 0 14px; font-weight: 700; }
+        .single-content p { margin: 0 0 22px; }
+        .single-content img { max-width: 100%; height: auto; border-radius: 10px; margin: 24px 0; }
+        .single-content blockquote {
+            border-left: 4px solid var(--brand-orange, #d4752f); padding: 8px 0 8px 20px;
+            margin: 28px 0; color: #475569; font-style: italic; font-size: 19px;
+        }
+        .single-content a { color: var(--brand-orange, #d4752f); text-decoration: underline; }
+        .single-content ul, .single-content ol { padding-left: 24px; margin: 0 0 22px; }
+        .single-content li { margin-bottom: 8px; }
+
+        /* ── Tags ── */
+        .single-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 40px 0 0; }
+        .single-tags a {
+            display: inline-block; padding: 5px 12px; background: #f1f5f9;
+            color: var(--brand-navy); text-decoration: none; font-size: 13px; font-weight: 600;
+            border-radius: 14px;
+        }
+        .single-tags a:hover { background: var(--brand-orange); color: #fff; }
+
+        /* ── Share ── */
+        .single-share {
+            display: flex; align-items: center; gap: 12px; margin-top: 40px;
+            padding-top: 24px; border-top: 1px solid #e2e8f0; flex-wrap: wrap;
+        }
+        .single-share strong { font-size: 13.5px; color: var(--brand-navy); margin-right: 4px; }
+        .single-share button, .single-share a {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            background: #f1f5f9; color: var(--brand-navy); border: 0; padding: 9px 14px;
+            border-radius: 24px; cursor: pointer; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: all 0.2s ease;
+        }
+        .single-share button:hover, .single-share a:hover {
+            background: var(--brand-orange); color: #fff; transform: translateY(-2px);
+        }
+        .single-share #shareNative { background: var(--brand-navy); color: #fff; }
+        .single-share #copyToast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 8px;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999;
+        }
+        .single-share #copyToast.show { opacity: 1; }
+
+        /* ── Related ── */
+        .single-related { max-width: 1100px; margin: 80px auto 40px; padding: 0 20px; }
+        .single-related h2 {
+            text-align: center; font-size: 28px; font-weight: 800; margin-bottom: 32px;
+            color: var(--brand-navy);
+        }
+        .related-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+        }
+        .related-card {
+            background: #fff; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05); transition: transform 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        .related-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+        .related-card .thumb { aspect-ratio: 16/10; background: #f1f5f9; overflow: hidden; }
+        .related-card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .related-card .thumb.placeholder { display:flex; align-items:center; justify-content:center;
+            color:#fff; font-weight:800; font-size:24px; }
+        .related-card .body { padding: 18px; }
+        .related-card h3 { font-size: 16px; line-height: 1.35; margin: 0 0 8px; font-weight: 700; }
+        .related-card h3 a { color: var(--text-main); text-decoration: none; }
+        .related-card h3 a:hover { color: var(--brand-orange); }
+        .related-card small { color: #94a3b8; font-size: 12px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .single-wrap { margin: 30px auto; }
+            .single-content { font-size: 17px; line-height: 1.7; }
+            .single-share { gap: 8px; }
+            .single-share button, .single-share a { padding: 8px 12px; font-size: 12.5px; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="single-wrap">
+        {# Breadcrumbs visibles (Schema.org markup va arriba) #}
+        <nav class="single-breadcrumbs" aria-label="Breadcrumb">
+            <a href="{{ URLROOT }}/">Inicio</a> ›
+            <a href="{{ url('blog') }}">Blog</a>
+            {% if categories|length > 0 %}
+                › <a href="{{ url('blog/categoria/' ~ (categories|first).slug) }}">{{ (categories|first).name }}</a>
+            {% endif %}
+        </nav>
+
+        {% if categories|length > 0 %}
+            <div class="single-cats">
+                {% for c in categories %}
+                    <a href="{{ url('blog/categoria/' ~ c.slug) }}">{{ c.name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h1 class="single-title">{{ post.title }}</h1>
+
+        {# Avatar SVG con iniciales (data: URI). Solo se muestra si show_author=1 #}
+        {% if show_author %}
+            <div class="single-author">
+                <img src="{{ author_avatar }}" alt="{{ post.author_name|default('Autor') }}" width="48" height="48">
+                <div>
+                    <div class="who">{{ post.author_name|default('Anónimo') }}</div>
+                    <div class="when">
+                        <span>{{ post.published_label }}</span>
+                        <span>{{ icon('fa:regular:clock') }} {{ post.reading_minutes }} min de lectura</span>
+                        {% if post.views and post.views > 0 %}
+                            <span>{{ icon('fa:regular:eye') }} {{ post.views }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="single-author" style="border-bottom: 1px solid #e2e8f0;">
+                <div>
+                    <div class="when">
+                        <span>{{ post.published_label }}</span>
+                        <span>{{ icon('fa:regular:clock') }} {{ post.reading_minutes }} min de lectura</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if post.thumbnail_url %}
+        <div class="single-cover">
+            <img src="{{ URLROOT ~ post.thumbnail_url }}" alt="{{ post.title }}" width="1100" height="550">
+        </div>
+    {% else %}
+        {% set ghue = post.gradient_hue|default(200) %}
+        <div class="single-cover placeholder" style="background: linear-gradient({{ ghue }}deg, hsl({{ ghue }}, 55%, 30%), hsl({{ (ghue + 60) % 360 }}, 60%, 50%));">
+            {{ post.title|slice(0, 2)|upper }}
+        </div>
+    {% endif %}
+
+    <div class="single-wrap">
+        <article class="single-content">
+            {{ post.content|sanitize_html }}
+        </article>
+
+        {% if tags|length > 0 %}
+            <div class="single-tags">
+                {% for t in tags %}
+                    <a href="{{ url('blog/etiqueta/' ~ t.slug) }}">#{{ t.name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="single-share" data-canonical="{{ canonical_url|default(URLROOT ~ '/blog/' ~ post.slug) }}" data-title="{{ post.title }}">
+            <strong>Compartir</strong>
+            <button type="button" id="shareNative" hidden>
+                {{ icon('fa:solid:share-nodes', {style: 'width:14px;'}) }} Compartir
+            </button>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|url_encode }}" target="_blank" rel="noopener noreferrer">
+                {{ icon('fa:brands:linkedin', {style: 'width:14px;'}) }} LinkedIn
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|url_encode }}" target="_blank" rel="noopener noreferrer">
+                {{ icon('fa:brands:facebook', {style: 'width:14px;'}) }} Facebook
+            </a>
+            <a href="https://x.com/intent/post?text={{ post.title|url_encode }}&url={{ canonical_url|url_encode }}" target="_blank" rel="noopener noreferrer">
+                X
+            </a>
+            <a href="https://api.whatsapp.com/send?text={{ (post.title ~ ' ' ~ canonical_url)|url_encode }}" target="_blank" rel="noopener noreferrer">
+                {{ icon('fa:brands:whatsapp', {style: 'width:14px;'}) }} WhatsApp
+            </a>
+            <button type="button" id="copyUrl">
+                {{ icon('fa:solid:link', {style: 'width:14px;'}) }} {{ t('blog_copy_link') }}
+            </button>
+            <div id="copyToast">{{ t('blog_link_copied') }} ✓</div>
+        </div>
+
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="{{ url('blog') }}" rel="prev" style="display:inline-block; padding:10px 22px; background:#f1f5f9; color:var(--brand-navy); border-radius:8px; text-decoration:none; font-weight:600;">
+                ← {{ t('blog_back') }}
+            </a>
+        </div>
+    </div>
+
+    {# ───────────────────────────────────────────────────────────────────
+       Comments section. Renders the approved list + the submission form
+       when comments are enabled (global + per-post + within close window).
+       Spam defences: honeypot + time-trap + CSRF + length + rate-limit (server).
+       ─────────────────────────────────────────────────────────────────── #}
+    <section class="comments-section" id="comments">
+        <div class="comments-wrap">
+            <h2 class="comments-title">
+                {{ t('blog_comments') }} <span class="comments-count">({{ comments|length }})</span>
+            </h2>
+
+            {% if app.query.comment_submitted is defined %}
+                <div class="comments-success">
+                    {{ icon('fa:solid:circle-check', {style: 'width:18px;'}) }}
+                    {{ t('blog_comment_submitted') }}
+                </div>
+            {% endif %}
+
+            {% if app.query.comment_error is defined %}
+                <div class="comments-error">
+                    {{ icon('fa:solid:circle-exclamation', {style: 'width:18px;'}) }}
+                    {% set e = app.query.comment_error %}
+                    {% if e == 'missing_name'         %}{{ t('blog_error_name') }}
+                    {% elseif e == 'content_too_short' %}{{ t('blog_error_too_short') }}
+                    {% elseif e == 'content_too_long'  %}{{ t('blog_error_too_long') }}
+                    {% elseif e == 'invalid_email'     %}{{ t('blog_error_email') }}
+                    {% elseif e == 'captcha_failed'    %}{{ t('blog_error_captcha') }}
+                    {% elseif e == 'db_error'          %}{{ t('blog_error_db') }}
+                    {% else %}{{ t('blog_error_generic') }}{% endif %}
+                </div>
+            {% endif %}
+
+            {# Listado de comentarios aprobados (con threading 1 nivel) #}
+            {% if comments|length > 0 %}
+                <ol class="comments-list">
+                    {% for c in comments %}
+                        <li class="comment">
+                            <header class="comment-head">
+                                <img src="{{ c.avatar }}" alt="" class="comment-avatar" width="42" height="42" loading="lazy">
+                                <div>
+                                    <strong>{{ c.author_name }}</strong>
+                                    <time datetime="{{ c.created_at }}">{{ c.created_label }}</time>
+                                </div>
+                            </header>
+                            <div class="comment-body">{{ c.content|nl2br_safe }}</div>
+
+                            {% if c.replies|length > 0 %}
+                                <ol class="comments-replies">
+                                    {% for r in c.replies %}
+                                        <li class="comment reply">
+                                            <header class="comment-head">
+                                                <img src="{{ r.avatar }}" alt="" class="comment-avatar" width="42" height="42" loading="lazy">
+                                                <div>
+                                                    <strong>{{ r.author_name }}</strong>
+                                                    <time datetime="{{ r.created_at }}">{{ r.created_label }}</time>
+                                                </div>
+                                            </header>
+                                            <div class="comment-body">{{ r.content|nl2br_safe }}</div>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+
+            {# Formulario de comentario — solo si están habilitados #}
+            {% if comments_enabled %}
+                <form action="{{ url('blog/' ~ post.slug ~ '/comment') }}" method="POST"
+                      class="comment-form" id="commentForm">
+                    {{ csrf_field() }}
+
+                    {# Time-trap: JS escribe Date.now() al cargar.
+                       Anti-bot: si el form se envía en < 3 s, server lo descarta. #}
+                    <input type="hidden" name="form_t" id="formT" value="0">
+
+                    {# Honeypot: invisible para humanos, irresistible para bots ingenuos. #}
+                    <input type="text" name="website" tabindex="-1" autocomplete="off"
+                           aria-hidden="true"
+                           style="position:absolute; left:-10000px; width:1px; height:1px; opacity:0;">
+
+                    <h3 class="comment-form-title">{{ t('blog_write_comment') }}</h3>
+
+                    <div class="comment-form-row">
+                        <div class="cf-field">
+                            <label for="cfName">{{ t('blog_comment_name') }} *</label>
+                            <input type="text" id="cfName" name="author_name" required maxlength="100">
+                        </div>
+                        <div class="cf-field">
+                            <label for="cfEmail">{{ t('blog_comment_email') }} *
+                                <small>{{ t('blog_comment_email_hint') }}</small>
+                            </label>
+                            <input type="email" id="cfEmail" name="author_email" required maxlength="255">
+                        </div>
+                    </div>
+
+                    <div class="cf-field">
+                        <label for="cfContent">{{ t('blog_comment_body') }} *</label>
+                        <textarea id="cfContent" name="content" required
+                                  minlength="10" maxlength="2000" rows="5"></textarea>
+                        <small class="cf-hint">{{ t('blog_comment_char_hint') }}</small>
+                    </div>
+
+                    {# Math captcha (opcional, gated por settings). Operandos
+                       generados server-side; respuesta validada server-side. #}
+                    {% if captcha %}
+                        <div class="cf-field">
+                            <label for="cfCaptcha">
+                                {{ t('blog_comment_captcha') }} *
+                                <small>{{ t('blog_comment_captcha_hint') }}</small>
+                            </label>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span style="background:#f1f5f9; padding:9px 14px; border-radius:8px;
+                                             font-weight:700; color:var(--brand-navy); font-size:15px;
+                                             font-family:'Inter',system-ui,sans-serif;"
+                                      aria-label="Operación matemática">
+                                    {{ captcha.op1 }} {{ captcha.operator }} {{ captcha.op2 }} =
+                                </span>
+                                <input type="number" id="cfCaptcha" name="captcha_ans" required
+                                       inputmode="numeric" min="0" max="20" step="1"
+                                       style="width:100px;"
+                                       aria-describedby="cfCaptchaHint">
+                            </div>
+                            <small id="cfCaptchaHint" class="cf-hint">{{ t('blog_comment_captcha_desc') }}</small>
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="comment-submit">
+                        {{ icon('fa:solid:paper-plane', {style: 'width:14px;'}) }} {{ t('blog_comment_submit') }}
+                    </button>
+                </form>
+            {% elseif comments_closed_reason != 'global_disabled' %}
+                {# Cuando el sitio entero tiene los comentarios apagados (caso
+                   global_disabled), preferimos NO mostrar nada al lector.
+                   Solo informamos cuando es decisión del post (post_disabled)
+                   o de la ventana de antigüedad (aged_out). #}
+                <div class="comments-closed">
+                    {{ icon('fa:solid:lock', {style: 'width:18px;'}) }}
+                    {% if comments_closed_reason == 'post_disabled' %}
+                        {{ t('blog_comment_closed_author') }}
+                    {% elseif comments_closed_reason == 'aged_out' %}
+                        {{ t('blog_comment_closed_aged') }}
+                    {% else %}
+                        {{ t('blog_comment_closed_generic') }}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <style nonce="{{ csp_nonce() }}">
+        .comments-section { max-width: 800px; margin: 60px auto 80px; padding: 0 20px; }
+        .comments-wrap { background:#fff; border-radius:14px; padding:36px; box-shadow:0 4px 16px rgba(0,0,0,.04); }
+        .comments-title { font-size:24px; font-weight:800; color: var(--brand-navy); margin:0 0 22px;
+            display:flex; align-items:center; gap:10px; }
+        .comments-count { color:#94a3b8; font-weight:600; font-size:18px; }
+
+        .comments-success, .comments-closed, .comments-error {
+            display:flex; align-items:center; gap:10px;
+            padding:14px 18px; border-radius:10px; font-size:14px; margin-bottom:24px;
+        }
+        .comments-success { background:#d1fae5; color:#065f46; }
+        .comments-closed  { background:#f1f5f9; color:#475569; }
+        .comments-error   { background:#fee2e2; color:#991b1b; }
+
+        .comments-list { list-style:none; padding:0; margin: 0 0 30px; display:flex; flex-direction:column; gap:24px; }
+        .comments-replies { list-style:none; padding: 0; margin: 20px 0 0 30px; border-left:2px solid #e2e8f0;
+            display:flex; flex-direction:column; gap:18px; }
+        .comments-replies .comment { padding-left:18px; }
+        .comment-head { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+        .comment-avatar { width:42px; height:42px; border-radius:50%; flex-shrink:0; }
+        .comment-head strong { display:block; color: var(--brand-navy); font-size:14.5px; }
+        .comment-head time { color:#94a3b8; font-size:12px; }
+        .comment-body { font-size:15px; line-height:1.65; color:#334155;
+            word-break: break-word; overflow-wrap: break-word; }
+
+        .comment-form { padding-top:30px; border-top: 1px solid #e2e8f0; }
+        .comment-form-title { font-size:18px; font-weight:700; margin: 0 0 18px; color: var(--brand-navy); }
+        .comment-form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        @media (max-width:600px){ .comment-form-row{ grid-template-columns:1fr; } }
+        .cf-field { margin-bottom:14px; }
+        .cf-field label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#334155; }
+        .cf-field label small { color:#94a3b8; font-weight:400; }
+        .cf-field input, .cf-field textarea {
+            width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px;
+            font-size:14px; font-family: inherit; box-sizing:border-box; background:#fff;
+        }
+        .cf-field textarea { resize:vertical; min-height:110px; }
+        .cf-field input:focus, .cf-field textarea:focus {
+            outline:none; border-color: var(--brand-orange); box-shadow:0 0 0 3px rgba(212,117,47,.15);
+        }
+        .cf-hint { color:#94a3b8; font-size:12px; display:block; margin-top:4px; }
+        .comment-submit {
+            display:inline-flex; align-items:center; gap:8px;
+            background: var(--brand-navy); color:#fff; border:0;
+            padding: 12px 26px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer;
+            transition: background .2s, transform .2s;
+        }
+        .comment-submit:hover { background: var(--brand-orange); transform: translateY(-2px); }
+    </style>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        // Time-trap: stamp the form on load. Server requires age ≥ 3 s.
+        const t = document.getElementById('formT');
+        if (t) t.value = String(Date.now());
+
+        // POST-Redirect-GET cleanup: strip the one-shot flash params from the
+        // URL so the banner doesn't reappear on F5 / share / back-button.
+        // The banner was already rendered server-side; this only mutates the
+        // address bar without reload (replaceState, no popstate triggered).
+        if (window.history && window.history.replaceState) {
+            const url = new URL(window.location.href);
+            const flashKeys = ['comment_submitted', 'comment_error'];
+            let dirty = false;
+            flashKeys.forEach(k => {
+                if (url.searchParams.has(k)) { url.searchParams.delete(k); dirty = true; }
+            });
+            if (dirty) {
+                // Preserve hash (#comments) so the user keeps the scroll anchor.
+                const clean = url.pathname
+                    + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '')
+                    + url.hash;
+                window.history.replaceState(null, '', clean);
+            }
+        }
+    })();
+    </script>
+
+    {% if related|length > 0 %}
+        <section class="single-related">
+            <h2>Artículos relacionados</h2>
+            <div class="related-grid">
+                {% for r in related %}
+                    <article class="related-card">
+                        <a href="{{ url('blog/' ~ r.slug) }}" style="display:block;">
+                            {% if r.thumbnail_url %}
+                                <div class="thumb"><img src="{{ URLROOT ~ r.thumbnail_url }}" alt="{{ r.title }}" loading="lazy" width="400" height="250"></div>
+                            {% else %}
+                                <div class="thumb placeholder" style="background: linear-gradient({{ r.gradient_hue }}deg, hsl({{ r.gradient_hue }}, 55%, 30%), hsl({{ (r.gradient_hue + 60) % 360 }}, 60%, 50%));">
+                                    {{ r.title|slice(0, 2)|upper }}
+                                </div>
+                            {% endif %}
+                        </a>
+                        <div class="body">
+                            <h3><a href="{{ url('blog/' ~ r.slug) }}">{{ r.title }}</a></h3>
+                            <small>{{ r.published_label }}</small>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        const share = document.querySelector('.single-share');
+        if (!share) return;
+
+        const canonical = share.dataset.canonical;
+        const title = share.dataset.title;
+
+        // Native Web Share (mobile only)
+        const nativeBtn = document.getElementById('shareNative');
+        if (navigator.share && nativeBtn) {
+            nativeBtn.hidden = false;
+            nativeBtn.addEventListener('click', () => {
+                navigator.share({ title: title, url: canonical }).catch(() => {});
+            });
+        }
+
+        // Copy link to clipboard
+        const copyBtn = document.getElementById('copyUrl');
+        const toast = document.getElementById('copyToast');
+        if (copyBtn && toast) {
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    if (navigator.clipboard) {
+                        await navigator.clipboard.writeText(canonical);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = canonical;
+                        ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    }
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 2000);
+                } catch (e) { /* ignore */ }
+            });
+        }
+
+    })();
+    </script>
+{% endblock %}

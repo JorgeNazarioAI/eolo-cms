@@ -1,0 +1,11 @@
+{
+    "slug": "eolo-consent",
+    "name": "Eolo Consent (Cookies/RGPD)",
+    "version": "1.0.0",
+    "description": "Banner de consentimiento de cookies conforme al RGPD y la ley de cookies (UE/España). Consentimiento granular por categorías (necesarias, analíticas, marketing) e inyección condicional de scripts de seguimiento (Google Analytics, Meta Pixel) solo si el usuario los acepta. Persistencia en localStorage para no molestar en visitas futuras.",
+    "author": "Eolo",
+    "icon": "cookie",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloConsent\\ConsentApp",
+    "capabilities": ["admin", "frontend", "hooks"]
+}

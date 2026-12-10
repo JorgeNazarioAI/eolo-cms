@@ -1,0 +1,39 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>{{ t('about_page_title') }}</h1>
+    </div>
+
+    <div class="card about-product-info" style="max-width: 640px;">
+        <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="package"></i> {{ t('about_product_info') }}
+        </h3>
+
+        <table style="width: 100%; border-collapse: collapse;">
+            <tbody>
+                <tr>
+                    <td style="padding: 10px 0; color: var(--text-muted); width: 40%;">{{ t('about_version') }}</td>
+                    <td style="padding: 10px 0; font-weight: 600;">{{ product_name }} v{{ version }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0; color: var(--text-muted);">{{ t('about_vendor') }}</td>
+                    <td style="padding: 10px 0; font-weight: 600;">
+                        <a href="{{ vendor_url }}" target="_blank" rel="noopener noreferrer">{{ vendor_name }}</a>,
+                        <a class="about-developer-link" href="{{ constant('App\\Core\\Identity::CO_DEVELOPER_URL') }}" target="_blank" rel="noopener noreferrer">{{ constant('App\\Core\\Identity::CO_DEVELOPER_NAME') }}</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0; color: var(--text-muted);">{{ t('about_support') }}</td>
+                    <td style="padding: 10px 0; font-weight: 600;">
+                        <a href="{{ support_url }}" target="_blank" rel="noopener noreferrer">{{ support_url }}</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--text-muted);">
+            {{ copyright }}
+        </p>
+    </div>
+{% endblock %}

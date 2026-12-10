@@ -1,0 +1,41 @@
+{% set content = section.content %}
+{% set sid     = section.id %}
+
+<div class="form-grid"
+     style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <strong>Contacto &amp; Redes</strong>
+    <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" name="content[contact][phone]" value="{{ content.contact.phone|default('') }}" placeholder="+51 ...">
+    </div>
+    <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="content[contact][email]" value="{{ content.contact.email|default('') }}" placeholder="info@...">
+    </div>
+    <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" name="content[contact][address]" value="{{ content.contact.address|default('') }}">
+    </div>
+    <div class="form-group">
+        <label>Facebook URL</label>
+        <input type="text" name="content[social][facebook]" value="{{ content.social.facebook|default('') }}">
+    </div>
+    <div class="form-group">
+        <label>LinkedIn URL</label>
+        <input type="text" name="content[social][linkedin]" value="{{ content.social.linkedin|default('') }}">
+    </div>
+    <div class="form-group">
+        <label>Twitter/X URL</label>
+        <input type="text" name="content[social][twitter]" value="{{ content.social.twitter|default('') }}">
+    </div>
+</div>
+
+<div id="footer-columns-container-{{ sid }}" style="background: #fafafa; padding: 20px; border-radius: 8px;">
+    <strong>Columnas Extras (Próximamente)</strong>
+    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Gestiona enlaces adicionales en columnas personalizadas.</p>
+
+    <div class="form-group">
+        <label>Texto Copyright</label>
+        <input type="text" name="content[copyright]" value="{{ content.copyright|default('© 2024 Eolo Web. Todos los derechos reservados.') }}">
+    </div>
+</div>

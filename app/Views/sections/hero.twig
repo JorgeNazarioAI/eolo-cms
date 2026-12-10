@@ -1,0 +1,240 @@
+{# Hero section. Expects a section dict produced by SectionPresenter::presentHero. #}
+{% set bgType   = section.background_type|default('image') %}
+{% set hasLocalVideo = bgType == 'video' and section.video_url %}
+{% set hasVideo = (bgType == 'youtube' and section.youtube_id)
+                  or (bgType == 'vimeo' and section.vimeo_id)
+                  or hasLocalVideo %}
+<section class="hero"
+    style="
+        {% if section.min_height %}min-height: {{ section.min_height }};{% endif %}
+        height: auto; display: flex; align-items: {{ section.valign_items|default('center') }};
+        justify-content: {{ section.justify }};
+        position: relative; overflow: hidden;
+        {{ section.bg_style }}
+    ">
+
+    {#
+        Background layer. The same .hero-bg container hosts the chosen media
+        (image / iframe), so blur, scale and the overlay all apply uniformly.
+        For YouTube/Vimeo: the iframe starts with opacity:0 and a `#video-cover-N`
+        layer paints the same poster image on top — when the player signals it
+        is playing (postMessage) or after a 4s safety timeout, the cover fades
+        to 0 and the iframe to 1. This hides the player's white/grey loading
+        flash and any momentary touch controls.
+        pointer-events: none on video/iframe keeps the CTA and headline fully
+        interactive on top.
+    #}
+    <div class="hero-bg" style="
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        filter: blur({{ section.blur_px }}px);
+        transform: scale({{ section.blur_px > 0 ? '1.1' : '1' }});
+        z-index: 0; overflow: hidden;
+    ">
+        {% if bgType == 'image' %}
+            <img class="hero-cover-image" src="{{ section.bg_url }}" alt=""
+                 width="{{ section.bg_dimensions.width|default(1200) }}" height="{{ section.bg_dimensions.height|default(800) }}"
+                 {% if (priority_hero ?? leading_section ?? true) %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        {% elseif bgType == 'youtube' and section.youtube_id %}
+            {# CLAVE: el embed NO incluye `loop=1&playlist={id}`.
+               Ese parámetro activa el "track navigation mode" de YouTube y es
+               lo que dispara los botones |◀ ▶|. Sin él YouTube no muestra
+               botones de previous/next. El loop lo manejamos abajo en JS
+               (seekTo:0 + playVideo cuando llega el estado ENDED).
+               scale(1.35) empuja avatar (sup-izq) y logo (inf-der) fuera del
+               área visible. youtube-nocookie + disablekb + fs=0 reducen
+               cualquier UI residual. #}
+            <iframe id="yt-player-{{ section.id }}"
+                src="https://www.youtube-nocookie.com/embed/{{ section.youtube_id }}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&cc_load_policy=0&iv_load_policy=3&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+                title="Video de fondo"
+                frameborder="0" allow="autoplay; encrypted-media" allowfullscreen
+                style="position: absolute; top: 50%; left: 50%;
+                       width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
+                       transform: translate(-50%, -50%) scale(1.35); pointer-events: none; border: 0;
+                       opacity: 0; transition: opacity 0.8s ease; z-index: 0;"></iframe>
+        {% elseif bgType == 'vimeo' and section.vimeo_id %}
+            {# Vimeo "background mode" — sin controles, sin chrome, autoplay + loop + mute por defecto.
+               controls=0 redundante pero explícito (defensa frente a overlays táctiles momentáneos). #}
+            <iframe id="vimeo-player-{{ section.id }}"
+                src="https://player.vimeo.com/video/{{ section.vimeo_id }}?{% if section.vimeo_h %}h={{ section.vimeo_h }}&{% endif %}background=1&autoplay=1&loop=1&muted=1&controls=0&dnt=1"
+                title="Video de fondo"
+                frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+                style="position: absolute; top: 50%; left: 50%;
+                       width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh;
+                       transform: translate(-50%, -50%); pointer-events: none; border: 0;
+                       opacity: 0; transition: opacity 0.8s ease; z-index: 0;"></iframe>
+        {% elseif hasLocalVideo %}
+            {# Video local servido desde /uploads. autoplay+muted+loop+playsinline
+               son obligatorios para el autoplay en navegadores móviles/desktop.
+               Empieza con opacity:0 y el poster cover se desvanece en el evento
+               'playing' (ver script abajo). #}
+            <video id="local-video-{{ section.id }}"
+                   autoplay loop muted playsinline preload="auto"
+                   poster="{{ section.poster_url }}"
+                   style="position: absolute; top: 50%; left: 50%;
+                          width: 100%; height: 100%; min-width: 100%; min-height: 100%;
+                          object-fit: cover; transform: translate(-50%, -50%);
+                          pointer-events: none; border: 0;
+                          opacity: 0; transition: opacity 0.8s ease; z-index: 0;">
+                <source src="{{ section.video_url }}"{% if section.video_mime %} type="{{ section.video_mime }}"{% endif %}>
+            </video>
+        {% endif %}
+
+        {% if hasVideo %}
+            {# Poster cover — sits above the iframe inside the same .hero-bg so it
+               inherits the same blur/scale. Fades out when the player is ready. #}
+            <img id="video-cover-{{ section.id }}" class="hero-cover-image" src="{{ section.bg_url }}" alt=""
+                 width="{{ section.bg_dimensions.width|default(1200) }}" height="{{ section.bg_dimensions.height|default(800) }}"
+                 {% if (priority_hero ?? leading_section ?? true) %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                 style="z-index: 1; transition: opacity 0.8s ease;">
+        {% endif %}
+    </div>
+
+    <div class="hero-overlay"
+         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(28, 34, 52, {{ section.overlay_opacity }}); z-index: 1;"></div>
+
+    <div class="container hero-voffset" style="position: relative; z-index: 2; text-align: {{ section.alignment }}; --hero-voffset: {{ section.valign_offset|default(0) }}vh;">
+        <div {{ section.anim_attr|raw }}>
+            <h1 style="font-weight: 800; text-transform: uppercase; color: #ffffff;">
+                {{ section.content.h1|default('Título Hero') }}
+            </h1>
+            <p style="
+                margin-left:  {{ section.alignment == 'left'  ? '0'    : 'auto' }};
+                margin-right: {{ section.alignment == 'right' ? '0'    : 'auto' }};
+            ">
+                {{ section.content.subtitle|default('') }}
+            </p>
+            {% if section.content.cta_text|default('') %}
+                <div class="cta-group" style="justify-content: {{ section.justify }};">
+                    <a href="{{ section.content.cta_url|default('#') }}" class="btn btn-primary">
+                        {{ section.content.cta_text }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+
+{% if hasVideo %}
+<script nonce="{{ csp_nonce() }}">
+(function () {
+    var sid = {{ section.id }};
+    var cover  = document.getElementById('video-cover-' + sid);
+
+    // ── Video local (<video> nativo) ───────────────────────────────────
+    // Mucho más simple que YouTube/Vimeo: escuchamos el evento 'playing' del
+    // elemento y desvanecemos el poster. No hace falta postMessage ni loop
+    // manual (el atributo loop ya lo cubre).
+    var localVideo = document.getElementById('local-video-' + sid);
+    if (localVideo) {
+        if (!cover) return;
+        var hidePoster = function () {
+            localVideo.style.opacity = '1';
+            cover.style.opacity = '0';
+        };
+        if (!localVideo.paused && localVideo.currentTime > 0) hidePoster();
+        localVideo.addEventListener('playing', hidePoster);
+        localVideo.addEventListener('loadeddata', function () {
+            var p = localVideo.play();
+            if (p && p.catch) p.catch(function () {});
+        });
+        setTimeout(hidePoster, 6000); // safety net
+        return;
+    }
+
+    var iframe = document.getElementById('yt-player-' + sid) || document.getElementById('vimeo-player-' + sid);
+    if (!cover || !iframe) return;
+
+    var isYouTube = iframe.id.indexOf('yt-player-') === 0;
+
+    // ── Cover state machine ────────────────────────────────────────────
+    var coverVisible = true;
+
+    function setCoverVisible(visible) {
+        if (visible === coverVisible) return;
+        coverVisible = visible;
+        if (visible) {
+            cover.style.display = '';
+            void cover.offsetWidth;
+            cover.style.opacity  = '1';
+            iframe.style.opacity = '0';
+        } else {
+            iframe.style.opacity = '1';
+            cover.style.opacity  = '0';
+        }
+    }
+
+    setTimeout(function () { setCoverVisible(false); }, 6000); // safety net
+
+    // ── YouTube: enviarle comandos vía postMessage ─────────────────────
+    // Usado para 2 cosas críticas:
+    //  - LOOP MANUAL: cuando llega state=0 (ended) → seekTo:0 + playVideo.
+    //    Reemplaza el `loop=1&playlist={id}` que disparaba los botones |◀ ▶|.
+    //  - AUTO-RESUME: cuando llega state=2 (paused) → playVideo inmediato.
+    //    YouTube nunca permanece pausado el tiempo suficiente para que su
+    //    overlay de controles centrales (||) se asiente.
+    // Esta es la misma técnica que usa SliderRevolution.
+    function ytCommand(func, args) {
+        try {
+            iframe.contentWindow.postMessage(JSON.stringify({
+                event: 'command',
+                func:  func,
+                args:  args || []
+            }), '*');
+        } catch (_) {}
+    }
+
+    // Escucha de eventos del player.
+    window.addEventListener('message', function (e) {
+        if (e.source !== iframe.contentWindow) return;
+        var data = e.data;
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (_) { return; }
+        }
+        if (!data) return;
+
+        if (isYouTube && data.info && typeof data.info.playerState === 'number') {
+            // YouTube playerState: -1=unstarted, 0=ended, 1=playing,
+            //                       2=paused, 3=buffering, 5=cued.
+            switch (data.info.playerState) {
+                case 1:  // playing
+                    setCoverVisible(false);
+                    break;
+                case 0:  // ended → manual loop
+                    ytCommand('seekTo', [0, true]);
+                    ytCommand('playVideo');
+                    break;
+                case 2:  // paused → force-resume (mata el overlay de controles)
+                    ytCommand('playVideo');
+                    break;
+                default: // unstarted, buffering, cued → cover visible
+                    setCoverVisible(true);
+            }
+        } else if (!isYouTube && data.event) {
+            // Vimeo: 'play' / 'pause' / 'ended'
+            if (data.event === 'play')  setCoverVisible(false);
+            if (data.event === 'pause') setCoverVisible(true);
+            // Vimeo loop=1 ya está activo en el embed; no hace falta loop manual.
+        }
+    });
+
+    // Handshake — suscribir al player a eventos hacia el padre.
+    function bindPlayerListeners() {
+        try {
+            if (isYouTube) {
+                iframe.contentWindow.postMessage(
+                    JSON.stringify({ event: 'listening', id: sid }), '*');
+            } else {
+                iframe.contentWindow.postMessage(
+                    JSON.stringify({ method: 'addEventListener', value: 'play'  }), '*');
+                iframe.contentWindow.postMessage(
+                    JSON.stringify({ method: 'addEventListener', value: 'pause' }), '*');
+            }
+        } catch (_) {}
+    }
+    bindPlayerListeners();
+    iframe.addEventListener('load', bindPlayerListeners);
+})();
+</script>
+{% endif %}

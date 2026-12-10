@@ -1,0 +1,58 @@
+{# Editable form for a single section. Rendered standalone (lazy-loaded via
+   AJAX) by PagesController::sectionForm, and injected into the #edit-{id}
+   container in _card.twig on the first "Editar" click.
+   Expects: section, media, available_forms. #}
+<form action="{{ url('admin/pages/sections/update/' ~ section.id) }}" method="POST">
+    {{ csrf_field() }}
+    {% if page_id %}<input type="hidden" name="page_id" value="{{ page_id }}">{% endif %}
+    <div class="section-edit-header"
+         style="display: flex; align-items: center; justify-content: space-between; gap: 15px;
+                margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+        <span style="display: flex; align-items: center; gap: 8px; color: var(--brand-navy);
+                     font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+            <i data-lucide="edit-3"></i> Edición de Sección
+        </span>
+        <button type="submit" class="btn btn-primary btn-premium"
+                style="background: var(--brand-navy); box-shadow: 0 4px 10px rgba(28, 34, 52, 0.2);">
+            <i data-lucide="check-circle"></i> Actualizar Sección
+        </button>
+    </div>
+    <section data-editor-content aria-labelledby="content-{{ section.id }}">
+        <h5 id="content-{{ section.id }}" class="pb-content-title">Contenido</h5>
+        {% if section.allowed %}
+            {% include 'admin/pages/sections/' ~ section.type ~ '_form.twig' %}
+        {% else %}
+            <p>Este tipo de sección no está disponible.</p>
+        {% endif %}
+    </section>
+    <details class="pb-form-details" data-editor-details="design" hidden>
+        <summary>Diseño</summary>
+        <div data-editor-fields></div>
+    </details>
+    <details class="pb-form-details" data-editor-details="advanced" hidden>
+        <summary>Avanzado</summary>
+        <div data-editor-fields></div>
+    </details>
+    {% if section.reusable_id %}
+        <fieldset class="global-edit-scope" style="margin:0 0 16px;padding:12px;">
+            <legend>Alcance de la edición del bloque global</legend>
+            <label for="global-scope-{{ section.id }}">Elige qué se aplicará al publicar</label>
+            <select id="global-scope-{{ section.id }}" name="global_scope" required>
+                <option value="">Elige el alcance</option>
+                <option value="page">Solo esta página: separar como copia local</option>
+                <option value="shared">Todas las páginas que usan el bloque</option>
+                <option value="latest">Usar la versión actual de la biblioteca</option>
+            </select>
+            {% if global_pages %}
+                <p>Páginas vinculadas: {{ global_pages|map(p => p.title)|join(', ') }}.</p>
+            {% endif %}
+            <p>La opción compartida se aplica a las páginas vinculadas cuando publiques el borrador.</p>
+        </fieldset>
+    {% endif %}
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: right;">
+        <button type="submit" class="btn btn-primary btn-premium"
+                style="background: var(--brand-navy); box-shadow: 0 4px 10px rgba(28, 34, 52, 0.2);">
+            <i data-lucide="check-circle"></i> Actualizar Sección
+        </button>
+    </div>
+</form>

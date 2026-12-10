@@ -1,0 +1,156 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+<style nonce="{{ csp_nonce() }}">
+    .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--brand-orange); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Actualización de Sistema</h1>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <i data-lucide="check-circle" style="width: 18px; vertical-align: middle;"></i> Actualización aplicada correctamente.
+        </div>
+    {% endif %}
+    {% if app.query.error is defined %}
+        <div style="background: #fef2f2; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #fecaca;">
+            <i data-lucide="alert-triangle" style="width: 18px; vertical-align: middle;"></i> {{ app.query.error }}
+        </div>
+    {% endif %}
+
+    {% if report %}
+        <div class="card" style="border-left: 4px solid #0369a1; margin-bottom: 20px;">
+            <h3 style="margin-bottom: 12px;">Reporte de la actualización</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                {% if report.version %}Nueva versión: <strong>{{ report.version }}</strong> · {% endif %}
+                Archivos actualizados: <strong>{{ report.updated|default([])|length }}</strong>
+                {% if report.added|default([])|length %} · Nuevos: <strong>{{ report.added|length }}</strong>{% endif %}
+                {% if report.vendor %} · <code>vendor/</code> actualizado{% endif %}
+                {% if report.apps|default([])|length %} · Plugins: <strong>{{ report.apps|join(', ') }}</strong>{% endif %}
+                {% if report.migrated is defined and report.migrated %} · Migración SQL aplicada{% endif %}
+                {% if report.config_constants|default([])|length %} · Constantes añadidas: <strong>{{ report.config_constants|join(', ') }}</strong>{% endif %}
+            </p>
+
+            {% if report.conflicts|default([])|length %}
+                <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 14px; border-radius: 8px; margin-bottom: 12px;">
+                    <strong style="color: #92400e;">Personalizaciones preservadas ({{ report.conflicts|length }})</strong>
+                    <p style="font-size: 13px; color: #92400e; margin: 6px 0;">No se sobrescribieron porque los modificaste. La versión nueva del core se guardó junto a cada archivo con el sufijo <code>.new-system</code> para que puedas fusionar los cambios:</p>
+                    <ul style="padding-left: 20px; font-size: 13px; color: #92400e; margin: 0; line-height: 1.6;">
+                        {% for f in report.conflicts %}<li><code>{{ f }}</code> → <code>{{ f }}.new-system</code></li>{% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if report.trusted and report.sha256 %}
+                <p>Integridad SHA-256 verificada. Firma Ed25519 verificada con la clave pública de la instalación.</p>
+            {% endif %}
+
+            {% if report.htaccess_dist %}
+                <div style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13px;">
+                    Tu <code>.htaccess</code> tenía cambios locales: la versión nueva se guardó como <code>.htaccess.dist</code> para que revises y fusiones manualmente.
+                </div>
+            {% endif %}
+
+            {% if report.removed|default([])|length %}
+                <p style="font-size: 13px; color: var(--text-muted);">Archivos obsoletos eliminados: {{ report.removed|length }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if not upload_enabled %}
+        <div style="background: #fef3c7; color: #92400e; padding: 18px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #fcd34d;">
+            <strong>Actualización por upload deshabilitada.</strong>
+            Por seguridad, esta función requiere habilitar <code>CMS_ALLOW_UPDATE_UPLOAD</code> en <code>config/config.php</code>.
+            {% if not signature_configured|default(false) %}
+                Configura también la clave pública oficial <code>CMS_UPDATE_PUBLIC_KEY</code>.
+            {% endif %}
+            Habilita la carga solo durante la actualización.
+        </div>
+    {% endif %}
+
+    <div class="card" style="display: flex; gap: 30px; align-items: center;">
+        <div style="flex: 1;">
+            <h3 style="margin-bottom: 10px; color: var(--text-main);">Estado Actual</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--brand-navy);">{{ current_version }}</strong></p>
+        </div>
+        <div style="text-align: right;">
+            <span class="tag" style="background: #f1f5f9; color: #64748b; padding: 8px 12px; font-size: 13px;">
+                <i data-lucide="info" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Modo de actualización manual por ZIP
+            </span>
+        </div>
+    </div>
+
+    <div class="card" style="border-top: 4px solid var(--brand-orange);">
+        <h3 style="margin-bottom: 20px;">Subir Paquete de Actualización</h3>
+
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h4 style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-main);">Arquitectura de Actualización Segura:</h4>
+
+            <div style="margin-bottom: 15px;">
+                <div style="background: #fff; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px;">
+                    <h5 style="color: #0369a1; margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;">
+                        <i data-lucide="refresh-cw" style="width: 14px;"></i> Carpetas Actualizadas (Core)
+                    </h5>
+                    <ul style="padding-left: 20px; font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.6;">
+                        <li><code>app/</code>, <code>vendor/</code>, <code>apps/</code> → se aplican en el <strong>core</strong> (APPROOT)</li>
+                        <li><code>css/</code>, <code>js/</code>, <code>imag/</code>, <code>index.php</code>, <code>.htaccess</code> → se aplican en el <strong>docroot público</strong> (PUBLICROOT)</li>
+                        <li>Las vistas no-admin y tus estilos personalizados se <strong>protegen por hash</strong>: si los modificaste, no se sobrescriben.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+                <i data-lucide="info" style="width: 14px; vertical-align: middle;"></i> Sube el archivo <strong>.zip</strong> oficial. El sistema actualiza el core de forma <strong>no destructiva</strong>: conserva <code>config/config.php</code>, tus contenidos y cualquier diseño que hayas personalizado, y revierte automáticamente si algo falla.
+            </p>
+        </div>
+
+        <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 15px; border-radius: 8px; margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">
+            <i data-lucide="shield-check" style="color: #d97706; width: 32px; height: 32px;"></i>
+            <p style="font-size: 13px; color: #92400e;">
+                <strong>Proceso Seguro:</strong> Antes de aplicar los cambios, el sistema realizará automáticamente un <strong>Rollback Snapshot</strong> completo para que puedas revertir si es necesario.
+            </p>
+        </div>
+
+        <form action="{{ url('admin/update/upload') }}" method="POST" enctype="multipart/form-data" id="updateForm" {{ not upload_enabled ? 'style="opacity:.5;pointer-events:none;"' }}>
+            {{ csrf_field() }}
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Seleccionar archivo .zip de actualización</label>
+                <input type="file" name="update_zip" accept=".zip" required style="width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 6px;" {{ not upload_enabled ? 'disabled' }}>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>SHA-256 oficial del paquete (64 caracteres hex)</label>
+                <input type="text" name="expected_sha256" pattern="[a-fA-F0-9]{64}" placeholder="ej: 9f2c…" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: monospace;" {{ not upload_enabled ? 'disabled' }}>
+                <small style="color: var(--text-muted); display:block; margin-top:6px;">El sistema rechazará el ZIP si su hash no coincide exactamente con este valor.</small>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label for="updateSignature">Firma Ed25519 oficial (Base64)</label>
+                <input type="text" id="updateSignature" name="update_signature" maxlength="88" required
+                       autocomplete="off" spellcheck="false" {{ not upload_enabled ? 'disabled' }}>
+                <small>La firma autentica el origen mediante la clave pública configurada en el CMS.</small>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 15px;" id="submitBtn" {{ not upload_enabled ? 'disabled' }}>
+                <i data-lucide="upload-cloud" style="width: 20px;"></i> Aplicar Actualización Ahora
+            </button>
+        </form>
+
+        <div id="loadingMsg" style="display: none; text-align: center; margin-top: 20px;">
+            <div class="spinner" style="margin-bottom: 10px;"></div>
+            <p style="color: var(--brand-orange); font-weight: 700;">Aplicando cambios y creando punto de restauración... No cierres esta ventana.</p>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        document.getElementById('updateForm').addEventListener('submit', () => {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            document.getElementById('loadingMsg').style.display = 'block';
+        });
+    </script>
+{% endblock %}

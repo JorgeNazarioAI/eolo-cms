@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="{{ app.lang|default('es') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sitio en Mantenimiento — {{ SITENAME }}</title>
+    <style nonce="{{ csp_nonce() }}">
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400 800;
+            font-display: swap;
+            src: url('{{ asset("css/vendor/fonts/inter-variable-latin.woff2") }}') format('woff2-variations'),
+                 url('{{ asset("css/vendor/fonts/inter-variable-latin.woff2") }}') format('woff2');
+        }
+        {# Colors come from the maintenance settings, server-validated as strict
+           hex (#rrggbb) before reaching this <style> block. The modal below
+           intentionally keeps its own neutral palette so it stays readable
+           regardless of the chosen brand colors. #}
+        :root {
+            --brand-navy: {{ maintenance.bg_color|default('#1c2234') }};
+            --brand-orange: {{ maintenance.title_color|default('#d4752f') }};
+            --text-color: {{ maintenance.text_color|default('#ffffff') }};
+            --white: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background: var(--brand-navy); color: var(--text-color); min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; text-align: center;
+        }
+        .container { max-width: 600px; width: 100%; }
+        .logo { height: 60px; margin-bottom: 40px; }
+        h1 { font-size: 42px; font-weight: 800; margin-bottom: 20px; color: var(--brand-orange); }
+        p { font-size: 18px; color: var(--text-color); opacity: .8; line-height: 1.6; margin-bottom: 40px; }
+        .login-trigger {
+            display: inline-flex; align-items: center; gap: 10px;
+            color: var(--text-color); opacity: .4; text-decoration: none; font-size: 14px;
+            margin-top: 50px; transition: color .3s, opacity .3s; cursor: pointer; border: none; background: none;
+        }
+        .login-trigger:hover { color: var(--brand-orange); opacity: 1; }
+        .auth-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8);
+            backdrop-filter: blur(5px); align-items: center; justify-content: center; z-index: 100;
+        }
+        .auth-modal.active { display: flex; }
+        .auth-card {
+            background: var(--white); color: var(--brand-navy); padding: 40px;
+            border-radius: 16px; width: 90%; max-width: 400px; position: relative;
+        }
+        .close-modal { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #ccc; }
+        .auth-card h3 { margin-bottom: 25px; text-align: center; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        .form-group input {
+            width: 100%; padding: 12px; border: 1px solid #ddd;
+            border-radius: 8px; font-size: 16px;
+        }
+        .btn-submit {
+            width: 100%; padding: 14px; background: var(--brand-orange);
+            color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: .3s;
+        }
+        .btn-submit:hover { background: #b86226; }
+        .error { color: #dc2626; font-size: 14px; margin-bottom: 15px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="{{ site_logo|default(asset('imag/logo-eolo-web-dark.svg')) }}" alt="{{ SITENAME }}" class="logo">
+        <h1>Próximamente</h1>
+        <p>{{ maintenance.message|default('')|nl2br_safe }}</p>
+
+        <button type="button" class="login-trigger">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Acceso Autorizado
+        </button>
+    </div>
+
+    <div class="auth-modal" id="authModal">
+        <div class="auth-card">
+            <button type="button" class="close-modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            <h3>Acceso Autorizado</h3>
+
+            {% if request_error == 'csrf' %}
+                <div class="error">Token CSRF inválido. Recarga la página.</div>
+            {% elseif request_error == 'rate' %}
+                <div class="error">Demasiados intentos. Espera unos minutos.</div>
+            {% elseif request_error %}
+                <div class="error">Credenciales incorrectas</div>
+            {% endif %}
+
+            <form action="{{ url('maintenance-access') }}" method="POST">
+                {{ csrf_field() }}
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" name="user" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" name="pass" required>
+                </div>
+                <button type="submit" class="btn-submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        function toggleModal(show) {
+            document.getElementById('authModal').classList.toggle('active', show);
+        }
+        document.querySelector('.login-trigger')?.addEventListener('click', () => toggleModal(true));
+        document.querySelector('.close-modal')?.addEventListener('click', () => toggleModal(false));
+        {% if request_error %}
+            toggleModal(true);
+        {% endif %}
+    </script>
+</body>
+</html>

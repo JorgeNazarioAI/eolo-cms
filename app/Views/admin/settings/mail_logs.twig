@@ -1,0 +1,110 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1><i data-lucide="mail" style="vertical-align:middle; margin-right:8px;"></i> Logs de Correo</h1>
+        <div style="display:flex; gap:10px;">
+            <a href="{{ url('admin/settings/smtp') }}" class="btn btn-outline">← Config SMTP</a>
+            <form action="{{ url('admin/mail-logs/test') }}" method="POST" style="display:inline;">
+                {{ csrf_field() }}
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="email" name="test_email" placeholder="correo@destino.com" class="input"
+                           style="width:200px; padding:8px 12px; font-size:13px;"
+                           value="{{ current_user.email|default('') }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="send" style="width:14px;"></i> Enviar prueba
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if app.query.test is defined %}
+        {% set test_ok = app.query.test == 'success' %}
+        <div style="background:{{ test_ok ? '#f0fdf4' : '#fef2f2' }};
+                    border:1px solid {{ test_ok ? '#86efac' : '#fca5a5' }};
+                    border-radius:8px; padding:12px 16px;
+                    color:{{ test_ok ? '#166534' : '#b91c1c' }};
+                    font-size:13px; margin-bottom:16px;">
+            {{ test_ok
+                ? '✅ Correo de prueba enviado correctamente.'
+                : '❌ Error al enviar el correo. Revisa tu configuración SMTP.' }}
+        </div>
+    {% endif %}
+
+    <form method="GET" style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; align-items:end;">
+        <select name="status" class="input" style="width:160px; padding:8px 12px; font-size:13px;">
+            <option value="">Todos los estados</option>
+            <option value="sent"   {{ filters.status == 'sent'   ? 'selected' : '' }}>Enviado</option>
+            <option value="failed" {{ filters.status == 'failed' ? 'selected' : '' }}>Fallido</option>
+        </select>
+        <input type="text" name="search" placeholder="Buscar destinatario..." class="input"
+               style="width:220px; padding:8px 12px; font-size:13px;"
+               value="{{ filters.search|default('') }}">
+        <input type="date" name="date_from" class="input" style="padding:8px 12px; font-size:13px;"
+               value="{{ filters.date_from|default('') }}">
+        <input type="date" name="date_to" class="input" style="padding:8px 12px; font-size:13px;"
+               value="{{ filters.date_to|default('') }}">
+        <button type="submit" class="btn btn-primary" style="padding:8px 16px;">
+            <i data-lucide="search" style="width:14px;"></i> Filtrar
+        </button>
+        <a href="{{ url('admin/mail-logs') }}" class="btn btn-outline" style="padding:8px 16px;">Reset</a>
+    </form>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+        {% if logs is empty %}
+            <div style="padding:60px; text-align:center; color:#94a3b8;">
+                <i data-lucide="inbox" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
+                <p>No hay registros de correo todavía.</p>
+            </div>
+        {% else %}
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
+                        {% for h in ['Estado','Destinatario','Asunto','Proveedor','Error','Fecha'] %}
+                            <th style="padding:12px 16px;
+                                       text-align:{{ loop.first ? 'left' : (loop.last ? 'right' : (loop.index == 4 ? 'center' : 'left')) }};
+                                       font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">
+                                {{ h }}
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        {% set failed = log.status == 'failed' %}
+                        <tr style="border-bottom:1px solid #f1f5f9; background:{{ failed ? '#fffbfb' : '' }};">
+                            <td style="padding:12px 16px;">
+                                <span style="background:{{ failed ? '#fef2f2' : '#f0fdf4' }};
+                                             color:{{ failed ? '#ef4444' : '#16a34a' }};
+                                             font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;
+                                             display:inline-flex; align-items:center; gap:4px;">
+                                    {{ failed ? '✗' : '✓' }} {{ log.status|capitalize }}
+                                </span>
+                            </td>
+                            <td style="padding:12px 16px; font-size:13px; color:var(--brand-navy);">{{ log.to_email }}</td>
+                            <td style="padding:12px 16px; font-size:13px; color:#64748b; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                {{ log.subject }}
+                            </td>
+                            <td style="padding:12px 16px; text-align:center; font-size:12px; color:#94a3b8;">
+                                {{ log.provider|upper }}
+                            </td>
+                            <td style="padding:12px 16px; font-size:12px; color:#ef4444; max-width:240px;">
+                                {% if log.error_message %}
+                                    <span title="{{ log.error_message }}" style="cursor:help; border-bottom:1px dotted #ef4444;">
+                                        {{ log.error_message|slice(0, 60) }}…
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:12px 16px; text-align:right; font-size:12px; color:#94a3b8; white-space:nowrap;">
+                                {{ log.created_at|date('d/m/Y H:i') }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

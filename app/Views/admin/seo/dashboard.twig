@@ -1,0 +1,184 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="gauge"></i> Centro SEO</h1>
+        <p>Análisis del SEO on-page de {{ seo_total }} contenido(s) publicado(s). Empieza por los de menor puntaje: son los que más te hacen perder visibilidad.</p>
+    </div>
+</div>
+
+{% set band_color = { 'excelente': '#10b981', 'bueno': '#22c55e', 'mejorable': '#f59e0b', 'deficiente': '#ef4444' } %}
+
+{# ── Resumen Estadísticas ────────────────────────────────────────────── #}
+<div class="seo-stat-grid">
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:{{ band_color[seo_avg_band] }};">{{ seo_avg }}</div>
+        <div class="seo-stat__label" style="text-transform:capitalize;">{{ seo_avg_band }}</div>
+        <div class="seo-stat__hint">Puntaje promedio</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ seo_total }}</div>
+        <div class="seo-stat__label">Analizados</div>
+        <div class="seo-stat__hint">Contenidos publicados</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:{{ seo_no_title or seo_no_desc ? '#f59e0b' : '#10b981' }};">{{ seo_no_title + seo_no_desc }}</div>
+        <div class="seo-stat__label">Sin meta info</div>
+        <div class="seo-stat__hint">Títulos o descripciones vacíos</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:{{ seo_noindex ? '#ef4444' : '#10b981' }};">{{ seo_noindex }}</div>
+        <div class="seo-stat__label">No indexados</div>
+        <div class="seo-stat__hint">Excluidos de Google</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:{{ seo_dup_slugs ? '#ef4444' : '#10b981' }};">{{ seo_dup_slugs }}</div>
+        <div class="seo-stat__label">Slugs duplicados</div>
+        <div class="seo-stat__hint">Conflicto de URLs</div>
+    </div>
+</div>
+
+{# ── Distribución Apilada (Stacked Bar Chart) ─────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="bar-chart-3"></i> Distribución de Salud SEO</h3>
+
+    {% set pct_excelente  = seo_total > 0 ? (seo_bands['excelente']|default(0)  / seo_total * 100) : 0 %}
+    {% set pct_bueno      = seo_total > 0 ? (seo_bands['bueno']|default(0)      / seo_total * 100) : 0 %}
+    {% set pct_mejorable  = seo_total > 0 ? (seo_bands['mejorable']|default(0)  / seo_total * 100) : 0 %}
+    {% set pct_deficiente = seo_total > 0 ? (seo_bands['deficiente']|default(0) / seo_total * 100) : 0 %}
+
+    <div class="seo-dist-bar">
+        {% if pct_excelente > 0 %}<div style="width: {{ pct_excelente }}%; background-color: #10b981;" title="Excelente: {{ seo_bands['excelente'] }} ({{ pct_excelente|round(1) }}%)"></div>{% endif %}
+        {% if pct_bueno > 0 %}<div style="width: {{ pct_bueno }}%; background-color: #22c55e;" title="Bueno: {{ seo_bands['bueno'] }} ({{ pct_bueno|round(1) }}%)"></div>{% endif %}
+        {% if pct_mejorable > 0 %}<div style="width: {{ pct_mejorable }}%; background-color: #f59e0b;" title="Mejorable: {{ seo_bands['mejorable'] }} ({{ pct_mejorable|round(1) }}%)"></div>{% endif %}
+        {% if pct_deficiente > 0 %}<div style="width: {{ pct_deficiente }}%; background-color: #ef4444;" title="Deficiente: {{ seo_bands['deficiente'] }} ({{ pct_deficiente|round(1) }}%)"></div>{% endif %}
+    </div>
+
+    <div class="seo-dist-legend">
+        <div class="seo-dist-legend__item" style="border-left-color:#10b981;">
+            <div class="seo-dist-legend__num">{{ seo_bands['excelente']|default(0) }} <span>({{ pct_excelente|round(1) }}%)</span></div>
+            <div class="seo-dist-legend__label">Excelente</div>
+        </div>
+        <div class="seo-dist-legend__item" style="border-left-color:#22c55e;">
+            <div class="seo-dist-legend__num">{{ seo_bands['bueno']|default(0) }} <span>({{ pct_bueno|round(1) }}%)</span></div>
+            <div class="seo-dist-legend__label">Bueno</div>
+        </div>
+        <div class="seo-dist-legend__item" style="border-left-color:#f59e0b;">
+            <div class="seo-dist-legend__num">{{ seo_bands['mejorable']|default(0) }} <span>({{ pct_mejorable|round(1) }}%)</span></div>
+            <div class="seo-dist-legend__label">Mejorable</div>
+        </div>
+        <div class="seo-dist-legend__item" style="border-left-color:#ef4444;">
+            <div class="seo-dist-legend__num">{{ seo_bands['deficiente']|default(0) }} <span>({{ pct_deficiente|round(1) }}%)</span></div>
+            <div class="seo-dist-legend__label">Deficiente</div>
+        </div>
+    </div>
+</div>
+
+{# ── Filtros de Tabla ── #}
+<div class="seo-filter-bar">
+    <span class="seo-filter-bar__label">Filtrar por salud:</span>
+    <button type="button" class="seo-chip active" data-filter="all">Todos</button>
+    <button type="button" class="seo-chip" data-filter="excelente" style="border-color:#10b981; color:#10b981;">Excelente</button>
+    <button type="button" class="seo-chip" data-filter="bueno" style="border-color:#22c55e; color:#22c55e;">Bueno</button>
+    <button type="button" class="seo-chip" data-filter="mejorable" style="border-color:#f59e0b; color:#f59e0b;">Mejorable</button>
+    <button type="button" class="seo-chip" data-filter="deficiente" style="border-color:#ef4444; color:#ef4444;">Deficiente</button>
+</div>
+
+{# ── Tabla de Contenidos ──────────────────────────────────────────────── #}
+<div class="seo-table-card">
+    <div class="seo-table-scroll">
+    <table class="seo-table">
+        <thead>
+            <tr>
+                <th style="width: 70px; text-align: center;">Salud</th>
+                <th>Contenido</th>
+                <th>Tipo</th>
+                <th>Principal Recomendación</th>
+                <th style="width: 100px; text-align: right;">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for it in seo_items %}
+                <tr data-band="{{ it.band }}">
+                    <td style="text-align: center;">
+                        <span class="seo-score" style="background:{{ band_color[it.band] }};" title="{{ it.band|capitalize }} ({{ it.score }}/100)">{{ it.score }}</span>
+                    </td>
+                    <td>
+                        <div style="font-weight:700; color: var(--text-main);">{{ it.title }}</div>
+                        <div class="seo-cell-muted" style="font-size:12px; margin-top:2px; display:flex; align-items:center; gap:6px;">
+                            <span>/{{ it.slug }}</span>
+                            {% if it.noindex %}<span class="seo-tag-noindex">noindex</span>{% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-size:12px; font-weight: 600; text-transform:uppercase; color:var(--text-muted);">
+                            {{ it.type == 'post' ? 'Artículo' : 'Página' }}
+                        </span>
+                    </td>
+                    <td class="seo-issue-cell seo-cell-muted" style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ it.top_issue ?: '— Todo en orden —' }}
+                    </td>
+                    <td style="text-align:right;">
+                        <a href="{{ it.edit_url }}" class="btn btn-outline" style="padding:6px 12px; font-size:13px; font-weight:600;">Editar</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="seo-empty">
+                            <i data-lucide="search-x"></i>
+                            <p>No hay contenido publicado para analizar.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {# No-results message revealed by the JS filter #}
+    <div id="seoNoResults" class="seo-empty" style="display:none;">
+        <i data-lucide="filter-x"></i>
+        <p>Ningún contenido coincide con este filtro.</p>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(function() {
+    if (window.lucide) lucide.createIcons();
+
+    var filters   = document.querySelectorAll('.seo-chip');
+    var rows      = document.querySelectorAll('.seo-table tbody tr');
+    var noResults = document.getElementById('seoNoResults');
+    var colors    = { excelente: '#10b981', bueno: '#22c55e', mejorable: '#f59e0b', deficiente: '#ef4444' };
+
+    filters.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            filters.forEach(function(b) {
+                b.classList.remove('active');
+                b.style.background = '';
+                b.style.color = b.getAttribute('data-filter') === 'all' ? '' : (b.style.borderColor || '');
+            });
+
+            btn.classList.add('active');
+            var filterVal = btn.getAttribute('data-filter');
+            btn.style.background = filterVal === 'all' ? 'var(--text-main)' : colors[filterVal];
+            btn.style.color = '#fff';
+
+            var visible = 0;
+            rows.forEach(function(row) {
+                if (row.cells.length < 2) return;
+                var match = filterVal === 'all' || row.getAttribute('data-band') === filterVal;
+                row.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            if (noResults) noResults.style.display = visible === 0 ? '' : 'none';
+        });
+    });
+})();
+</script>
+{% endblock %}

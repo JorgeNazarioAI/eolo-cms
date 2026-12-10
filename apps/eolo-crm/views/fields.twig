@@ -1,0 +1,82 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ url('apps/eolo-crm/assets/crm.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set typeLabels = {'text':'Texto','textarea':'Texto largo','number':'Número','date':'Fecha','select':'Lista','checkbox':'Casilla'} %}
+
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="sliders-horizontal"></i> Campos personalizados</h1>
+        <p>Añade campos extra a tus leads (presupuesto, origen, prioridad…). Aparecen en el detalle de cada lead.</p>
+    </div>
+</div>
+
+<div class="crm-toolbar">
+    <div class="crm-viewtabs">
+        <a href="{{ url('admin/apps/eolo-crm') }}" class="crm-viewtab"><i data-lucide="kanban-square" style="width:15px;"></i> Kanban</a>
+        <a href="{{ url('admin/apps/eolo-crm/dashboard') }}" class="crm-viewtab"><i data-lucide="bar-chart-3" style="width:15px;"></i> Panel</a>
+        <a href="{{ url('admin/apps/eolo-crm/table') }}" class="crm-viewtab"><i data-lucide="table-2" style="width:15px;"></i> Tabla</a>
+        <a href="{{ url('admin/apps/eolo-crm/fields') }}" class="crm-viewtab is-active"><i data-lucide="sliders-horizontal" style="width:15px;"></i> Campos</a>
+        <a href="{{ url('admin/apps/eolo-crm/settings') }}" class="crm-viewtab"><i data-lucide="settings" style="width:15px;"></i> Configuración</a>
+    </div>
+</div>
+
+<div class="crm-fields-layout">
+    {# ── Formulario crear / editar ─────────────────────────────────────── #}
+    <div class="seo-glass-card crm-field-form">
+        <h3>{{ edit ? 'Editar campo' : 'Nuevo campo' }}</h3>
+        <form method="post" action="{{ url('admin/apps/eolo-crm/fields/save') }}">
+            {{ csrf_field() }}
+            {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+            <label>Etiqueta</label>
+            <input type="text" name="label" value="{{ edit.label|default('') }}" required placeholder="Ej: Presupuesto estimado">
+
+            <label>Tipo</label>
+            <select name="type" id="fieldType">
+                {% for t in types %}<option value="{{ t }}" {{ edit and edit.type == t ? 'selected' }}>{{ typeLabels[t]|default(t) }}</option>{% endfor %}
+            </select>
+
+            <label>Opciones <small style="color:var(--text-muted);">(solo para «Lista», una por línea)</small></label>
+            <textarea name="options" rows="3" placeholder="Opción A&#10;Opción B&#10;Opción C">{{ edit.options|default('') }}</textarea>
+
+            <label>Orden</label>
+            <input type="number" name="sort_order" value="{{ edit.sort_order|default(0) }}">
+
+            <div style="margin-top:14px; display:flex; gap:8px;">
+                <button type="submit" class="btn btn-primary" style="padding:8px 16px;">{{ edit ? 'Guardar cambios' : 'Crear campo' }}</button>
+                {% if edit %}<a href="{{ url('admin/apps/eolo-crm/fields') }}" class="btn btn-outline" style="padding:8px 16px;">Cancelar</a>{% endif %}
+            </div>
+        </form>
+    </div>
+
+    {# ── Lista de campos ───────────────────────────────────────────────── #}
+    <div class="seo-glass-card" style="padding:0; overflow:hidden;">
+        <table class="crm-table">
+            <thead><tr><th>Etiqueta</th><th>Tipo</th><th>Orden</th><th style="text-align:right;">Acciones</th></tr></thead>
+            <tbody>
+                {% for f in fields %}
+                    <tr>
+                        <td class="crm-row__title">{{ f.label }}<br><small style="color:var(--text-muted);">{{ f.slug }}</small></td>
+                        <td><span class="crm-badge" style="--c:#6366f1;">{{ typeLabels[f.type]|default(f.type) }}</span></td>
+                        <td>{{ f.sort_order }}</td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <a href="{{ url('admin/apps/eolo-crm/fields') }}?edit={{ f.id }}" class="btn btn-outline" style="padding:6px 12px;"><i data-lucide="pencil" style="width:14px;"></i></a>
+                            <form method="post" action="{{ url('admin/apps/eolo-crm/fields/delete/' ~ f.id) }}" style="display:inline;" data-confirm-submit="¿Eliminar este campo y todos sus valores?">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline" style="padding:6px 12px; color:#ef4444;"><i data-lucide="trash-2" style="width:14px;"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="crm-table__empty">Aún no hay campos personalizados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

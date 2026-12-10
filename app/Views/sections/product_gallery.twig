@@ -1,0 +1,113 @@
+{# Product gallery — responsive CSS Grid of premium product cards.
+   Columns (2/3/4) and gap come from settings (whitelisted in SectionPresenter).
+   Purely presentational: no cart, no JS. Image zoom, the glassmorphism price
+   badge and the card lift are all CSS. Brand glow uses color-mix on
+   --brand-accent (there is no --brand-accent-rgb token). #}
+{% set gapMap = { 'none': '0', 'small': '12px', 'medium': '24px', 'large': '36px' } %}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}"
+         style="{{ section.bg_style }} {{ section.padding_style }}">
+    <div class="container">
+        {% if section.title|default('') or section.subtitle|default('') %}
+            <div style="margin-bottom: 48px; text-align: {{ section.alignment }};" {{ section.anim_attr|raw }}>
+                {% if section.title|default('') %}<h2 class="section-h2">{{ section.title }}</h2>{% endif %}
+                {% if section.subtitle|default('') %}<p>{{ section.subtitle }}</p>{% endif %}
+            </div>
+        {% endif %}
+
+        {% if section.products|length > 0 %}
+            <div class="product-gallery-grid"
+                 style="display:grid; grid-template-columns:repeat({{ section.columns }}, 1fr); gap:{{ gapMap[section.gap] }};"
+                 {{ section.anim_attr|raw }}>
+                {% for product in section.products %}
+                    <article class="product-card">
+                        <div class="product-card-media">
+                            {% if product.url %}
+                                <img src="{{ product.url }}" alt="{{ product.title|default('Producto') }}" loading="lazy">
+                            {% else %}
+                                <span class="product-card-media__placeholder" aria-hidden="true"></span>
+                            {% endif %}
+                            {% if product.price %}
+                                <span class="product-card-price">{{ product.currency }} {{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-card-body">
+                            {% if product.title %}<h3 class="product-card-title">{{ product.title }}</h3>{% endif %}
+                            {% if product.description %}<p class="product-card-desc">{{ product.description }}</p>{% endif %}
+                            {% if product.features|length > 0 %}
+                                <ul class="product-card-features">
+                                    {% for feature in product.features %}
+                                        <li>
+                                            <svg class="product-card-check" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                                                <path d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0z" fill="currentColor"/>
+                                            </svg>
+                                            <span>{{ feature }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<style nonce="{{ csp_nonce() }}">
+    .product-card {
+        position: relative; display: flex; flex-direction: column;
+        background: var(--white, #fff); border-radius: 16px; overflow: hidden;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 40px color-mix(in srgb, var(--brand-accent) 16%, transparent);
+    }
+    .product-card-media {
+        position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #f1f5f9;
+    }
+    .product-card-media img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform .5s ease;
+    }
+    .product-card:hover .product-card-media img { transform: scale(1.06); }
+    .product-card-media__placeholder {
+        display: block; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+    }
+    .product-card-price {
+        position: absolute; top: 14px; right: 14px; z-index: 1;
+        padding: 7px 14px; border-radius: 999px;
+        font-size: 15px; font-weight: 700; letter-spacing: .2px;
+        color: var(--brand-navy, #1c2234);
+        background: rgba(255, 255, 255, .55);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, .65);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+    }
+    .product-card-body {
+        display: flex; flex-direction: column; gap: 10px;
+        padding: 22px 22px 26px;
+    }
+    .product-card-title {
+        margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700;
+        color: var(--brand-navy, #1c2234);
+    }
+    .product-card-desc {
+        margin: 0; font-size: 15px; line-height: 1.6; color: #64748b;
+    }
+    .product-card-features {
+        list-style: none; margin: 6px 0 0; padding: 0;
+        display: flex; flex-direction: column; gap: 9px;
+    }
+    .product-card-features li {
+        display: flex; align-items: flex-start; gap: 9px;
+        font-size: 14.5px; line-height: 1.5; color: #334155;
+    }
+    .product-card-check {
+        flex: 0 0 auto; margin-top: 2px; color: var(--brand-accent);
+    }
+    @media (max-width: 768px) { .product-gallery-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+    @media (max-width: 460px) { .product-gallery-grid { grid-template-columns: 1fr !important; } }
+</style>

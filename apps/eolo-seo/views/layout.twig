@@ -1,0 +1,146 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+    <style nonce="{{ csp_nonce() }}">
+        .seo-tabs-wrapper {
+            position: relative;
+            margin-bottom: 24px;
+            background: var(--card-bg, #ffffff);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color, #e2e8f0);
+            overflow: hidden;
+        }
+        .seo-tabs-container {
+            padding: 6px 12px 0 12px;
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE/Edge */
+            touch-action: pan-x;
+            -webkit-overflow-scrolling: touch; /* Inercia iOS */
+        }
+        .seo-tabs-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+        .seo-tabs {
+            display: flex;
+            gap: 4px;
+            width: max-content;
+        }
+        .seo-tab-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 18px;
+            color: var(--text-muted, #64748b);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 8px 8px 0 0;
+            flex-shrink: 0;
+            min-height: 48px; /* Target táctil óptimo */
+        }
+        .seo-tab-item:hover {
+            color: var(--text-main, #1e293b);
+            background: rgba(0, 0, 0, 0.015);
+        }
+        .seo-tab-item.active {
+            color: var(--brand-orange, #d4752f);
+            border-bottom-color: var(--brand-orange, #d4752f);
+            background: rgba(212, 117, 47, 0.04);
+            font-weight: 600;
+        }
+        .seo-tab-badge {
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            line-height: 1;
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+        }
+        /* Máscara visual de desvanecimiento derecho para móvil */
+        .seo-tabs-wrapper::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            width: 40px;
+            background: linear-gradient(90deg, transparent, var(--card-bg, #ffffff));
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        /* Contenedor reactivo con efecto de fundido al cargar la pestaña */
+        .seo-tab-panel {
+            animation: seoFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes seoFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .seo-tabs-wrapper::after {
+                opacity: 1; /* Mostrar indicador visual en móviles */
+            }
+            .seo-tab-item {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+    {% block seo_head_extra %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+    {# Render unified status callout if flash exists #}
+    {% if flash %}
+        <div class="seo-callout" style="margin-bottom:22px;
+            {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
+            {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
+            {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
+            <strong>{{ flash.msg }}</strong>
+        </div>
+    {% endif %}
+
+    <div class="seo-tabs-wrapper">
+        <div class="seo-tabs-container">
+            <div class="seo-tabs">
+                <a href="{{ url('admin/apps/eolo-seo?tab=dashboard') }}" class="seo-tab-item {% if active_tab == 'dashboard' %}active{% endif %}">
+                    <i data-lucide="gauge" style="width:16px;"></i> Centro SEO
+                </a>
+                <a href="{{ url('admin/apps/eolo-seo?tab=local') }}" class="seo-tab-item {% if active_tab == 'local' %}active{% endif %}">
+                    <i data-lucide="map-pin" style="width:16px;"></i> SEO Local
+                </a>
+                <a href="{{ url('admin/apps/eolo-seo?tab=keywords') }}" class="seo-tab-item {% if active_tab == 'keywords' %}active{% endif %}">
+                    <i data-lucide="key-round" style="width:16px;"></i> Palabras clave
+                </a>
+                <a href="{{ url('admin/apps/eolo-seo?tab=global') }}" class="seo-tab-item {% if active_tab == 'global' %}active{% endif %}">
+                    <i data-lucide="globe" style="width:16px;"></i> SEO Global
+                </a>
+                <a href="{{ url('admin/apps/eolo-seo?tab=redirects') }}" class="seo-tab-item {% if active_tab == 'redirects' %}active{% endif %}">
+                    <i data-lucide="arrow-right-left" style="width:16px;"></i> Redirecciones
+                </a>
+                <a href="{{ url('admin/apps/eolo-seo?tab=404') }}" class="seo-tab-item {% if active_tab == '404' %}active{% endif %}">
+                    <i data-lucide="unlink" style="width:16px;"></i> Errores 404
+                    {% if pending_404_count > 0 %}
+                        <span class="seo-tab-badge">{{ pending_404_count }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="seo-tab-panel">
+        {% block seo_content %}{% endblock %}
+    </div>
+    
+    <script nonce="{{ csp_nonce() }}">
+        if (window.lucide) lucide.createIcons();
+    </script>
+{% endblock %}

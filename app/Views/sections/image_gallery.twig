@@ -1,0 +1,143 @@
+{# Image gallery — responsive CSS Grid + native vanilla-JS lightbox.
+   Columns (2/3/4) and gap come from settings (whitelisted in SectionPresenter).
+   The lightbox markup is rendered once per section instance; the controller
+   script is registered a single time on document (guarded by a global flag). #}
+{% set gapMap = { 'none': '0', 'small': '8px', 'medium': '16px', 'large': '28px' } %}
+{% set gid = 'gallery-' ~ section.id %}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}"
+         style="{{ section.bg_style }} {{ section.padding_style }}">
+    <div class="container">
+        {% if section.title|default('') or section.subtitle|default('') %}
+            <div style="margin-bottom: 40px; text-align: {{ section.alignment }};" {{ section.anim_attr|raw }}>
+                {% if section.title|default('') %}<h2 class="section-h2">{{ section.title }}</h2>{% endif %}
+                {% if section.subtitle|default('') %}<p>{{ section.subtitle }}</p>{% endif %}
+            </div>
+        {% endif %}
+
+        {% if section.images|length > 0 %}
+            <div class="img-gallery"
+                 id="{{ gid }}"
+                 style="display:grid; grid-template-columns:repeat({{ section.columns }}, 1fr); gap:{{ gapMap[section.gap] }};"
+                 {{ section.anim_attr|raw }}>
+                {% for image in section.images %}
+                    <button type="button" class="img-gallery__item js-gallery-open"
+                            data-gallery="{{ gid }}" data-index="{{ loop.index0 }}"
+                            data-src="{{ image.url }}" data-caption="{{ image.caption }}"
+                            aria-label="{{ image.caption|default('Ampliar imagen') }}">
+                        <img src="{{ image.url }}" alt="{{ image.caption|default('') }}" loading="lazy">
+                        {% if image.caption %}
+                            <span class="img-gallery__caption">{{ image.caption }}</span>
+                        {% endif %}
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<style nonce="{{ csp_nonce() }}">
+    .img-gallery__item {
+        position: relative; display: block; padding: 0; border: 0; cursor: pointer;
+        overflow: hidden; border-radius: 10px; background: #f1f5f9;
+        aspect-ratio: 4 / 3; width: 100%;
+    }
+    .img-gallery__item img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform .45s ease;
+    }
+    .img-gallery__item:hover img { transform: scale(1.08); }
+    .img-gallery__item::after {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,.55), transparent 55%);
+        opacity: 0; transition: opacity .35s ease;
+    }
+    .img-gallery__item:hover::after { opacity: 1; }
+    .img-gallery__caption {
+        position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1;
+        color: #fff; font-size: 14px; text-align: left;
+        opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease;
+    }
+    .img-gallery__item:hover .img-gallery__caption { opacity: 1; transform: translateY(0); }
+    @media (max-width: 768px) { .img-gallery { grid-template-columns: repeat(2, 1fr) !important; } }
+    @media (max-width: 460px) { .img-gallery { grid-template-columns: 1fr !important; } }
+
+    /* Lightbox */
+    .glb { position: fixed; inset: 0; z-index: 9999; display: none;
+        align-items: center; justify-content: center; background: rgba(8,12,20,.94); }
+    .glb.is-open { display: flex; }
+    .glb__img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 6px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .glb__cap { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center;
+        color: #e5e7eb; font-size: 15px; padding: 0 20px; }
+    .glb__btn { position: absolute; background: rgba(255,255,255,.1); color: #fff; border: 0;
+        width: 52px; height: 52px; border-radius: 50%; cursor: pointer; font-size: 26px;
+        display: flex; align-items: center; justify-content: center; transition: background .2s; }
+    .glb__btn:hover { background: rgba(255,255,255,.22); }
+    .glb__close { top: 22px; right: 22px; }
+    .glb__prev { left: 22px; top: 50%; transform: translateY(-50%); }
+    .glb__next { right: 22px; top: 50%; transform: translateY(-50%); }
+    @media (max-width: 600px) { .glb__prev { left: 8px; } .glb__next { right: 8px; } }
+</style>
+
+<script nonce="{{ csp_nonce() }}">
+(function () {
+    if (window.__galleryLightboxInit) return;
+    window.__galleryLightboxInit = true;
+
+    // Single shared lightbox overlay reused by every gallery on the page.
+    var box = document.createElement('div');
+    box.className = 'glb';
+    box.innerHTML =
+        '<button type="button" class="glb__btn glb__close" aria-label="Cerrar">&times;</button>' +
+        '<button type="button" class="glb__btn glb__prev" aria-label="Anterior">&#8249;</button>' +
+        '<img class="glb__img" src="" alt="">' +
+        '<button type="button" class="glb__btn glb__next" aria-label="Siguiente">&#8250;</button>' +
+        '<div class="glb__cap"></div>';
+    document.body.appendChild(box);
+
+    var imgEl = box.querySelector('.glb__img');
+    var capEl = box.querySelector('.glb__cap');
+    var items = [];   // current gallery's [{src, caption}]
+    var idx = 0;
+
+    function render() {
+        var it = items[idx];
+        if (!it) return;
+        imgEl.src = it.src;
+        imgEl.alt = it.caption || '';
+        capEl.textContent = it.caption || '';
+    }
+    function open(galleryId, startIndex) {
+        items = [].slice.call(document.querySelectorAll('.js-gallery-open[data-gallery="' + galleryId + '"]'))
+            .map(function (b) { return { src: b.getAttribute('data-src'), caption: b.getAttribute('data-caption') }; });
+        idx = startIndex;
+        render();
+        box.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+    }
+    function close() {
+        box.classList.remove('is-open');
+        document.body.style.overflow = '';
+        imgEl.src = '';
+    }
+    function step(d) { if (!items.length) return; idx = (idx + d + items.length) % items.length; render(); }
+
+    document.addEventListener('click', function (e) {
+        var opener = e.target.closest && e.target.closest('.js-gallery-open');
+        if (opener) {
+            e.preventDefault();
+            open(opener.getAttribute('data-gallery'), parseInt(opener.getAttribute('data-index'), 10) || 0);
+            return;
+        }
+        if (e.target.closest('.glb__close') || e.target === box) { close(); return; }
+        if (e.target.closest('.glb__prev')) { step(-1); return; }
+        if (e.target.closest('.glb__next')) { step(1); return; }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!box.classList.contains('is-open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') step(-1);
+        else if (e.key === 'ArrowRight') step(1);
+    });
+})();
+</script>

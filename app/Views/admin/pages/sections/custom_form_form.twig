@@ -1,0 +1,144 @@
+{# custom_form — admin section form. Picks a form to embed and gives the
+   editor control over the section's heading and subtitle (text + size +
+   color). The form's own theme (header image/video, accent color) is
+   configured separately from /admin/forms/edit/:id; here we only style
+   what surrounds the form when embedded in a page. #}
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Formulario embebido
+    </h5>
+
+    {% if available_forms is empty %}
+        <p style="color:#92400e; background:#fef3c7; padding:12px; border-radius:6px; font-size:13px;">
+            Aún no hay formularios creados.
+            <a href="{{ url('admin/forms/create') }}">Crea uno primero</a> y vuelve a esta sección para seleccionarlo.
+        </p>
+    {% else %}
+        <div class="form-group">
+            <label>Formulario a mostrar</label>
+            <select name="content[selected_form_id]">
+                <option value="">— Selecciona uno —</option>
+                {% for f in available_forms %}
+                    <option value="{{ f.id }}" {{ (content.selected_form_id|default(0)) == f.id ? 'selected' }}>
+                        {{ f.title }} ({{ f.field_count }} campos)
+                    </option>
+                {% endfor %}
+            </select>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                Gestiona los formularios desde <a href="{{ url('admin/forms') }}">/admin/forms</a>.
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+{# ── Heading (Título sobre el formulario) ───────────────────────────── #}
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Título sobre el formulario
+    </h5>
+
+    <div class="form-group">
+        <label>Texto del título (opcional)</label>
+        <input type="text" name="content[heading]" value="{{ content.heading|default('') }}" placeholder="Ej: Contáctanos">
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+            Déjalo en blanco para usar el título del formulario por defecto.
+        </p>
+    </div>
+
+    <div data-editor-group="design" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+        <div class="form-group">
+            <label>Tamaño</label>
+            {% set hs = content.heading_size|default('medium') %}
+            <select name="content[heading_size]">
+                <option value="small"  {{ hs == 'small'  ? 'selected' }}>Pequeño (18 px)</option>
+                <option value="medium" {{ hs == 'medium' ? 'selected' }}>Mediano (28 px) — por defecto</option>
+                <option value="large"  {{ hs == 'large'  ? 'selected' }}>Grande (36 px)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Color</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <input id="content-heading-color-{{ sid }}" type="color" name="content[heading_color]"
+                       value="{{ content.heading_color|default('#1e293b') }}"
+                       style="width: 45px; height: 35px; border: 1px solid #ddd; border-radius: 4px; padding: 2px; cursor: pointer;">
+                <input type="text" value="{{ content.heading_color|default('#1e293b') }}" readonly
+                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; background: #f8fafc;"
+                       data-color-mirror-for="content-heading-color-{{ sid }}">
+                <button type="button" data-color-reset="content-heading-color-{{ sid }}" data-color-default="#1e293b"
+                        style="background:none; border:1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
+                    Por defecto
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ── Subtítulo ──────────────────────────────────────────────────────── #}
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Subtítulo
+    </h5>
+
+    <div class="form-group">
+        <label>Texto del subtítulo (opcional)</label>
+        <textarea name="content[subtitle]" style="height:60px;" placeholder="Texto explicativo breve">{{ content.subtitle|default('') }}</textarea>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+            Déjalo en blanco para usar la descripción del formulario por defecto.
+        </p>
+    </div>
+
+    <div data-editor-group="design" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+        <div class="form-group">
+            <label>Tamaño</label>
+            {% set ss = content.subtitle_size|default('medium') %}
+            <select name="content[subtitle_size]">
+                <option value="small"  {{ ss == 'small'  ? 'selected' }}>Pequeño (13 px)</option>
+                <option value="medium" {{ ss == 'medium' ? 'selected' }}>Mediano (15 px) — por defecto</option>
+                <option value="large"  {{ ss == 'large'  ? 'selected' }}>Grande (18 px)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Color</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <input id="content-subtitle-color-{{ sid }}" type="color" name="content[subtitle_color]"
+                       value="{{ content.subtitle_color|default('#64748b') }}"
+                       style="width: 45px; height: 35px; border: 1px solid #ddd; border-radius: 4px; padding: 2px; cursor: pointer;">
+                <input type="text" value="{{ content.subtitle_color|default('#64748b') }}" readonly
+                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; background: #f8fafc;"
+                       data-color-mirror-for="content-subtitle-color-{{ sid }}">
+                <button type="button" data-color-reset="content-subtitle-color-{{ sid }}" data-color-default="#64748b"
+                        style="background:none; border:1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
+                    Por defecto
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(function(){
+    // Mirror the color value into the readonly text input next to it so the
+    // editor can see the hex code while picking.
+    document.querySelectorAll('input[type="color"][id^="content-"]').forEach(function(picker){
+        var mirror = document.querySelector('[data-color-mirror-for="' + picker.id + '"]');
+        if (mirror) {
+            picker.addEventListener('input', function(){ mirror.value = picker.value; });
+        }
+    });
+    // "Por defecto" button — snap back to the brand default.
+    document.querySelectorAll('[data-color-reset]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var target = document.getElementById(btn.getAttribute('data-color-reset'));
+            var def    = btn.getAttribute('data-color-default');
+            if (target && def) {
+                target.value = def;
+                target.dispatchEvent(new Event('input'));
+            }
+        });
+    });
+})();
+</script>

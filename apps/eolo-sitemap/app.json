@@ -1,0 +1,11 @@
+{
+    "slug": "eolo-sitemap",
+    "name": "Eolo Sitemap Manager",
+    "version": "1.0.0",
+    "description": "Gestión avanzada del sitemap XML. Asume la generación de /sitemap.xml (páginas, entradas, taxonomías respetando seo_meta), añade URLs personalizadas, dashboard de estadísticas, purga de caché con auto-invalidación e import masivo. El core queda como fallback si la App se desactiva.",
+    "author": "Eolo",
+    "icon": "map",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloSitemap\\SitemapApp",
+    "capabilities": ["admin", "frontend", "hooks", "tables"]
+}

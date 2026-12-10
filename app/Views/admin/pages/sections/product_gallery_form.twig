@@ -1,0 +1,45 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="form-row-2">
+        <div class="form-group">
+            <label for="gallery-title-{{ sid }}">Título de la sección <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+            <input type="text" id="gallery-title-{{ sid }}" name="content[title]" value="{{ content.title|default('') }}" placeholder="Ej: Nuestros Productos">
+        </div>
+        <div class="form-group">
+            <label for="gallery-subtitle-{{ sid }}">Subtítulo <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+            <input type="text" id="gallery-subtitle-{{ sid }}" name="content[subtitle]" value="{{ content.subtitle|default('') }}" placeholder="Ej: Catálogo destacado">
+        </div>
+    </div>
+
+    <div data-editor-group="design" class="form-row-2">
+        {% set cols = settings.columns|default(3) %}
+        <div class="form-group">
+            <label>Columnas</label>
+            <select name="settings[columns]" class="input">
+                <option value="2" {{ cols == 2 ? 'selected' }}>2 columnas</option>
+                <option value="3" {{ cols == 3 ? 'selected' }}>3 columnas</option>
+                <option value="4" {{ cols == 4 ? 'selected' }}>4 columnas</option>
+            </select>
+        </div>
+        {% set gap = settings.gap|default('medium') %}
+        <div class="form-group">
+            <label>Espacio entre tarjetas</label>
+            <select name="settings[gap]" class="input">
+                <option value="none"   {{ gap == 'none'   ? 'selected' }}>Ninguno</option>
+                <option value="small"  {{ gap == 'small'  ? 'selected' }}>Pequeño</option>
+                <option value="medium" {{ gap == 'medium' ? 'selected' }}>Mediano</option>
+                <option value="large"  {{ gap == 'large'  ? 'selected' }}>Grande</option>
+            </select>
+        </div>
+    </div>
+
+    {% include 'admin/pages/sections/_gallery_items.twig' with {
+        collection: 'products', items: section.products, title: 'Productos', limit: 8
+    } %}
+
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

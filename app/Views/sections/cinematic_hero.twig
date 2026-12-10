@@ -1,0 +1,145 @@
+{#
+    Portada Animada (cinematic_hero) — public render.
+
+    Everything dynamic (font, colors, sizes, CTA styling + hover) is sanitized
+    in SectionPresenter::presentCinematicHero and dropped into a single scoped
+    <style nonce> block targeting #section-{{ section.id }}. The container MUST
+    carry that id — the rest of the public sections render without one, so we
+    declare it explicitly here.
+
+    Entrance animation reuses the site-wide system: data-animation="X" + the
+    IntersectionObserver in base.twig add `.animated`; per-element stagger is
+    applied via inline --animate-delay (base + stagger * index).
+#}
+{% set anim = section.animation_style %}
+
+{% if section.google_font_url %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ section.google_font_url }}">
+{% endif %}
+
+<style nonce="{{ csp_nonce() }}">
+    #section-{{ section.id }} {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: {{ section.content_align }};
+        justify-content: {{ section.content_justify }};
+        overflow: hidden;
+        padding: 80px 20px;
+    }
+    #section-{{ section.id }} .ch-bg {
+        position: absolute; inset: 0;
+        background-size: cover; background-position: center;
+        {% if section.blur_px %}filter: blur({{ section.blur_px }}px); transform: scale(1.05);{% endif %}
+    }
+    #section-{{ section.id }} .ch-overlay {
+        position: absolute; inset: 0;
+        background: rgba(15, 23, 42, {{ section.overlay_opacity }});
+    }
+    #section-{{ section.id }} .ch-inner {
+        position: relative; z-index: 2;
+        max-width: 860px; margin: 0;
+        text-align: {{ section.text_align }};
+        font-family: {{ section.font_css }};
+    }
+    {# Floating overlay images: above the dark overlay, below the text. #}
+    #section-{{ section.id }} .ch-floats {
+        position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    }
+    #section-{{ section.id }} .ch-float {
+        position: absolute; height: auto; will-change: transform;
+        animation-timing-function: ease-in-out;
+        animation-fill-mode: both; /* settle on the closing keyframe when finite */
+    }
+    @keyframes ch-float-{{ section.id }} {
+        0%   { transform: translateY(0); }
+        50%  { transform: translateY(-22px); }
+        100% { transform: translateY(0); }
+    }
+    @keyframes ch-drift-{{ section.id }} {
+        0%   { transform: translateX(0); }
+        50%  { transform: translateX(26px); }
+        100% { transform: translateX(0); }
+    }
+    @keyframes ch-pulse-{{ section.id }} {
+        0%   { transform: scale(1); }
+        50%  { transform: scale(1.08); }
+        100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #section-{{ section.id }} .ch-float { animation: none; }
+    }
+    #section-{{ section.id }} .ch-h1 {
+        color: {{ section.h1_color }};
+        font-size: {{ section.h1_size }};
+        line-height: 1.1; margin: 0 0 20px; font-weight: 800;
+    }
+    #section-{{ section.id }} .ch-sub {
+        color: {{ section.text_color }};
+        font-size: {{ section.text_size }};
+        line-height: 1.6; margin: 0 0 32px;
+    }
+    #section-{{ section.id }} .ch-cta {
+        display: inline-block; text-decoration: none; cursor: pointer;
+        font-weight: 700; transition: background .25s ease, color .25s ease, border-color .25s ease;
+        border-radius: {{ section.cta_radius }}px;
+        {% if section.cta_size == 'small' %}padding: 10px 22px; font-size: 14px;
+        {% elseif section.cta_size == 'large' %}padding: 18px 44px; font-size: 19px;
+        {% else %}padding: 14px 32px; font-size: 16px;{% endif %}
+        {% if section.cta_style == 'outline' %}
+            background: transparent; color: {{ section.cta_bg }};
+            border: 2px solid {{ section.cta_bg }};
+        {% else %}
+            background: {{ section.cta_bg }}; color: {{ section.cta_color }};
+            border: 2px solid {{ section.cta_bg }};
+        {% endif %}
+    }
+    #section-{{ section.id }} .ch-cta:hover {
+        background: {{ section.cta_hover_bg }};
+        color: {{ section.cta_hover_color }};
+        border-color: {{ section.cta_hover_bg }};
+    }
+    {# Initial states for animation styles not covered globally in style.css. #}
+    {% if anim == 'slideDown' %}#section-{{ section.id }} [data-animation="slideDown"] { transform: translateY(-40px); }{% endif %}
+    {% if anim == 'slideRight' %}#section-{{ section.id }} [data-animation="slideRight"] { transform: translateX(-50px); }{% endif %}
+    {% if anim == 'scaleUp' %}#section-{{ section.id }} [data-animation="scaleUp"] { transform: scale(1.08); }{% endif %}
+</style>
+
+<section id="section-{{ section.id }}" class="section cinematic-hero-section {{ section.custom_class }}">
+    {% if section.bg_url %}
+        <div class="ch-bg" style="background-image: url('{{ section.bg_url }}');"></div>
+    {% endif %}
+    <div class="ch-overlay"></div>
+
+    {% if section.overlays %}
+        <div class="ch-floats" aria-hidden="true">
+            {% for ov in section.overlays %}
+                <img src="{{ ov.url }}" alt="" class="ch-float"
+                     style="{{ ov.pos_css }} width:{{ ov.width }}px; opacity:{{ ov.opacity }}; animation-name:ch-{{ ov.motion }}-{{ section.id }}; animation-duration:{{ ov.float_speed }}s; animation-delay:{{ ov.delay }}ms; animation-iteration-count:{{ ov.loop }};">
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="ch-inner">
+        <h1 class="ch-h1" data-animation="{{ anim }}"
+            style="--animate-duration: {{ section.anim_duration }}ms; --animate-delay: {{ section.anim_delay }}ms;">
+            {{ section.h1 }}
+        </h1>
+
+        {% if section.subtitle %}
+            <p class="ch-sub" data-animation="{{ anim }}"
+               style="--animate-duration: {{ section.anim_duration }}ms; --animate-delay: {{ section.anim_delay + section.anim_stagger }}ms;">
+                {{ section.subtitle|nl2br_safe }}
+            </p>
+        {% endif %}
+
+        {% if section.cta_text %}
+            <a href="{{ section.cta_url ?: '#' }}" class="ch-cta" data-animation="{{ anim }}"
+               style="--animate-duration: {{ section.anim_duration }}ms; --animate-delay: {{ section.anim_delay + section.anim_stagger * 2 }}ms;">
+                {{ section.cta_text }}
+            </a>
+        {% endif %}
+    </div>
+</section>

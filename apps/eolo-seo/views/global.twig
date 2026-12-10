@@ -1,0 +1,170 @@
+{% extends "@app_eolo_seo/layout.twig" %}
+
+{% block seo_head_extra %}
+<style nonce="{{ csp_nonce() }}">
+    .image-upload-wrapper { border: 2px dashed #ddd; border-radius: 8px; padding: 20px; position: relative; background: #f9fafb; text-align: center; transition: all .3s; margin-top: 10px; }
+    .image-upload-wrapper:hover { border-color: var(--brand-orange); }
+    .image-preview-container { position: relative; display: inline-block; max-width: 100%; }
+    .image-preview-container img { max-width: 100%; max-height: 150px; border-radius: 4px; border: 1px solid #ddd; background: #fff; padding: 10px; object-fit: contain; }
+    .remove-btn { position: absolute; top: -10px; right: -10px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2); z-index: 10; }
+    .remove-btn:hover { background: #dc2626; }
+    .restore-btn { background: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto; }
+    .restore-btn:hover { background: #475569; }
+    .file-info { font-size: 13px; color: #666; margin-top: 8px; }
+    .upload-btn { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: #334155; margin-bottom: 10px; transition: background .2s; }
+    .upload-btn:hover { background: #e2e8f0; }
+    .file-input-hidden {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+    }
+</style>
+{% endblock %}
+
+{% block seo_content %}
+    {% import 'admin/components/image-picker.twig' as ui %}
+
+    <div class="seo-page-head" style="margin-top:0;">
+        <div>
+            <h1>Configuración Global y SEO</h1>
+            <p>Configura las etiquetas generales y píxeles de rastreo en redes sociales y buscadores.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <form action="{{ url('admin/settings/update-seo') }}" method="POST" enctype="multipart/form-data">
+            {{ csrf_field() }}
+
+            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+                <i data-lucide="bar-chart-2" style="width: 20px; vertical-align: middle;"></i> Google Analytics 4
+            </h3>
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label for="ga4_id" style="font-weight: 600; display: block; margin-bottom: 8px;">Measurement ID (GA4)</label>
+                <input type="text" name="ga4_id" id="ga4_id" value="{{ seo.ga4_id|default('') }}"
+                       placeholder="G-XXXXXXXXXX"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                <small style="color: #666; display: block; margin-top: 5px;">Deja en blanco si no utilizas Google Analytics.</small>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+                <i data-lucide="facebook" style="width: 20px; vertical-align: middle;"></i> Meta Pixel
+            </h3>
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label for="pixel_id" style="font-weight: 600; display: block; margin-bottom: 8px;">Pixel ID</label>
+                <input type="text" name="pixel_id" id="pixel_id" value="{{ seo.pixel_id|default('') }}"
+                       placeholder="123456789012345"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                <small style="color: #666; display: block; margin-top: 5px;">Deja en blanco si no utilizas Facebook Pixel.</small>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+                <i data-lucide="share-2" style="width: 20px; vertical-align: middle;"></i> Compartir en Redes (Open Graph)
+            </h3>
+
+            <div style="background: #eff6ff; border-left: 3px solid #3b82f6; padding: 12px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 13px; color: #1e3a8a;">
+                Los <strong>logotipos</strong> del sitio y el <strong>favicon</strong> del navegador ahora se gestionan en
+                <a href="{{ url('admin/branding') }}" style="font-weight: 700; text-decoration: underline;">Identidad Visual → Logos y Favicon</a>.
+                Aquí queda únicamente la imagen <em>Open Graph</em> que se muestra al compartir el sitio en redes.
+            </div>
+
+            {{ ui.image_picker('og_image', 'Open Graph Image (OG:Image)',
+                'Imagen a mostrar por defecto cuando se comparte un enlace del sitio web en redes sociales.',
+                'image/png, image/jpeg, image/webp',
+                seo.og_image|default(''),
+                false,
+                'Formatos: JPG, PNG, WEBP. Peso máximo: 2MB. (Resolución recomendada: 1200x630px).') }}
+
+            <div class="form-group" style="margin-top: 24px; border-top: 1px dashed #e2e8f0; padding-top: 20px;">
+                <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
+                    La gestión del <code>robots.txt</code> y del sitemap (estadísticas, URLs personalizadas y caché)
+                    se realiza ahora desde la App
+                    <a href="{{ URLROOT }}/admin/apps/eolo-sitemap" style="font-weight:600;">Sitemap Manager</a>.
+                </p>
+            </div>
+
+            <div style="margin-top: 30px; text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+                <button type="submit" class="btn btn-primary"
+                        style="background: var(--brand-orange); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(212,117,47,.3);">
+                    <i data-lucide="save" style="width: 18px;"></i> Guardar Configuración
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        if (window.lucide) lucide.createIcons();
+
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('input[type=file][data-target]')) previewFile(e.target);
+        });
+        document.querySelectorAll('[data-remove]').forEach(btn => {
+            btn.addEventListener('click', () => removeImage(btn.dataset.remove));
+        });
+        document.querySelectorAll('[data-restore]').forEach(btn => {
+            btn.addEventListener('click', () => restoreImage(btn.dataset.restore, btn.dataset.original || ''));
+        });
+
+        function previewFile(input) {
+            const fieldName = input.dataset.target;
+            const previewContainer = document.getElementById('preview_container_' + fieldName);
+            const previewImg       = document.getElementById('preview_img_' + fieldName);
+            const noImageText      = document.getElementById('no_image_text_' + fieldName);
+            const deleteInput      = document.getElementById('delete_' + fieldName);
+            const restoreBtn       = document.getElementById('restore_btn_' + fieldName);
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'inline-block';
+                    noImageText.style.display = 'none';
+                    deleteInput.value = '0';
+                    restoreBtn.style.display = 'inline-flex';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage(fieldName) {
+            const previewContainer = document.getElementById('preview_container_' + fieldName);
+            const noImageText      = document.getElementById('no_image_text_' + fieldName);
+            const deleteInput      = document.getElementById('delete_' + fieldName);
+            const fileInput        = document.getElementById('file_' + fieldName);
+            const restoreBtn       = document.getElementById('restore_btn_' + fieldName);
+            const originalInput    = document.querySelector(`input[name="${fieldName}"]`);
+
+            previewContainer.style.display = 'none';
+            noImageText.style.display = 'block';
+            fileInput.value = '';
+
+            if (originalInput && originalInput.value !== '') {
+                deleteInput.value = '1';
+                restoreBtn.style.display = 'inline-flex';
+            } else {
+                restoreBtn.style.display = 'none';
+                deleteInput.value = '0';
+            }
+        }
+
+        function restoreImage(fieldName, originalValue) {
+            const previewContainer = document.getElementById('preview_container_' + fieldName);
+            const previewImg       = document.getElementById('preview_img_' + fieldName);
+            const noImageText      = document.getElementById('no_image_text_' + fieldName);
+            const deleteInput      = document.getElementById('delete_' + fieldName);
+            const fileInput        = document.getElementById('file_' + fieldName);
+            const restoreBtn       = document.getElementById('restore_btn_' + fieldName);
+
+            fileInput.value = '';
+            deleteInput.value = '0';
+            restoreBtn.style.display = 'none';
+
+            if (originalValue !== '') {
+                previewImg.src = originalValue;
+                previewContainer.style.display = 'inline-block';
+                noImageText.style.display = 'none';
+            } else {
+                previewContainer.style.display = 'none';
+                noImageText.style.display = 'block';
+            }
+        }
+    </script>
+{% endblock %}

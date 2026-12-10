@@ -1,0 +1,21 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="form-group">
+        <label>Título de la Sección del Blog</label>
+        <input type="text" name="content[title]" value="{{ content.title|default('') }}" placeholder="Ej: Últimas del Blog">
+    </div>
+
+    <input type="hidden" name="settings[source]" value="blog">
+
+    <div class="form-group">
+        <label>Número de Artículos a Mostrar</label>
+        <input type="number" name="settings[limit]" value="{{ settings.limit|default(3) }}" min="1" max="6">
+        <p style="font-size:11px;color:#999;margin-top:4px;">Número de notas recientes del blog a listar automáticamente.</p>
+    </div>
+</div>
+
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

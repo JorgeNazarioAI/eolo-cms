@@ -1,0 +1,440 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+<style nonce="{{ csp_nonce() }}">
+    #menuList { display: block; padding: 5px 0; }
+    .menu-item {
+        display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px;
+        align-items: center; background: white; border: 1px solid #e5e7eb; border-radius: 10px;
+        margin-bottom: 8px; padding: 6px 15px; transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; overflow: hidden;
+    }
+    .menu-item::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+        background: var(--brand-navy); opacity: 0.8;
+    }
+    .menu-item:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: #d1d5db; }
+    .menu-item.is-parent { border-left: 4px solid var(--brand-orange); }
+    .menu-item.is-child {
+        margin-left: 30px; border-left: 4px solid #cbd5e1; background: #fdfdfd;
+        grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; margin-top: -4px; z-index: 1;
+    }
+    .order-container {
+        display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 2px 8px;
+        border-radius: 6px; border: 1px solid #f1f5f9; justify-content: center; margin-right: 20px;
+    }
+    .order-num {
+        font-weight: 800; font-family: 'JetBrains Mono', 'Courier New', monospace;
+        color: var(--brand-navy); font-size: 14px; min-width: 16px; text-align: center;
+    }
+    .btn-micro {
+        background: none; border: none; cursor: pointer; padding: 2px; color: #94a3b8;
+        display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .btn-micro:hover { color: var(--brand-orange); transform: scale(1.2); }
+    .drag-handle {
+        cursor: grab; color: #cbd5e1; display: flex; align-items: center; justify-content: center;
+        padding: 4px; transition: color 0.2s;
+    }
+    .drag-handle:hover  { color: var(--brand-orange); }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle i, .drag-handle svg { pointer-events: none; }
+    .menu-label-box { line-height: 1.2; padding-left: 10px; }
+    .menu-label { font-weight: 700; color: var(--brand-navy); font-size: 14px; display: block; text-transform: uppercase; }
+    .page-link-tag { font-size: 11px; color: var(--brand-orange); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .url-slug {
+        font-family: monospace; color: #64748b; font-size: 12px; background: #f1f5f9;
+        padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
+        white-space: nowrap; max-width: 100%; border: 1px dashed #cbd5e1;
+    }
+    .action-btns { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+    .action-icon { transition: transform 0.2s; display: inline-flex; align-items: center; }
+    .action-icon:hover { transform: scale(1.15); }
+    .menu-item.sortable-ghost { opacity: 0.4; background: #e0f2fe !important; }
+    .menu-item.sortable-drag  { background: white !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    @media (max-width: 768px) {
+        .menu-item { grid-template-columns: 30px 40px 1fr 80px; gap: 5px; }
+        .url-slug, .is-active-col { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1 style="display: flex; align-items: center; gap: 12px;">
+            {{ is_trash ? 'Papelera de Menú' : 'Gestor de Menú de Navegación' }}
+            <span data-tooltip="Administra los enlaces de la barra de navegación. Puedes crear sub-enlaces asignando un 'Enlace Superior'." style="cursor: help; display: flex;">
+                <i data-lucide="help-circle" size="20" style="color: var(--text-muted); opacity: 0.6;"></i>
+            </span>
+        </h1>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            {% if is_trash %}
+                <a href="{{ url('admin/menu') }}" class="btn" style="background: #f1f5f9; color: #64748b;">
+                    <i data-lucide="arrow-left"></i> Volver a Menú
+                </a>
+            {% else %}
+                <button id="saveOrderBtn" type="button" class="btn" style="background: #e0f2fe; color: #0369a1; display: none; align-items: center; gap: 8px;">
+                    <i data-lucide="save"></i> Guardar Orden
+                </button>
+                <a href="{{ url('admin/menu/trash') }}" class="btn" style="background: #f1f5f9; color: #64748b;">
+                    <i data-lucide="trash"></i> Ver Papelera
+                </a>
+                {# "Ajustes del Header" se movió a Identidad Visual → pestaña Menú. #}
+                <button id="openMenuModalBtn" type="button" class="btn btn-primary" style="background: var(--brand-orange); color: white; display: inline-flex; align-items: center; gap: 8px;">
+                    <i data-lucide="plus"></i> Crear Nueva
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            Menú actualizado correctamente.
+        </div>
+    {% endif %}
+
+    <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+        <div style="display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; padding: 0 15px 10px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+            <div></div>
+            <div style="text-align:center;">Orden</div>
+            <div style="padding-left:10px;">Etiqueta</div>
+            <div>URL / Slug</div>
+            <div style="text-align:center;">Estado</div>
+            <div style="text-align:right;">Acciones</div>
+        </div>
+
+        <div id="menuList">
+            {% for menu in top_level %}
+                <div class="menu-group" data-id="{{ menu.id }}">
+                    <div class="menu-item is-parent" data-id="{{ menu.id }}">
+                        <div class="drag-handle"><i data-lucide="grip-vertical" style="width:18px;"></i></div>
+                        <div class="order-container">
+                            <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" style="width:16px;"></i></button>
+                            <span class="order-num">{{ menu.sort_order }}</span>
+                            <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" style="width:16px;"></i></button>
+                        </div>
+                        <div class="menu-label-box">
+                            <span class="menu-label">{{ menu.label }}</span>
+                            {% if menu.page_title %}
+                                <a href="{{ url('admin/pages/edit/' ~ menu.page_id) }}" class="page-link-tag"><i data-lucide="file-text" style="width:12px;"></i> {{ menu.page_title }}</a>
+                            {% endif %}
+                        </div>
+                        <div><span class="url-slug">{{ menu.url }}</span></div>
+                        <div class="is-active-col" style="text-align:center;">
+                            {% if menu.icon %}
+                                {{ icon(menu.icon, {style: 'font-size:14px;width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--brand-navy);'}) }}
+                            {% endif %}
+                            <span style="background: {{ menu.is_active ? '#d1fae5' : '#fee2e2' }}; color: {{ menu.is_active ? '#065f46' : '#991b1b' }}; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">
+                                {{ menu.is_active ? 'PUBLISHED' : 'DRAFT' }}
+                            </span>
+                        </div>
+                        <div class="action-btns">
+                            {% if is_trash %}
+                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ menu.id) }}"
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 18px;"></i></button>
+                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ menu.id) }}" data-confirm="¿Eliminar permanentemente?"
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                            {% else %}
+                                <a href="{{ menu.href }}" target="_blank" rel="noopener noreferrer"
+                                   class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 18px;"></i></a>
+                                <button type="button" class="action-icon js-edit" data-menu="{{ menu.json }}"
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" style="width: 18px;"></i></button>
+                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ menu.id) }}" data-confirm="¿Mover este enlace a la papelera?"
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="children-container">
+                        {% for child in menu.children %}
+                            <div class="menu-item is-child" data-id="{{ child.id }}">
+                                <div class="drag-handle"><i data-lucide="grip-vertical" style="width:16px;"></i></div>
+                                <div class="order-container">
+                                    <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" style="width:14px;"></i></button>
+                                    <span class="order-num" style="font-size:12px; opacity:0.6;">{{ child.sort_order }}</span>
+                                    <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" style="width:14px;"></i></button>
+                                </div>
+                                <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid #e5e7eb; margin-left: 5px;">
+                                    <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;">{{ child.label }}</span>
+                                    {% if child.page_title %}
+                                        <a href="{{ url('admin/pages/edit/' ~ child.page_id) }}" class="page-link-tag" style="opacity:0.8;"><i data-lucide="file-text" style="width:10px;"></i> {{ child.page_title }}</a>
+                                    {% endif %}
+                                </div>
+                                <div><span class="url-slug" style="background:#fff;">{{ child.url }}</span></div>
+                                <div class="is-active-col" style="text-align:center;">
+                                    <span style="font-size:9px; color: {{ child.is_active ? '#22c55e' : '#64748b' }}; font-weight:800; border: 1px solid currentColor; padding: 1px 4px; border-radius: 3px;">
+                                        {{ child.is_active ? 'ON' : 'OFF' }}
+                                    </span>
+                                </div>
+                                <div class="action-btns">
+                                    {% if is_trash %}
+                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ child.id) }}"
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 16px;"></i></button>
+                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ child.id) }}" data-confirm="¿Eliminar permanentemente?"
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                    {% else %}
+                                        <a href="{{ child.href }}" target="_blank" rel="noopener noreferrer"
+                                           class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 16px;"></i></a>
+                                        <button type="button" class="action-icon js-edit" data-menu="{{ child.json }}"
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" style="width: 16px;"></i></button>
+                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ child.id) }}" data-confirm="¿Mover este enlace a la papelera?"
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if not is_trash %}
+    <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 90%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="modalTitle" style="margin: 0;">Agregar Enlace</h3>
+                <button type="button" id="closeMenuModalBtn" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
+            </div>
+            <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px;">
+                {{ csrf_field() }}
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
+                    <input type="text" name="label" id="menuLabel" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono <small style="color: #888; font-weight: normal;">(opcional)</small></label>
+                    {% include 'admin/components/icon-picker.twig' with {name: 'icon', value: '', id: 'menuIcon'} only %}
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vincular a Página <small style="color:#888; font-weight:normal;">(Autocompleta URL)</small></label>
+                    <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="">-- Personalizado (Escribir URL abajo) --</option>
+                        {% for p in pages %}
+                            <option value="{{ p.id }}" data-slug="{{ p.public_path|default('/' ~ p.slug) }}">{{ p.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Slug</label>
+                    <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Enlace Superior (Opcional)</label>
+                    <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="">-- Ninguno (Enlace de nivel superior) --</option>
+                        {% for parent in parent_options %}
+                            <option value="{{ parent.id }}">{{ parent.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
+                    <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="is_active" id="menuActive" checked> Enlace activo
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="target_blank" id="menuTarget"> Abrir en nueva pestaña
+                    </label>
+                </div>
+                <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+                    <button type="button" id="cancelMenuModal" class="btn" style="margin-right: 10px;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Enlace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" integrity="sha384-eeLEhtwdMwD3X9y+8P3Cn7Idl/M+w8H4uZqkgD/2eJVkWIN1yKzEj6XegJ9dL3q0" crossorigin="anonymous"></script>
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            const URLROOT     = {{ URLROOT|json_encode|raw }};
+            const REORDER_URL = {{ url('admin/menu/reorder')|json_encode|raw }};
+            const CREATE_URL  = {{ url('admin/menu/create')|json_encode|raw }};
+            const UPDATE_URL  = {{ url('admin/menu/update')|json_encode|raw }};
+            const IS_TRASH    = {{ is_trash ? 'true' : 'false' }};
+            const CSRF        = document.querySelector('meta[name="csrf-token"]').content;
+            let   hasOrderChanges = false;
+
+            function postWithCsrf(url, confirmMsg) {
+                if (confirmMsg && !confirm(confirmMsg)) return;
+                const form = document.createElement('form');
+                form.method = 'POST'; form.action = url;
+                const t = document.createElement('input');
+                t.type = 'hidden'; t.name = 'csrf_token'; t.value = CSRF;
+                form.appendChild(t);
+                document.body.appendChild(form);
+                form.submit();
+            }
+
+            document.querySelectorAll('.js-action').forEach(btn => {
+                btn.addEventListener('click', () => postWithCsrf(btn.dataset.actionUrl, btn.dataset.confirm || null));
+            });
+
+            // Edit modal: open with the row's menu JSON
+            const menuModal       = document.getElementById('menuModal');
+
+            // Write the icon value into the IconPicker's hidden input and fire
+            // 'change' so icon-picker.js repaints the preview/label.
+            function setMenuIcon(value) {
+                const el = document.getElementById('menuIcon');
+                if (!el) return;
+                el.value = value || '';
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            function openMenuModalCreate() {
+                document.getElementById('modalTitle').textContent = 'Crear Nueva';
+                document.getElementById('menuForm').action = CREATE_URL;
+                document.getElementById('menuLabel').value   = '';
+                document.getElementById('menuUrl').value     = '';
+                document.getElementById('menuParent').value  = '';
+                document.getElementById('menuPageId').value  = '';
+                setMenuIcon('');
+                document.getElementById('menuTarget').checked = false;
+                document.getElementById('menuOrder').value   = '0';
+                document.getElementById('menuActive').checked = true;
+                menuModal.style.display = 'flex';
+            }
+
+            function openMenuModalEdit(menu) {
+                document.getElementById('modalTitle').textContent = 'Editar Enlace';
+                document.getElementById('menuForm').action = UPDATE_URL + '/' + menu.id;
+                document.getElementById('menuLabel').value   = menu.label || '';
+                document.getElementById('menuUrl').value     = menu.url || '';
+                document.getElementById('menuParent').value  = menu.parent_id || '';
+                document.getElementById('menuPageId').value  = menu.page_id || '';
+                setMenuIcon(menu.icon || '');
+                document.getElementById('menuTarget').checked = String(menu.target_blank) === '1';
+                document.getElementById('menuOrder').value   = menu.sort_order;
+                document.getElementById('menuActive').checked = String(menu.is_active) === '1';
+                menuModal.style.display = 'flex';
+            }
+
+            const openBtn = document.getElementById('openMenuModalBtn');
+            if (openBtn) openBtn.addEventListener('click', openMenuModalCreate);
+            const closeBtn = document.getElementById('closeMenuModalBtn');
+            if (closeBtn) closeBtn.addEventListener('click', () => { menuModal.style.display = 'none'; });
+            const cancelBtn = document.getElementById('cancelMenuModal');
+            if (cancelBtn) cancelBtn.addEventListener('click', () => { menuModal.style.display = 'none'; });
+
+            document.querySelectorAll('.js-edit').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    try { openMenuModalEdit(JSON.parse(btn.dataset.menu)); }
+                    catch (e) { console.error('Invalid menu JSON', e); }
+                });
+            });
+
+            // page_id → suggest URL
+            const pageSel = document.getElementById('menuPageId');
+            if (pageSel) {
+                pageSel.addEventListener('change', function () {
+                    const opt = this.options[this.selectedIndex];
+                    const slug = opt.getAttribute('data-slug');
+                    if (slug) document.getElementById('menuUrl').value = slug;
+                });
+            }
+
+            // Reorder
+            const menuList = document.getElementById('menuList');
+            if (menuList && !IS_TRASH && typeof Sortable !== 'undefined') {
+                new Sortable(menuList, {
+                    animation: 150,
+                    handle: '.is-parent > .drag-handle',
+                    draggable: '.menu-group',
+                    ghostClass: 'sortable-ghost',
+                    dragClass:  'sortable-drag',
+                    onEnd: () => { updateVisualNumbers(); notifyChanges(); }
+                });
+                document.querySelectorAll('.children-container').forEach(container => {
+                    new Sortable(container, {
+                        animation: 150,
+                        handle: '.is-child > .drag-handle',
+                        draggable: '.is-child',
+                        ghostClass: 'sortable-ghost',
+                        onEnd: () => { updateVisualNumbers(); notifyChanges(); }
+                    });
+                });
+            }
+
+            document.querySelectorAll('.js-move').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = btn.closest('.menu-item');
+                    const target = item.classList.contains('is-parent') ? item.closest('.menu-group') : item;
+                    const parent = target.parentElement;
+                    if (btn.dataset.dir === 'up') {
+                        const prev = target.previousElementSibling;
+                        if (prev) parent.insertBefore(target, prev);
+                    } else {
+                        const next = target.nextElementSibling;
+                        if (next) parent.insertBefore(next, target);
+                    }
+                    updateVisualNumbers();
+                    notifyChanges();
+                });
+            });
+
+            function updateVisualNumbers() {
+                document.querySelectorAll('.order-num').forEach((span, idx) => { span.textContent = idx; });
+            }
+
+            function notifyChanges() {
+                hasOrderChanges = true;
+                const btn = document.getElementById('saveOrderBtn');
+                if (btn) btn.style.display = 'inline-flex';
+            }
+
+            const saveBtn = document.getElementById('saveOrderBtn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', async () => {
+                    const items = document.querySelectorAll('.menu-item');
+                    const ids = Array.from(items).map(item => item.dataset.id);
+                    const originalHtml = saveBtn.innerHTML;
+                    saveBtn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Guardando...';
+                    if (window.lucide) lucide.createIcons();
+
+                    try {
+                        const fd = new FormData();
+                        ids.forEach(id => fd.append('ids[]', id));
+                        fd.append('csrf_token', CSRF);
+                        const res = await fetch(REORDER_URL, { method: 'POST', body: fd }).then(r => r.json());
+                        if (res.status === 'success') {
+                            saveBtn.style.background = '#d1fae5';
+                            saveBtn.style.color = '#065f46';
+                            saveBtn.innerHTML = '<i data-lucide="check"></i> ¡Guardado!';
+                            if (window.lucide) lucide.createIcons();
+                            setTimeout(() => {
+                                saveBtn.style.display = 'none';
+                                saveBtn.innerHTML = originalHtml;
+                                saveBtn.style.background = '';
+                                saveBtn.style.color = '';
+                                if (window.lucide) lucide.createIcons();
+                                hasOrderChanges = false;
+                            }, 2000);
+                        } else {
+                            alert('Error al guardar el orden');
+                            saveBtn.innerHTML = originalHtml;
+                            if (window.lucide) lucide.createIcons();
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert('Error de conexión');
+                        saveBtn.innerHTML = originalHtml;
+                        if (window.lucide) lucide.createIcons();
+                    }
+                });
+            }
+
+            window.addEventListener('beforeunload', (e) => {
+                if (hasOrderChanges) { e.preventDefault(); e.returnValue = ''; }
+            });
+
+            if (window.lucide) lucide.createIcons();
+        })();
+    </script>
+{% endblock %}

@@ -1,0 +1,420 @@
+{# ──────────────────────────────────────────────────────────────────────
+   Admin chrome — sidebar + topbar + tour + theme toggle.
+   Controllers call $this->adminLayoutData('<active_key>') to populate this.
+   ────────────────────────────────────────────────────────────────────── #}
+<!DOCTYPE html>
+<html lang="{{ lang|default('es') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ title }} - {{ SITENAME }}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="{{ asset('js/vendor/lucide.min.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    {# Iconografía: Font Awesome auto-hospedado + estilos y lógica del IconPicker #}
+    <link rel="stylesheet" href="{{ asset('css/vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/icons.css') }}">
+    <script src="{{ asset('js/icon-picker.js') }}" defer></script>
+    <script src="{{ asset('js/admin/action-dialog.js') }}" defer></script>
+    <script src="{{ asset('js/admin/form-actions.js') }}" defer></script>
+
+    {% block head_extra %}{% endblock %}
+</head>
+
+<body class="{{ density_class }} {{ sidebar_collapsed ? 'sidebar-collapsed' : '' }} {% block body_class %}{% endblock %}">
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <img src="{{ sidebar_logo }}" alt="{{ SITENAME }}" id="sidebarLogo">
+        <button class="sidebar-toggle" id="sidebarToggle" data-tooltip="{{ t('collapse_menu_tooltip') }}" aria-label="{{ t('collapse_menu_tooltip') }}">
+            <i data-lucide="menu"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="{{ SITENAME }}">
+        {% for section in sidebar_sections %}
+            {% if section.visible and section.items is not empty %}
+                <div class="nav-section {{ section.open ? '' : 'collapsed' }}" data-section="{{ section.key }}">
+                    <button type="button" class="nav-section-title" aria-expanded="{{ section.open ? 'true' : 'false' }}"
+                            aria-controls="nav-section-{{ loop.index }}" data-tooltip="{{ t('section_toggle_tooltip') }} {{ section.title }}">
+                        <span>{{ section.title }}</span>
+                        <i data-lucide="chevron-down" class="chevron-icon"></i>
+                    </button>
+                    <div class="nav-section-content" id="nav-section-{{ loop.index }}" {{ section.open ? '' : 'inert' }}>
+                        {% for item in section.items %}
+                            <a href="{{ item.url }}"
+                               class="nav-item {{ item.active ? 'active' : '' }}"
+                               {% if item.active %}aria-current="page"{% endif %}
+                               data-tooltip="{{ item.tooltip }}">
+                                <i data-lucide="{{ item.icon }}"></i> <span>{{ item.label }}</span>
+                                {% if item.badge is defined and item.badge %}
+                                    <span class="nav-badge">{{ item.badge }}</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <form action="{{ url('admin/logout') }}" method="POST" class="logout-form">
+            {{ csrf_field() }}
+            <button type="submit" class="nav-item logout-button" data-tooltip="{{ t('logout_tooltip') }}">
+                <i data-lucide="log-out"></i> <span>{{ t('logout') }}</span>
+            </button>
+        </form>
+    </div>
+</aside>
+
+<script nonce="{{ csp_nonce() }}">
+    // Reapply persisted accordion state *before* first paint to avoid a flash
+    // of the server-rendered state (FOUC). Runs inline right after the sidebar
+    // is parsed, not in the deferred script at the bottom of the page.
+    //
+    // Precedence: an EXPLICIT user choice (saved in localStorage) always wins
+    // over the server's active-state default. Forcing the active section open
+    // would discard the user's manual collapse the moment they navigate to one
+    // of its many pages (Contenido y Diseño groups 8 routes), so the saved
+    // state is authoritative. The server's auto-expand only applies when there
+    // is no saved preference yet. The active section is flagged with
+    // .has-active-item so its title keeps a "you are here" accent when collapsed.
+    (function () {
+        var saved;
+        try { saved = JSON.parse(localStorage.getItem('sidebarSections') || '{}'); }
+        catch (e) { saved = {}; }
+        document.querySelectorAll('.sidebar .nav-section[data-section]').forEach(function (section) {
+            if (section.querySelector('.nav-item.active')) {
+                section.classList.add('has-active-item');
+            }
+            var key = section.getAttribute('data-section');
+            if (Object.prototype.hasOwnProperty.call(saved, key)) {
+                section.classList.toggle('collapsed', saved[key] === true);
+            }
+            const collapsed = section.classList.contains('collapsed');
+            section.querySelector('.nav-section-title').setAttribute('aria-expanded', String(!collapsed));
+            section.querySelector('.nav-section-content').inert = collapsed;
+        });
+    })();
+</script>
+
+<main class="main-content">
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <button type="button" class="mobile-menu-btn" id="mobileToggle" aria-expanded="false" aria-controls="sidebar" data-tooltip="{{ t('toggle_sidebar_tooltip') }}" aria-label="{{ t('toggle_sidebar_tooltip') }}">
+                <i data-lucide="menu"></i>
+            </button>
+            <h2 class="top-bar-title">
+                {{ title }}
+            </h2>
+        </div>
+        <div class="top-bar-actions">
+            <button class="theme-toggle" id="helpTourToggle" data-tooltip="{{ t('start_tour_tooltip') }}" aria-label="{{ t('start_tour_tooltip') }}">
+                <i data-lucide="help-circle"></i>
+            </button>
+            <button class="theme-toggle" id="themeToggle" data-tooltip="{{ t('theme_toggle_tooltip') }}" aria-label="{{ t('theme_toggle_tooltip') }}">
+                <i data-lucide="moon"></i>
+            </button>
+
+            <div class="top-bar-divider" aria-hidden="true"></div>
+
+            <div class="user-menu" id="userMenu" data-tooltip="{{ t('open_user_menu_tooltip') }}">
+                <div class="user-info">
+                    <span class="user-name">{{ user_name }}</span>
+                    <span class="user-role">{{ user_role }}</span>
+                </div>
+                <div style="width: 40px; height: 40px; background: var(--brand-navy); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; border: 2px solid var(--border-color);">
+                    {{ user_initial }}
+                </div>
+                <div class="user-dropdown">
+                    <a href="{{ url('admin/users_profile') }}" class="dropdown-item" data-tooltip="{{ t('profile_link_tooltip') }}">
+                        <i data-lucide="user" style="width: 16px;"></i> {{ t('my_profile') }}
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <form action="{{ url('admin/logout') }}" method="POST">
+                        {{ csrf_field() }}
+                        <button type="submit" class="dropdown-item" data-tooltip="{{ t('logout_link_tooltip') }}" style="color: #ef4444; border: 0; background: none; width: 100%; text-align: left;">
+                            <i data-lucide="log-out" style="width: 16px;"></i> {{ t('logout') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="content-body">
+        {% block content %}{% endblock %}
+    </section>
+    <footer class="admin-footer">
+        <div class="admin-footer-left">
+            <a href="{{ URLROOT }}/admin/about" class="admin-footer-link">
+                <span class="admin-footer-dot"></span>
+                Eolo Web CMS
+            </a>
+            <a href="{{ constant('App\\Core\\Identity::CO_DEVELOPER_URL') }}" target="_blank" rel="noopener noreferrer" class="admin-footer-link">
+                {{ constant('App\\Core\\Identity::CO_DEVELOPER_NAME') }}
+            </a>
+        </div>
+        <div class="admin-footer-right">
+            v{{ CMS_VERSION }}
+        </div>
+    </footer>
+</main>
+
+<script nonce="{{ csp_nonce() }}">
+    // Persistence for sidebar + theme
+    const body = document.body;
+    const html = document.documentElement;
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const themeToggle   = document.getElementById('themeToggle');
+
+    // Persistence for Sidebar
+    const storedSidebar = localStorage.getItem('sidebarCollapsed');
+    if (storedSidebar === 'true') {
+        body.classList.add('sidebar-collapsed');
+    } else if (storedSidebar === 'false') {
+        body.classList.remove('sidebar-collapsed');
+    }
+
+    sidebarToggle.addEventListener('click', () => {
+        body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('sidebarCollapsed', body.classList.contains('sidebar-collapsed'));
+        if (window.lucide) lucide.createIcons();
+    });
+
+    // Mobile/tablet sidebar (off-canvas drawer with backdrop).
+    // The hamburger in the top-bar appears only at viewport <= 900px via CSS.
+    const mobileToggle    = document.getElementById('mobileToggle');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const sidebar = document.getElementById('sidebar');
+    const mobileLayout = window.matchMedia('(max-width: 900px)');
+    function setMobileSidebar(open, restoreFocus = false) {
+        body.classList.toggle('sidebar-mobile-open', open);
+        mobileToggle.setAttribute('aria-expanded', String(open));
+        sidebar.inert = mobileLayout.matches && !open;
+        if (open) sidebar.querySelector('.nav-section-title')?.focus();
+        else if (restoreFocus) mobileToggle.focus();
+    }
+    mobileToggle.addEventListener('click', () => setMobileSidebar(true));
+    sidebarBackdrop.addEventListener('click', () => setMobileSidebar(false, true));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && body.classList.contains('sidebar-mobile-open')) setMobileSidebar(false, true);
+    });
+    // Close the mobile drawer after navigating to a nav item.
+    document.querySelectorAll('.sidebar .nav-item').forEach(a => {
+        a.addEventListener('click', () => setMobileSidebar(false));
+    });
+    // Reset state when crossing the desktop breakpoint.
+    mobileLayout.addEventListener('change', () => setMobileSidebar(false));
+    setMobileSidebar(false);
+
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', currentTheme);
+    updateThemeIcon(currentTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+        const icon = themeToggle.querySelector('i, svg');
+        if (icon) icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+    }
+
+    // Premium tooltip
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip-box';
+    document.body.appendChild(tooltip);
+
+    document.addEventListener('mouseover', (e) => {
+        if (!e.target || e.target.nodeType !== 1) return;
+        const target = e.target.closest('[data-tooltip]');
+        if (!target) return;
+        tooltip.textContent = target.getAttribute('data-tooltip');
+
+        const rect = target.getBoundingClientRect();
+        tooltip.classList.add('visible');
+        const ttRect = tooltip.getBoundingClientRect();
+
+        let top  = rect.top + (rect.height / 2) - (ttRect.height / 2);
+        let left = rect.right + 15;
+
+        if (top < 10) top = 10;
+        if (left + ttRect.width > window.innerWidth - 20) left = rect.left - ttRect.width - 15;
+        if (top + ttRect.height > window.innerHeight - 10) top = window.innerHeight - ttRect.height - 10;
+
+        tooltip.style.top  = `${top}px`;
+        tooltip.style.left = `${left}px`;
+    });
+    document.addEventListener('mouseout', (e) => {
+        if (!e.target || e.target.nodeType !== 1) return;
+        const target = e.target.closest('[data-tooltip]');
+        if (target) {
+            if (e.relatedTarget && target.contains(e.relatedTarget)) return;
+            tooltip.classList.remove('visible');
+        }
+    });
+
+    // Sidebar accordion — toggle + persist per-section state so the user's
+    // expand/collapse choices survive navigation and reloads. The on-load
+    // reapply script (right after the sidebar) reads this same object.
+    const readSidebarSections = () => {
+        try { return JSON.parse(localStorage.getItem('sidebarSections') || '{}'); }
+        catch (e) { return {}; }
+    };
+    document.querySelectorAll('.nav-section').forEach(section => {
+        const title = section.querySelector('.nav-section-title');
+        if (!title) return;
+        title.addEventListener('click', () => {
+            const collapsed = section.classList.toggle('collapsed');
+            title.setAttribute('aria-expanded', String(!collapsed));
+            section.querySelector('.nav-section-content').inert = collapsed;
+            const key = section.getAttribute('data-section');
+            if (key) {
+                const state = readSidebarSections();
+                state[key] = collapsed;
+                localStorage.setItem('sidebarSections', JSON.stringify(state));
+            }
+        });
+    });
+
+    // User dropdown
+    const userMenu = document.getElementById('userMenu');
+    if (userMenu) {
+        userMenu.onclick = (e) => { e.stopPropagation(); userMenu.classList.toggle('active'); };
+        document.addEventListener('click', () => userMenu.classList.remove('active'));
+    }
+
+    if (window.lucide) lucide.createIcons();
+
+    // Interactive Help Tour
+    const tourSteps = [
+        { element: '.top-bar',     title: '{{ t('tour_step_1_title')|e('js') }}',      content: '{{ t('tour_step_1_desc')|e('js') }}', position: 'bottom' },
+        { element: '.sidebar',     title: '{{ t('tour_step_2_title')|e('js') }}',           content: '{{ t('tour_step_2_desc')|e('js') }}', position: 'right' },
+        { element: '.content-body',title: '{{ t('tour_step_3_title')|e('js') }}',content: '{{ t('tour_step_3_desc')|e('js') }}', position: 'center' },
+        { element: '#userMenu',    title: '{{ t('tour_step_4_title')|e('js') }}',              content: '{{ t('tour_step_4_desc')|e('js') }}', position: 'bottom' },
+    ];
+
+    let currentTourStep = 0;
+    let tourBox = null;
+
+    function createTourBox() {
+        if (tourBox) return;
+        tourBox = document.createElement('div');
+        tourBox.className = 'tour-step-box';
+        document.body.appendChild(tourBox);
+    }
+
+    function showTourStep(index) {
+        if (index >= tourSteps.length) { endTour(); return; }
+        const step = tourSteps[index];
+        const target = document.querySelector(step.element);
+        if (!target) { showTourStep(index + 1); return; }
+
+        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+        target.classList.add('tour-highlight');
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Build the box safely — no innerHTML with attacker-controllable strings.
+        tourBox.replaceChildren();
+        const header = document.createElement('div'); header.className = 'tour-header';
+        const badge  = document.createElement('span'); badge.className = 'tour-step-badge';
+        badge.textContent = '{{ t('tour_step_counter')|e('js') }}'
+            .replace('{current}', index + 1).replace('{total}', tourSteps.length);
+        header.appendChild(badge);
+
+        const titleEl = document.createElement('div'); titleEl.className = 'tour-title';
+        titleEl.textContent = step.title;
+        const contentEl = document.createElement('div'); contentEl.className = 'tour-content';
+        contentEl.textContent = step.content;
+
+        const footer = document.createElement('div'); footer.className = 'tour-footer';
+        const skipBtn = document.createElement('button'); skipBtn.className = 'tour-btn tour-btn-skip';
+        skipBtn.textContent = '{{ t('tour_skip')|e('js') }}'; skipBtn.addEventListener('click', endTour);
+        const nextBtn = document.createElement('button'); nextBtn.className = 'tour-btn tour-btn-next';
+        nextBtn.textContent = index === tourSteps.length - 1 ? '{{ t('tour_finish')|e('js') }}' : '{{ t('tour_next')|e('js') }}';
+        nextBtn.addEventListener('click', nextTourStep);
+        footer.appendChild(skipBtn); footer.appendChild(nextBtn);
+
+        tourBox.appendChild(header);
+        tourBox.appendChild(titleEl);
+        tourBox.appendChild(contentEl);
+        tourBox.appendChild(footer);
+
+        tourBox.style.display = 'block';
+
+        setTimeout(() => {
+            const rect = target.getBoundingClientRect();
+            const boxRect = tourBox.getBoundingClientRect();
+            let top = 0, left = 0;
+            switch (step.position) {
+                case 'bottom': top = rect.bottom + 15; left = rect.left + (rect.width / 2) - (boxRect.width / 2); break;
+                case 'right':  top = rect.top + (rect.height / 2) - (boxRect.height / 2); left = rect.right + 15; break;
+                case 'center': top = window.innerHeight / 2 - boxRect.height / 2; left = window.innerWidth / 2 - boxRect.width / 2; break;
+            }
+            if (top < 10) top = 10;
+            if (left < 10) left = 10;
+            if (left + boxRect.width > window.innerWidth - 10) left = window.innerWidth - boxRect.width - 10;
+            if (top + boxRect.height > window.innerHeight - 10) top = window.innerHeight - boxRect.height - 10;
+            tourBox.style.top  = `${top}px`;
+            tourBox.style.left = `${left}px`;
+        }, 50);
+    }
+
+    function nextTourStep() { currentTourStep++; showTourStep(currentTourStep); }
+    function endTour() {
+        if (tourBox) tourBox.style.display = 'none';
+        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+        currentTourStep = 0;
+    }
+
+    document.getElementById('helpTourToggle')?.addEventListener('click', () => {
+        createTourBox(); currentTourStep = 0; showTourStep(currentTourStep);
+    });
+
+    // Helper: submit a destructive action via POST + CSRF.
+    window.postWithCsrf = function (url, confirmMsg) {
+        if (confirmMsg && !window.confirm(confirmMsg)) return false;
+        const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        form.style.display = 'none';
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'csrf_token';
+        input.value = token;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+        return true;
+    };
+</script>
+
+{# Selector de iconos compartido — disponible para cualquier .icn-field #}
+{% include 'admin/components/icon-picker-modal.twig' %}
+<dialog id="adminActionDialog" class="admin-action-dialog" aria-labelledby="adminActionTitle" aria-describedby="adminActionMessage">
+    <h2 id="adminActionTitle">Confirmar acción</h2>
+    <p id="adminActionMessage"></p>
+    <form method="dialog">
+        <label hidden>Nombre <input type="text" maxlength="120" disabled></label>
+        <div class="admin-action-buttons">
+            <button type="submit" class="btn btn-primary" value="confirm">Confirmar</button>
+            <button type="submit" class="btn btn-outline" value="cancel" formnovalidate autofocus>Cancelar</button>
+        </div>
+    </form>
+</dialog>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

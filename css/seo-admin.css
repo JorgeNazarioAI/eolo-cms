@@ -1,0 +1,386 @@
+/* ──────────────────────────────────────────────────────────────────────
+   SEO admin — shared styles for Centro SEO, SEO Local y Palabras clave.
+   Theme-aware: hooks into the admin design tokens so dark mode works.
+   Replaces the duplicated inline <style> blocks the three views carried.
+   ────────────────────────────────────────────────────────────────────── */
+
+:root {
+    --seo-surface:        rgba(255, 255, 255, 0.55);
+    --seo-surface-solid:  #ffffff;
+    --seo-border:         rgba(226, 232, 240, 0.85);
+    --seo-th-bg:          rgba(248, 250, 252, 0.75);
+    --seo-row-hover:      rgba(248, 250, 252, 0.6);
+    --seo-input-bg:       rgba(255, 255, 255, 0.7);
+    --seo-track:          #e2e8f0;
+    --seo-shadow:         0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    --seo-shadow-hover:   0 12px 20px -6px rgba(0, 0, 0, 0.12), 0 4px 8px -4px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] {
+    --seo-surface:        rgba(30, 41, 59, 0.55);
+    --seo-surface-solid:  #1e293b;
+    --seo-border:         rgba(71, 85, 105, 0.6);
+    --seo-th-bg:          rgba(15, 23, 42, 0.6);
+    --seo-row-hover:      rgba(148, 163, 184, 0.08);
+    --seo-input-bg:       rgba(15, 23, 42, 0.55);
+    --seo-track:          #334155;
+    --seo-shadow:         0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+    --seo-shadow-hover:   0 14px 24px -6px rgba(0, 0, 0, 0.5), 0 6px 10px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Page header ─────────────────────────────────────────────────────── */
+.seo-page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.seo-page-head h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--text-main);
+}
+.seo-page-head h1 i { color: var(--brand-orange); }
+.seo-page-head p {
+    color: var(--text-muted);
+    margin: 0;
+    font-size: 14px;
+    max-width: 65ch;
+    line-height: 1.5;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────── */
+.seo-glass-card {
+    background: var(--seo-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--seo-border);
+    box-shadow: var(--seo-shadow);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.seo-glass-card.is-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--seo-shadow-hover);
+}
+
+.seo-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 16px;
+    border-bottom: 1px solid var(--seo-border);
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.seo-section-title i { color: var(--brand-orange); width: 16px; height: 16px; }
+
+/* ── Stat cards (KPIs) ───────────────────────────────────────────────── */
+.seo-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.seo-stat {
+    text-align: center;
+    padding: 20px 16px;
+}
+.seo-stat__value {
+    font-size: 34px;
+    font-weight: 850;
+    line-height: 1.1;
+    color: var(--text-main);
+}
+.seo-stat__label {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 4px;
+}
+.seo-stat__hint {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+.seo-table-card {
+    background: var(--seo-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--seo-border);
+    box-shadow: var(--seo-shadow);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.seo-table-scroll { overflow-x: auto; }
+.seo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 640px;
+}
+.seo-table th {
+    background: var(--seo-th-bg);
+    padding: 13px 18px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--seo-border);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+}
+.seo-table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--seo-border);
+    vertical-align: middle;
+    color: var(--text-main);
+}
+.seo-table tr:last-child td { border-bottom: none; }
+.seo-table tbody tr { transition: background 0.15s ease; }
+.seo-table tbody tr:hover td { background: var(--seo-row-hover); }
+.seo-cell-muted { color: var(--text-muted); }
+.seo-cell-mono {
+    color: var(--text-muted);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px;
+}
+.seo-empty {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.seo-empty i { width: 34px; height: 34px; color: var(--text-muted); opacity: 0.6; margin-bottom: 10px; }
+.seo-empty p { margin: 0; font-size: 14px; }
+
+/* ── Health score badge ──────────────────────────────────────────────── */
+.seo-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* ── Pills / badges ──────────────────────────────────────────────────── */
+.seo-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    line-height: 1.5;
+}
+.seo-tag-noindex {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+[data-theme="dark"] .seo-tag-noindex { background: rgba(185, 28, 28, 0.25); color: #fca5a5; }
+
+/* ── Filter chips ────────────────────────────────────────────────────── */
+.seo-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 26px 0 14px;
+}
+.seo-filter-bar__label {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-main);
+    margin-right: 4px;
+}
+.seo-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--seo-border);
+    background: var(--seo-input-bg);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.18s ease;
+}
+.seo-chip:hover { color: var(--text-main); border-color: var(--brand-orange); }
+.seo-chip.active {
+    color: #fff;
+    background: var(--text-main);
+    border-color: var(--text-main);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Form controls (shared) ──────────────────────────────────────────── */
+.seo-field { display: flex; flex-direction: column; gap: 5px; }
+.seo-field label {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-main);
+}
+.seo-field .seo-help { font-size: 12px; color: var(--text-muted); }
+.seo-input,
+.seo-field input:not([type="checkbox"]):not([type="hidden"]),
+.seo-field select,
+.seo-toolbar input,
+.seo-toolbar select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid var(--seo-border);
+    background: var(--seo-input-bg);
+    color: var(--text-main);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.seo-field input:focus,
+.seo-field select:focus,
+.seo-input:focus,
+.seo-toolbar input:focus,
+.seo-toolbar select:focus {
+    outline: none;
+    border-color: var(--brand-orange);
+    box-shadow: 0 0 0 3px rgba(212, 117, 47, 0.15);
+}
+
+.seo-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.seo-col-full { grid-column: 1 / -1; }
+@media (max-width: 620px) {
+    .seo-form-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Toolbar (search + filters above a table) ────────────────────────── */
+.seo-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 26px 0 14px;
+}
+.seo-toolbar input { width: 240px; }
+.seo-toolbar select { width: auto; min-width: 160px; }
+
+/* ── Toggle switch ───────────────────────────────────────────────────── */
+.seo-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+.seo-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.seo-slider {
+    position: relative;
+    width: 46px;
+    height: 24px;
+    flex: 0 0 46px;
+    background-color: var(--seo-track);
+    border-radius: 34px;
+    transition: background-color 0.3s ease;
+}
+.seo-knob {
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.seo-switch input:checked + .seo-slider { background-color: var(--brand-orange); }
+.seo-switch input:checked + .seo-slider .seo-knob { transform: translateX(22px); }
+.seo-switch input:focus-visible + .seo-slider {
+    box-shadow: 0 0 0 3px rgba(212, 117, 47, 0.3);
+}
+.seo-switch__text { font-weight: 700; font-size: 14px; color: var(--text-main); }
+
+/* ── Health distribution bar ─────────────────────────────────────────── */
+.seo-dist-bar {
+    height: 18px;
+    display: flex;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--seo-track);
+    margin-bottom: 18px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.seo-dist-bar > div { height: 100%; transition: width 0.4s ease; }
+.seo-dist-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+.seo-dist-legend__item { border-left: 4px solid; padding: 2px 8px 2px 12px; }
+.seo-dist-legend__num { font-size: 16px; font-weight: 700; color: var(--text-main); }
+.seo-dist-legend__num span { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.seo-dist-legend__label { color: var(--text-muted); font-size: 12px; }
+
+/* ── Callout / alert banner ──────────────────────────────────────────── */
+.seo-callout {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    border-left: 4px solid;
+}
+.seo-callout--warn {
+    background: rgba(254, 243, 199, 0.55);
+    border-left-color: #f59e0b;
+    color: #92400e;
+}
+[data-theme="dark"] .seo-callout--warn {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+}
+.seo-callout h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.seo-callout p { margin: 0 0 8px; font-size: 13px; }
+.seo-callout ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+
+/* ── Form action footer ──────────────────────────────────────────────── */
+.seo-form-actions {
+    margin-top: 26px;
+    text-align: right;
+    border-top: 1px solid var(--seo-border);
+    padding-top: 20px;
+}
+
+/* ── Trend arrows for keyword positions ──────────────────────────────── */
+.seo-trend { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.seo-trend__pos { font-weight: 700; color: var(--text-main); }
+.seo-trend__goal { color: var(--text-muted); font-size: 11px; }
+.seo-trend__up { color: #10b981; }
+.seo-trend__down { color: #ef4444; }

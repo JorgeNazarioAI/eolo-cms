@@ -1,0 +1,88 @@
+{# Logo carousel — pure-CSS infinite marquee (no JS, no external deps).
+   The logo list is rendered twice inside the track so the -50% translate
+   loops seamlessly. Speed (seconds) comes from settings, clamped in the
+   SectionPresenter. Hover pauses the animation. #}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}"
+         style="{{ section.bg_style }} {{ section.padding_style }}">
+    <div class="container">
+        {% if section.content.title|default('') or section.content.subtitle|default('') %}
+            <div style="margin-bottom: 40px; text-align: {{ section.alignment }};" {{ section.anim_attr|raw }}>
+                {% if section.content.title|default('') %}
+                    <h2 class="section-h2">{{ section.title }}</h2>
+                {% endif %}
+                {% if section.subtitle|default('') %}
+                    <p>{{ section.subtitle }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if section.logos|length > 0 %}
+            <div class="logo-marquee" {{ section.anim_attr|raw }}>
+                <div class="logo-marquee__track" style="animation-duration: {{ section.speed }}s;">
+                    {% for pass in 1..2 %}
+                        {% for logo in section.logos %}
+                            {% if logo.link %}
+                                <a class="logo-marquee__item" href="{{ logo.link }}" target="_blank" rel="noopener"
+                                   {% if pass == 2 %}aria-hidden="true" tabindex="-1"{% endif %}>
+                                    <img src="{{ logo.url }}" alt="{{ logo.title|default('Logo') }}"
+                                         width="{{ logo.dimensions.width|default(160) }}" height="{{ logo.dimensions.height|default(56) }}"
+                                         {% if pass == 2 %}loading="lazy" fetchpriority="low"
+                                         {% elseif not leading_section|default(false) or loop.index > 4 %}loading="lazy"{% endif %}>
+                                </a>
+                            {% else %}
+                                <div class="logo-marquee__item" {% if pass == 2 %}aria-hidden="true"{% endif %}>
+                                    <img src="{{ logo.url }}" alt="{{ logo.title|default('Logo') }}"
+                                         width="{{ logo.dimensions.width|default(160) }}" height="{{ logo.dimensions.height|default(56) }}"
+                                         {% if pass == 2 %}loading="lazy" fetchpriority="low"
+                                         {% elseif not leading_section|default(false) or loop.index > 4 %}loading="lazy"{% endif %}>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<style nonce="{{ csp_nonce() }}">
+    .logo-marquee {
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+                mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    }
+    .logo-marquee__track {
+        display: flex;
+        width: max-content;
+        animation-name: logo-marquee-scroll;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+    .logo-marquee:hover .logo-marquee__track { animation-play-state: paused; }
+    .logo-marquee__item {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 40px;
+        height: 80px;
+    }
+    .logo-marquee__item img {
+        max-height: 56px;
+        max-width: 160px;
+        object-fit: contain;
+        filter: grayscale(100%);
+        opacity: .65;
+        transition: filter .3s ease, opacity .3s ease;
+    }
+    .logo-marquee__item:hover img { filter: grayscale(0); opacity: 1; }
+    @keyframes logo-marquee-scroll {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .logo-marquee__track { animation: none; flex-wrap: wrap; justify-content: center; }
+    }
+</style>

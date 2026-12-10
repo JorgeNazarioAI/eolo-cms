@@ -1,0 +1,11 @@
+{
+    "slug": "eolo-seo",
+    "name": "Eolo SEO",
+    "version": "1.0.0",
+    "description": "Agrupa todas las herramientas SEO (Centro SEO, SEO Local, Palabras clave, SEO Global, Redirecciones y Errores 404) como una App dentro de la categoría Apps del panel. El motor SEO (meta tags, redirecciones, sitemap) permanece en el núcleo; esta App solo aporta el acceso de menú a las pantallas de gestión.",
+    "author": "Eolo",
+    "icon": "gauge",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloSeo\\EoloSeoApp",
+    "capabilities": ["admin"]
+}

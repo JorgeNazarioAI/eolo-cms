@@ -1,0 +1,43 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="settings"></i> Ajustes — {{ app.name }}</h1>
+        <p>Configuración de la App <strong>{{ app.name }}</strong> (v{{ app.version }}).</p>
+    </div>
+    <a href="{{ url('admin/apps') }}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="arrow-left" style="width:15px;"></i> Volver a Apps
+    </a>
+</div>
+
+{% if flash %}
+    <div class="seo-callout" style="margin-bottom:22px;
+        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
+        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
+        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
+        <strong>{{ flash.msg }}</strong>
+    </div>
+{% endif %}
+
+{% if settings_html %}
+    {# The App renders its own settings form. It should POST to save_url and
+       include {{ csrf_field() }}; the controller stores all fields as JSON. #}
+    <div class="seo-glass-card">
+        {{ settings_html|raw }}
+    </div>
+{% else %}
+    <div class="seo-glass-card">
+        <div class="seo-empty">
+            <i data-lucide="sliders"></i>
+            <p>Esta App no expone ajustes configurables.</p>
+        </div>
+    </div>
+{% endif %}
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

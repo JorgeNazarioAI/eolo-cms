@@ -1,0 +1,58 @@
+{# Rendered inside admin/apps/settings.twig (already a glass card). #}
+<h3 class="seo-section-title"><i data-lucide="zap"></i> Ajustes de Eolo Speed</h3>
+<p class="seo-help" style="margin-bottom:20px;">
+    Guarda el HTML ya renderizado de las páginas públicas para visitantes anónimos y lo sirve
+    sin volver a ejecutar PHP ni Twig. Solo se cachean páginas que nunca abren una sesión
+    (sin formularios de por medio en esa carga) — así ningún visitante recibe un token CSRF
+    que no es el suyo.
+</p>
+
+<form action="{{ save_url }}" method="POST">
+    {{ csrf_field() }}
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label class="seo-switch">
+            <input type="hidden" name="enabled" value="0">
+            <input type="checkbox" name="enabled" value="1" {{ (settings.enabled|default(true)) ? 'checked' }}>
+            <span class="seo-slider"><span class="seo-knob"></span></span>
+            <span class="seo-switch__text">Activar la caché de página completa</span>
+        </label>
+    </div>
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label class="seo-switch">
+            <input type="hidden" name="minify_html" value="0">
+            <input type="checkbox" name="minify_html" value="1" {{ (settings.minify_html|default(false)) ? 'checked' }}>
+            <span class="seo-slider"><span class="seo-knob"></span></span>
+            <span class="seo-switch__text">Minificar el HTML antes de guardarlo (quita comentarios y espacios sobrantes)</span>
+        </label>
+    </div>
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label for="es_ttl">Duración de la caché (segundos)</label>
+        <input type="number" id="es_ttl" name="ttl_seconds" min="60" step="60"
+               value="{{ settings.ttl_seconds|default(86400) }}">
+        <span class="seo-help">86400 = 24 horas. Pasado este tiempo, la próxima visita regenera la página.</span>
+    </div>
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label for="es_exclude">Rutas excluidas (prefijos separados por coma)</label>
+        <textarea id="es_exclude" name="exclude_prefixes" rows="3">{{ settings.exclude_prefixes|default('admin,eolo-setup,api/,form/,contact/,csp-report,sitemap.xml,robots.txt,health,maintenance-access,maintenance-mode') }}</textarea>
+        <span class="seo-help">Cualquier URL cuyo inicio coincida con uno de estos prefijos nunca se cachea.</span>
+    </div>
+
+    <div class="seo-form-actions">
+        <button type="submit" class="btn btn-primary" style="padding:10px 24px;">
+            <i data-lucide="save" style="width:16px;"></i> Guardar ajustes
+        </button>
+    </div>
+</form>
+
+<hr style="margin:28px 0; border-color:var(--border,#e2e8f0);">
+
+<form action="{{ url('admin/apps/eolo-speed/purge') }}" method="POST">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-outline">
+        <i data-lucide="trash-2" style="width:16px;"></i> Vaciar Caché de Velocidad
+    </button>
+</form>

@@ -1,0 +1,386 @@
+{# Portada Animada (cinematic_hero) — formulario admin.
+   Controla fondo, tipografía + colores, animación de entrada y botón CTA.
+   Recibe además: allowed_fonts (lista Google Fonts) y custom_fonts (mapa
+   nombre => ruta de las fuentes subidas por el usuario). #}
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+{# ── Contenido textual ──────────────────────────────────────────────── #}
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Contenido
+    </h5>
+
+    <div class="form-group">
+        <label for="cinematic-title-{{ section.id }}">Título principal (H1)</label>
+        <input type="text" id="cinematic-title-{{ section.id }}" name="content[h1]" value="{{ content.h1|default('') }}" placeholder="Ej: Impulsa tu empresa al siguiente nivel" required>
+    </div>
+
+    <div class="form-group">
+        <label>Subtítulo / texto</label>
+        <textarea name="content[subtitle]" style="height:70px;" placeholder="Frase de apoyo que refuerce el título.">{{ content.subtitle|default('') }}</textarea>
+    </div>
+</div>
+
+{# ── Posición del contenido ─────────────────────────────────────────── #}
+<div data-editor-group="design" class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:6px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Posición del contenido
+    </h5>
+    <p style="font-size:12px; color:#888; margin:0 0 14px;">
+        Ancla el bloque de texto (título, subtítulo y botón) en la portada. Se reposiciona
+        de forma responsive, sin coordenadas fijas.
+    </p>
+
+    {% set anchor = settings.content_anchor|default('center-center') %}
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;">
+        <div>
+            <label style="font-size:12px; display:block; margin-bottom:8px;">Anclaje</label>
+            <div id="ch-anchor-{{ sid }}" style="display:grid; grid-template-columns:repeat(3, 46px); grid-template-rows:repeat(3, 46px); gap:6px;">
+                {% for v in ['top-left','top-center','top-right','center-left','center-center','center-right','bottom-left','bottom-center','bottom-right'] %}
+                    <label title="{{ v }}" style="position:relative; cursor:pointer;">
+                        <input type="radio" name="settings[content_anchor]" value="{{ v }}"
+                               {{ anchor == v ? 'checked' }}
+                               style="position:absolute; opacity:0; inset:0; margin:0; cursor:pointer;">
+                        <span style="display:flex; align-items:center; justify-content:center; width:46px; height:46px; border:1px solid #ddd; border-radius:6px; background:#f8fafc; transition:all .15s;"
+                              data-anchor-cell="{{ v }}">
+                            <span style="width:14px; height:14px; border-radius:3px; background:#cbd5e1;"></span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label style="font-size:12px;">Alineación del texto</label>
+            {% set ta = settings.text_align|default('') %}
+            <select name="settings[text_align]" class="input">
+                <option value=""       {{ ta == ''       ? 'selected' }}>Automática (según anclaje)</option>
+                <option value="left"   {{ ta == 'left'   ? 'selected' }}>Izquierda</option>
+                <option value="center" {{ ta == 'center' ? 'selected' }}>Centro</option>
+                <option value="right"  {{ ta == 'right'  ? 'selected' }}>Derecha</option>
+            </select>
+            <p style="font-size:11px; color:#999; margin-top:6px;">
+                Déjala en «Automática» para que el texto se alinee en armonía con el anclaje elegido.
+            </p>
+        </div>
+    </div>
+</div>
+
+
+
+{# ── Fondo ──────────────────────────────────────────────────────────── #}
+<div data-editor-group="design" class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Fondo de Imagen
+    </h5>
+
+    <div class="form-group">
+        <label>Imagen de fondo</label>
+        <select name="content[background_media_id]" class="input media-picker" data-kind="cover">
+            <option value="">— Sin imagen (fondo oscuro) —</option>
+            {% for item in media|filter(item => item.kind|default('image') != 'video') %}
+                <option value="{{ item.id }}" data-url="{{ item.url }}" {{ content.background_media_id|default('') == item.id ? 'selected' }}>
+                    {{ item.title|default(item.url|split('/')|last) }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Desenfoque del fondo (px)</label>
+            <input type="number" step="1" min="0" max="50" name="settings[blur_px]"
+                   value="{{ settings.blur_px|default(0) }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Opacidad del overlay oscuro (0–1)</label>
+            <input type="number" step="0.05" min="0" max="1" name="settings[overlay_opacity]"
+                   value="{{ settings.overlay_opacity|default(0.5) }}">
+        </div>
+    </div>
+</div>
+
+{# ── Imágenes superpuestas (efecto flotante) ────────────────────────── #}
+<div data-editor-group="design" class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:6px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Imágenes superpuestas
+    </h5>
+    <p style="font-size:12px; color:#888; margin:0 0 14px;">
+        Hasta 6 imágenes que flotan sobre el fondo para dar movimiento y actividad visual.
+        Recomendado: PNG con transparencia. Se guarda solo si eliges una imagen.
+    </p>
+
+    {% for i, ov in section.overlays %}
+        <div class="card-item-block" style="margin-top:15px;">
+            <div class="card-item-header">
+                <span class="card-index-badge">Imagen #{{ i + 1 }}</span>
+            </div>
+            <div class="card-item-body">
+                <div class="card-media-picker">
+                    <div class="card-media-preview" id="ch-ov-preview-{{ sid }}-{{ i }}" style="background:#f8fafc;">
+                        {% if ov.preview_url %}
+                            <img src="{{ URLROOT ~ ov.preview_url }}" alt="Overlay" style="object-fit:contain;">
+                        {% else %}
+                            <span class="no-img-label"><i data-lucide="image" style="width:28px;opacity:.3;"></i><br>Sin imagen</span>
+                        {% endif %}
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <label style="font-size:12px; margin-bottom:4px; display:block;">Imagen</label>
+                        <select name="content[overlays][{{ i }}][media_id]" class="media-picker"
+                                data-target="ch-ov-preview-{{ sid }}-{{ i }}" data-kind="thumb"
+                                style="font-size:13px;">
+                            <option value="">— Sin imagen —</option>
+                            {% for m in media|filter(item => item.kind|default('image') != 'video') %}
+                                <option value="{{ m.id }}" data-url="{{ m.url }}"
+                                        {{ ov.media_id == m.id ? 'selected' }}>
+                                    {{ m.title|default(m.url|split('/')|last) }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Posición</label>
+                                {% set op = ov.position|default('top-right') %}
+                                <select name="content[overlays][{{ i }}][position]" class="input" style="font-size:13px;">
+                                    <option value="top-left"     {{ op == 'top-left'     ? 'selected' }}>Arriba izquierda</option>
+                                    <option value="top-right"    {{ op == 'top-right'    ? 'selected' }}>Arriba derecha</option>
+                                    <option value="center-left"  {{ op == 'center-left'  ? 'selected' }}>Centro izquierda</option>
+                                    <option value="center-right" {{ op == 'center-right' ? 'selected' }}>Centro derecha</option>
+                                    <option value="bottom-left"  {{ op == 'bottom-left'  ? 'selected' }}>Abajo izquierda</option>
+                                    <option value="bottom-right" {{ op == 'bottom-right' ? 'selected' }}>Abajo derecha</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Movimiento</label>
+                                {% set om = ov.motion|default('float') %}
+                                <select name="content[overlays][{{ i }}][motion]" class="input" style="font-size:13px;">
+                                    <option value="float" {{ om == 'float' ? 'selected' }}>Flotar (vertical)</option>
+                                    <option value="drift" {{ om == 'drift' ? 'selected' }}>Derivar (horizontal)</option>
+                                    <option value="pulse" {{ om == 'pulse' ? 'selected' }}>Latir (escala)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Ancho (px)</label>
+                                <input type="number" step="10" min="20" max="600"
+                                       name="content[overlays][{{ i }}][width]" value="{{ ov.width|default(160) }}">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Opacidad (0–1)</label>
+                                <input type="number" step="0.05" min="0" max="1"
+                                       name="content[overlays][{{ i }}][opacity]" value="{{ ov.opacity|default(0.9) }}">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Velocidad / ciclo (s)</label>
+                                <input type="number" step="1" min="2" max="30"
+                                       name="content[overlays][{{ i }}][float_speed]" value="{{ ov.float_speed|default(6) }}">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:12px;">Repeticiones</label>
+                                {% set ol = ov.loop|default(0) %}
+                                <select name="content[overlays][{{ i }}][loop]" class="input" style="font-size:13px;">
+                                    <option value="0"  {{ ol == 0  ? 'selected' }}>Infinito</option>
+                                    <option value="1"  {{ ol == 1  ? 'selected' }}>1 vez</option>
+                                    <option value="2"  {{ ol == 2  ? 'selected' }}>2 veces</option>
+                                    <option value="3"  {{ ol == 3  ? 'selected' }}>3 veces</option>
+                                    <option value="5"  {{ ol == 5  ? 'selected' }}>5 veces</option>
+                                    <option value="10" {{ ol == 10 ? 'selected' }}>10 veces</option>
+                                </select>
+                                <p style="font-size:11px; color:#999; margin-top:4px;">
+                                    Duración total = ciclo × repeticiones. «Infinito» nunca termina.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{# ── Tipografía y colores ───────────────────────────────────────────── #}
+<div data-editor-group="design" class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Tipografía y Colores
+    </h5>
+
+    <div class="form-group">
+        <label>Familia tipográfica</label>
+        {% set ff = settings.font_family|default('') %}
+        <select name="settings[font_family]" class="input">
+            <option value="" {{ ff == '' ? 'selected' }}>— Usar la fuente de la marca —</option>
+            <optgroup label="Google Fonts">
+                {% for font in allowed_fonts|default([]) %}
+                    <option value="{{ font }}" {{ ff == font ? 'selected' }}>{{ font }}</option>
+                {% endfor %}
+            </optgroup>
+            {% if custom_fonts is defined and custom_fonts is not empty %}
+                <optgroup label="Fuentes subidas">
+                    {% for name, path in custom_fonts %}
+                        <option value="{{ name }}" {{ ff == name ? 'selected' }}>{{ name }}</option>
+                    {% endfor %}
+                </optgroup>
+            {% endif %}
+        </select>
+    </div>
+
+    {# Título (H1): color + tamaño #}
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="form-group">
+            <label>Color del título (H1)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input id="ch-h1-color-{{ sid }}" type="color" name="settings[h1_color]"
+                       value="{{ settings.h1_color|default('#ffffff') }}"
+                       style="width:45px; height:35px; border:1px solid #ddd; border-radius:4px; padding:2px; cursor:pointer;">
+                <input type="text" value="{{ settings.h1_color|default('#ffffff') }}" readonly
+                       style="width:100px; font-family:monospace; font-size:13px; padding:6px 8px; border:1px solid #ddd; border-radius:4px; background:#f8fafc;"
+                       data-color-mirror-for="ch-h1-color-{{ sid }}">
+                <button type="button" data-color-reset="ch-h1-color-{{ sid }}" data-color-default="#ffffff"
+                        style="background:none; border:1px solid #ddd; border-radius:4px; padding:6px 10px; font-size:11px; cursor:pointer;">Por defecto</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Tamaño del título</label>
+            {% set h1s = settings.h1_size|default('large') %}
+            <select name="settings[h1_size]" class="input">
+                <option value="small"  {{ h1s == 'small'  ? 'selected' }}>Chico</option>
+                <option value="medium" {{ h1s == 'medium' ? 'selected' }}>Mediano</option>
+                <option value="large"  {{ h1s == 'large'  ? 'selected' }}>Grande</option>
+                <option value="xlarge" {{ h1s == 'xlarge' ? 'selected' }}>Extra grande</option>
+            </select>
+        </div>
+    </div>
+
+    {# Subtítulo: color + tamaño #}
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Color del subtítulo</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input id="ch-text-color-{{ sid }}" type="color" name="settings[text_color]"
+                       value="{{ settings.text_color|default('#e2e8f0') }}"
+                       style="width:45px; height:35px; border:1px solid #ddd; border-radius:4px; padding:2px; cursor:pointer;">
+                <input type="text" value="{{ settings.text_color|default('#e2e8f0') }}" readonly
+                       style="width:100px; font-family:monospace; font-size:13px; padding:6px 8px; border:1px solid #ddd; border-radius:4px; background:#f8fafc;"
+                       data-color-mirror-for="ch-text-color-{{ sid }}">
+                <button type="button" data-color-reset="ch-text-color-{{ sid }}" data-color-default="#e2e8f0"
+                        style="background:none; border:1px solid #ddd; border-radius:4px; padding:6px 10px; font-size:11px; cursor:pointer;">Por defecto</button>
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Tamaño del subtítulo</label>
+            {% set ts = settings.text_size|default('medium') %}
+            <select name="settings[text_size]" class="input">
+                <option value="small"  {{ ts == 'small'  ? 'selected' }}>Chico</option>
+                <option value="medium" {{ ts == 'medium' ? 'selected' }}>Mediano</option>
+                <option value="large"  {{ ts == 'large'  ? 'selected' }}>Grande</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+{# ── Animación ──────────────────────────────────────────────────────── #}
+<div data-editor-group="advanced" class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Animación de entrada
+    </h5>
+
+    <div class="form-group">
+        <label>Estilo de animación</label>
+        {% set anim = settings.animation_style|default('slideUp') %}
+        <select name="settings[animation_style]" class="input">
+            <option value="fade"       {{ anim == 'fade'       ? 'selected' }}>Aparecer (fade)</option>
+            <option value="slideUp"    {{ anim == 'slideUp'    ? 'selected' }}>Deslizar hacia arriba</option>
+            <option value="slideDown"  {{ anim == 'slideDown'  ? 'selected' }}>Deslizar hacia abajo</option>
+            <option value="slideLeft"  {{ anim == 'slideLeft'  ? 'selected' }}>Deslizar desde la derecha</option>
+            <option value="slideRight" {{ anim == 'slideRight' ? 'selected' }}>Deslizar desde la izquierda</option>
+            <option value="zoom"       {{ anim == 'zoom'       ? 'selected' }}>Zoom</option>
+            <option value="scaleUp"    {{ anim == 'scaleUp'    ? 'selected' }}>Escalar</option>
+        </select>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Duración (ms)</label>
+            <input type="number" step="50" min="0" max="60000" name="settings[anim_duration]"
+                   value="{{ settings.anim_duration|default(800) }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Retraso base (ms)</label>
+            <input type="number" step="50" min="0" max="60000" name="settings[anim_delay]"
+                   value="{{ settings.anim_delay|default(0) }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Desfase entre elementos (ms)</label>
+            <input type="number" step="25" min="0" max="5000" name="settings[anim_stagger]"
+                   value="{{ settings.anim_stagger|default(150) }}">
+        </div>
+    </div>
+</div>
+
+{# ── Botón CTA ──────────────────────────────────────────────────────── #}
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+        Botón de Acción (CTA) <small style="color:#888; font-weight:normal;">(deja Texto vacío para ocultarlo)</small>
+    </h5>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="form-group">
+            <label>Texto</label>
+            <input type="text" name="content[cta_text]" value="{{ content.cta_text|default('') }}" placeholder="Ej: Solicitar demo">
+        </div>
+        <div class="form-group">
+            <label>URL / Enlace</label>
+            <input type="text" name="content[cta_url]" value="{{ content.cta_url|default('') }}" placeholder="/contacto">
+        </div>
+    </div>
+
+    <div data-editor-group="design" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        <div class="form-group">
+            <label>Estilo</label>
+            {% set cs = settings.cta_style|default('solid') %}
+            <select name="settings[cta_style]" class="input">
+                <option value="solid"   {{ cs == 'solid'   ? 'selected' }}>Sólido</option>
+                <option value="outline" {{ cs == 'outline' ? 'selected' }}>Outline (borde)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Tamaño</label>
+            {% set csz = settings.cta_size|default('medium') %}
+            <select name="settings[cta_size]" class="input">
+                <option value="small"  {{ csz == 'small'  ? 'selected' }}>Chico</option>
+                <option value="medium" {{ csz == 'medium' ? 'selected' }}>Mediano</option>
+                <option value="large"  {{ csz == 'large'  ? 'selected' }}>Grande</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Radio de bordes (px)</label>
+            <input type="number" step="1" min="0" max="50" name="settings[cta_radius]"
+                   value="{{ settings.cta_radius|default(8) }}">
+        </div>
+    </div>
+
+    {% set ctaColors = [
+        { id: 'cta-bg',          name: 'cta_bg',          label: 'Color de fondo',        default: '#d4752f' },
+        { id: 'cta-color',       name: 'cta_color',       label: 'Color del texto',       default: '#ffffff' },
+        { id: 'cta-hover-bg',    name: 'cta_hover_bg',    label: 'Fondo al pasar el mouse',default: '#ffffff' },
+        { id: 'cta-hover-color', name: 'cta_hover_color', label: 'Texto al pasar el mouse',default: '#1c2234' }
+    ] %}
+    <div data-editor-group="design" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        {% for c in ctaColors %}
+            {% set cur = attribute(settings, c.name)|default(c.default) %}
+            <div class="form-group" style="margin-bottom:0;">
+                <label>{{ c.label }}</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="ch-{{ c.id }}-{{ sid }}" type="color" name="settings[{{ c.name }}]"
+                           value="{{ cur }}"
+                           style="width:45px; height:35px; border:1px solid #ddd; border-radius:4px; padding:2px; cursor:pointer;">
+                    <input type="text" value="{{ cur }}" readonly
+                           style="width:100px; font-family:monospace; font-size:13px; padding:6px 8px; border:1px solid #ddd; border-radius:4px; background:#f8fafc;"
+                           data-color-mirror-for="ch-{{ c.id }}-{{ sid }}">
+                    <button type="button" data-color-reset="ch-{{ c.id }}-{{ sid }}" data-color-default="{{ c.default }}"
+                            style="background:none; border:1px solid #ddd; border-radius:4px; padding:6px 10px; font-size:11px; cursor:pointer;">Por defecto</button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

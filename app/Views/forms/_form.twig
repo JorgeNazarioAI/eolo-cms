@@ -1,0 +1,165 @@
+{# Renders a public form. Shared between /form/:slug (show.twig) and the
+   custom_form section embed (sections/custom_form.twig).
+
+   Styles live in css/style.css under the "Custom Forms" block (aligns
+   with the project's design system — tokens, .btn .btn-primary, etc.).
+
+   Inputs:
+     form              — row from custom_forms (title, slug, success_message…)
+     fields            — array of custom_form_fields rows
+     csrf              — Security.csrfToken() for session-CSRF
+     form_t            — int ms since epoch, server-stamped (time-trap)
+
+   Optional:
+     has_header             — true if a visual header was rendered above this form
+                               → enables -60px overlap into the hero on desktop
+     section_title          — overrides form.title (used by custom_form embedded).
+                               Pass `false` to explicitly suppress (theme hero
+                               already shows the form title). Pass `null` (or
+                               omit) to fall back to form.title.
+     section_subtitle       — same semantics as section_title for form.description.
+     heading_size           — 'small' | 'medium' | 'large' (default medium)
+     heading_color          — sanitized hex like '#1e293b' or '' for default
+     subheading_size        — 'small' | 'medium' | 'large' (default medium)
+     subheading_color       — sanitized hex or '' for default
+
+   Heading suppression rules:
+     - false  → render nothing (theme hero owns the title)
+     - null   → fall back to form.title
+     - string → use the string verbatim (editor-provided custom title)
+#}
+{% if section_title is same as(false) %}
+    {% set heading = '' %}
+{% elseif section_title is null or section_title is not defined %}
+    {% set heading = form.title %}
+{% else %}
+    {% set heading = section_title %}
+{% endif %}
+{% if section_subtitle is same as(false) %}
+    {% set subheading = '' %}
+{% elseif section_subtitle is null or section_subtitle is not defined %}
+    {% set subheading = form.description %}
+{% else %}
+    {% set subheading = section_subtitle %}
+{% endif %}
+
+{% set show_heading    = heading is not empty %}
+{% set heading_size    = heading_size    in ['small','medium','large'] ? heading_size    : 'medium' %}
+{% set subheading_size = subheading_size in ['small','medium','large'] ? subheading_size : 'medium' %}
+
+<div class="eolo-form-wrapper">
+    <div class="eolo-form-card{% if has_header %} eolo-form-card-overlap{% endif %}">
+        {% if show_heading %}
+            <h2 class="eolo-form-heading eolo-form-heading--{{ heading_size }}"
+                {% if heading_color %}style="color: {{ heading_color }};"{% endif %}>{{ heading }}</h2>
+        {% endif %}
+        {% if subheading %}
+            <p class="eolo-form-subheading eolo-form-subheading--{{ subheading_size }}"
+               {% if subheading_color %}style="color: {{ subheading_color }};"{% endif %}>{{ subheading }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url('form/' ~ form.slug ~ '/submit') }}" class="eolo-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="form_t" value="{{ form_t }}">
+            <input type="hidden" name="submission_token" value="{{ submission_token|default('') }}">
+
+            {# Honeypot — kept VISIBLE in computed style so headless bots
+               that check getComputedStyle() still fill it; only moved
+               off-screen via .eolo-form-honeypot so humans don't see it.
+               `display:none` would defeat the trap (sophisticated bots
+               skip non-rendered fields). #}
+            <div aria-hidden="true" class="eolo-form-honeypot">
+                <label>Sitio web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            {% for f in fields %}
+                {% if f.field_type == 'hidden' %}
+                    <input type="hidden" name="fields[{{ f.field_key }}]" value="{{ f.placeholder }}">
+                {% else %}
+                {% set help_id = f.help_text ? ('help-' ~ f.id) : '' %}
+                <div class="eolo-form-field{% if f.field_type == 'consent' %} eolo-consent-field{% endif %}">
+                    {% if f.field_type != 'consent' and f.field_type != 'checkbox' and f.field_type != 'static_text' %}
+                        <label for="f-{{ f.id }}" class="eolo-form-label">
+                            {{ f.label }}{% if f.is_required %} <span class="eolo-form-required" aria-label="obligatorio">*</span>{% endif %}
+                        </label>
+                    {% endif %}
+
+                    {% if f.field_type == 'static_text' %}
+                        {% set text_opts = f.options_json ? f.options_json|json_decode : {} %}
+                        <div class="eolo-form-static-text" style="color: {{ text_opts.color|default('#333333') }}; font-size: {{ text_opts.font_size|default('16') }}px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px;">{{ f.label }}</div>
+
+                    {% elseif f.field_type == 'textarea' %}
+                        <textarea id="f-{{ f.id }}" name="fields[{{ f.field_key }}]" rows="4"
+                                  class="form-control"
+                                  placeholder="{{ f.placeholder }}"
+                                  {% if f.is_required %}required{% endif %}
+                                  {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}></textarea>
+
+                    {% elseif f.field_type == 'select' %}
+                        <select id="f-{{ f.id }}" name="fields[{{ f.field_key }}]"
+                                class="form-control"
+                                {% if f.is_required %}required{% endif %}
+                                {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                            <option value="" disabled selected>{{ f.placeholder ?: 'Selecciona…' }}</option>
+                            {% if f.options_json %}{% for opt in f.options_json|json_decode %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}{% endif %}
+                        </select>
+
+                    {% elseif f.field_type == 'radio' %}
+                        <div role="radiogroup" class="eolo-form-options" {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                            {% if f.options_json %}{% for opt in f.options_json|json_decode %}
+                                <label class="eolo-form-option">
+                                    <input type="radio" name="fields[{{ f.field_key }}]" value="{{ opt }}" {% if f.is_required and loop.first %}required{% endif %}>
+                                    <span>{{ opt }}</span>
+                                </label>
+                            {% endfor %}{% endif %}
+                        </div>
+
+                    {% elseif f.field_type == 'checkbox' %}
+                        {% if f.options_json %}
+                            <label class="eolo-form-label">
+                                {{ f.label }}{% if f.is_required %} <span class="eolo-form-required">*</span>{% endif %}
+                            </label>
+                            <div role="group" class="eolo-form-options" {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                                {% for opt in f.options_json|json_decode %}
+                                    <label class="eolo-form-option">
+                                        <input type="checkbox" name="fields[{{ f.field_key }}][]" value="{{ opt }}">
+                                        <span>{{ opt }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <label class="eolo-form-option eolo-form-option--standalone">
+                                <input type="checkbox" name="fields[{{ f.field_key }}]" value="1"
+                                       {% if f.is_required %}required{% endif %}
+                                       {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                                <span>{{ f.label }}{% if f.is_required %} <span class="eolo-form-required">*</span>{% endif %}</span>
+                            </label>
+                        {% endif %}
+
+                    {% elseif f.field_type == 'consent' %}
+                        <label class="eolo-form-option eolo-form-consent">
+                            <input type="checkbox" name="fields[{{ f.field_key }}]" value="1" required
+                                   {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                            <span>{{ f.label }} <span class="eolo-form-required" aria-label="obligatorio">*</span></span>
+                        </label>
+
+                    {% else %}
+                        {# text, email, tel, url, number, date #}
+                        <input type="{{ f.field_type }}" id="f-{{ f.id }}" name="fields[{{ f.field_key }}]"
+                               class="form-control"
+                               placeholder="{{ f.placeholder }}"
+                               {% if f.is_required %}required{% endif %}
+                               {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
+                    {% endif %}
+
+                    {% if f.help_text %}
+                        <p id="{{ help_id }}" class="help-text">{{ f.help_text }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary">Enviar</button>
+        </form>
+    </div>
+</div>

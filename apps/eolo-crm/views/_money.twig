@@ -1,0 +1,6 @@
+{# Formato de divisa centralizado. `cur` = meta de Money (code,symbol,position,dec,thou).
+   Uso: {% import 'admin/.../_money.twig' as money %} {{ money.m(1234, cur) }} #}
+{% macro m(amount, cur) %}{% apply spaceless %}
+{% set n = (amount|default(0))|number_format(cur.decimals|default(0), cur.dec|default(','), cur.thou|default('.')) %}
+{% if cur.position|default('after') == 'before' %}{{ cur.symbol }}{% if cur.symbol == 'S/' %} {% endif %}{{ n }}{% else %}{{ n }} {{ cur.symbol|default('€') }}{% endif %}
+{% endapply %}{% endmacro %}

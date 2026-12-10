@@ -1,0 +1,511 @@
+/* ============================================================================
+   Módulo de Iconografía — banco de iconos + IconPicker
+   Estética alineada con el panel (usa las variables de css/admin.css, por lo
+   que hereda automáticamente el modo claro/oscuro).
+   ========================================================================= */
+
+/* ── Toolbar (búsqueda + librería + categoría) ───────────────────────────── */
+.icn-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+.icn-search {
+    flex: 1 1 220px;
+    min-width: 0;
+    position: relative;
+}
+.icn-search input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--white);
+    color: var(--text-main);
+}
+.icn-search input:focus {
+    outline: none;
+    border-color: var(--brand-orange);
+}
+.icn-search .icn-search-ico {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.icn-filter {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--white);
+    color: var(--text-main);
+    cursor: pointer;
+    max-width: 200px;
+}
+
+/* ── Library tabs (Font Awesome / Lucide) ────────────────────────────────── */
+.icn-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 3px;
+}
+.icn-tab {
+    background: transparent;
+    border: 0;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+.icn-tab.active {
+    background: var(--white);
+    color: var(--brand-orange);
+    box-shadow: var(--shadow);
+}
+
+.icn-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* ── Icon grid ───────────────────────────────────────────────────────────── */
+.icn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 8px;
+}
+.icn-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 6px;
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 84px;
+    text-align: center;
+}
+.icn-cell:hover {
+    border-color: var(--brand-orange);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.icn-cell.selected {
+    border-color: var(--brand-orange);
+    background: rgba(212, 117, 47, 0.08);
+}
+.icn-cell i,
+.icn-cell svg {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--text-main);
+    flex-shrink: 0;
+}
+.icn-cell-name {
+    font-size: 10px;
+    line-height: 1.25;
+    color: var(--text-muted);
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.icn-empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.icn-more-hint {
+    text-align: center;
+    padding: 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Centinela del scroll infinito — invisible en sí, sólo dispara el
+   IntersectionObserver; el botón "Cargar más" es el respaldo visible para
+   teclado/lectores de pantalla. */
+.icn-sentinel {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 4px;
+}
+.icn-load-more {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.icn-load-more:hover {
+    border-color: var(--brand-orange);
+    color: var(--brand-orange);
+}
+
+/* ── Modal (IconPicker) ──────────────────────────────────────────────────── */
+.icn-modal,
+.icn-upload-modal {
+    width: min(720px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    border: 0;
+    border-radius: 14px;
+    padding: 0;
+    background: var(--bg-light);
+    color: var(--text-main);
+    overflow: auto;
+}
+.icn-modal::backdrop,
+.icn-upload-modal::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+}
+.icn-modal-box {
+    background: var(--bg-light);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.icn-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-color);
+}
+.icn-modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-main);
+}
+.icn-close {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px;
+    line-height: 0;
+}
+.icn-close:hover { color: var(--text-main); }
+.icn-modal-toolbar {
+    padding: 14px 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-color);
+}
+.icn-modal-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+}
+
+/* ── Picker field (the in-form control) ──────────────────────────────────── */
+.icn-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.icn-field-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 13px;
+    transition: var(--transition);
+}
+.icn-field-btn:hover {
+    border-color: var(--brand-orange);
+}
+.icn-field-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+.icn-field-preview i,
+.icn-field-preview svg {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--brand-navy);
+}
+.icn-field-preview.is-empty::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 1.5px dashed var(--border-color);
+    border-radius: 4px;
+}
+.icn-field-label {
+    font-weight: 600;
+    white-space: nowrap;
+}
+.icn-field-clear {
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 0;
+    flex-shrink: 0;
+}
+.icn-field-clear:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+}
+.icn-field-clear[hidden] { display: none; }
+
+/* ── Toast (copy feedback in the bank) ───────────────────────────────────── */
+.icn-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--brand-navy);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 4000;
+}
+.icn-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 600px) {
+    .icn-toolbar { gap: 8px; }
+    .icn-count { margin-left: 0; }
+    .icn-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+}
+
+/* ─── Custom brand icons (subidos por la marca) ──────────────────────── */
+
+.icn-custom-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    color: var(--brand-navy);
+}
+.icn-cell .icn-custom-img { width: 38px; height: 38px; }
+
+.icn-cell-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 6px;
+    font-size: 9px;
+    background: #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    line-height: 1.4;
+}
+
+.icn-custom-counter {
+    font-size: 12px;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-left: auto;
+}
+.icn-custom-counter.warn { background: #fef3c7; color: #92400e; }
+.icn-custom-counter.full { background: #fee2e2; color: #991b1b; }
+
+.icn-custom-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--brand-accent);
+    color: #fff;
+    border: 0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+.icn-custom-upload-btn:hover { background: var(--brand-primary); }
+
+/* Nested upload modal — sits on top of the picker. */
+.icn-upload-modal { width: min(480px, calc(100% - 32px)); }
+.icn-upload-box { width: 100%; }
+.icn-upload-form {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.icn-upload-preview {
+    margin-top: 8px;
+    padding: 12px;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+}
+.icn-upload-preview[hidden] { display: none; }
+.icn-upload-preview .icn-upload-img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    color: var(--brand-navy);
+}
+.icn-upload-error {
+    margin: 0;
+    padding: 8px 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* Media library: "Icono" badge for items with kind='icon'. */
+.media-kind-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: var(--brand-accent);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* ─── Brand icons panel (Identidad Visual → Iconos de la marca) ─────── */
+
+.brand-icons-panel { width: 100%; }
+.brand-icons-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.custom-icons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+.custom-icon-tile {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.custom-icon-preview {
+    position: relative;
+    background: #f9fafb;
+    border-radius: 6px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90px;
+}
+.custom-icon-preview img {
+    max-width: 56px;
+    max-height: 56px;
+    object-fit: contain;
+    color: var(--brand-navy);
+}
+.custom-icon-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #fde68a;
+    color: #92400e;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+.custom-icon-meta strong { display:block; font-size:13px; color:var(--brand-navy); margin-bottom:2px; }
+.custom-icon-meta code   { font-size:11px; color:#6b7280; background:#f3f4f6; padding:1px 6px; border-radius:4px; }
+.custom-icon-actions     { display:flex; gap:6px; justify-content:flex-end; }
+.custom-icon-actions .btn-sm { padding:4px 8px; font-size:12px; }
+
+/* Generic .modal used by the brand icons panel — neutral overlay so it
+   doesn't clash with the icon-picker modal stack. */
+.modal.brand-icon-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.modal.brand-icon-modal .modal-content {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+/* ─── Responsive overrides for picker + upload + management ─────────── */
+
+@media (max-width: 480px) {
+    .icn-upload-box   { max-width: 100%; }
+    .icn-upload-form  { padding: 14px; }
+    .modal.brand-icon-modal .modal-content { max-width: 100%; padding: 18px; }
+    .custom-icons-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}

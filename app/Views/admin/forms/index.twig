@@ -1,0 +1,83 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="margin:0;">Formularios</h1>
+    <div style="display: flex; gap: 8px;">
+        <a href="{{ url('admin/forms/trash') }}" class="btn btn-outline">
+            <i data-lucide="trash" style="width:14px;"></i> Papelera
+        </a>
+        <a href="{{ url('admin/forms/create') }}" class="btn btn-primary" style="background: var(--brand-orange);">
+            <i data-lucide="plus" style="width:14px;"></i> Nuevo formulario
+        </a>
+    </div>
+</div>
+
+{% if flash %}
+    {% set bg = flash.kind == 'success' ? '#d1fae5' : (flash.kind == 'error' ? '#fee2e2' : '#fef3c7') %}
+    {% set fg = flash.kind == 'success' ? '#065f46' : (flash.kind == 'error' ? '#991b1b' : '#92400e') %}
+    <div style="background: {{ bg }}; color: {{ fg }}; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">{{ flash.msg }}</div>
+{% endif %}
+
+<div class="card">
+    {% if forms is empty %}
+        <div style="text-align:center; padding: 50px 20px; color: var(--text-muted);">
+            <i data-lucide="layout" style="width:36px;"></i>
+            <p style="margin-top: 12px;">No hay formularios todavía.</p>
+            <p style="font-size: 13px;">Crea el primero para empezar a recibir respuestas.</p>
+        </div>
+    {% else %}
+    <table style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background:#f8fafc; border-bottom: 1px solid var(--border-color);">
+                <th style="padding: 12px; text-align: left;">Formulario</th>
+                <th style="padding: 12px; text-align: center;">Campos</th>
+                <th style="padding: 12px; text-align: center;">Respuestas</th>
+                <th style="padding: 12px; text-align: center;">Nuevas</th>
+                <th style="padding: 12px; text-align: center;">Estado</th>
+                <th style="padding: 12px; text-align: right;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in forms %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 12px;">
+                        <strong>{{ f.title }}</strong>
+                        <br><code style="font-size: 11px; color: var(--text-muted);">/form/{{ f.slug }}</code>
+                    </td>
+                    <td style="padding: 12px; text-align: center;">{{ f.field_count }}</td>
+                    <td style="padding: 12px; text-align: center;">{{ f.submission_count }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        {% if f.new_count > 0 %}
+                            <span class="tag" style="background:#fef3c7; color:#92400e;">{{ f.new_count }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        {% if f.is_enabled %}
+                            <span class="tag" style="background:#d1fae5; color:#065f46;">Activo</span>
+                        {% else %}
+                            <span class="tag" style="background:#fee2e2; color:#991b1b;">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; text-align: right;">
+                        {# min-height 36px keeps inline buttons usable on touch
+                           devices (WCAG 2.5.5 — target size 24px minimum,
+                           we use 36px for a friendlier target). #}
+                        <a href="{{ url('admin/forms/edit/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Editar</a>
+                        <a href="{{ url('admin/forms/submissions/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Respuestas</a>
+                        <form method="POST" action="{{ url('admin/forms/delete/' ~ f.id) }}" style="display:inline;"
+                              data-confirm-submit="¿Archivar este formulario? Las respuestas se mantienen.">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline" aria-label="Archivar formulario"
+                                    style="padding: 6px 12px; font-size: 12px; min-height: 36px; border-color: #ef4444; color: #ef4444; display: inline-flex; align-items: center;">
+                                <i data-lucide="trash-2" style="width:13px;"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

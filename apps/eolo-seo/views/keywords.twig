@@ -1,0 +1,255 @@
+{% extends "@app_eolo_seo/layout.twig" %}
+
+{% block seo_content %}
+<div class="seo-page-head" style="margin-top:0;">
+    <div>
+        <h1><i data-lucide="key-round"></i> Palabras clave</h1>
+        <p>Registra tus keywords objetivo, su intención y la posición (manual). Evita que dos páginas compitan por la misma.</p>
+    </div>
+</div>
+
+{% if cannibalization %}
+    <div class="seo-callout seo-callout--warn" style="margin-bottom:22px;">
+        <h3><i data-lucide="alert-triangle" style="width:16px;"></i> Posible canibalización</h3>
+        <p>Estas palabras clave principales están asignadas a más de un contenido:</p>
+        <ul>
+            {% for c in cannibalization %}
+                <li><strong>{{ c.keyword }}</strong> — {{ c.count }} contenidos ({% for e in c.entities %}{{ e.entity_type }}#{{ e.entity_id }}{{ not loop.last ? ', ' }}{% endfor %})</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+{# Add / edit form #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title" id="kwFormTitle"><i data-lucide="plus-circle"></i> Añadir palabra clave</h3>
+    <form action="{{ url('admin/seo/keywords/save') }}" method="POST">
+        {{ csrf_field() }}
+        <input type="hidden" name="id" id="kw_id" value="">
+        <div class="seo-form-grid">
+            <div class="seo-field seo-col-full">
+                <label for="kw_keyword">Palabra clave *</label>
+                <input type="text" id="kw_keyword" name="keyword" maxlength="160" required placeholder="Ej: gasfitero en lima">
+            </div>
+            <div class="seo-field seo-col-full">
+                <label for="kw_url">URL objetivo</label>
+                <input type="text" id="kw_url" name="target_url" placeholder="/gasfitero-en-lima" maxlength="255">
+            </div>
+            <div class="seo-field">
+                <label for="kw_intent">Intención</label>
+                <select id="kw_intent" name="intent">
+                    <option value="">—</option>
+                    {% for i in intents %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="seo-field">
+                <label for="kw_priority">Prioridad</label>
+                <select id="kw_priority" name="priority">
+                    {% for p in priorities %}<option value="{{ p }}" {{ p == 'media' ? 'selected' }}>{{ p }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="seo-field">
+                <label for="kw_volume">Volumen</label>
+                <input type="number" id="kw_volume" name="volume" min="0" placeholder="Búsquedas/mes">
+            </div>
+            <div class="seo-field">
+                <label for="kw_difficulty">Dificultad (0–100)</label>
+                <input type="number" id="kw_difficulty" name="difficulty" min="0" max="100">
+            </div>
+            <div class="seo-field">
+                <label for="kw_current">Posición actual</label>
+                <input type="number" id="kw_current" name="current_pos" min="1">
+            </div>
+            <div class="seo-field">
+                <label for="kw_target">Posición objetivo</label>
+                <input type="number" id="kw_target" name="target_pos" min="1">
+            </div>
+            <div class="seo-field">
+                <label for="kw_review">Próxima revisión</label>
+                <input type="date" id="kw_review" name="review_date">
+            </div>
+        </div>
+        <div class="seo-form-actions">
+            <button type="button" id="kwCancelEdit" class="btn btn-outline" style="display:none; margin-right:8px;">Cancelar edición</button>
+            <button type="submit" class="btn btn-primary" id="kwSubmitBtn" style="padding:10px 24px;">
+                <i data-lucide="save" style="width:16px;"></i> Guardar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% set intent_colors = {
+    'transaccional': { 'bg': '#dcfce7', 'fg': '#15803d' },
+    'informacional': { 'bg': '#dbeafe', 'fg': '#1d4ed8' },
+    'navegacional': { 'bg': '#faf5ff', 'fg': '#7e22ce' },
+    'comercial': { 'bg': '#fef3c7', 'fg': '#b45309' }
+} %}
+
+{# ── Filtros y Buscador ── #}
+<div class="seo-toolbar">
+    <input type="text" id="kwSearchInput" placeholder="🔍 Buscar keyword o URL…" aria-label="Buscar palabra clave o URL">
+    <select id="kwIntentFilter" aria-label="Filtrar por intención">
+        <option value="all">Todas las intenciones</option>
+        {% for i in intents %}<option value="{{ i|lower }}">{{ i }}</option>{% endfor %}
+    </select>
+    <select id="kwPriorityFilter" aria-label="Filtrar por prioridad">
+        <option value="all">Todas las prioridades</option>
+        {% for p in priorities %}<option value="{{ p|lower }}">{{ p|capitalize }}</option>{% endfor %}
+    </select>
+    <span id="kwCount" class="seo-cell-muted" style="font-size:12px; margin-left:auto;"></span>
+</div>
+
+<div class="seo-table-card">
+    <div class="seo-table-scroll">
+    <table class="seo-table">
+        <thead>
+            <tr>
+                <th>Palabra clave</th>
+                <th>URL Objetivo</th>
+                <th>Intención</th>
+                <th>Prioridad</th>
+                <th>Progreso Posición</th>
+                <th style="text-align:right;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for k in keywords %}
+                {% set l_intent = k.intent|lower %}
+                {% set intent_color = intent_colors[l_intent]|default({ 'bg': '#f1f5f9', 'fg': '#475569' }) %}
+                <tr data-intent="{{ k.intent|lower }}" data-priority="{{ k.priority|lower }}">
+                    <td style="font-weight:700; color:var(--text-main);">{{ k.keyword }}</td>
+                    <td class="seo-cell-mono">{{ k.target_url }}</td>
+                    <td>
+                        {% if k.intent %}
+                            <span class="seo-pill" style="background:{{ intent_color.bg }}; color:{{ intent_color.fg }};">{{ k.intent }}</span>
+                        {% else %}
+                            <span class="seo-cell-muted" style="font-size:12px;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="text-transform: capitalize; font-size:12px; font-weight:600; color: var(--text-main);">{{ k.priority }}</span>
+                    </td>
+                    <td>
+                        {% if k.current_pos and k.target_pos %}
+                            <div class="seo-trend">
+                                <span class="seo-trend__pos">#{{ k.current_pos }}</span>
+                                {% if k.current_pos <= k.target_pos %}
+                                    <i data-lucide="trending-up" class="seo-trend__up" style="width:16px;" title="Objetivo alcanzado o superado"></i>
+                                {% else %}
+                                    <i data-lucide="trending-down" class="seo-trend__down" style="width:16px;" title="Por debajo del objetivo"></i>
+                                {% endif %}
+                                <span class="seo-trend__goal">(Obj: #{{ k.target_pos }})</span>
+                            </div>
+                        {% else %}
+                            <span class="seo-cell-muted" style="font-size:12px;">
+                                {{ k.current_pos ? '#' ~ k.current_pos : '—' }} → {{ k.target_pos ? '#' ~ k.target_pos : '—' }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <button type="button" class="btn btn-outline js-kw-edit" style="padding:6px 12px; font-size:13px; font-weight:600;"
+                                data-kw='{{ {id:k.id, keyword:k.keyword, target_url:k.target_url, intent:k.intent, priority:k.priority, volume:k.volume, difficulty:k.difficulty, current_pos:k.current_pos, target_pos:k.target_pos, review_date:k.review_date}|json_encode|e('html_attr') }}'>Editar</button>
+                        <form action="{{ url('admin/seo/keywords/delete/' ~ k.id) }}" method="POST" style="display:inline;" data-confirm-submit="¿Eliminar esta palabra clave?">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline" style="padding:6px 12px; font-size:13px; font-weight:600; color:#b91c1c;">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="seo-empty">
+                            <i data-lucide="key-round"></i>
+                            <p>Aún no hay palabras clave registradas. Añade la primera con el formulario de arriba.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div id="kwNoResults" class="seo-empty" style="display:none;">
+        <i data-lucide="filter-x"></i>
+        <p>Ninguna palabra clave coincide con la búsqueda.</p>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(function() {
+    if (window.lucide) lucide.createIcons();
+
+    var formTitle  = document.getElementById('kwFormTitle');
+    var cancelBtn  = document.getElementById('kwCancelEdit');
+    var idField    = document.getElementById('kw_id');
+
+    function setEditMode(on) {
+        if (formTitle) formTitle.innerHTML = on
+            ? '<i data-lucide="pencil"></i> Editar palabra clave'
+            : '<i data-lucide="plus-circle"></i> Añadir palabra clave';
+        if (cancelBtn) cancelBtn.style.display = on ? '' : 'none';
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function resetForm() {
+        var form = document.querySelector('form[action$="keywords/save"]');
+        if (form) form.reset();
+        idField.value = '';
+        setEditMode(false);
+    }
+
+    // Edit action listeners
+    document.querySelectorAll('.js-kw-edit').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var d = JSON.parse(btn.getAttribute('data-kw'));
+            var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); };
+            set('kw_id', d.id); set('kw_keyword', d.keyword); set('kw_url', d.target_url);
+            set('kw_intent', d.intent); set('kw_priority', d.priority || 'media');
+            set('kw_volume', d.volume); set('kw_difficulty', d.difficulty);
+            set('kw_current', d.current_pos); set('kw_target', d.target_pos); set('kw_review', d.review_date);
+            setEditMode(true);
+            document.getElementById('kw_keyword').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+    if (cancelBtn) cancelBtn.addEventListener('click', resetForm);
+
+    // Real-time client-side table filter
+    var searchInput    = document.getElementById('kwSearchInput');
+    var intentFilter   = document.getElementById('kwIntentFilter');
+    var priorityFilter = document.getElementById('kwPriorityFilter');
+    var noResults      = document.getElementById('kwNoResults');
+    var countEl        = document.getElementById('kwCount');
+    var rows           = document.querySelectorAll('.seo-table tbody tr');
+    var dataRows       = Array.prototype.filter.call(rows, function(r){ return r.cells.length >= 2; });
+
+    function filterKeywords() {
+        var query    = (searchInput.value || '').toLowerCase().trim();
+        var intent   = intentFilter.value;
+        var priority = priorityFilter.value;
+        var visible  = 0;
+
+        dataRows.forEach(function(row) {
+            var keywordText = (row.cells[0].textContent || '').toLowerCase();
+            var urlText     = (row.cells[1].textContent || '').toLowerCase();
+            var rowIntent   = (row.getAttribute('data-intent') || '').toLowerCase();
+            var rowPriority = (row.getAttribute('data-priority') || '').toLowerCase();
+
+            var ok = (query === '' || keywordText.indexOf(query) !== -1 || urlText.indexOf(query) !== -1)
+                  && (intent === 'all' || rowIntent === intent)
+                  && (priority === 'all' || rowPriority === priority);
+
+            row.style.display = ok ? '' : 'none';
+            if (ok) visible++;
+        });
+
+        if (noResults) noResults.style.display = (dataRows.length && visible === 0) ? '' : 'none';
+        if (countEl)   countEl.textContent = dataRows.length ? (visible + ' de ' + dataRows.length + ' keywords') : '';
+    }
+
+    if (searchInput)    searchInput.addEventListener('input', filterKeywords);
+    if (intentFilter)   intentFilter.addEventListener('change', filterKeywords);
+    if (priorityFilter) priorityFilter.addEventListener('change', filterKeywords);
+    filterKeywords();
+})();
+</script>
+{% endblock %}

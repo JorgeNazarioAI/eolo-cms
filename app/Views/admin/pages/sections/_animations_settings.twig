@@ -1,0 +1,131 @@
+{# Shared section trailer: responsive overrides + background color + entrance
+   animation. Expects `settings` (object). #}
+
+{% set sp = settings.spacing|default({}) %}
+{% set spOpts = {'none':'Ninguno','sm':'Pequeño','md':'Mediano','lg':'Grande','xl':'Extra Grande'} %}
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="move-vertical" style="width: 18px;"></i> Altura y Espaciado (Relleno)
+    </h4>
+    <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Relleno Superior (Padding Top)</label>
+            {% set padTop = settings.padding_top|default('') %}
+            <select name="settings[padding_top]">
+                <option value=""      {{ padTop == ''      ? 'selected' }}>Por defecto (120px)</option>
+                <option value="none"   {{ padTop == 'none'   ? 'selected' }}>Ninguno (0px)</option>
+                <option value="small"  {{ padTop == 'small'  ? 'selected' }}>Pequeño (40px)</option>
+                <option value="medium" {{ padTop == 'medium' ? 'selected' }}>Mediano (80px)</option>
+                <option value="large"  {{ padTop == 'large'  ? 'selected' }}>Grande (120px)</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Relleno Inferior (Padding Bottom)</label>
+            {% set padBottom = settings.padding_bottom|default('') %}
+            <select name="settings[padding_bottom]">
+                <option value=""      {{ padBottom == ''      ? 'selected' }}>Por defecto (120px)</option>
+                <option value="none"   {{ padBottom == 'none'   ? 'selected' }}>Ninguno (0px)</option>
+                <option value="small"  {{ padBottom == 'small'  ? 'selected' }}>Pequeño (40px)</option>
+                <option value="medium" {{ padBottom == 'medium' ? 'selected' }}>Mediano (80px)</option>
+                <option value="large"  {{ padBottom == 'large'  ? 'selected' }}>Grande (120px)</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="monitor-smartphone" style="width: 18px;"></i> Visibilidad y Espaciado (Responsive)
+    </h4>
+
+    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Ocultar esta sección en…</label>
+    <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:18px;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" name="settings[hide][desktop]" value="1" {{ settings.hide.desktop|default(false) ? 'checked' }}> Escritorio
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" name="settings[hide][tablet]" value="1" {{ settings.hide.tablet|default(false) ? 'checked' }}> Tablet
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" name="settings[hide][mobile]" value="1" {{ settings.hide.mobile|default(false) ? 'checked' }}> Móvil
+        </label>
+    </div>
+
+    <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; margin-bottom:18px;">
+        <input type="checkbox" name="settings[reverse_mobile]" value="1" {{ settings.reverse_mobile|default(false) ? 'checked' }}>
+        Invertir orden de columnas en móvil <span style="color:#94a3b8;">(para secciones de dos columnas)</span>
+    </label>
+
+    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Márgenes y rellenos extra</label>
+    <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
+        {% for edge, lbl in {'pt':'Relleno arriba','pb':'Relleno abajo','mt':'Margen arriba','mb':'Margen abajo'} %}
+            <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:12px;">{{ lbl }}</label>
+                {% set cur = attribute(sp, edge)|default('none') %}
+                <select name="settings[spacing][{{ edge }}]">
+                    {% for val, txt in spOpts %}
+                        <option value="{{ val }}" {{ cur == val ? 'selected' }}>{{ txt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="palette" style="width: 18px;"></i> Color de Fondo
+    </h4>
+    <div class="form-group" style="margin-bottom:0;">
+        <label>Color (Hex, RGB o Nombre)</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <input type="color"
+                   value="{{ settings.background_color|default('#ffffff') }}"
+                   style="width: 50px; height: 38px; padding: 0; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"
+                   class="bg-color-picker">
+            <input type="text" name="settings[background_color]" value="{{ settings.background_color|default('') }}"
+                   placeholder="Ej: #ffffff, transparent, var(--bg-light)"
+                   style="flex-grow: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px;"
+                   class="bg-color-text">
+            <button type="button" class="btn btn-outline bg-color-clear" style="padding: 8px 12px; font-size: 13px;">Borrar</button>
+        </div>
+        <p style="font-size: 11px; color: #666; margin-top: 5px;">Selecciona el color de fondo para esta sección. Si lo dejas vacío, usará el fondo por defecto.</p>
+    </div>
+</div>
+
+<div data-editor-group="advanced" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="sparkles" style="width: 18px;"></i> Animaciones de Entrada
+    </h4>
+    <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Tipo</label>
+            {% set animType = settings.animation.type|default('') %}
+            <select name="settings[animation][type]">
+                <option value="none"      {{ animType == 'none'      ? 'selected' }}>Ninguna</option>
+                <option value="fade"      {{ animType == 'fade'      ? 'selected' }}>Fade In</option>
+                <option value="slideUp"   {{ animType == 'slideUp'   ? 'selected' }}>Slide Up</option>
+                <option value="slideLeft" {{ animType == 'slideLeft' ? 'selected' }}>Slide Left</option>
+                <option value="zoom"      {{ animType == 'zoom'      ? 'selected' }}>Zoom In</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Duración (ms)</label>
+            <input type="number" name="settings[animation][duration_ms]"
+                   value="{{ settings.animation.duration_ms|default(800) }}" step="100" min="0">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Retraso (ms)</label>
+            <input type="number" name="settings[animation][delay_ms]"
+                   value="{{ settings.animation.delay_ms|default(0) }}" step="100" min="0">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label>Repetir</label>
+            {% set once = settings.animation.once is defined ? settings.animation.once : true %}
+            <select name="settings[animation][once]">
+                <option value="1" {{ once ? 'selected' }}>Sólo una vez</option>
+                <option value="0" {{ not once ? 'selected' }}>Cada vez</option>
+            </select>
+        </div>
+    </div>
+</div>

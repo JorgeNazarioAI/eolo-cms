@@ -1,0 +1,74 @@
+{# Frontend footer partial. Expects `footer` from Controller::frontendLayoutData()
+   (already sanitized in PHP). The floating WhatsApp button now lives in the
+   eolo-whatsapp App, injected via the body.end hook. #}
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-info">
+                <div class="footer-logo">
+                    <img src="{{ footer.logo }}" alt="{{ SITENAME }}" width="160" height="40">
+                </div>
+                <p>{{ footer.company_text }}</p>
+            </div>
+
+            {% for col_key in ['column1', 'column2'] %}
+                {% set col = footer.columns[col_key] %}
+                <div>
+                    <h4>{{ col.title }}</h4>
+                    <ul class="footer-links">
+                        {% for link in col.links %}
+                            <li><a href="{{ link.url }}">{{ link.text }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+
+            <div>
+                <h4>Contacto</h4>
+                <ul class="footer-links">
+                    {% if footer.contact.email %}
+                        <li><a href="mailto:{{ footer.contact.email }}">{{ footer.contact.email }}</a></li>
+                    {% endif %}
+                    {% if footer.contact.phone %}
+                        <li><a href="tel:{{ footer.contact.phone_tel }}">{{ footer.contact.phone }}</a></li>
+                    {% endif %}
+                    {% if footer.contact.address %}
+                        <li><a href="#">{{ footer.contact.address }}</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; {{ footer.year }} {{ SITENAME }}. Todos los derechos reservados.</p>
+            <p class="footer-credits" style="font-size: 12px; opacity: 0.7;">
+                CMS de
+                <a href="https://eolohosting.com" target="_blank" rel="noopener noreferrer">eolohosting.com</a>
+                y
+                <a href="https://jorgenazario.ai" target="_blank" rel="noopener noreferrer">jorgenazario.ai</a>
+            </p>
+
+            <div class="social-links" style="display: flex; gap: 20px;">
+                {# Icon map only resolves the glyph; iteration order comes from
+                   footer.social so the admin's drag-and-drop arrangement wins. #}
+                {% set social_icons = {
+                    linkedin:  'fa:brands:linkedin',
+                    x:         'fa:brands:x-twitter',
+                    instagram: 'fa:brands:instagram',
+                    facebook:  'fa:brands:facebook-f',
+                    youtube:   'fa:brands:youtube',
+                    tiktok:    'fa:brands:tiktok'
+                } %}
+                {% for key, url in footer.social %}
+                    {% if url is not empty %}
+                        <a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ key }}"
+                           style="color: white; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">
+                            {{ icon(social_icons[key]|default('fa:brands:' ~ key), {style: 'font-size:20px;line-height:1;'}) }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</footer>

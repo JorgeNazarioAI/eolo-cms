@@ -1,0 +1,27 @@
+{% extends "admin/layout/base.twig" %}
+
+{# DEPRECATED standalone page — kept only as a back-compat target for old
+   bookmarks. The canonical home for the brand icon library is now the
+   "Iconos de la marca" tab inside Identidad Visual. CustomIconController::index
+   redirects there before this template ever renders, so reaching this
+   markup means JavaScript is disabled or the redirect was bypassed. #}
+
+{% block content %}
+    <div class="page-header">
+        <h1 style="display: flex; align-items: center; gap: 12px;">
+            <i data-lucide="image-plus" style="width: 24px;"></i> Iconos de la marca
+        </h1>
+        <p style="color: var(--text-muted);">
+            Esta sección se trasladó a <a href="{{ url('admin/branding') }}?tab=brand_icons" style="font-weight:700;">Identidad Visual → Iconos de la marca</a>.
+        </p>
+    </div>
+
+    <div class="card" style="padding: 24px;">
+        {% include 'admin/icons/_custom_panel.twig' with {
+            items:    items,
+            count:    count,
+            cap_hard: cap_hard,
+            cap_warn: cap_warn
+        } only %}
+    </div>
+{% endblock %}

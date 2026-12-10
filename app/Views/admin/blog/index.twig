@@ -1,0 +1,324 @@
+{% extends "admin/layout/base.twig" %}
+
+{# Blog admin index — tabs filter + bulk + per-row actions.
+
+   HTML hygiene: NO nested forms.
+   - One <form id="bulkForm"> for bulk operations, NOT wrapping the table.
+   - Row checkboxes use the HTML5 `form="bulkForm"` attribute to belong to
+     it without needing to be physical descendants.
+   - Per-row actions are standalone mini-forms inside the table row. #}
+
+{% block head_extra %}
+    <style nonce="{{ csp_nonce() }}">
+        .blog-tabs { display: flex; gap: 18px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; flex-wrap: wrap; }
+        .blog-tab {
+            padding: 10px 4px; font-size: 13.5px; font-weight: 600;
+            color: #64748b; border-bottom: 3px solid transparent;
+            text-decoration: none; transition: color 0.2s, border-color 0.2s;
+        }
+        .blog-tab:hover  { color: var(--brand-navy); }
+        .blog-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
+        .blog-tab .count {
+            display: inline-block; background: #f1f5f9; color: #475569;
+            font-size: 11px; padding: 1px 7px; border-radius: 10px;
+            margin-left: 4px; font-weight: 700;
+        }
+        .blog-tab.active .count { background: var(--brand-orange); color: #fff; }
+        .blog-tab.tab-trash.active { color: #b91c1c; border-bottom-color: #b91c1c; }
+        .blog-tab.tab-trash.active .count { background: #b91c1c; }
+        /* Borradores con contenido cuando no está activa — acento sutil
+           para invitar a revisar (no agresivo). */
+        .blog-tab .count { transition: background 0.2s; }
+        .blog-tab[data-tab="drafts"]:not(.active) .count { background: #fef3c7; color: #92400e; }
+
+        .bulk-bar {
+            display: flex; gap: 10px; align-items: center; margin-bottom: 14px;
+            padding: 10px 14px; background: #f9fafb; border-radius: 8px; flex-wrap: wrap;
+        }
+        .bulk-bar select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+        .bulk-bar button {
+            padding: 6px 14px; font-size: 13px; cursor: pointer;
+            background: var(--brand-navy); color: #fff; border: 0; border-radius: 6px;
+        }
+        .bulk-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .bulk-bar .selected-count { font-size: 12px; color: #64748b; margin-left: auto; }
+
+        .status-pill { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px; }
+        .status-pill.published { background: #dcfce7; color: #166534; }
+        .status-pill.draft     { background: #f1f5f9; color: #475569; }
+        .status-pill.scheduled { background: #ede9fe; color: #6d28d9; }
+        .status-pill.trashed   { background: #fee2e2; color: #991b1b; }
+
+        .actions-cell { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .actions-cell .btn-sm { padding: 6px 10px; font-size: 12px; }
+        .actions-cell form { display: inline; margin: 0; }
+
+        @media (max-width: 720px) { .table-mobile-hide { display: none; } }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Blog — Artículos</h1>
+        <a href="{{ url('admin/blog/create') }}" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="plus-circle" style="width: 18px;"></i> Añadir Nuevo
+        </a>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 14px; border-radius: 8px; margin-bottom: 18px;">
+            <i data-lucide="check-circle" style="width: 18px; vertical-align: middle;"></i>
+            {% set s = app.query.success %}
+            {% if s == 'trashed'         %}Artículo movido a la papelera.
+            {% elseif s == 'restored'    %}Artículo restaurado.
+            {% elseif s == 'deleted'     %}Artículo eliminado permanentemente.
+            {% elseif s starts with 'bulk_' %}Operación masiva completada.
+            {% else %}Acción completada con éxito.{% endif %}
+        </div>
+    {% endif %}
+
+    {# ─── Tabs — ocultar las de 0 a menos que sea la activa ─────────── #}
+    {% set tabsDef = [
+        {key:'all',       label:'Todos',       count: counts.all,       icon:null},
+        {key:'published', label:'Publicados',  count: counts.published, icon:null},
+        {key:'drafts',    label:'Borradores',  count: counts.drafts,    icon:null},
+        {key:'scheduled', label:'Programados', count: counts.scheduled, icon:'clock'},
+        {key:'trash',     label:'Papelera',    count: counts.trashed,   icon:'trash-2'}
+    ] %}
+    <div class="blog-tabs">
+        {% for t in tabsDef %}
+            {# Pestaña visible si: tiene count > 0, o es la pestaña activa,
+               o es "Todos"/"Publicados" (siempre visibles para nav rápida). #}
+            {% if t.count > 0 or tab == t.key or t.key in ['all', 'published'] %}
+                <a href="{{ url('admin/blog') }}{% if t.key != 'all' %}?tab={{ t.key }}{% endif %}"
+                   class="blog-tab {{ tab == t.key ? 'active' }} {{ t.key == 'trash' ? 'tab-trash' }}"
+                   data-tab="{{ t.key }}">
+                    {% if t.icon %}<i data-lucide="{{ t.icon }}" style="width:14px; vertical-align:-2px;"></i> {% endif %}
+                    {{ t.label }} <span class="count">{{ t.count }}</span>
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {# Buscador por título o slug — alineado con el patrón del módulo
+       de comentarios y con la búsqueda de blog en frontend. #}
+    <form method="GET" action="{{ url('admin/blog') }}" style="margin-bottom:14px;">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <div style="display:flex; gap:8px;">
+            <input type="search" name="q" value="{{ search|default('') }}"
+                   placeholder="Buscar por título o slug…" maxlength="100"
+                   style="flex:1; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+            <button type="submit" class="btn">
+                <i data-lucide="search" style="width:13px;"></i> Buscar
+            </button>
+            {% if search|default('') %}
+                <a href="{{ url('admin/blog') }}?tab={{ tab }}" class="btn"
+                   style="background:#f1f5f9; color:#64748b;" title="Limpiar búsqueda">
+                    <i data-lucide="x" style="width:13px;"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+
+    {# Bulk form — separate from the table so per-row forms don't nest.
+       Row checkboxes link back via form="bulkForm" (HTML5 attribute). #}
+    <form action="{{ url('admin/blog/bulk') }}" method="POST" id="bulkForm">
+        {{ csrf_field() }}
+        <div class="bulk-bar">
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
+                <input type="checkbox" id="bulkSelectAll" style="width:15px; height:15px;">
+                Seleccionar todo
+            </label>
+            <select name="action" id="bulkAction">
+                <option value="">Acción masiva…</option>
+                {% if tab == 'trash' %}
+                    <option value="restore">Restaurar</option>
+                    <option value="delete">Eliminar permanentemente</option>
+                {% else %}
+                    <option value="trash">Mover a la papelera</option>
+                    <option value="duplicate">Duplicar</option>
+                {% endif %}
+            </select>
+            <button type="submit" id="bulkApply" disabled>Aplicar</button>
+            <span class="selected-count" id="selCount">0 seleccionados</span>
+        </div>
+    </form>
+
+    {# Resumen de resultados — useful cuando hay filtro activo. #}
+    {% if total is defined and total > 0 %}
+        <p style="font-size:12.5px; color:#64748b; margin: 0 0 12px;">
+            Mostrando {{ posts|length }} de {{ total }} artículo{{ total == 1 ? '' : 's' }}
+            {% if search %} para “<strong>{{ search }}</strong>”{% endif %}
+        </p>
+    {% endif %}
+
+    <div class="card" style="padding: 14px;">
+        <table class="table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                    <th style="padding: 12px 10px; width: 32px;"></th>
+                    <th style="padding: 12px; color: var(--text-muted);">Título</th>
+                    <th style="padding: 12px; color: var(--text-muted);" class="table-mobile-hide">Autor</th>
+                    <th style="padding: 12px; color: var(--text-muted);">Estado</th>
+                    <th style="padding: 12px; color: var(--text-muted);" class="table-mobile-hide">{{ tab == 'trash' ? 'Eliminado' : 'Fecha' }}</th>
+                    <th style="padding: 12px; text-align: right; color: var(--text-muted);">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if posts is empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
+                            {% if tab == 'trash' %}
+                                <i data-lucide="trash-2" style="width:32px; opacity:0.3;"></i><br><br>
+                                Sin artículos en la papelera.
+                            {% else %}
+                                No hay artículos en esta vista.
+                                <a href="{{ url('admin/blog/create') }}" style="color: var(--brand-navy);">Crea el primero.</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    {% for post in posts %}
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 14px 10px;">
+                                {# form="bulkForm" — checkbox belongs to the bulk form
+                                   even though it lives outside it (HTML5). #}
+                                <input type="checkbox" name="ids[]" value="{{ post.id }}"
+                                       class="row-check" form="bulkForm"
+                                       style="width:15px; height:15px;">
+                            </td>
+                            <td style="padding: 14px;">
+                                <strong style="color: var(--text-main); font-size: 14.5px;">{{ post.title }}</strong>
+                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">/blog/{{ post.slug }}</div>
+                            </td>
+                            <td class="table-mobile-hide" style="padding: 14px; color: var(--text-main); font-size: 13.5px;">
+                                {{ post.author_name|default('—') }}
+                            </td>
+                            <td style="padding: 14px;">
+                                {% if post.in_trash %}
+                                    <span class="status-pill trashed">Papelera</span>
+                                {% elseif post.status == 'published' %}
+                                    <span class="status-pill published">Publicado</span>
+                                {% elseif post.status == 'scheduled' %}
+                                    <span class="status-pill scheduled">Programado</span>
+                                {% else %}
+                                    <span class="status-pill draft">Borrador</span>
+                                {% endif %}
+                            </td>
+                            <td class="table-mobile-hide" style="padding: 14px; color: var(--text-muted); font-size: 12.5px;">
+                                {{ post.in_trash ? post.deleted_at_fmt : (post.published_at_fmt ?: '—') }}
+                            </td>
+                            <td style="padding: 14px;">
+                                <div class="actions-cell">
+                                    {% if post.in_trash %}
+                                        <form action="{{ url('admin/blog/restore/' ~ post.id) }}" method="POST">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="Restaurar"
+                                                    style="background:#dcfce7; color:#166534; border-color:#bbf7d0;">
+                                                <i data-lucide="rotate-ccw" style="width:13px;"></i> Restaurar
+                                            </button>
+                                        </form>
+                                        <form action="{{ url('admin/blog/permanent-delete/' ~ post.id) }}" method="POST"
+                                              data-confirm-submit="Eliminar PERMANENTEMENTE este artículo? No se puede deshacer.">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="Eliminar permanentemente"
+                                                    style="background:#fee2e2; color:#991b1b; border-color:#fecaca;">
+                                                <i data-lucide="x" style="width:13px;"></i> Borrar
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <a href="{{ url('admin/blog/edit/' ~ post.id) }}" class="btn btn-secondary btn-sm" title="Editar">
+                                            <i data-lucide="edit-3" style="width:13px;"></i>
+                                        </a>
+                                        <form action="{{ url('admin/blog/duplicate/' ~ post.id) }}" method="POST">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-secondary btn-sm" title="Duplicar">
+                                                <i data-lucide="copy" style="width:13px;"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ url('admin/blog/delete/' ~ post.id) }}" method="POST"
+                                              data-confirm-submit="Mover este artículo a la papelera?">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="Mover a la papelera"
+                                                    style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
+                                                <i data-lucide="trash-2" style="width:13px;"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Paginación: solo si hay más de 1 página. Preserva tab + search. #}
+    {% if pages is defined and pages > 1 %}
+        {% set qs = '?tab=' ~ tab %}
+        {% if search %}{% set qs = qs ~ '&q=' ~ search|url_encode %}{% endif %}
+        <nav class="blog-pager-admin" aria-label="Paginación" style="margin-top:18px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+            {% if page > 1 %}
+                <a href="{{ url('admin/blog') }}{{ qs }}&page={{ page - 1 }}"
+                   style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
+                    ← Anterior
+                </a>
+            {% endif %}
+            {% for p in 1..pages %}
+                {% if p == 1 or p == pages or (p >= page - 1 and p <= page + 1) %}
+                    {% if p == page %}
+                        <span style="padding:7px 12px; background:var(--brand-navy); color:#fff; border:1px solid var(--brand-navy); border-radius:6px; font-size:13px; font-weight:700;">{{ p }}</span>
+                    {% else %}
+                        <a href="{{ url('admin/blog') }}{{ qs }}&page={{ p }}"
+                           style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">{{ p }}</a>
+                    {% endif %}
+                {% elseif p == page - 2 or p == page + 2 %}
+                    <span style="padding:7px 4px; color:#94a3b8;">…</span>
+                {% endif %}
+            {% endfor %}
+            {% if page < pages %}
+                <a href="{{ url('admin/blog') }}{{ qs }}&page={{ page + 1 }}"
+                   style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
+                    Siguiente →
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        const checks    = document.querySelectorAll('.row-check');
+        const all       = document.getElementById('bulkSelectAll');
+        const action    = document.getElementById('bulkAction');
+        const apply     = document.getElementById('bulkApply');
+        const counter   = document.getElementById('selCount');
+
+        function sync() {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            counter.textContent = n + (n === 1 ? ' seleccionado' : ' seleccionados');
+            apply.disabled = (n === 0 || !action.value);
+        }
+        if (all) {
+            all.addEventListener('change', () => { checks.forEach(c => c.checked = all.checked); sync(); });
+        }
+        checks.forEach(c => c.addEventListener('change', sync));
+        action.addEventListener('change', sync);
+
+        function confirmBulk() {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            if (!n) return false;
+            const a = action.value;
+            if (a === 'delete')    return confirm('Eliminar PERMANENTEMENTE ' + n + ' artículo(s)? No se puede deshacer.');
+            if (a === 'trash')     return confirm('Mover ' + n + ' artículo(s) a la papelera?');
+            if (a === 'duplicate') return confirm('Duplicar ' + n + ' artículo(s)?');
+            if (a === 'restore')   return confirm('Restaurar ' + n + ' artículo(s)?');
+            return true;
+        }
+        apply.form.addEventListener('submit', event => {
+            if (!confirmBulk()) event.preventDefault();
+        });
+        sync();
+    })();
+    </script>
+{% endblock %}

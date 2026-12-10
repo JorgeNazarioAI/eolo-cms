@@ -1,0 +1,74 @@
+{% macro row(collection, index, item, root, sid) %}
+    {% set prefix = 'content[' ~ collection ~ '][' ~ index ~ ']' %}
+    {% set field = 'pb-' ~ sid ~ '-' ~ collection ~ '-' ~ index %}
+    <li class="pb-gallery-item">
+        <div class="pb-gallery-row">
+            <img class="pb-gallery-thumb" {% if item.preview_url %}src="{{ root ~ item.preview_url }}"{% else %}hidden{% endif %} alt="">
+            <input type="hidden" data-gallery-id name="{{ prefix }}[media_id]" value="{{ item.media_id }}">
+            <span data-gallery-no-image {% if item.preview_url %}hidden{% endif %}>{{ item.media_id ? 'Imagen no disponible' : 'Sin imagen' }}</span>
+            <div class="pb-gallery-actions">
+                <button type="button" class="btn btn-outline" data-gallery-replace>{{ item.media_id ? 'Cambiar imagen' : 'Elegir imagen' }}</button>
+                <button type="button" class="btn btn-outline" data-gallery-remove>Quitar elemento</button>
+            </div>
+        </div>
+        {% if collection == 'images' %}
+            <label for="{{ field }}-caption">Pie de foto (opcional)</label>
+            <input id="{{ field }}-caption" type="text" name="{{ prefix }}[caption]" value="{{ item.caption }}" placeholder="Descripción breve">
+        {% elseif collection == 'logos' %}
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="{{ field }}-title">Marca / nombre (texto alternativo)</label>
+                    <input id="{{ field }}-title" type="text" name="{{ prefix }}[title]" value="{{ item.title }}" placeholder="Ej: Acme Inc.">
+                </div>
+                <div class="form-group">
+                    <label for="{{ field }}-url">Enlace web (opcional)</label>
+                    <input id="{{ field }}-url" type="text" name="{{ prefix }}[url]" value="{{ item.url }}" placeholder="https://...">
+                </div>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label for="{{ field }}-title">Nombre del producto</label>
+                <input id="{{ field }}-title" type="text" name="{{ prefix }}[title]" value="{{ item.title }}" placeholder="Ej: Laptop Pro 14">
+            </div>
+            <div class="form-group">
+                <label for="{{ field }}-description">Descripción (opcional)</label>
+                <textarea id="{{ field }}-description" name="{{ prefix }}[description]" rows="2">{{ item.description }}</textarea>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="{{ field }}-price">Precio</label>
+                    <input id="{{ field }}-price" type="text" name="{{ prefix }}[price]" value="{{ item.price }}" placeholder="Ej: 1,200">
+                </div>
+                <div class="form-group">
+                    <label for="{{ field }}-currency">Moneda</label>
+                    <select id="{{ field }}-currency" name="{{ prefix }}[currency]">
+                        {% for value, label in {'$':'$ (USD)','€':'€ (EUR)','S/.':'S/. (PEN)','CLP':'CLP','MXN':'MXN','£':'£ (GBP)'} %}
+                            <option value="{{ value }}" {{ value == item.currency|default('$') ? 'selected' }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <label for="{{ field }}-features">Características (una por línea)</label>
+            <textarea id="{{ field }}-features" name="{{ prefix }}[features]" rows="3">{{ item.features }}</textarea>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% import _self as gallery %}
+<div class="pb-gallery" data-gallery data-gallery-limit="{{ limit }}" data-gallery-next="{{ items|length }}">
+    <h5>{{ title }}</h5>
+    <p data-gallery-empty {% if items %}hidden{% endif %}>Todavía no hay elementos añadidos.</p>
+    <ol data-gallery-items class="pb-gallery-items">
+        {% for item in items %}
+            {{ gallery.row(collection, loop.index0, item, URLROOT, section.id) }}
+        {% endfor %}
+    </ol>
+    <div class="pb-gallery-actions">
+        <button type="button" class="btn btn-outline" data-gallery-add {{ items|length >= limit ? 'disabled' }}>Elegir imágenes</button>
+        {% if collection == 'products' %}
+            <button type="button" class="btn btn-outline" data-gallery-add-empty {{ items|length >= limit ? 'disabled' }}>Añadir producto sin imagen</button>
+        {% endif %}
+        <span data-gallery-count role="status">{{ items|length }} de {{ limit }} elementos</span>
+    </div>
+    <template>{{ gallery.row(collection, '__INDEX__', {}, URLROOT, section.id) }}</template>
+</div>

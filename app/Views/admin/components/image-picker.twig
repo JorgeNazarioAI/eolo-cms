@@ -1,0 +1,65 @@
+{#
+    Image picker — campo reutilizable para subir/reemplazar/eliminar una imagen
+    almacenada en `settings`. Patrón: hidden con el path actual + input file +
+    flag de borrado + preview con botón de restaurar.
+
+    Importar con:
+        {% import 'admin/components/image-picker.twig' as ui %}
+        {{ ui.image_picker('site_logo_light', 'Logo principal', '…', '…', current_value) }}
+
+    Parámetros:
+      - field   (req): identificador del campo (también es el name del hidden y el id del preview).
+      - label   (req): label visible.
+      - hint    (req): texto auxiliar bajo el label.
+      - accept  (req): atributo `accept` del input file.
+      - current (req): valor actual (path relativo guardado en BD, o '' si no hay).
+      - dark_bg (opt): true cuando la imagen va sobre un fondo oscuro (logo light).
+      - formats (opt): leyenda de formatos aceptados al pie del control.
+
+    El src del preview se construye con `asset()` (URLROOT + path) para que la
+    miniatura se vea aunque el CMS esté instalado en un subdirectorio. URLs
+    absolutas (http*) se respetan tal cual.
+
+    Requiere los handlers JS `previewFile`, `removeImage`, `restoreImage` —
+    deben existir en la página que use este picker.
+#}
+{% macro image_picker(field, label, hint, accept, current, dark_bg = false, formats = 'PNG, JPG, SVG, WEBP. Peso máximo: 2MB.') %}
+    {% set imageUrl = current starts with 'http' ? current : asset(current) %}
+    <div class="form-group" style="margin-bottom: 30px; text-align: left;">
+        <label style="font-weight: 600; display: block; margin-bottom: 8px;">{{ label }}</label>
+        <small style="color: #666; display: block; margin-bottom: 10px;">{{ hint }}</small>
+
+        <input type="hidden" name="{{ field }}" value="{{ current }}">
+        <input type="hidden" name="delete_{{ field }}" id="delete_{{ field }}" value="0">
+
+        <div class="image-upload-wrapper" id="wrapper_{{ field }}" style="border: 2px dashed #ddd; border-radius: 8px; padding: 20px; position: relative; background: #f9fafb; text-align: center; transition: all .3s; margin-top: 10px;">
+            <label class="upload-btn" style="display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: #334155; margin-bottom: 10px; transition: background .2s;">
+                <i data-lucide="upload" style="width: 16px; margin-right: 5px; vertical-align: text-bottom;"></i> Seleccionar Imagen
+                <input type="file" name="file_{{ field }}" id="file_{{ field }}"
+                       style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;"
+                       accept="{{ accept }}" data-target="{{ field }}">
+            </label>
+
+            <div id="preview_container_{{ field }}" class="image-preview-container"
+                 style="position: relative; display: inline-block; max-width: 100%; {{ dark_bg ? 'background:#334155; padding: 5px; border-radius: 4px;' : '' }} {{ current is empty ? 'display:none;' : '' }}">
+                <button type="button" class="remove-btn" title="Eliminar imagen" data-remove="{{ field }}"
+                        style="position: absolute; top: -10px; right: -10px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2); z-index: 10;">
+                    <i data-lucide="trash-2" style="width: 16px;"></i>
+                </button>
+                <img id="preview_img_{{ field }}" src="{{ imageUrl }}" alt="{{ label }}"
+                     style="max-width: 100%; max-height: 150px; border-radius: 4px; border: 1px solid #ddd; background: #fff; padding: 10px; object-fit: contain; {{ dark_bg ? 'background:transparent; border:none; padding:0;' : '' }}{{ field == 'favicon' ? 'max-height:50px;' : '' }}">
+            </div>
+
+            <div id="no_image_text_{{ field }}" style="color: #999; margin-top: 15px; {{ current is not empty ? 'display:none;' : '' }}">
+                Ninguna imagen seleccionada
+            </div>
+
+            <button type="button" id="restore_btn_{{ field }}" class="restore-btn"
+                    data-restore="{{ field }}" data-original="{{ imageUrl }}"
+                    style="background: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto;">
+                <i data-lucide="rotate-ccw" style="width: 14px; margin-right: 5px; vertical-align: middle;"></i> Restablecer Anterior
+            </button>
+        </div>
+        <div class="file-info" style="font-size: 13px; color: #666; margin-top: 8px;">{{ formats }}</div>
+    </div>
+{% endmacro %}

@@ -1,0 +1,45 @@
+{# News grid section. #}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}"
+         style="{{ section.style_attr }} {{ section.padding_style }}">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px;"
+             {{ section.anim_attr|raw }}>
+            <div>
+                <h2 class="section-h2" style="margin-bottom: 0;">
+                    {{ section.content.title|default('Últimas Noticias') }}
+                </h2>
+            </div>
+            {% if section.content.cta_url|default('') %}
+                <a href="{{ section.content.cta_url }}"
+                   class="btn btn-outline btn-outline-navy"
+                   style="font-size: 14px;">
+                    {{ section.content.cta_text|default('Ver todas') }}
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="grid-news">
+            {% for item in section.items %}
+                <div class="news-card" {{ item.anim_attr|raw }}>
+                    <div class="news-img">
+                        <img src="{{ item.media_url }}" alt="{{ item.title }}" width="1600" height="900"
+                             {% if not leading_section|default(false) or loop.index > 3 %}loading="lazy"{% endif %}>
+                    </div>
+                    <div class="news-content">
+                        <span class="news-cat" style="color: var(--brand-accent);">{{ item.date }}</span>
+                        <h3 style="margin-top: 10px; font-size: 20px;">{{ item.title }}</h3>
+                        <p style="font-size: 14px; margin-top: 12px; color: var(--text-muted, var(--brand-gray));">
+                            {{ item.excerpt }}
+                        </p>
+                        {% if item.url %}
+                            <a href="{{ item.url }}"
+                               style="color: var(--brand-accent); font-weight: 700; text-decoration: none; font-size: 14px; display: inline-block; margin-top: 15px;">
+                                Leer más →
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

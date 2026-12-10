@@ -1,0 +1,59 @@
+{# People two-column (Capital Humano). #}
+<section class="section {{ section.custom_class }}"
+         style="{{ section.style_attr }} {{ section.padding_style }}">
+    <div class="container">
+        <div class="split-layout {{ section.reverse_class }}">
+            <div class="split-image"
+                 {% if section.anim_type != 'none' %}data-animation="slideLeft"{% endif %}
+                 style="display: flex; align-items: center;">
+                {% if section.embed_url %}
+                    <div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <iframe src="{{ section.embed_url }}"
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                {% else %}
+                    <img src="{{ section.media_url }}"
+                         alt="{{ section.alt }}" width="{{ section.media_dimensions.width|default(1200) }}"
+                         height="{{ section.media_dimensions.height|default(800) }}"
+                         {% if leading_section|default(false) %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                         {% if not section.media_dimensions|default(null) %}class="split-image-fallback"{% endif %}
+                         style="border-radius: var(--radius-md);">
+                {% endif %}
+            </div>
+
+            <div class="split-text" {{ section.anim_attr|raw }}>
+                {% if section.content.right_small_title|default('') %}
+                    <span class="eyebrow" style="color: var(--brand-accent);">
+                        {{ section.content.right_small_title }}
+                    </span>
+                {% endif %}
+
+                <h2 class="section-h2" style="margin-bottom: 12px;">
+                    {{ section.content.right_h2|default('Título Sección') }}
+                </h2>
+
+                <div style="font-weight: 700; color: var(--text-heading, var(--brand-primary)); margin-bottom: 20px; font-size: 18px;">
+                    {{ section.content.right_lead|default('')|nl2br_safe }}
+                </div>
+                <div style="font-size: 15px; color: var(--text-muted, var(--brand-gray)); margin-bottom: 30px;">
+                    {{ section.content.right_body|default('')|nl2br_safe }}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <ul class="feature-list" style="margin-top: 0;">
+                        {% for bullet in section.bullets_left %}
+                            <li>{{ bullet }}</li>
+                        {% endfor %}
+                    </ul>
+                    <ul class="feature-list" style="margin-top: 0;">
+                        {% for bullet in section.bullets_right %}
+                            <li>{{ bullet }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

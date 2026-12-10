@@ -1,0 +1,450 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/media-library.css') }}">
+    <script src="{{ asset('js/admin/media-files.js') }}" defer></script>
+    <script src="{{ asset('js/admin/media-upload.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="media-library">
+    <div class="page-header">
+        <div>
+            <h1>{{ title }}</h1>
+            <p style="color: var(--text-muted); font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
+        </div>
+        <div class="library-toolbar">
+            <a href="{{ url('admin/media/trash') }}" class="btn btn-outline media-btn--danger" style="display: inline-flex; align-items: center; gap: 6px; width: auto;">
+                <i data-lucide="trash-2" style="width: 16px;"></i> Papelera
+            </a>
+            <button id="showFolderBtn" type="button" class="btn btn-outline" aria-controls="folderSection" aria-expanded="false">{{ current_folder_obj ? '+ Nueva subcarpeta' : '+ Nueva carpeta' }}</button>
+
+        </div>
+    </div>
+
+    <div id="folderSection" class="card media-panel media-panel--folder" style="display: none; margin-bottom: 20px;">
+        <form action="{{ url('admin/media/createFolder') }}" method="POST" class="library-folder-form">
+            {{ csrf_field() }}
+            <input type="hidden" name="parent_id" value="{{ current_folder }}">
+            <div class="form-group" style="flex: 1; margin: 0 !important;">
+                <label for="libraryFolderName">Nombre de la carpeta</label>
+                <small>Se creará dentro de {{ current_folder_obj.name|default('Raíz') }}.</small>
+                <input type="text" id="libraryFolderName" name="name" placeholder="Ej: Productos, Eventos, Logo..." required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background: var(--brand-navy);">Crear Carpeta</button>
+            <button type="button" id="cancelFolder" class="btn btn-outline">Cancelar</button>
+        </form>
+    </div>
+
+    {% if app.query.error == 'media_used' %}
+        <div class="library-notice is-warning" role="alert">Algunos archivos seleccionados están en uso. Abre «Ver ubicaciones» en sus tarjetas para saber dónde retirarlos o reemplazarlos antes de enviarlos a la papelera.</div>
+    {% elseif app.query.error == 'media_scan_failed' %}
+        <div class="library-notice is-warning" role="alert">No se pudieron comprobar las referencias de los archivos. Inténtalo de nuevo.</div>
+    {% elseif app.query.error == 'media_delete_failed' %}
+        <div class="library-notice is-warning" role="alert">No se pudo mover el archivo a la papelera. Inténtalo de nuevo.</div>
+    {% elseif app.query.trashed %}
+        <div class="library-notice" role="status">La selección se movió a la papelera.</div>
+    {% endif %}
+    {% if upload_error|default('') %}
+        <div class="library-notice is-warning" role="alert">{{ upload_error }}</div>
+    {% elseif app.query.status == 'success' %}
+        <div class="library-notice" role="status">Archivo subido. Ya está en la biblioteca.</div>
+    {% endif %}
+
+    <section class="card library-upload" aria-labelledby="libraryUploadTitle">
+        <form id="libraryUploadForm" action="{{ url('admin/media/upload') }}" method="POST" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <input type="hidden" name="folder_id" value="{{ current_folder }}">
+            <div class="library-drop" id="libraryDrop">
+                <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                <div>
+                    <h2 id="libraryUploadTitle">Subir archivo</h2>
+                    <p id="libraryDropHint"><strong>Arrastra y suelta un archivo aquí</strong> o usa el selector. Destino: <strong>{{ current_folder_obj.name|default('Raíz') }}</strong>.</p>
+                    <p id="libraryFormats">JPG, PNG, GIF y WebP hasta 5 MB. MP4, MOV, AVI, MKV, WebM y OGV hasta 100 MB.</p>
+                    <label class="library-visually-hidden" for="fileInput">Seleccionar imagen o video</label>
+                    <input type="file" name="file" id="fileInput"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.ogv,.ogg,.mov,.avi,.mkv" required
+                           aria-describedby="libraryDropHint libraryFormats libraryUploadError">
+                </div>
+            </div>
+            <p id="libraryUploadError" class="library-notice is-warning" role="alert" hidden></p>
+            <div id="libraryUploadDetails" class="library-upload-details">
+                <div id="librarySelection" class="library-selection" hidden>
+                    <img id="libraryPreview" alt="" hidden>
+                    <p id="libraryFileStatus" role="status"></p>
+                </div>
+                <div class="library-upload-fields">
+                    <div class="form-group">
+                        <label for="libraryFileTitle">Título <small>(opcional)</small></label>
+                        <input type="text" name="title" id="libraryFileTitle" placeholder="Si lo dejas vacío, se usará el nombre del archivo">
+                    </div>
+                    <div class="form-group">
+                        <label for="libraryFileAlt">Texto alternativo</label>
+                        <input type="text" name="alt" id="libraryFileAlt" placeholder="Describe brevemente el contenido" required>
+                    </div>
+                </div>
+                <div class="library-toolbar">
+                    <button type="submit" class="btn btn-primary">Subir archivo</button>
+                    <button type="button" id="cancelUpload" class="btn btn-outline" hidden>Quitar selección</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 14px;">
+        <a href="{{ url('admin/media') }}" style="color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+            <i data-lucide="home" style="width: 16px;"></i> Raíz
+        </a>
+        {% for crumb in folder_trail|default([]) %}
+            <span aria-hidden="true">›</span>
+            <a href="{{ url('admin/media') }}?folder={{ crumb.id }}" {{ loop.last ? 'aria-current="page"' : '' }}>{{ crumb.name }}</a>
+        {% endfor %}
+    </div>
+
+    {% if not search and folders is not empty %}
+        <div class="folder-grid">
+            {% for folder in folders %}
+                <div class="card folder-item" style="padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative;">
+                    <a href="{{ url('admin/media') }}?folder={{ folder.id }}" style="display: flex; align-items: center; gap: 12px; flex: 1; text-decoration: none; color: inherit;">
+                        <i data-lucide="folder" style="width: 28px; color: var(--warn); fill: rgba(245, 158, 11, 0.25);"></i>
+                        <span style="font-weight: 600; font-size: 14px;">{{ folder.name }}</span>
+                    </a>
+                    <button type="button" class="js-folder-delete" data-id="{{ folder.id }}"
+                            style="background:none; border:0; padding:0; cursor:pointer; color:var(--danger); opacity:0.3;" title="Borrar carpeta">
+                        <i data-lucide="x-circle" style="width: 16px;"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="card library-search">
+        <form action="{{ url('admin/media') }}" method="GET" class="library-search-form">
+            <div style="flex-grow: 1; position: relative;">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; color: var(--text-muted);"></i>
+                <input type="search" name="search" value="{{ search }}" aria-label="Buscar archivos por título" placeholder="Buscar por título…" style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--white); color: var(--text-main);">
+            </div>
+            <button type="submit" class="btn btn-primary" style="background: var(--brand-navy);">Buscar</button>
+            {% if search %}
+                <a href="{{ url('admin/media') }}" class="btn btn-outline">Limpiar</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if files is empty %}
+        <div class="card library-empty">
+            <i data-lucide="image" aria-hidden="true"></i>
+            <h2>{{ search ? 'No hay resultados' : 'Esta carpeta está vacía' }}</h2>
+            <p>{{ search ? 'Prueba con otro título o limpia la búsqueda.' : 'Selecciona un archivo o arrástralo a la zona de subida.' }}</p>
+        </div>
+    {% else %}
+        <h2 class="library-results">{{ search ? 'Resultados' : 'Archivos' }} <span>{{ files|length }}</span></h2>
+        <div class="media-grid">
+            {% for file in files %}
+                <div class="card media-item">
+                    <label class="media-select">
+                        <input type="checkbox" class="js-media-check" value="{{ file.id }}" aria-label="Seleccionar {{ file.title }}">
+                    </label>
+                    {% if file.is_icon %}
+                        <span class="media-kind-badge" title="Este archivo es un icono de la marca. Gestiónalo desde Iconografía → Iconos de la marca.">Icono</span>
+                    {% endif %}
+                    <div class="media-thumb">
+                        {% if file.is_image %}
+                            <img loading="lazy" decoding="async" src="{{ URLROOT ~ file.preview_url }}" alt="{{ file.alt }}"{% if file.is_icon %} class="is-contain"{% endif %}>
+                        {% elseif file.is_video %}
+                            {% if file.is_processing %}
+                                <div class="media-state is-processing">
+                                    <i data-lucide="loader" style="width: 36px;" class="media-spin"></i>
+                                    <span>Procesando…</span>
+                                </div>
+                            {% elseif file.is_failed %}
+                                <div class="media-state is-failed">
+                                    <i data-lucide="alert-triangle" style="width: 36px;"></i>
+                                    <span>Error</span>
+                                </div>
+                            {% elseif file.thumb_url %}
+                                <img loading="lazy" decoding="async" src="{{ URLROOT ~ file.preview_url }}" alt="{{ file.alt }}">
+                            {% else %}
+                                <div class="media-state">
+                                    <i data-lucide="video" style="width: 40px;"></i>
+                                    <span>Video</span>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <i data-lucide="file" style="width: 40px; color: var(--text-muted);"></i>
+                        {% endif %}
+                    </div>
+                    <div class="media-body">
+                        <h4 class="media-title">{{ file.title }}</h4>
+                        <p class="media-meta">{{ file.size_kb }} KB{% if file.dimensions %} · {{ file.dimensions }}{% endif %}</p>
+                        {% if file.is_video and not file.is_processing and not file.is_failed and not file.dimensions %}
+                            <details class="media-meta js-video-dimensions" data-url="{{ URLROOT ~ file.url }}">
+                                <summary>Dimensiones del video</summary>
+                                <span role="status"></span>
+                            </details>
+                        {% endif %}
+                        {% if file.usage_unknown %}
+                            <p class="media-meta">Referencias sin verificar</p>
+                        {% elseif file.usage_count %}
+                            <details class="media-meta media-usage">
+                                <summary>{{ file.usage_blocks_trash ? 'En uso · Ver ubicaciones' : 'Solo en el historial' }} ({{ file.usage_count }})</summary>
+                                <ul>{% for reference in file.usage %}<li>{{ reference }}</li>{% endfor %}</ul>
+                                {% if file.usage_blocks_trash %}
+                                    <p>Retira o reemplaza el archivo en el contenido o borrador que lo usa antes de enviarlo a la papelera.</p>
+                                {% else %}
+                                    <p>Puedes moverlo a la papelera. Las revisiones que lo usan impiden su eliminación definitiva.</p>
+                                {% endif %}
+                                {% if file.usage_blocks_trash and file.usage|filter(reference => reference starts with 'Historial:') is not empty %}
+                                    <p>Las revisiones del historial también conservan el archivo para poder restaurarlo.</p>
+                                {% endif %}
+                            </details>
+                        {% else %}
+                            <p class="media-meta">Sin referencias detectadas</p>
+                        {% endif %}
+
+                        <div class="media-actions cols-3">
+                            <button type="button" class="btn btn-outline media-btn js-copy-url" data-url="{{ URLROOT ~ file.url }}" data-tooltip="Copiar URL" aria-label="Copiar URL del archivo">
+                                <i data-lucide="copy" style="width: 12px;"></i>
+                            </button>
+
+                            <button type="button" class="btn btn-outline media-btn media-btn--move js-move-open" data-id="{{ file.id }}" data-title="{{ file.title }}"
+                                    data-tooltip="Mover a carpeta" aria-label="Mover archivo a otra carpeta">
+                                <i data-lucide="folder-input" style="width: 14px;"></i>
+                            </button>
+
+                            {% if file.usage_blocks_trash %}
+                                <button type="button" class="btn btn-outline media-btn js-show-media-usage"
+                                        data-tooltip="Ver por qué está en uso" aria-label="Ver ubicaciones de {{ file.title }}">
+                                    <i data-lucide="link" style="width: 14px;"></i>
+                                </button>
+                            {% else %}
+                            <form action="{{ url('admin/media/delete/' ~ file.id) }}" method="POST" data-confirm-submit="¿Mover el archivo a la papelera?">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="folder_id" value="{{ current_folder }}">
+                                <input type="hidden" name="search" value="{{ search }}">
+                                <button type="submit" class="btn btn-outline media-btn media-btn--danger" data-tooltip="Enviar a la papelera" aria-label="Enviar archivo a la papelera">
+                                    <i data-lucide="trash-2" style="width: 14px;"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div id="bulkBar">
+        <span><strong id="bulkCount">0</strong> archivo(s) seleccionado(s)</span>
+        <button type="button" id="bulkSelectAll" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">Seleccionar todos</button>
+        <button type="button" id="bulkClear" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">Limpiar</button>
+        <form id="bulkDeleteForm" action="{{ url('admin/media/bulk-delete') }}" method="POST" style="margin: 0;">
+            {{ csrf_field() }}
+            <input type="hidden" name="folder_id" value="{{ current_folder }}">
+            <input type="hidden" name="search" value="{{ search }}">
+            <button type="submit" class="btn" style="background: var(--danger); color: #fff; padding: 6px 14px; font-size: 13px;">
+                <i data-lucide="trash-2" style="width: 14px; vertical-align: middle;"></i> Mover a la Papelera
+            </button>
+        </form>
+    </div>
+
+    <div id="moveModal" class="media-modal">
+        <div class="card">
+            <h3>Mover Archivo</h3>
+            <p id="moveFileName" style="font-weight: 700; margin-bottom: 20px; font-size: 14px;"></p>
+            <form action="{{ url('admin/media/move') }}" method="POST">
+                {{ csrf_field() }}
+                <input type="hidden" name="file_id" id="moveFileId">
+                <div class="form-group">
+                    <label>Seleccionar Carpeta Destino</label>
+                    <select name="folder_id" style="width: 100%; padding: 10px;">
+                        <option value="root">Raíz (Sin carpeta)</option>
+                        {% for f in folder_options|default(folders) %}
+                            <option value="{{ f.id }}">{{ f.path|default(f.name) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Mover Ahora</button>
+                    <button type="button" id="closeMoveModal" class="btn btn-outline">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            document.querySelectorAll('.js-video-dimensions').forEach(details => {
+                details.addEventListener('toggle', () => {
+                    if (!details.open || details.dataset.measured) return;
+                    details.dataset.measured = 'true';
+                    const status = details.querySelector('[role="status"]');
+                    status.textContent = 'Leyendo dimensiones…';
+                    const video = document.createElement('video');
+                    video.preload = 'metadata';
+                    function report(message) {
+                        status.textContent = message;
+                        video.removeAttribute('src');
+                        video.load();
+                    }
+                    video.addEventListener('loadedmetadata', () => report(
+                        video.videoWidth ? video.videoWidth + ' × ' + video.videoHeight + ' px' : 'Dimensiones no disponibles.'
+                    ), {once: true});
+                    video.addEventListener('error', () => report('El navegador no pudo leer las dimensiones.'), {once: true});
+                    video.src = details.dataset.url;
+                });
+            });
+            const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+            const DELETE_FOLDER_URL = {{ url('admin/media/deleteFolder')|json_encode|raw }};
+
+            const folderButton = document.getElementById('showFolderBtn');
+            const folderSection = document.getElementById('folderSection');
+            folderButton.addEventListener('click', () => {
+                const open = folderButton.getAttribute('aria-expanded') === 'true';
+                folderButton.setAttribute('aria-expanded', String(!open));
+                folderSection.style.display = open ? 'none' : 'block';
+                if (!open) document.getElementById('libraryFolderName').focus();
+            });
+            document.getElementById('cancelFolder').addEventListener('click', () => {
+                folderSection.style.display = 'none';
+                folderButton.setAttribute('aria-expanded', 'false');
+                folderButton.focus();
+            });
+
+            const moveModal = document.getElementById('moveModal');
+            document.querySelectorAll('.js-show-media-usage').forEach(button => {
+                button.addEventListener('click', () => {
+                    const usage = button.closest('.media-item').querySelector('.media-usage');
+                    usage.open = true;
+                    usage.querySelector('summary').focus();
+                });
+            });
+            document.querySelectorAll('.js-move-open').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('moveFileId').value = btn.dataset.id;
+                    document.getElementById('moveFileName').textContent = btn.dataset.title;
+                    moveModal.classList.add('is-open');
+                });
+            });
+            document.getElementById('closeMoveModal').addEventListener('click', () => { moveModal.classList.remove('is-open'); });
+            moveModal.addEventListener('click', (e) => { if (e.target === moveModal) moveModal.classList.remove('is-open'); });
+
+            // Copy URL to clipboard with non-intrusive, in-button feedback
+            // (no native alert). Falls back to execCommand outside secure
+            // contexts (e.g. MAMP reached over a plain-HTTP LAN IP).
+            function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise((resolve, reject) => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.focus(); ta.select();
+                    try { document.execCommand('copy') ? resolve() : reject(); }
+                    catch (err) { reject(err); }
+                    finally { document.body.removeChild(ta); }
+                });
+            }
+
+            // Feedback via the tooltip text only — Lucide swaps the <i> for an
+            // <svg> at init, so swapping the icon back and forth is unreliable.
+            document.querySelectorAll('.js-copy-url').forEach(btn => {
+                const original = btn.getAttribute('data-tooltip') || 'Copiar URL';
+                let resetTimer = null;
+                btn.addEventListener('click', () => {
+                    copyText(btn.dataset.url)
+                        .then(() => { btn.setAttribute('data-tooltip', '¡Copiado!'); })
+                        .catch(() => { btn.setAttribute('data-tooltip', 'Error al copiar'); })
+                        .finally(() => {
+                            clearTimeout(resetTimer);
+                            resetTimer = setTimeout(() => btn.setAttribute('data-tooltip', original), 1400);
+                        });
+                });
+            });
+
+            // ── Multi-selection + bulk move-to-trash ──────────────────────
+            const checks    = Array.from(document.querySelectorAll('.js-media-check'));
+            const bulkBar   = document.getElementById('bulkBar');
+            const bulkCount = document.getElementById('bulkCount');
+            const bulkForm  = document.getElementById('bulkDeleteForm');
+
+            function selectedChecks() { return checks.filter(c => c.checked); }
+
+            function refreshBulk() {
+                const sel = selectedChecks();
+                bulkCount.textContent = sel.length;
+                bulkBar.classList.toggle('is-visible', sel.length > 0);
+                document.body.classList.toggle('has-media-selection', sel.length > 0);
+                checks.forEach(c => c.closest('.media-item').classList.toggle('is-selected', c.checked));
+            }
+
+            checks.forEach(c => c.addEventListener('change', refreshBulk));
+
+            const selectAllBtn = document.getElementById('bulkSelectAll');
+            if (selectAllBtn) selectAllBtn.addEventListener('click', () => {
+                const allOn = checks.every(c => c.checked);
+                checks.forEach(c => { c.checked = !allOn; });
+                refreshBulk();
+            });
+
+            const clearBtn = document.getElementById('bulkClear');
+            if (clearBtn) clearBtn.addEventListener('click', () => {
+                checks.forEach(c => { c.checked = false; });
+                refreshBulk();
+            });
+
+            if (bulkForm) bulkForm.addEventListener('submit', (e) => {
+                const sel = selectedChecks();
+                if (sel.length === 0) { e.preventDefault(); return; }
+                if (!confirm('¿Mover ' + sel.length + ' archivo(s) a la papelera?')) { e.preventDefault(); return; }
+                // Inject the selected IDs as ids[] hidden inputs.
+                sel.forEach(c => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden'; input.name = 'ids[]'; input.value = c.value;
+                    bulkForm.appendChild(input);
+                });
+            });
+
+            // Whole folder card is clickable — navigate to its inner link so
+            // clicks on padding/empty zones don't fall through (dead clicks).
+            document.querySelectorAll('.folder-item').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.js-folder-delete')) return;
+                    const link = card.querySelector('a[href]');
+                    if (link) window.location.href = link.href;
+                });
+            });
+
+            // Client-side size guard — the server enforces the real caps, this
+            // just gives instant feedback (5MB images / 100MB videos).
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput) fileInput.addEventListener('change', () => {
+                const f = fileInput.files && fileInput.files[0];
+                if (!f) return;
+                const isVideo = (f.type || '').startsWith('video/');
+                const cap = isVideo ? 100 * 1024 * 1024 : 5 * 1024 * 1024;
+                if (f.size > cap) {
+                    alert('El archivo excede el tamaño máximo (' + (isVideo ? '100MB para videos' : '5MB para imágenes') + ').');
+                    fileInput.value = '';
+                }
+            });
+
+            document.querySelectorAll('.js-folder-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!confirm('¿Borrar carpeta?')) return;
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = DELETE_FOLDER_URL + '/' + btn.dataset.id;
+                    const t = document.createElement('input');
+                    t.type = 'hidden'; t.name = 'csrf_token'; t.value = CSRF;
+                    form.appendChild(t);
+                    document.body.appendChild(form);
+                    form.submit();
+                });
+            });
+        })();
+    </script>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+    <style nonce="{{ csp_nonce() }}">
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .app-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .app-card__head { display: flex; align-items: flex-start; gap: 14px; }
+        .app-card__icon {
+            flex: 0 0 48px;
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(212, 117, 47, 0.12);
+            color: var(--brand-orange);
+        }
+        .app-card__icon i { width: 24px; height: 24px; }
+        .app-card__title { font-weight: 800; font-size: 16px; color: var(--text-main); margin: 0; line-height: 1.2; }
+        .app-card__meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .app-card__desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; flex: 1; margin: 0; }
+        .app-card__foot {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            border-top: 1px solid var(--seo-border);
+            padding-top: 14px;
+        }
+        .app-status {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .04em; padding: 3px 10px; border-radius: 999px;
+            margin-right: auto;
+        }
+        .app-status--active     { background: rgba(16,185,129,.14); color: #059669; }
+        .app-status--inactive   { background: rgba(100,116,139,.16); color: var(--text-muted); }
+        .app-status--available  { background: rgba(59,130,246,.14); color: #2563eb; }
+        .app-status--incompatible { background: rgba(239,68,68,.14); color: #dc2626; }
+        .app-status .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .app-btn { padding: 7px 14px; font-size: 13px; font-weight: 600; }
+        .app-btn--danger { color: #b91c1c; }
+        form.inline { display: inline; margin: 0; }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="puzzle"></i> Apps</h1>
+        <p>Extiende el CMS con Apps (plugins). Instala, activa y configura módulos sin tocar el núcleo. Solo SUPER_ADMIN.</p>
+    </div>
+</div>
+
+{% if flash %}
+    <div class="seo-callout" style="margin-bottom:22px;
+        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
+        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
+        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
+        <strong>{{ flash.msg }}</strong>
+    </div>
+{% endif %}
+
+{% if apps is empty %}
+    <div class="seo-glass-card">
+        <div class="seo-empty">
+            <i data-lucide="package-open"></i>
+            <p>No hay Apps disponibles. Coloca una App en <code>/apps/&lt;slug&gt;/</code> y aparecerá aquí.</p>
+        </div>
+    </div>
+{% else %}
+    <div class="apps-grid">
+        {% for a in apps %}
+            <div class="seo-glass-card is-interactive app-card">
+                <div class="app-card__head">
+                    <div class="app-card__icon"><i data-lucide="{{ a.icon ?: 'puzzle' }}"></i></div>
+                    <div style="flex:1; min-width:0;">
+                        <h3 class="app-card__title">{{ a.name }}</h3>
+                        <div class="app-card__meta">
+                            v{{ a.version }}{% if a.author %} · {{ a.author }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <p class="app-card__desc">{{ a.description ?: 'Sin descripción.' }}</p>
+
+                <div class="app-card__foot">
+                    {% if not a.compatible %}
+                        <span class="app-status app-status--incompatible"><span class="dot"></span> Incompatible</span>
+                    {% elseif not a.installed %}
+                        <span class="app-status app-status--available"><span class="dot"></span> Disponible</span>
+                    {% elseif a.active %}
+                        <span class="app-status app-status--active"><span class="dot"></span> Activa</span>
+                    {% else %}
+                        <span class="app-status app-status--inactive"><span class="dot"></span> Inactiva</span>
+                    {% endif %}
+
+                    {% if not a.installed %}
+                        <form class="inline" action="{{ url('admin/apps/install/' ~ a.slug) }}" method="POST">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-primary app-btn" {{ not a.compatible ? 'disabled' }}>
+                                <i data-lucide="download" style="width:15px;"></i> Instalar
+                            </button>
+                        </form>
+                    {% else %}
+                        {% if a.active %}
+                            <form class="inline" action="{{ url('admin/apps/deactivate/' ~ a.slug) }}" method="POST">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline app-btn">Desactivar</button>
+                            </form>
+                        {% else %}
+                            <form class="inline" action="{{ url('admin/apps/activate/' ~ a.slug) }}" method="POST">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-primary app-btn">Activar</button>
+                            </form>
+                        {% endif %}
+
+                        {% set dedicated_panels = ['eolo-sitemap', 'eolo-whatsapp', 'eolo-consent'] %}
+                        {% set settings_href = (a.slug in dedicated_panels and a.active)
+                            ? url('admin/apps/' ~ a.slug)
+                            : url('admin/apps/settings/' ~ a.slug) %}
+                        <a href="{{ settings_href }}" class="btn btn-outline app-btn">
+                            <i data-lucide="settings" style="width:15px;"></i> Ajustes
+                        </a>
+
+                        {% if not a.active %}
+                            <form class="inline" action="{{ url('admin/apps/uninstall/' ~ a.slug) }}" method="POST"
+                                  data-confirm-submit="¿Desinstalar «{{ a.name }}»? Se eliminará su registro. Las tablas que creó no se borran automáticamente.">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline app-btn app-btn--danger">Desinstalar</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

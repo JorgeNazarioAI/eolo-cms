@@ -1,0 +1,69 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ url('apps/eolo-crm/assets/crm.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="upload"></i> Importar leads (CSV)</h1>
+        <p>Sube un archivo CSV para crear leads en bloque. Los duplicados por email se omiten automáticamente.</p>
+    </div>
+</div>
+
+<div class="crm-toolbar">
+    <div class="crm-viewtabs">
+        <a href="{{ url('admin/apps/eolo-crm') }}" class="crm-viewtab"><i data-lucide="kanban-square" style="width:15px;"></i> Kanban</a>
+        <a href="{{ url('admin/apps/eolo-crm/dashboard') }}" class="crm-viewtab"><i data-lucide="bar-chart-3" style="width:15px;"></i> Panel</a>
+        <a href="{{ url('admin/apps/eolo-crm/table') }}" class="crm-viewtab"><i data-lucide="table-2" style="width:15px;"></i> Tabla</a>
+        <a href="{{ url('admin/apps/eolo-crm/fields') }}" class="crm-viewtab"><i data-lucide="sliders-horizontal" style="width:15px;"></i> Campos</a>
+        <a href="{{ url('admin/apps/eolo-crm/settings') }}" class="crm-viewtab"><i data-lucide="settings" style="width:15px;"></i> Configuración</a>
+    </div>
+    <div class="crm-toolbar__spacer"></div>
+    <a href="{{ url('admin/apps/eolo-crm/export') }}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="download" style="width:15px;"></i> Exportar CSV
+    </a>
+</div>
+
+{% if report %}
+    <div class="seo-glass-card crm-import-report">
+        <h3><i data-lucide="check-circle-2" style="width:18px;"></i> Resultado de la importación</h3>
+        <div class="crm-import-stats">
+            <span class="crm-badge" style="--c:#10b981;">{{ report.imported }} importados</span>
+            <span class="crm-badge" style="--c:#f59e0b;">{{ report.skipped }} omitidos</span>
+            <span class="crm-badge" style="--c:#ef4444;">{{ report.errors }} errores</span>
+        </div>
+        {% if report.messages %}
+            <ul style="margin:12px 0 0; padding-left:18px; color:var(--text-muted); font-size:13px;">
+                {% for m in report.messages %}<li>{{ m }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="seo-glass-card crm-import-box">
+    <form method="post" action="{{ url('admin/apps/eolo-crm/import/submit') }}" enctype="multipart/form-data">
+        {{ csrf_field() }}
+        <label class="crm-import-drop">
+            <i data-lucide="file-up"></i>
+            <span>Selecciona un archivo <strong>.csv</strong></span>
+            <input type="file" name="file" accept=".csv,text/csv" required>
+        </label>
+        <button type="submit" class="btn btn-primary" style="padding:10px 20px; margin-top:14px;">
+            <i data-lucide="upload" style="width:15px;"></i> Importar
+        </button>
+    </form>
+
+    <div class="crm-import-help">
+        <h4>Formato esperado</h4>
+        <p>Primera fila = encabezados. Se reconocen (ES/EN): <code>nombre</code>, <code>email</code>, <code>telefono</code>, <code>estado</code>, <code>valor</code>, <code>titulo</code>. Solo el contacto (nombre o email) es imprescindible.</p>
+        <pre class="crm-import-sample">nombre,email,telefono,estado,valor
+Ana López,ana@example.com,+34 600 000 001,nuevo,1500
+Pedro Gil,pedro@example.com,+34 600 000 002,contactado,0</pre>
+        <p style="font-size:12.5px; color:var(--text-muted);">Estados válidos: nuevo, contactado, en proceso, ganado, perdido.</p>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}
