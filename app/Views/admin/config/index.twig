@@ -2,8 +2,8 @@
 
 {% block head_extra %}
 <style nonce="{{ csp_nonce() }}">
-    .config-container { display: flex; gap: 30px; align-items: flex-start; }
-    .config-sidebar { width: 240px; display: flex; flex-direction: column; gap: 5px; }
+    .config-container { display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap; }
+    .config-sidebar { width: 240px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
     .config-tab {
         background: transparent; border: none; padding: 15px 20px; border-radius: 8px;
         text-align: left; font-weight: 600; color: var(--text-muted); cursor: pointer;
@@ -12,15 +12,24 @@
     .config-tab i { width: 18px; }
     .config-tab:hover { background: var(--bg-light); color: var(--text-main); }
     .config-tab.active { background: var(--white); box-shadow: var(--shadow); color: var(--brand-orange); border: 1px solid var(--border-color); }
-    .config-content { flex: 1; }
+    .config-content { flex: 1; min-width: 0; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); }
     .form-control {
         width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;
         font-size: 14px; color: var(--text-main); transition: border-color 0.2s; background: var(--white);
+        box-sizing: border-box; min-width: 0;
     }
     .form-control:focus { outline: none; border-color: var(--brand-orange); }
+
+    /* Stack the sidebar on narrow screens instead of squeezing the content. */
+    @media (max-width: 900px) {
+        .config-container { flex-direction: column; gap: 16px; }
+        .config-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+        .config-tab { flex: 1 1 auto; justify-content: center; padding: 10px 14px; }
+        .config-content { width: 100%; }
+    }
 </style>
 {% endblock %}
 
@@ -120,14 +129,14 @@
                     <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 30px;">
 
                     <h4 class="u-mb-15">{{ t('import_translations') }} / {{ t('export_translations') }}</h4>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
                         <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                             <div style="display: flex; flex-direction: column; gap: 10px;">
                                 <a href="{{ url('admin/config/translations/download-template') }}" class="btn btn-outline" style="justify-content: center;">
                                     <i data-lucide="download"></i> {{ t('download_template') }}
                                 </a>
-                                <div style="display: flex; gap: 10px;">
-                                    <select id="export_lang" class="form-control" style="flex: 1;">
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <select id="export_lang" class="form-control" style="flex: 1 1 160px;">
                                         {% for code, name in available_langs %}
                                             <option value="{{ code }}">{{ name }}</option>
                                         {% endfor %}
@@ -141,8 +150,8 @@
                         <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                             <form action="{{ url('admin/config/translations/import') }}" method="POST" enctype="multipart/form-data">
                                 {{ csrf_field() }}
-                                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                                    <select name="lang" class="form-control" style="flex: 1;">
+                                <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                                    <select name="lang" class="form-control" style="flex: 1 1 160px;">
                                         {% for code, name in available_langs %}
                                             <option value="{{ code }}">{{ name }}</option>
                                         {% endfor %}
