@@ -190,13 +190,13 @@
     </div>
 
     {% if not is_trash %}
-    <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-        <div style="background: var(--white); width: 90%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+    <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--white); width: min(500px, 94vw); max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
                 <h3 id="modalTitle" style="margin: 0;">Agregar Enlace</h3>
                 <button type="button" id="closeMenuModalBtn" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
             </div>
-            <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px;">
+            <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px; overflow-y: auto; min-height: 0;">
                 {{ csrf_field() }}
                 <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
@@ -232,7 +232,7 @@
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
                     <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px;">
+                <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px; flex-wrap: wrap;">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                         <input type="checkbox" name="is_active" id="menuActive" checked> Enlace activo
                     </label>
@@ -240,8 +240,8 @@
                         <input type="checkbox" name="target_blank" id="menuTarget"> Abrir en nueva pestaña
                     </label>
                 </div>
-                <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
-                    <button type="button" id="cancelMenuModal" class="btn" style="margin-right: 10px;">Cancelar</button>
+                <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px; position: sticky; bottom: -20px; background: var(--white); margin: 0 -20px -20px; padding: 16px 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" id="cancelMenuModal" class="btn">Cancelar</button>
                     <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Enlace</button>
                 </div>
             </form>
