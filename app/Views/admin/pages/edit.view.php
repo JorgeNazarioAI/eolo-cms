@@ -242,7 +242,7 @@ else: ?>
 
                 <!-- Section Edit Form -->
                 <div id="edit-<?= (int)$section->id ?>"
-                    style="display: none; padding: 25px; border-top: 1px solid var(--border-color); background: #fafafa;">
+                    style="display: none; padding: 25px; border-top: 1px solid var(--border-color); background: var(--bg-light);">
                     <form action="<?php echo URLROOT; ?>/admin/pages/sections/update/<?= (int)$section->id ?>"
                         method="POST">
                         <?= csrf_field() ?>
@@ -489,7 +489,7 @@ else: ?>
         height: 110px;
         border: 1px solid var(--border-color);
         border-radius: 6px;
-        background: #f0f0f0;
+        background: var(--bg-light);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -541,7 +541,7 @@ else: ?>
         height: 64px;
         border: 1px solid var(--border-color);
         border-radius: 6px;
-        background: #f0f0f0;
+        background: var(--bg-light);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -591,7 +591,7 @@ else: ?>
     }
 
     .btn-outline:hover {
-        background: #f5f5f5;
+        background: var(--bg-light);
     }
 
     .btn-premium {
@@ -683,7 +683,7 @@ else: ?>
 
     /* Section edit panel */
     #sections-list .card > div:last-child {
-        background: #fafafa;
+        background: var(--bg-light);
     }
 </style>
 
@@ -765,7 +765,7 @@ else: ?>
                         const div = document.createElement('div');
                         div.style.cssText = 'border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; cursor: pointer; transition: 0.2s;';
                         div.onmouseover = () => div.style.borderColor = 'var(--brand-orange)';
-                        div.onmouseout = () => div.style.borderColor = '#eee';
+                        div.onmouseout = () => div.style.borderColor = 'var(--border-color)';
                         div.onclick = () => selectMedia(item.url);
                         
                         let preview = '';
