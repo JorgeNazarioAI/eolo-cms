@@ -383,6 +383,17 @@ class MediaController extends BaseAdminController
             }
         }
 
+        // ── WebP variant (raster images only) ───────────────────────────
+        // Same dimensions as the original but much lighter. The original is
+        // kept as fallback; the presenter serves this one when present.
+        $webpUrl = null;
+        if (!$isVideo && in_array($mime, ['image/jpeg', 'image/png'], true)) {
+            $webpFilename = pathinfo($filename, PATHINFO_FILENAME) . '.webp';
+            if ($this->generateWebpVariant($targetFile, $uploadsDir . $webpFilename, $mime, (int) $widthPx, (int) $heightPx)) {
+                $webpUrl = '/uploads/' . $webpFilename;
+            }
+        }
+
         $title = (string) ($opts['title'] ?? basename($file['name']));
         $alt   = (string) ($opts['alt']   ?? '');
 
@@ -390,6 +401,9 @@ class MediaController extends BaseAdminController
             'file_path'         => $targetFile,
             'url'               => $relativeUrl,
             'thumb_url'         => $thumbUrl,
+            'webp_url'          => $webpUrl,
+            'width'             => $widthPx ?: null,
+            'height'            => $heightPx ?: null,
             'alt'               => $alt !== '' ? $alt : $title,
             'title'             => $title,
             'mime'              => $mime,
@@ -403,6 +417,7 @@ class MediaController extends BaseAdminController
         if (!$mediaId) {
             @unlink($targetFile);
             if ($thumbUrl) @unlink($publicDir . $thumbUrl);
+            if ($webpUrl) @unlink($publicDir . $webpUrl);
             return MediaStoreResult::fail('db_insert_failed', 'No se pudo registrar el archivo.');
         }
 
@@ -477,6 +492,44 @@ class MediaController extends BaseAdminController
         imagedestroy($tmp_img);
         imagedestroy($src_img);
         return true;
+    }
+
+    /**
+     * Generate a WebP copy of a raster image at the same dimensions.
+     *
+     * Degrades silently (returns false) when GD/WebP is unavailable, the
+     * image is too large to decode safely, or encoding fails, so the caller
+     * simply keeps the original.
+     */
+    private function generateWebpVariant(string $source, string $dest, string $mime, int $width, int $height): bool
+    {
+        if (!extension_loaded('gd') || !function_exists('imagewebp')) return false;
+        // Same 16 MP ceiling as the branding uploader: avoid decoding a
+        // decompression bomb into memory.
+        if ($width < 1 || $height < 1 || $width * $height > 16_000_000) return false;
+
+        switch ($mime) {
+            case 'image/jpeg': $src = @imagecreatefromjpeg($source); break;
+            case 'image/png':  $src = @imagecreatefrompng($source);  break;
+            default: return false;
+        }
+        if (!$src) return false;
+
+        $dst = imagecreatetruecolor($width, $height);
+        if (!$dst) {
+            imagedestroy($src);
+            return false;
+        }
+        // Preserve transparency for PNG sources.
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagecopy($dst, $src, 0, 0, 0, 0, $width, $height);
+        $ok = imagewebp($dst, $dest, 82);
+        imagedestroy($dst);
+        imagedestroy($src);
+
+        if (!$ok && is_file($dest)) @unlink($dest);
+        return (bool) $ok;
     }
 
     /**

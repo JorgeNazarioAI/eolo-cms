@@ -846,7 +846,10 @@ class SectionPresenter
         if (empty($id)) return $fallback;
         $row = $this->mediaMap[(int) $id] ?? null;
         if (!$row || empty($row->url)) return $fallback;
-        return str_starts_with($row->url, 'http') ? $row->url : URLROOT . $row->url;
+        // Prefer the lighter WebP variant when the uploader generated one;
+        // media.url stays the original for OG/scrapers.
+        $url = !empty($row->webp_url) ? (string) $row->webp_url : (string) $row->url;
+        return str_starts_with($url, 'http') ? $url : URLROOT . $url;
     }
 
     /** @return array{width:int,height:int}|null */
@@ -858,13 +861,22 @@ class SectionPresenter
         }
 
         $media = $this->mediaMap[$id] ?? null;
+        // Stored at upload time: no disk read per render.
+        if (!empty($media->width) && !empty($media->height)) {
+            return $this->imageDimensions[$id] = [
+                'width'  => (int) $media->width,
+                'height' => (int) $media->height,
+            ];
+        }
         $path = $media->file_path ?? '';
         if (!str_starts_with((string) ($media->mime ?? ''), 'image/') || $path === '') {
             return $this->imageDimensions[$id] = null;
         }
 
         $localPath = realpath($path);
-        $uploads = realpath(APPROOT . '/uploads');
+        // Files live under PUBLICROOT/uploads (which can differ from APPROOT
+        // in split cPanel installs).
+        $uploads = realpath((defined('PUBLICROOT') ? PUBLICROOT : APPROOT) . '/uploads');
         if (!$localPath || !$uploads || !str_starts_with($localPath, $uploads . DIRECTORY_SEPARATOR) || !is_file($localPath)) {
             return $this->imageDimensions[$id] = null;
         }

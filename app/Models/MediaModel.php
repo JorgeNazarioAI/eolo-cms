@@ -55,10 +55,13 @@ class MediaModel
 
     public function add($data)
     {
-        $this->db->query("INSERT INTO media (file_path, url, thumb_url, alt, title, mime, kind, processing_status, size, folder_id) VALUES (:file_path, :url, :thumb_url, :alt, :title, :mime, :kind, :processing_status, :size, :folder_id)");
+        $this->db->query("INSERT INTO media (file_path, url, thumb_url, webp_url, width, height, alt, title, mime, kind, processing_status, size, folder_id) VALUES (:file_path, :url, :thumb_url, :webp_url, :width, :height, :alt, :title, :mime, :kind, :processing_status, :size, :folder_id)");
         $this->db->bind(':file_path', $data['file_path']);
         $this->db->bind(':url', $data['url']);
         $this->db->bind(':thumb_url', $data['thumb_url'] ?? null);
+        $this->db->bind(':webp_url', $data['webp_url'] ?? null);
+        $this->db->bind(':width', !empty($data['width']) ? (int) $data['width'] : null);
+        $this->db->bind(':height', !empty($data['height']) ? (int) $data['height'] : null);
         $this->db->bind(':alt', $data['alt'] ?? '');
         $this->db->bind(':title', $data['title'] ?? '');
         $this->db->bind(':mime', $data['mime']);
@@ -327,7 +330,7 @@ class MediaModel
         $mediaRoot = realpath($publicDir . '/uploads');
         if ($mediaRoot === false) return;
         foreach ($rows as $row) {
-            foreach ([$row->file_path ?? '', $row->thumb_url ?? ''] as $url) {
+            foreach ([$row->file_path ?? '', $row->thumb_url ?? '', $row->webp_url ?? ''] as $url) {
                 $relative = $this->uploadPath((string) $url);
                 if ($relative === null) continue;
                 $path = $publicDir . $relative;

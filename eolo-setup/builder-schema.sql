@@ -597,3 +597,22 @@ CREATE TABLE IF NOT EXISTS license_state (
     updated_at DATETIME NULL,
     CONSTRAINT chk_license_state_single_row CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Media variants (WebP) + intrinsic dimensions (idempotente).
+SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='webp_url');
+SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN webp_url VARCHAR(255) NULL AFTER thumb_url');
+PREPARE eolo_builder_stmt FROM @eolo_ddl;
+EXECUTE eolo_builder_stmt;
+DEALLOCATE PREPARE eolo_builder_stmt;
+
+SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='width');
+SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN width INT UNSIGNED NULL AFTER webp_url');
+PREPARE eolo_builder_stmt FROM @eolo_ddl;
+EXECUTE eolo_builder_stmt;
+DEALLOCATE PREPARE eolo_builder_stmt;
+
+SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='height');
+SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN height INT UNSIGNED NULL AFTER width');
+PREPARE eolo_builder_stmt FROM @eolo_ddl;
+EXECUTE eolo_builder_stmt;
+DEALLOCATE PREPARE eolo_builder_stmt;
