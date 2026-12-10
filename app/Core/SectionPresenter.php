@@ -706,6 +706,14 @@ class SectionPresenter
 
             $iconRaw = (string)($card->icon ?? '');
             $isSvg   = str_contains($iconRaw, '<svg');
+            if ($isSvg) {
+                // The icon comes from the page editor, so run it through the
+                // same allowlist SVG sanitizer used by the custom icon library
+                // before it is echoed unescaped in the template.
+                $sanitized = (new Sanitizer\SvgSanitizer())->sanitize($iconRaw);
+                $iconRaw = $sanitized->ok ? $sanitized->markup : '';
+                $isSvg = $iconRaw !== '';
+            }
 
             $out[] = [
                 'title'      => (string)($card->title ?? ''),

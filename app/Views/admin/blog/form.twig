@@ -172,7 +172,7 @@
                                 </div>
                             </div>
 
-                            <div class="eolo-editor-area" contenteditable="true" id="eoloEditor" data-placeholder="{{ t('editor_placeholder') }}">{{ post ? post.content|raw : '' }}</div>
+                            <div class="eolo-editor-area" contenteditable="true" id="eoloEditor" data-placeholder="{{ t('editor_placeholder') }}">{{ post ? post.content|sanitize_html : '' }}</div>
                             <textarea class="eolo-editor-source" id="eoloSource" placeholder="<h1>Código HTML aquí...</h1>"></textarea>
 
                             <input type="hidden" name="content" id="hidden_content">
