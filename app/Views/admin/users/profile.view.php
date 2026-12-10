@@ -21,36 +21,36 @@
         <?= csrf_field() ?>
         <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nombre Completo</label>
-            <input type="text" name="name" value="<?= e($user->name) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+            <input type="text" name="name" value="<?= e($user->name) ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>
 
         <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Correo Electrónico</label>
-            <input type="email" value="<?= e($user->email) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f9fafb;" disabled>
-            <small style="color: #666;">El correo no puede ser modificado.</small>
+            <input type="email" value="<?= e($user->email) ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light);" disabled>
+            <small style="color: var(--text-muted);">El correo no puede ser modificado.</small>
         </div>
 
         <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Rol</label>
-            <input type="text" value="<?= e($user->role) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f9fafb;" disabled>
+            <input type="text" value="<?= e($user->role) ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light);" disabled>
         </div>
 
-        <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
         <h3 class="u-mb-20">Cambiar Contraseña</h3>
 
         <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Contraseña Actual</label>
-            <input type="password" name="current_password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+            <input type="password" name="current_password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
             <div class="form-group">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nueva Contraseña</label>
-                <input type="password" name="password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                <input type="password" name="password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
             </div>
             <div class="form-group">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600;">Confirmar Contraseña</label>
-                <input type="password" name="confirm_password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                <input type="password" name="confirm_password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
             </div>
         </div>
 

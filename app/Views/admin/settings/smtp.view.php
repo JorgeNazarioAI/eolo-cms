@@ -11,23 +11,23 @@
 <?php endif; ?>
 
 <div class="card">
-    <p style="margin-bottom: 25px; color: #666; line-height: 1.5;">Configura los datos del servidor de correo para que los formularios de contacto se envíen de forma confiable a través de SMTP, evitando que lleguen a Spam.</p>
+    <p style="margin-bottom: 25px; color: var(--text-muted); line-height: 1.5;">Configura los datos del servidor de correo para que los formularios de contacto se envíen de forma confiable a través de SMTP, evitando que lleguen a Spam.</p>
 
     <form action="<?php echo URLROOT; ?>/admin/settings/update-smtp" method="POST">
         <?= csrf_field() ?>
         <div class="form-group u-mb-20">
             <label for="host" style="font-weight: 600; display: block; margin-bottom: 8px;">Servidor SMTP (Host)</label>
-            <input type="text" name="host" id="host" value="<?= e($smtp->host ?? '') ?>" placeholder="smtp.gmail.com o mail.tuempresa.com" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+            <input type="text" name="host" id="host" value="<?= e($smtp->host ?? '') ?>" placeholder="smtp.gmail.com o mail.tuempresa.com" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
             <div class="form-group">
                 <label for="port" style="font-weight: 600; display: block; margin-bottom: 8px;">Puerto</label>
-                <input type="text" name="port" id="port" value="<?= e($smtp->port ?? '587') ?>" placeholder="587 o 465" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="text" name="port" id="port" value="<?= e($smtp->port ?? '587') ?>" placeholder="587 o 465" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
             <div class="form-group">
                 <label for="encryption" style="font-weight: 600; display: block; margin-bottom: 8px;">Encriptación</label>
-                <select name="encryption" id="encryption" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                <select name="encryption" id="encryption" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
                     <option value="tls" <?php echo ($smtp->encryption ?? '') === 'tls' ? 'selected' : ''; ?>>TLS (Recomendado)</option>
                     <option value="ssl" <?php echo ($smtp->encryption ?? '') === 'ssl' ? 'selected' : ''; ?>>SSL</option>
                     <option value="none" <?php echo ($smtp->encryption ?? '') === 'none' ? 'selected' : ''; ?>>Ninguna</option>
@@ -38,24 +38,24 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
             <div class="form-group">
                 <label for="user" style="font-weight: 600; display: block; margin-bottom: 8px;">Usuario / Email</label>
-                <input type="text" name="user" id="user" value="<?= e($smtp->user ?? '') ?>" placeholder="usuario@tunombre.com" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="text" name="user" id="user" value="<?= e($smtp->user ?? '') ?>" placeholder="usuario@tunombre.com" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
             <div class="form-group">
                 <label for="pass" style="font-weight: 600; display: block; margin-bottom: 8px;">Contraseña</label>
-                <input type="password" name="pass" id="pass" value="<?= e($smtp->pass ?? '') ?>" placeholder="********" autocomplete="new-password" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="password" name="pass" id="pass" value="<?= e($smtp->pass ?? '') ?>" placeholder="********" autocomplete="new-password" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
         </div>
 
-        <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
             <div class="form-group">
                 <label for="from_email" style="font-weight: 600; display: block; margin-bottom: 8px;">Email del Remitente</label>
-                <input type="email" name="from_email" id="from_email" value="<?= e($smtp->from_email ?? '') ?>" placeholder="no-reply@tuempresa.com" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="email" name="from_email" id="from_email" value="<?= e($smtp->from_email ?? '') ?>" placeholder="no-reply@tuempresa.com" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
             <div class="form-group">
                 <label for="from_name" style="font-weight: 600; display: block; margin-bottom: 8px;">Nombre del Remitente</label>
-                <input type="text" name="from_name" id="from_name" value="<?= e($smtp->from_name ?? SITENAME) ?>" placeholder="Eolo Web" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="text" name="from_name" id="from_name" value="<?= e($smtp->from_name ?? SITENAME) ?>" placeholder="Eolo Web" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
         </div>
 

@@ -16,7 +16,7 @@
 <div class="card" style="padding: 20px;">
     <table class="table" style="width: 100%; border-collapse: collapse;">
         <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+            <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
                 <th scope="col" style="padding: 12px; color: var(--text-muted);">Título</th>
                 <th scope="col" style="padding: 12px; color: var(--text-muted);">Autor</th>
                 <th scope="col" style="padding: 12px; color: var(--text-muted);">Estado</th>
@@ -45,7 +45,7 @@
                         <?php if ($post->status === 'published'): ?>
                             <span style="background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Publicado</span>
                         <?php else: ?>
-                            <span style="background: #f1f5f9; color: #475569; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Borrador</span>
+                            <span style="background: var(--bg-light); color: #475569; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Borrador</span>
                         <?php endif; ?>
                     </td>
                     <td style="padding: 15px; color: var(--text-muted); font-size: 13px;">

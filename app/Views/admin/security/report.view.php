@@ -10,7 +10,7 @@
         <div style="text-align: center; padding: 40px;">
             <i data-lucide="check-circle" style="width: 48px; height: 48px; color: #059669; margin-bottom: 20px;"></i>
             <h2 style="color: #059669;">Sistema Íntegro</h2>
-            <p style="color: #666;">No se detectaron cambios en los archivos críticos desde la última línea base.</p>
+            <p style="color: var(--text-muted);">No se detectaron cambios en los archivos críticos desde la última línea base.</p>
         </div>
     <?php else: ?>
         
@@ -30,7 +30,7 @@
             <?php if (!empty($results['modified'])): ?>
                 <div style="border-left: 4px solid #f59e0b; padding-left: 15px;">
                     <h4 style="color: #92400e;">Archivos Modificados (<?php echo count($results['modified']); ?>)</h4>
-                    <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                    <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                         <?php foreach ($results['modified'] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?>
                     </ul>
                 </div>
@@ -39,7 +39,7 @@
             <?php if (!empty($results['added'])): ?>
                 <div style="border-left: 4px solid #3b82f6; padding-left: 15px;">
                     <h4 style="color: #1e40af;">Archivos Nuevos (<?php echo count($results['added']); ?>)</h4>
-                    <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                    <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                         <?php foreach ($results['added'] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?>
                     </ul>
                 </div>
@@ -48,7 +48,7 @@
             <?php if (!empty($results['missing'])): ?>
                 <div style="border-left: 4px solid #ef4444; padding-left: 15px;">
                     <h4 style="color: #991b1b;">Archivos Faltantes (<?php echo count($results['missing']); ?>)</h4>
-                    <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                    <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                         <?php foreach ($results['missing'] as $f): ?><li><?= e($f) ?></li><?php endforeach; ?>
                     </ul>
                 </div>

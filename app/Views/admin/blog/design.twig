@@ -7,10 +7,10 @@
 
 {% block head_extra %}
     <style nonce="{{ csp_nonce() }}">
-        .bd-tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid #e2e8f0; }
+        .bd-tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid var(--border-color); }
         .bd-tab {
             background: transparent; border: 0; padding: 12px 20px;
-            cursor: pointer; font-weight: 700; color: #64748b; font-size: 14px;
+            cursor: pointer; font-weight: 700; color: var(--text-muted); font-size: 14px;
             border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s;
         }
         .bd-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
@@ -21,7 +21,7 @@
         .bd-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
         @media (max-width: 980px) { .bd-grid { grid-template-columns: 1fr; } }
 
-        .bd-section { background: #fff; border-radius: 10px; padding: 22px; border: 1px solid #e2e8f0; margin-bottom: 18px; }
+        .bd-section { background: var(--white); border-radius: 10px; padding: 22px; border: 1px solid var(--border-color); margin-bottom: 18px; }
         .bd-section h4 { margin: 0 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--brand-navy); }
 
         .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -31,29 +31,29 @@
         .bd-field input[type="text"],
         .bd-field input[type="number"],
         .bd-field select {
-            width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px;
-            font-size: 14px; background: #fff; box-sizing: border-box;
+            width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 6px;
+            font-size: 14px; background: var(--white); box-sizing: border-box;
         }
         .bd-field .color-pair { display: flex; gap: 8px; align-items: center; }
-        .bd-field input[type="color"] { width: 50px; height: 38px; padding: 2px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; background: #fff; }
+        .bd-field input[type="color"] { width: 50px; height: 38px; padding: 2px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; background: var(--white); }
         .bd-field input[type="range"] { width: 100%; }
         .bd-field .range-val { font-size: 13px; font-weight: 700; color: var(--brand-navy); float: right; }
 
         .bd-toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
         .bd-toggle-group label {
-            flex: 1; min-width: 100px; padding: 10px 14px; border: 2px solid #e2e8f0;
+            flex: 1; min-width: 100px; padding: 10px 14px; border: 2px solid var(--border-color);
             border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s;
-            font-size: 13px; font-weight: 600; color: #64748b;
+            font-size: 13px; font-weight: 600; color: var(--text-muted);
         }
         .bd-toggle-group label.active { border-color: var(--brand-orange); color: var(--brand-orange); background: #fff7ed; }
         .bd-toggle-group input { display: none; }
 
-        .bd-bgsub { display: none; padding-top: 12px; margin-top: 8px; border-top: 1px dashed #e2e8f0; }
+        .bd-bgsub { display: none; padding-top: 12px; margin-top: 8px; border-top: 1px dashed var(--border-color); }
         .bd-bgsub.active { display: block; }
 
         /* ── Live preview ── */
         .bd-preview-wrap { position: sticky; top: 20px; }
-        .bd-preview-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 8px; font-weight: 700; }
+        .bd-preview-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; }
         .bd-preview-hero {
             border-radius: 12px; overflow: hidden; min-height: 200px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -83,7 +83,7 @@
         #imgPickerModal { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
         #imgPickerModal.open { display: flex; }
         #imgPickerModal .ipw {
-            background: #fff; border-radius: 12px; max-width: 900px; width: 100%;
+            background: var(--white); border-radius: 12px; max-width: 900px; width: 100%;
             max-height: 90vh; overflow-y: auto; padding: 22px;
         }
         #imgPickerModal .ipw-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
@@ -93,12 +93,12 @@
         }
         #imgPickerModal .ipw-tile {
             cursor: pointer; border: 2px solid transparent; border-radius: 6px;
-            aspect-ratio: 1; overflow: hidden; background: #f1f5f9; position: relative;
+            aspect-ratio: 1; overflow: hidden; background: var(--bg-light); position: relative;
         }
         #imgPickerModal .ipw-tile:hover { border-color: var(--brand-orange); }
         #imgPickerModal .ipw-tile img { width: 100%; height: 100%; object-fit: cover; }
         #imgPickerModal .ipw-upload {
-            border: 2px dashed #cbd5e1; border-radius: 8px; padding: 18px;
+            border: 2px dashed var(--border-color); border-radius: 8px; padding: 18px;
             text-align: center; margin-bottom: 14px;
         }
         #imgPickerModal .ipw-upload input { display: none; }
@@ -107,10 +107,10 @@
             background: var(--brand-navy); color: #fff; padding: 9px 16px; border-radius: 6px;
             font-weight: 700; font-size: 13px;
         }
-        #imgPickerModal .ipw-upload-status { display:block; margin-top:10px; font-size:13px; color:#64748b; }
+        #imgPickerModal .ipw-upload-status { display:block; margin-top:10px; font-size:13px; color:var(--text-muted); }
 
         .featured-preview {
-            position: relative; background: #f1f5f9; border-radius: 8px; min-height: 120px;
+            position: relative; background: var(--bg-light); border-radius: 8px; min-height: 120px;
             display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px;
         }
         .featured-preview img { width: 100%; height: 100%; object-fit: cover; }
@@ -193,7 +193,7 @@
                         {% set checked = blog_settings.layout == opt.value %}
                         <label style="cursor: pointer;">
                             <input type="radio" name="layout" value="{{ opt.value }}" {{ checked ? 'checked' }} style="display: none;">
-                            <div class="layout-card" style="border: 2px solid {{ checked ? 'var(--brand-orange)' : '#e2e8f0' }}; border-radius: 10px; padding: 20px; text-align: center; transition: all 0.2s; height: 100%;">
+                            <div class="layout-card" style="border: 2px solid {{ checked ? 'var(--brand-orange)' : 'var(--border-color)' }}; border-radius: 10px; padding: 20px; text-align: center; transition: all 0.2s; height: 100%;">
                                 <div class="layout-mockup" style="color: {{ checked ? 'var(--brand-orange)' : '#cbd5e1' }}; margin-bottom: 14px; transition: color 0.2s; display: flex; justify-content: center;">
                                     {{ mockups[opt.value]|raw }}
                                 </div>
@@ -286,7 +286,7 @@
                                     <img id="hdrImg" src="{{ URLROOT ~ header_image.url }}" alt="">
                                     <button type="button" class="clear-btn" id="hdrImgClear" title="Quitar"><i data-lucide="x" class="u-icon-14"></i></button>
                                 {% else %}
-                                    <span style="color:#94a3b8;">
+                                    <span style="color:var(--text-muted);">
                                         <i data-lucide="image" style="width:28px;"></i> Sin imagen
                                     </span>
                                 {% endif %}
@@ -297,7 +297,7 @@
                             <div class="bd-field" style="margin-top: 14px;">
                                 <label>Oscurecer imagen <span class="range-val" id="overlayVal">{{ (header.overlay_opacity * 100)|round }}%</span></label>
                                 <input type="range" name="header[overlay_opacity]" id="hdrOverlay" min="0" max="80" step="5" value="{{ (header.overlay_opacity * 100)|round }}" data-overlay>
-                                <small style="color:#64748b;">Mejora la legibilidad del texto sobre imágenes claras.</small>
+                                <small style="color:var(--text-muted);">Mejora la legibilidad del texto sobre imágenes claras.</small>
                             </div>
                         </div>
                     </div>
@@ -358,7 +358,7 @@
                         <p id="prevSubtitle">{{ header.subtitle }}</p>
                     </div>
                     <div id="contrastInfo" style="margin-top: 8px;"></div>
-                    <p style="font-size:12px; color:#64748b; margin-top:14px;">
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:14px;">
                         El título y subtítulo del banner se sobrescriben automáticamente en las páginas de categoría, etiqueta y búsqueda.
                     </p>
                 </div>
@@ -383,7 +383,7 @@
                                style="width:16px; height:16px;">
                         <span>Habilitar comentarios en todo el blog</span>
                     </label>
-                    <small style="color:#64748b; margin-left:26px; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
                         Al desactivar, el formulario no aparece en ningún artículo, sin importar el ajuste individual.
                     </small>
                 </div>
@@ -395,7 +395,7 @@
                                style="width:16px; height:16px;">
                         <span>Mostrar avatares de Gravatar</span>
                     </label>
-                    <small style="color:#64748b; margin-left:26px; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
                         Si está desactivado, se muestran iniciales SVG generadas localmente (no exfiltra emails a Gravatar).
                     </small>
                 </div>
@@ -404,10 +404,10 @@
                     <label style="font-weight:600;">Cerrar comentarios después de
                         <input type="number" name="comments[close_after_days]" min="0" max="3650"
                                value="{{ comments_settings.close_after_days }}"
-                               style="width:80px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px;">
+                               style="width:80px; padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; font-size:14px;">
                         días
                     </label>
-                    <small style="color:#64748b; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); display:block; margin-top:4px;">
                         0 = nunca cerrar. Reduce spam en posts antiguos.
                     </small>
                 </div>
@@ -442,14 +442,14 @@
                         Enlaces permitidos en el comentario
                     </label>
                     {% set mu = comments_settings.max_urls %}
-                    <select name="comments[max_urls]" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px;">
+                    <select name="comments[max_urls]" style="padding:8px 12px; border:1px solid var(--border-color); border-radius:6px; font-size:14px;">
                         <option value="0"  {{ mu == 0  ? 'selected' }}>Sin enlaces (más estricto)</option>
                         <option value="1"  {{ mu == 1  ? 'selected' }}>Hasta 1 enlace</option>
                         <option value="2"  {{ mu == 2  ? 'selected' }}>Hasta 2 enlaces (recomendado)</option>
                         <option value="5"  {{ mu == 5  ? 'selected' }}>Hasta 5 enlaces</option>
                         <option value="-1" {{ mu == -1 ? 'selected' }}>Sin límite</option>
                     </select>
-                    <small style="color:#64748b; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); display:block; margin-top:4px;">
                         Comentarios que excedan el límite se marcan automáticamente como <strong>spam</strong>.
                     </small>
                 </div>
@@ -462,7 +462,7 @@
                                style="width:16px; height:16px;">
                         <span>Auto-aprobar comentaristas con historial</span>
                     </label>
-                    <small style="color:#64748b; margin-left:26px; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
                         Si el correo del autor ya tuvo comentarios aprobados (y nunca marcado como spam), se aprueba sin pasar por moderación. Reduce drásticamente la carga del admin.
                     </small>
                 </div>
@@ -475,7 +475,7 @@
                                style="width:16px; height:16px;">
                         <span>Pregunta de verificación matemática</span>
                     </label>
-                    <small style="color:#64748b; margin-left:26px; display:block; margin-top:4px;">
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
                         Añade un cálculo simple (ej. <code>3 + 5</code>) al formulario. Bloquea bots que envían POSTs sin renderizar la página. No requiere reCAPTCHA ni servicios externos.
                     </small>
                 </div>
@@ -487,14 +487,14 @@
                     </label>
                     <textarea name="comments[spam_keywords]" rows="4"
                               placeholder="casino&#10;viagra&#10;crypto sale"
-                              style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; font-family:monospace; box-sizing:border-box;">{{ comments_settings.spam_keywords|join('
+                              style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px; font-size:14px; font-family:monospace; box-sizing:border-box;">{{ comments_settings.spam_keywords|join('
 ') }}</textarea>
-                    <small style="color:#94a3b8; display:block; margin-top:6px;">
+                    <small style="color:var(--text-muted); display:block; margin-top:6px;">
                         Una palabra por línea o separadas por comas. Coincidencia parcial, no sensible a mayúsculas.
                     </small>
                 </div>
 
-                <p style="font-size:12px; color:#94a3b8; margin:14px 0 0; padding-top:12px; border-top:1px solid #f1f5f9;">
+                <p style="font-size:12px; color:var(--text-muted); margin:14px 0 0; padding-top:12px; border-top:1px solid #f1f5f9;">
                     <strong>Defensas siempre activas</strong> (no requieren configuración):
                     honeypot, time-trap (≥ 3s), límite por IP (3/min, 30/hora), CSRF.
                 </p>
@@ -522,7 +522,7 @@
                 </label>
                 <span class="ipw-upload-status" id="ipwStatus"></span>
             </div>
-            <input type="text" id="ipwSearch" placeholder="Buscar por título…" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:12px; font-size:14px;">
+            <input type="text" id="ipwSearch" placeholder="Buscar por título…" style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:12px; font-size:14px;">
             <div class="ipw-grid" id="ipwGrid">
                 {% for m in media_images %}
                     <div class="ipw-tile" data-id="{{ m.id }}" data-url="{{ URLROOT ~ m.url }}" data-title="{{ m.title|default('') }}" title="{{ m.title|default('') }}">

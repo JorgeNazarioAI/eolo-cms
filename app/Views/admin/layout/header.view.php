@@ -21,7 +21,7 @@
             --brand-orange-hover: #b86226;
             --text-main: #333;
             --text-muted: #666;
-            --border-color: #eee;
+            --border-color: var(--border-color);
             --bg-light: #f9fafb;
             --white: #ffffff;
             --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -476,7 +476,7 @@
         }
 
         [data-theme="dark"] select, [data-theme="dark"] input, [data-theme="dark"] textarea {
-            background-color: #0f172a;
+            background-color: var(--text-main);
             border-color: #334155;
             color: #f1f5f9;
         }
@@ -516,7 +516,7 @@
         /* Guided Tour Styles */
         .tour-step-box {
             position: fixed;
-            background: white;
+            background: var(--white);
             padding: 24px;
             border-radius: 12px;
             box-shadow: 0 15px 40px rgba(0,0,0,0.25);
@@ -585,8 +585,8 @@
         }
 
         .tour-btn-skip {
-            background: #f1f5f9;
-            color: #64748b;
+            background: var(--bg-light);
+            color: var(--text-muted);
         }
 
         .tour-highlight {
@@ -614,7 +614,7 @@
             position: absolute;
             top: 100%;
             right: 0;
-            background: white;
+            background: var(--white);
             min-width: 180px;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -647,7 +647,7 @@
         }
 
         .dropdown-item:hover {
-            background: #f8fafc;
+            background: var(--bg-light);
             color: var(--brand-orange);
         }
 

@@ -35,8 +35,8 @@ endif; ?>
                 <div class="form-group u-mb-20">
                     <label for="company_text">Texto de la Empresa</label>
                     <textarea name="company_text" id="company_text"
-                        style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ddd; border-radius: 6px;"><?= e($footer->company_text) ?></textarea>
-                    <p style="font-size: 12px; color: #666; margin-top: 5px;">Aparece debajo del logo en el footer.</p>
+                        style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;"><?= e($footer->company_text) ?></textarea>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Aparece debajo del logo en el footer.</p>
                 </div>
 
                 <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; margin-top: 30px;">
@@ -224,8 +224,8 @@ endforeach; ?>
         </div>
 
         <div
-            style="margin-top: 50px; padding: 25px; background: #fafafa; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee;">
-            <p style="margin: 0; color: #666; font-size: 14px;">
+            style="margin-top: 50px; padding: 25px; background: #fafafa; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);">
+            <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
                 <i data-lucide="info" style="width: 16px; vertical-align: middle; margin-right: 5px;"></i>
                 Los cambios se reflejarán inmediatamente en el sitio web al guardar.
             </p>
@@ -245,7 +245,7 @@ endforeach; ?>
         border-radius: 8px;
         font-size: 14px;
         transition: all 0.2s ease;
-        background: #fff;
+        background: var(--white);
     }
 
     .input:focus {
@@ -272,14 +272,14 @@ endforeach; ?>
         align-items: center;
         gap: 12px;
         padding: 15px;
-        background: #fff;
-        border: 1px solid #eee;
+        background: var(--white);
+        border: 1px solid var(--border-color);
         border-radius: 10px;
         transition: all 0.3s ease;
     }
 
     .link-item:hover {
-        border-color: #ddd;
+        border-color: var(--border-color);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
         transform: translateY(-1px);
     }
@@ -296,7 +296,7 @@ endforeach; ?>
     }
 
     .btn-remove-premium {
-        background: #fff;
+        background: var(--white);
         color: #ff4d4d;
         border: 1px solid #ffebeb;
         width: 38px;
@@ -321,8 +321,8 @@ endforeach; ?>
     }
 
     .btn-outline {
-        background: white;
-        border: 1px solid #ddd;
+        background: var(--white);
+        border: 1px solid var(--border-color);
         color: #555;
     }
 
@@ -349,7 +349,7 @@ endforeach; ?>
 
     .sortable-ghost {
         opacity: 0.4;
-        background: #f8f9fa;
+        background: var(--bg-light);
         border: 2px dashed var(--brand-orange);
     }
 </style>

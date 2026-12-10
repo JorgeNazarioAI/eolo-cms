@@ -108,7 +108,7 @@ if (!$user): ?>
 
         <div style="display: flex; gap: 10px; margin-top: 30px;">
             <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-            <a href="<?php echo URLROOT; ?>/admin/users" class="btn btn-outline" style="border-color: #ccc; color: #666;">Cancelar</a>
+            <a href="<?php echo URLROOT; ?>/admin/users" class="btn btn-outline" style="border-color: #ccc; color: var(--text-muted);">Cancelar</a>
         </div>
     </form>
 </div>

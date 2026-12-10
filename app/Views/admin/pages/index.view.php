@@ -3,7 +3,7 @@
 <div class="page-header">
     <h1>Todas las Páginas</h1>
     <div style="display: flex; gap: 10px; align-items: center;">
-        <a href="<?php echo URLROOT; ?>/admin/pages/trash" class="btn" style="background: #f1f5f9; color: #64748b;">
+        <a href="<?php echo URLROOT; ?>/admin/pages/trash" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
             <i data-lucide="trash"></i> Ver Papelera
         </a>
         <a href="<?php echo URLROOT; ?>/admin/pages/create" class="btn btn-primary">

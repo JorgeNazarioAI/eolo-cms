@@ -69,8 +69,8 @@
         .order-controls {
             display: flex;
             align-items: center;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 3px 8px;
             gap: 8px;
@@ -86,7 +86,7 @@
             background: none;
             border: none;
             cursor: pointer;
-            color: #94a3b8;
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -133,7 +133,7 @@
         .order-number {
             font-size: 13px;
             font-weight: 800;
-            color: #1e293b;
+            color: var(--text-main);
             min-width: 18px;
             text-align: center;
         }
@@ -167,7 +167,7 @@
         .page-title-link {
             font-weight: 800;
             font-size: 14px;
-            color: #1e293b;
+            color: var(--text-main);
             text-decoration: none;
             letter-spacing: 0.5px;
             transition: color 0.2s;
@@ -213,9 +213,9 @@
         .slug-pill {
             font-family: monospace;
             font-size: 13px;
-            color: #64748b;
-            background: #f8fafc;
-            border: 1px dashed #cbd5e1;
+            color: var(--text-muted);
+            background: var(--bg-light);
+            border: 1px dashed var(--border-color);
             padding: 4px 10px;
             border-radius: 6px;
             letter-spacing: 0.2px;
@@ -223,7 +223,7 @@
         [data-theme="dark"] .slug-pill {
             background: rgba(255, 255, 255, 0.02);
             border-color: rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
+            color: var(--text-muted);
         }
 
         /* Status Badge Pill with fixed width */
@@ -299,7 +299,7 @@
             border: none;
             cursor: pointer;
             transition: all 0.2s ease;
-            color: #94a3b8;
+            color: var(--text-muted);
             text-decoration: none;
             padding: 0;
         }
@@ -312,8 +312,8 @@
             background: rgba(212, 117, 47, 0.08);
         }
         .action-icon-btn.edit:hover {
-            color: #1e293b;
-            background: #f1f5f9;
+            color: var(--text-main);
+            background: var(--bg-light);
         }
         [data-theme="dark"] .action-icon-btn.edit:hover {
             color: #f1f5f9;
@@ -365,7 +365,7 @@
         <div style="display: flex; align-items: center; gap: 10px;">
             <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></span>
             <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: var(--text-main);">{{ t('pages_manager') }}</h1>
-            <i data-lucide="help-circle" style="width: 18px; height: 18px; color: #94a3b8; cursor: pointer; margin-left: 2px;" data-tooltip="{{ t('pages_manager_tooltip') }}"></i>
+            <i data-lucide="help-circle" style="width: 18px; height: 18px; color: var(--text-muted); cursor: pointer; margin-left: 2px;" data-tooltip="{{ t('pages_manager_tooltip') }}"></i>
         </div>
         
         <div style="display: flex; gap: 10px; align-items: center;">
@@ -410,7 +410,7 @@
     </div>
 
     <!-- Headers matching columns width and exact card padding offset -->
-    <div style="display: flex; align-items: center; padding: 10px 21px 10px 24px; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; gap: 15px;">
+    <div style="display: flex; align-items: center; padding: 10px 21px 10px 24px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; gap: 15px;">
         <div style="width: 150px; flex-shrink: 0;">{{ t('col_order') }}</div>
         <div style="width: 24px; flex-shrink: 0; display: flex; justify-content: center;"></div>
         <div style="flex: 1.5; min-width: 0;">{{ t('col_label') }}</div>

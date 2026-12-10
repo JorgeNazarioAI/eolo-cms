@@ -32,20 +32,20 @@
                 <i data-lucide="{{ section.is_enabled ? 'eye' : 'eye-off' }}" style="width: 20px;"></i>
             </button>
             <button type="button" data-toggle-edit="{{ section.id }}" aria-expanded="false" aria-controls="edit-{{ section.id }}" class="btn btn-edit-section"
-                    style="padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
+                    style="padding: 8px 16px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
                 <i data-lucide="settings-2" class="u-icon-16"></i> Editar
             </button>
             {% if not section.reusable_id %}
                 <button type="button" data-action-url="{{ url('admin/pages/sections/save-global/' ~ section.id) }}"
                         class="js-action js-save-global btn btn-edit-section"
-                        style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                        style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                         title="Guardar como bloque global reutilizable" aria-label="Guardar como bloque global reutilizable">
                     <i data-lucide="globe" class="u-icon-16"></i>
                 </button>
             {% endif %}
             <button type="button" data-action-url="{{ url('admin/pages/sections/duplicate/' ~ section.id) }}" data-confirm="¿Duplicar esta sección?"
                     class="js-action js-duplicate btn btn-edit-section"
-                    style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                    style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                     title="Duplicar sección" aria-label="Duplicar sección">
                 <i data-lucide="copy" class="u-icon-16"></i>
             </button>

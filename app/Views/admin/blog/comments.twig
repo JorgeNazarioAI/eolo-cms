@@ -7,25 +7,25 @@
 
 {% block head_extra %}
     <style nonce="{{ csp_nonce() }}">
-        .cm-tabs { display: flex; gap: 18px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; flex-wrap: wrap; }
+        .cm-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; }
         .cm-tab { padding: 10px 4px; font-size: 13.5px; font-weight: 600;
-            color: #64748b; border-bottom: 3px solid transparent;
+            color: var(--text-muted); border-bottom: 3px solid transparent;
             text-decoration: none; transition: color .2s, border-color .2s; }
         .cm-tab:hover { color: var(--brand-navy); }
         .cm-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
-        .cm-tab .count { display:inline-block; background:#f1f5f9; color:#475569;
+        .cm-tab .count { display:inline-block; background:var(--bg-light); color:#475569;
             font-size:11px; padding:1px 7px; border-radius:10px; margin-left:4px; font-weight:700; }
         .cm-tab.active .count { background: var(--brand-orange); color:#fff; }
         .cm-tab.tab-spam.active { color:#b91c1c; border-bottom-color:#b91c1c; }
         .cm-tab.tab-spam.active .count { background:#b91c1c; }
 
         .bulk-bar { display:flex; gap:10px; align-items:center; margin-bottom:14px;
-            padding:10px 14px; background:#f9fafb; border-radius:8px; flex-wrap:wrap; }
-        .bulk-bar select { padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; }
+            padding:10px 14px; background:var(--bg-light); border-radius:8px; flex-wrap:wrap; }
+        .bulk-bar select { padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; font-size:13px; }
         .bulk-bar button { padding:6px 14px; font-size:13px; cursor:pointer;
             background: var(--brand-navy); color:#fff; border:0; border-radius:6px; }
         .bulk-bar button:disabled { opacity:.5; cursor:not-allowed; }
-        .bulk-bar .selected-count { font-size:12px; color:#64748b; margin-left:auto; }
+        .bulk-bar .selected-count { font-size:12px; color:var(--text-muted); margin-left:auto; }
 
         .status-pill { display:inline-block; padding:3px 9px; border-radius:10px;
             font-size:11.5px; font-weight:700; letter-spacing:.3px; }
@@ -36,8 +36,8 @@
         .cm-row { border-bottom:1px solid #f1f5f9; }
         .cm-row td { padding:14px; vertical-align:top; }
         .cm-author { font-weight:700; color: var(--brand-navy); font-size:14px; }
-        .cm-meta   { font-size:11.5px; color:#94a3b8; margin-top:3px; }
-        .cm-meta a { color:#64748b; text-decoration:none; }
+        .cm-meta   { font-size:11.5px; color:var(--text-muted); margin-top:3px; }
+        .cm-meta a { color:var(--text-muted); text-decoration:none; }
         .cm-meta a:hover { color: var(--brand-orange); }
         .cm-snippet { font-size:13.5px; color:#334155; line-height:1.5; max-width:520px; }
 
@@ -101,7 +101,7 @@
         <input type="hidden" name="tab" value="{{ tab }}">
         <div style="display:flex; gap:8px;">
             <input type="search" name="q" value="{{ q }}" placeholder="Buscar por autor o contenido…" maxlength="100"
-                   style="flex:1; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+                   style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:6px; font-size:13.5px;">
             <button type="submit" class="btn">Buscar</button>
         </div>
     </form>
@@ -130,7 +130,7 @@
     <div class="card" style="padding:14px;">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
-                <tr style="border-bottom:2px solid #e2e8f0; text-align:left;">
+                <tr style="border-bottom:2px solid var(--border-color); text-align:left;">
                     <th scope="col" style="padding:12px 10px; width:32px;"></th>
                     <th scope="col" style="padding:12px;">Autor</th>
                     <th scope="col" style="padding:12px;">Comentario</th>
@@ -143,7 +143,7 @@
             <tbody>
                 {% if comments is empty %}
                     <tr>
-                        <td colspan="7" style="padding:40px 20px; text-align:center; color:#94a3b8;">
+                        <td colspan="7" style="padding:40px 20px; text-align:center; color:var(--text-muted);">
                             Sin comentarios en esta vista.
                         </td>
                     </tr>
@@ -172,7 +172,7 @@
                                         <i data-lucide="external-link" style="width:11px;"></i>
                                     </a>
                                 {% else %}
-                                    <span style="color:#94a3b8;">—</span>
+                                    <span style="color:var(--text-muted);">—</span>
                                 {% endif %}
                             </td>
                             <td>
@@ -182,7 +182,7 @@
                                     {% elseif c.status == 'spam' %}Spam{% endif %}
                                 </span>
                             </td>
-                            <td style="font-size:12.5px; color:#64748b;">{{ c.created_label }}</td>
+                            <td style="font-size:12.5px; color:var(--text-muted);">{{ c.created_label }}</td>
                             <td>
                                 <div class="actions-cell">
                                     {% if c.status != 'approved' %}

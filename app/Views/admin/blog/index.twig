@@ -10,16 +10,16 @@
 
 {% block head_extra %}
     <style nonce="{{ csp_nonce() }}">
-        .blog-tabs { display: flex; gap: 18px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; flex-wrap: wrap; }
+        .blog-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; }
         .blog-tab {
             padding: 10px 4px; font-size: 13.5px; font-weight: 600;
-            color: #64748b; border-bottom: 3px solid transparent;
+            color: var(--text-muted); border-bottom: 3px solid transparent;
             text-decoration: none; transition: color 0.2s, border-color 0.2s;
         }
         .blog-tab:hover  { color: var(--brand-navy); }
         .blog-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
         .blog-tab .count {
-            display: inline-block; background: #f1f5f9; color: #475569;
+            display: inline-block; background: var(--bg-light); color: #475569;
             font-size: 11px; padding: 1px 7px; border-radius: 10px;
             margin-left: 4px; font-weight: 700;
         }
@@ -33,19 +33,19 @@
 
         .bulk-bar {
             display: flex; gap: 10px; align-items: center; margin-bottom: 14px;
-            padding: 10px 14px; background: #f9fafb; border-radius: 8px; flex-wrap: wrap;
+            padding: 10px 14px; background: var(--bg-light); border-radius: 8px; flex-wrap: wrap;
         }
-        .bulk-bar select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+        .bulk-bar select { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; }
         .bulk-bar button {
             padding: 6px 14px; font-size: 13px; cursor: pointer;
             background: var(--brand-navy); color: #fff; border: 0; border-radius: 6px;
         }
         .bulk-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
-        .bulk-bar .selected-count { font-size: 12px; color: #64748b; margin-left: auto; }
+        .bulk-bar .selected-count { font-size: 12px; color: var(--text-muted); margin-left: auto; }
 
         .status-pill { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px; }
         .status-pill.published { background: #dcfce7; color: #166534; }
-        .status-pill.draft     { background: #f1f5f9; color: #475569; }
+        .status-pill.draft     { background: var(--bg-light); color: #475569; }
         .status-pill.scheduled { background: #ede9fe; color: #6d28d9; }
         .status-pill.trashed   { background: #fee2e2; color: #991b1b; }
 
@@ -107,13 +107,13 @@
         <div style="display:flex; gap:8px;">
             <input type="search" name="q" value="{{ search|default('') }}"
                    placeholder="Buscar por título o slug…" maxlength="100"
-                   style="flex:1; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px;">
+                   style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:6px; font-size:13.5px;">
             <button type="submit" class="btn">
                 <i data-lucide="search" style="width:13px;"></i> Buscar
             </button>
             {% if search|default('') %}
                 <a href="{{ url('admin/blog') }}?tab={{ tab }}" class="btn"
-                   style="background:#f1f5f9; color:#64748b;" title="Limpiar búsqueda">
+                   style="background:var(--bg-light); color:var(--text-muted);" title="Limpiar búsqueda">
                     <i data-lucide="x" style="width:13px;"></i>
                 </a>
             {% endif %}
@@ -146,7 +146,7 @@
 
     {# Resumen de resultados — useful cuando hay filtro activo. #}
     {% if total is defined and total > 0 %}
-        <p style="font-size:12.5px; color:#64748b; margin: 0 0 12px;">
+        <p style="font-size:12.5px; color:var(--text-muted); margin: 0 0 12px;">
             Mostrando {{ posts|length }} de {{ total }} artículo{{ total == 1 ? '' : 's' }}
             {% if search %} para “<strong>{{ search }}</strong>”{% endif %}
         </p>
@@ -155,7 +155,7 @@
     <div class="card" style="padding: 14px;">
         <table class="table" style="width: 100%; border-collapse: collapse;">
             <thead>
-                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
                     <th scope="col" style="padding: 12px 10px; width: 32px;"></th>
                     <th scope="col" style="padding: 12px; color: var(--text-muted);">Título</th>
                     <th scope="col" style="padding: 12px; color: var(--text-muted);" class="table-mobile-hide">Autor</th>
@@ -261,7 +261,7 @@
         <nav class="blog-pager-admin" aria-label="Paginación" style="margin-top:18px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
             {% if page > 1 %}
                 <a href="{{ url('admin/blog') }}{{ qs }}&page={{ page - 1 }}"
-                   style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
+                   style="padding:7px 12px; background:var(--white); border:1px solid var(--border-color); border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
                     ← Anterior
                 </a>
             {% endif %}
@@ -271,15 +271,15 @@
                         <span style="padding:7px 12px; background:var(--brand-navy); color:#fff; border:1px solid var(--brand-navy); border-radius:6px; font-size:13px; font-weight:700;">{{ p }}</span>
                     {% else %}
                         <a href="{{ url('admin/blog') }}{{ qs }}&page={{ p }}"
-                           style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">{{ p }}</a>
+                           style="padding:7px 12px; background:var(--white); border:1px solid var(--border-color); border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">{{ p }}</a>
                     {% endif %}
                 {% elseif p == page - 2 or p == page + 2 %}
-                    <span style="padding:7px 4px; color:#94a3b8;">…</span>
+                    <span style="padding:7px 4px; color:var(--text-muted);">…</span>
                 {% endif %}
             {% endfor %}
             {% if page < pages %}
                 <a href="{{ url('admin/blog') }}{{ qs }}&page={{ page + 1 }}"
-                   style="padding:7px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
+                   style="padding:7px 12px; background:var(--white); border:1px solid var(--border-color); border-radius:6px; text-decoration:none; color:#475569; font-size:13px;">
                     Siguiente →
                 </a>
             {% endif %}

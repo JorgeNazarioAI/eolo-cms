@@ -21,7 +21,7 @@
             <!-- Grid Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="grid" <?php echo ($blogSettings->layout === 'grid') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'grid') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'grid') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; opacity: 0.7;">
                         <div style="height: 60px; background: #cbd5e1; border-radius: 4px;"></div>
                         <div style="height: 60px; background: #cbd5e1; border-radius: 4px;"></div>
@@ -36,7 +36,7 @@
             <!-- List Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="list" <?php echo ($blogSettings->layout === 'list') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'list') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'list') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; opacity: 0.7;">
                         <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
                         <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
@@ -50,7 +50,7 @@
             <!-- Masonry Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="masonry" <?php echo ($blogSettings->layout === 'masonry') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'masonry') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'masonry') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; opacity: 0.7; align-items: start;">
                         <div style="height: 80px; background: #cbd5e1; border-radius: 4px;"></div>
                         <div style="height: 40px; background: #cbd5e1; border-radius: 4px;"></div>

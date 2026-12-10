@@ -73,8 +73,8 @@
         text-align: left; font-weight: 600; color: var(--text-muted); cursor: pointer;
         display: flex; align-items: center; gap: 10px; font-size: 14px; transition: 0.2s;
     }
-    .branding-tab:hover  { background: #f1f5f9; color: var(--text-main); }
-    .branding-tab.active { background: white; box-shadow: var(--shadow); color: var(--brand-orange); border-color: var(--border-color); }
+    .branding-tab:hover  { background: var(--bg-light); color: var(--text-main); }
+    .branding-tab.active { background: var(--white); box-shadow: var(--shadow); color: var(--brand-orange); border-color: var(--border-color); }
     .branding-tab i { width: 18px; flex-shrink: 0; }
 
     .branding-panel { display: none; }
@@ -90,8 +90,8 @@
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .branding-help-toggle:hover {
-        background: #f8fafc;
-        border-color: #cbd5e1;
+        background: var(--bg-light);
+        border-color: var(--border-color);
     }
     .branding-help-toggle input { margin: 0; cursor: pointer; }
 
@@ -135,7 +135,7 @@
     body.branding-help-on .branding-section-help,
     body.branding-help-on .color-row-help { display: block; }
     .branding-section-help {
-        background: #f1f5f9; border-left: 3px solid var(--text-muted);
+        background: var(--bg-light); border-left: 3px solid var(--text-muted);
         padding: 10px 14px; border-radius: 6px; margin-bottom: 18px;
         font-size: 13px; color: var(--text-main); line-height: 1.55;
     }
@@ -171,7 +171,7 @@
     .autodist-warning-banner .awb-icon { width: 18px; color: #d97706; flex-shrink: 0; margin-top: 2px; }
     .autodist-warning-banner .awb-text { font-size: 13px; color: #92400e; line-height: 1.5; }
     .autodist-warning-banner .awb-btn {
-        background: #ffffff; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 600;
+        background: var(--white); border: 1px solid var(--border-color); font-size: 12px; font-weight: 600;
         padding: 6px 12px; cursor: pointer; color: var(--text-main); border-radius: 6px; white-space: nowrap;
     }
 
@@ -199,7 +199,7 @@
     .menu-state-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin: 0 0 4px 0; }
     .menu-state-note { font-style: italic; }
     .menu-state-card {
-        background: #ffffff; border: 1px solid var(--border-color);
+        background: var(--white); border: 1px solid var(--border-color);
         border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
     .menu-mobile-section { border-top: 1px dashed var(--border-color); padding-top: 24px; }
@@ -248,18 +248,18 @@
     .branding-preview-close i { width: 16px; height: 16px; }
 
     /* Device selector */
-    .bpv-devices { display: flex; gap: 2px; background: #f1f5f9; border-radius: 7px; padding: 3px; }
+    .bpv-devices { display: flex; gap: 2px; background: var(--bg-light); border-radius: 7px; padding: 3px; }
     .bpv-device-btn {
         background: transparent; border: 0; cursor: pointer; border-radius: 5px;
         padding: 4px 7px; color: var(--text-muted); display: flex; align-items: center; transition: 0.15s;
     }
-    .bpv-device-btn.active { background: #fff; color: var(--brand-orange); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .bpv-device-btn.active { background: var(--white); color: var(--brand-orange); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .bpv-device-btn i { width: 13px; height: 13px; }
 
     /* Browser chrome — scrollable when content overflows */
     .bpv-chrome { padding: 14px; background: #eef2f6; overflow-y: auto; flex: 1; }
     .bpv-window {
-        margin: 0 auto; background: #fff; border-radius: 9px; overflow: hidden;
+        margin: 0 auto; background: var(--white); border-radius: 9px; overflow: hidden;
         box-shadow: 0 8px 26px rgba(15,23,42,.16);
         transition: max-width 0.3s ease;
     }
@@ -269,7 +269,7 @@
 
     .bpv-toolbar {
         display: flex; align-items: center; gap: 8px;
-        padding: 8px 10px; background: #e2e8f0; border-bottom: 1px solid #cbd5e1;
+        padding: 8px 10px; background: #e2e8f0; border-bottom: 1px solid var(--border-color);
     }
     .bpv-dots { display: flex; gap: 5px; flex-shrink: 0; }
     .bpv-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -277,16 +277,16 @@
     .bpv-dot.y { background: #febc2e; }
     .bpv-dot.g { background: #28c840; }
     .bpv-urlbar {
-        flex: 1; min-width: 0; background: #fff; border-radius: 5px; padding: 4px 9px;
-        font-size: 10px; color: #64748b; font-family: monospace;
+        flex: 1; min-width: 0; background: var(--white); border-radius: 5px; padding: 4px 9px;
+        font-size: 10px; color: var(--text-muted); font-family: monospace;
         display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap;
     }
-    .bpv-urlbar i { width: 10px; height: 10px; flex-shrink: 0; color: #94a3b8; }
+    .bpv-urlbar i { width: 10px; height: 10px; flex-shrink: 0; color: var(--text-muted); }
 
     /* Menu-state segmented control */
     .bpv-menu-toggle { display: flex; padding: 8px 10px 0; }
     .bpv-seg {
-        flex: 1; background: #f1f5f9; border: 1px solid var(--border-color);
+        flex: 1; background: var(--bg-light); border: 1px solid var(--border-color);
         font-size: 10px; font-weight: 700; padding: 5px 4px; cursor: pointer; color: var(--text-muted);
         transition: 0.15s;
     }
@@ -333,7 +333,7 @@
     .is-extended .bp-ext-top-social i { width: 9px; height: 9px; }
     .is-extended .bp-ext-middle {
         display: flex; align-items: center; justify-content: space-between;
-        gap: 10px; padding: 8px 12px; background: #fff;
+        gap: 10px; padding: 8px 12px; background: var(--white);
     }
     .is-extended .bp-ext-logo { font-weight: 800; font-size: 13px; font-style: italic; color: var(--bp-menu-link); white-space: nowrap; }
     .is-extended .bp-ext-cards { display: flex; gap: 12px; }
@@ -506,7 +506,7 @@
     }
     .bp-mobile-cta:hover { background: var(--bp-menu-btn-hover-bg); }
 
-    .branding-actions { position: sticky; bottom: 0; background: white; padding: 16px 0; border-top: 1px solid var(--border-color); margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .branding-actions { position: sticky; bottom: 0; background: var(--white); padding: 16px 0; border-top: 1px solid var(--border-color); margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 </style>
 {% endblock %}
 
@@ -588,7 +588,7 @@
                            When active, saving recomputes every other tab from
                            these three brand colors. #}
                         {% if g.key == 'brand' %}
-                            <div class="brand-autodist" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px;">
+                            <div class="brand-autodist" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px;">
                                 <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-main);">
                                     <input type="hidden" name="distribution[auto]" value="0">
                                     <input type="checkbox" id="autoDistribute" name="distribution[auto]" value="1"
@@ -615,7 +615,7 @@
                             </div>
                         {% endif %}
                         {% if g.key == 'text' %}
-                            <div class="brand-typography-card" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+                            <div class="brand-typography-card" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
                                 <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
                                     <i data-lucide="type" style="width: 16px; height: 16px;"></i>
                                     Fuentes y Tamaños de Letra (Tipografía)
@@ -682,7 +682,7 @@
                                 </div>
                             </div>
 
-                            <div class="brand-custom-fonts-card" style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-top: 24px;">
+                            <div class="brand-custom-fonts-card" style="background: var(--white); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-top: 24px;">
                                 <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
                                     <i data-lucide="upload-cloud" style="width: 16px; height: 16px;"></i>
                                     Fuentes Personalizadas (.woff2)
@@ -691,7 +691,7 @@
                                     Sube tus propios archivos de fuentes web en formato <strong>.woff2</strong> para utilizarlos en los selectores del CMS.
                                 </p>
                                 
-                                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; background: #f8fafc; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px dashed var(--border-color);">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; background: var(--bg-light); padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px dashed var(--border-color);">
                                     <div>
                                         <label for="new_font_name" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Nombre de la Fuente</label>
                                         <input type="text" id="new_font_name" placeholder="Ej. Mi Fuente Corporativa"
@@ -700,7 +700,7 @@
                                     <div>
                                         <label for="new_font_file" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Archivo de Fuente (.woff2)</label>
                                         <input type="file" id="new_font_file" accept=".woff2"
-                                               style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: white;">
+                                               style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white);">
                                     </div>
                                     <div>
                                         <button type="button" id="btnUploadFont" class="btn btn-primary" style="background: var(--brand-navy); font-size: 13px; padding: 9px 16px;">
@@ -716,7 +716,7 @@
                                     {% else %}
                                         <div style="display: flex; flex-direction: column; gap: 8px;">
                                             {% for name, path in custom_fonts %}
-                                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px;">
+                                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px;">
                                                     <span style="font-size: 13px; font-weight: 600; font-family: '{{ name }}', sans-serif;">{{ name }}</span>
                                                     <div style="display: flex; align-items: center; gap: 10px;">
                                                         <span style="font-size: 11px; font-family: monospace; color: var(--text-muted);">{{ path }}</span>
@@ -751,7 +751,7 @@
 
                             {# Premium menu styling — stored under brand_menu_styles, injected as
                                --menu-* CSS vars. Two-way bound to the --bp-menu-* mockup vars below. #}
-                            <div class="brand-menu-styles-card" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+                            <div class="brand-menu-styles-card" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
                                 <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
                                     <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
                                     Configuración Premium del Menú
@@ -764,7 +764,7 @@
                                 {# Toggle: paint a background color BEFORE scroll. Off by default so the
                                    header stays transparent over the hero. The color itself is the
                                    "Fondo del header (antes del scroll)" swatch below in the color list. #}
-                                <div style="background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+                                <div style="background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
                                     <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-main);">
                                         <input type="hidden" name="menu_styles[bg_trans_enabled]" value="0">
                                         <input type="checkbox" id="menu_bg_trans_enabled" name="menu_styles[bg_trans_enabled]" value="1"
@@ -1142,10 +1142,10 @@
        propio endpoint admin/menu/settings; `redirect_to=branding` devuelve aquí. #}
     {% set hs = menu_style %}
     <div id="headerSettingsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-        <div style="background: white; width: 90%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-            <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: var(--white); width: 90%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                 <h3 style="margin: 0; display:flex; align-items:center; gap:8px;"><i data-lucide="sliders"></i> Ajustes del Header</h3>
-                <button type="button" id="closeHeaderSettingsBtn" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
+                <button type="button" id="closeHeaderSettingsBtn" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
             </div>
             <form method="POST" action="{{ url('admin/menu/settings') }}" style="padding: 20px; max-height: 70vh; overflow-y: auto;">
                 {{ csrf_field() }}
@@ -1156,7 +1156,7 @@
                 {% set headerLayout = hs.header_layout|default('classic') %}
                 <div class="form-group u-mb-20">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Diseño del Header</label>
-                    <select name="header_layout" id="headerLayoutSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select name="header_layout" id="headerLayoutSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                         <option value="classic"  {{ headerLayout == 'classic'  ? 'selected' }}>Clásico (una fila)</option>
                         <option value="extended" {{ headerLayout == 'extended' ? 'selected' }}>Extendido (multicapa)</option>
                     </select>
@@ -1179,7 +1179,7 @@
                 {% set bgStyle = hs.bg_style|default('solid') %}
                 <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Estilo de fondo (al hacer scroll)</label>
-                    <select name="bg_style" id="bgStyleSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select name="bg_style" id="bgStyleSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                         <option value="solid"    {{ bgStyle == 'solid'    ? 'selected' }}>Color sólido</option>
                         <option value="gradient" {{ bgStyle == 'gradient' ? 'selected' }}>Gradiente de transparencia</option>
                     </select>
@@ -1201,7 +1201,7 @@
                     <div class="form-group">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;">Velocidad Transición</label>
                         {% set speed = hs.transition_speed|default('0.3s') %}
-                        <select name="transition_speed" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                        <select name="transition_speed" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                             <option value="0.2s" {{ speed == '0.2s' ? 'selected' }}>Rápida (0.2s)</option>
                             <option value="0.3s" {{ speed == '0.3s' ? 'selected' }}>Normal (0.3s)</option>
                             <option value="0.5s" {{ speed == '0.5s' ? 'selected' }}>Lenta (0.5s)</option>
@@ -1209,14 +1209,14 @@
                     </div>
                 </div>
 
-                <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Elemento Superior Derecho</h4>
+                <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Elemento Superior Derecho</h4>
 
                 {# Back-compat: legacy DBs only have cta_enabled. Map it to the
                    new selector default the same way the backend does. #}
                 {% set rightType = hs.right_element_type|default((hs.cta_enabled is not defined or hs.cta_enabled) ? 'button' : 'none') %}
                 <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Elemento del lado derecho</label>
-                    <select name="right_element_type" id="rightElementType" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select name="right_element_type" id="rightElementType" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                         <option value="button" {{ rightType == 'button' ? 'selected' }}>Botón CTA</option>
                         <option value="phone"  {{ rightType == 'phone'  ? 'selected' }}>Número de teléfono</option>
                         <option value="social" {{ rightType == 'social' ? 'selected' }}>Iconos de redes sociales</option>
@@ -1229,18 +1229,18 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto del Botón</label>
-                            <input type="text" name="cta_text" value="{{ hs.cta_text|default('Contacto') }}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="cta_text" value="{{ hs.cta_text|default('Contacto') }}" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Enlace</label>
-                            <input type="text" name="cta_url" value="{{ hs.cta_url|default('/solicitar-informacion') }}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="cta_url" value="{{ hs.cta_url|default('/solicitar-informacion') }}" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
                         {% set ctaStyle = hs.cta_style|default('solid') %}
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Estilo de Botón</label>
-                            <select name="cta_style" id="ctaStyleSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                            <select name="cta_style" id="ctaStyleSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                                 <option value="solid"   {{ ctaStyle == 'solid'   ? 'selected' }}>Relleno sólido</option>
                                 <option value="outline" {{ ctaStyle == 'outline' ? 'selected' }}>Contorno (borde)</option>
                             </select>
@@ -1248,7 +1248,7 @@
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Esquinas del Botón</label>
                             {% set ctaRadius = hs.cta_border_radius|default('4px') %}
-                            <select name="cta_border_radius" id="ctaRadiusSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                            <select name="cta_border_radius" id="ctaRadiusSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                                 <option value="0px"  {{ ctaRadius == '0px'  ? 'selected' }}>Recto (0px)</option>
                                 <option value="4px"  {{ ctaRadius == '4px'  ? 'selected' }}>Suave (4px)</option>
                                 <option value="8px"  {{ ctaRadius == '8px'  ? 'selected' }}>Estándar (8px)</option>
@@ -1259,7 +1259,7 @@
                         <div class="form-group" id="ctaBorderWidthWrap" style="{{ ctaStyle == 'outline' ? '' : 'display:none;' }}">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Grosor del Borde</label>
                             {% set ctaBw = hs.cta_border_width|default('1px') %}
-                            <select name="cta_border_width" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                            <select name="cta_border_width" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                                 <option value="1px" {{ ctaBw == '1px' ? 'selected' }}>1px</option>
                                 <option value="2px" {{ ctaBw == '2px' ? 'selected' }}>2px</option>
                                 <option value="3px" {{ ctaBw == '3px' ? 'selected' }}>3px</option>
@@ -1272,14 +1272,14 @@
                 <div class="right-panel" data-panel="phone" style="{{ rightType == 'phone' ? '' : 'display:none;' }}; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;">Número de teléfono a mostrar</label>
-                        <input type="text" name="header_phone" id="headerPhoneInput" value="{{ hs.header_phone|default('') }}" placeholder="+34 600 000 000" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <input type="text" name="header_phone" id="headerPhoneInput" value="{{ hs.header_phone|default('') }}" placeholder="+34 600 000 000" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         <small style="color: #888;">El enlace <code>tel:</code> usará solo los dígitos.</small>
                     </div>
                 </div>
 
                 {# --- Panel: Redes sociales --- #}
                 <div class="right-panel" data-panel="social" style="{{ rightType == 'social' ? '' : 'display:none;' }}; margin-bottom: 20px;">
-                    <p style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #475569; margin: 0;">
+                    <p style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #475569; margin: 0;">
                         <i data-lucide="info" style="width:14px;height:14px;vertical-align:middle;"></i>
                         Se usarán los perfiles configurados en los <strong>Ajustes del Footer</strong>. Edítalos allí para añadir o quitar redes.
                     </p>
@@ -1290,7 +1290,7 @@
                 <div id="extendedHeaderSections" style="{{ headerLayout == 'extended' ? '' : 'display:none;' }}">
 
                     {# --- Barra Superior --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Barra Superior</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Superior</h4>
                     <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-weight: 600; cursor: pointer;">
                         <input type="checkbox" name="top_bar_enabled" value="1" {{ hs.top_bar_enabled|default(0) ? 'checked' }}>
                         Mostrar barra superior
@@ -1298,7 +1298,7 @@
                     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto de horario</label>
-                            <input type="text" name="top_bar_schedule_text" value="{{ hs.top_bar_schedule_text|default('') }}" placeholder="Lun–Vie 9:00–18:00" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="top_bar_schedule_text" value="{{ hs.top_bar_schedule_text|default('') }}" placeholder="Lun–Vie 9:00–18:00" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
@@ -1308,11 +1308,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto del enlace</label>
-                            <input type="text" name="top_bar_link_text" value="{{ hs.top_bar_link_text|default('') }}" placeholder="Perfil corporativo" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="top_bar_link_text" value="{{ hs.top_bar_link_text|default('') }}" placeholder="Perfil corporativo" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL del enlace</label>
-                            <input type="text" name="top_bar_link_url" value="{{ hs.top_bar_link_url|default('') }}" placeholder="/nosotros" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="top_bar_link_url" value="{{ hs.top_bar_link_url|default('') }}" placeholder="/nosotros" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
@@ -1325,7 +1325,7 @@
                     </label>
 
                     {# --- Barra Intermedia: tarjetas de contacto --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Barra Intermedia — Tarjetas de contacto</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Intermedia — Tarjetas de contacto</h4>
                     <p style="font-size:13px;color:#888;margin:-5px 0 15px;">El logo grande y el botón CTA (configurado arriba) se muestran automáticamente.</p>
                     {% for n in [1, 2] %}
                         <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; cursor: pointer;">
@@ -1335,11 +1335,11 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 18px;">
                             <div class="form-group">
                                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Título</label>
-                                <input type="text" name="contact_card{{ n }}_title" value="{{ attribute(hs, 'contact_card' ~ n ~ '_title')|default('') }}" placeholder="Email" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                                <input type="text" name="contact_card{{ n }}_title" value="{{ attribute(hs, 'contact_card' ~ n ~ '_title')|default('') }}" placeholder="Email" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                             </div>
                             <div class="form-group">
                                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto</label>
-                                <input type="text" name="contact_card{{ n }}_text" value="{{ attribute(hs, 'contact_card' ~ n ~ '_text')|default('') }}" placeholder="info@empresa.com" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                                <input type="text" name="contact_card{{ n }}_text" value="{{ attribute(hs, 'contact_card' ~ n ~ '_text')|default('') }}" placeholder="info@empresa.com" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                             </div>
                             <div class="form-group">
                                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
@@ -1349,10 +1349,10 @@
                     {% endfor %}
 
                     {# --- Alineación del logo (solo aplica al diseño apilado) --- #}
-                    <div class="form-group" style="margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <div class="form-group" style="margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;">Alineación del Logotipo</label>
                         {% set logoAlign = hs.extended_logo_alignment|default('left') %}
-                        <select name="extended_logo_alignment" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                        <select name="extended_logo_alignment" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                             <option value="left" {{ logoAlign == 'left' ? 'selected' }}>Izquierda (Estándar)</option>
                             <option value="center" {{ logoAlign == 'center' ? 'selected' }}>Centrado (misma fila)</option>
                         </select>
@@ -1360,11 +1360,11 @@
                     </div>
 
                     {# --- Barra Inferior --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Barra Inferior</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Inferior</h4>
                     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto extra (dirección / ubicación)</label>
-                            <input type="text" name="bottom_bar_extra_text" value="{{ hs.bottom_bar_extra_text|default('') }}" placeholder="Av. Principal 123" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <input type="text" name="bottom_bar_extra_text" value="{{ hs.bottom_bar_extra_text|default('') }}" placeholder="Av. Principal 123" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                         </div>
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
@@ -1377,7 +1377,7 @@
                     </label>
 
                     {# --- Transparencia sobre el hero --- #}
-                    <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 12px 14px; margin: 10px 0 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <div style="background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin: 10px 0 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                         <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600;">
                             <input type="checkbox" name="extended_transparent_hero" value="1" {{ hs.extended_transparent_hero|default(0) ? 'checked' }} style="width: 17px; height: 17px; margin-top: 1px; accent-color: var(--brand-orange);">
                             <span>Flotar transparente sobre el hero</span>
@@ -1388,10 +1388,10 @@
                     </div>
 
                     {# --- Comportamiento al hacer scroll --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Comportamiento al hacer scroll</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Comportamiento al hacer scroll</h4>
                     {% set scrollBehavior = hs.extended_scroll_behavior|default('sticky_navigation_only') %}
                     <div class="form-group u-mb-15">
-                        <select name="extended_scroll_behavior" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                        <select name="extended_scroll_behavior" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                             <option value="sticky_navigation_only" {{ scrollBehavior == 'sticky_navigation_only' ? 'selected' }}>Solo barra de navegación (Compacto)</option>
                             <option value="sticky_all" {{ scrollBehavior == 'sticky_all' ? 'selected' }}>Todo el cabezal fijo (Completo)</option>
                             <option value="sticky_middle_navigation" {{ scrollBehavior == 'sticky_middle_navigation' ? 'selected' }}>Barra intermedia y de navegación</option>
@@ -1399,7 +1399,7 @@
                     </div>
                 </div>
 
-                <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+                <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
                     <button type="button" id="cancelHeaderSettings" class="btn" style="margin-right: 10px;">Cancelar</button>
                     <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Configuración</button>
                 </div>

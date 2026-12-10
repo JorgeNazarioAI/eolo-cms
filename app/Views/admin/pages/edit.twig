@@ -64,7 +64,7 @@
         font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; user-select: none;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .admin-help-toggle:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .admin-help-toggle:hover { background: var(--bg-light); border-color: var(--border-color); }
     .admin-help-toggle input { margin: 0; cursor: pointer; }
     body.page-help-on .admin-help-toggle {
         background: #eff6ff; border-color: #3b82f6; color: #1e40af;
@@ -75,12 +75,12 @@
     .form-group { margin-bottom: 18px; }
     .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #444; }
     .form-group input, .form-group select, .form-group textarea {
-        width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box;
+        width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 14px; box-sizing: border-box;
     }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
         outline: none; border-color: var(--brand-orange); box-shadow: 0 0 0 3px rgba(212,117,47,.1);
     }
-    .input { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box; }
+    .input { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 14px; box-sizing: border-box; }
 
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 0; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 0; }
@@ -89,14 +89,14 @@
     }
 
     .section-form-block { display: flex; flex-direction: column; gap: 18px; }
-    .media-picker-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+    .media-picker-row { background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; }
     .media-preview-wrap { display: flex; gap: 16px; align-items: flex-start; }
     @media (max-width: 600px) {
         .media-preview-wrap { flex-direction: column; }
         .media-preview-box { width: 100% !important; height: 160px !important; }
     }
     .media-preview-box {
-        width: 150px; height: 110px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0;
+        width: 150px; height: 110px; border: 1px solid var(--border-color); border-radius: 6px; background: #f0f0f0;
         display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; text-align: center;
     }
     .media-preview-box img { width: 100%; height: 100%; object-fit: cover; }
@@ -106,16 +106,16 @@
     .no-img-label { font-size: 11px; color: #aaa; text-align: center; line-height: 1.4; }
 
     .card-media-picker {
-        display: flex; gap: 12px; align-items: center; background: #f8fafc; border: 1px dashed #cbd5e1;
+        display: flex; gap: 12px; align-items: center; background: var(--bg-light); border: 1px dashed var(--border-color);
         border-radius: 6px; padding: 10px;
     }
     .card-media-preview {
-        width: 64px; height: 64px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0;
+        width: 64px; height: 64px; border: 1px solid var(--border-color); border-radius: 6px; background: #f0f0f0;
         display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
     .card-media-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 
-    .card-item-block { background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .card-item-block { background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
     .card-item-header { background: linear-gradient(90deg, var(--brand-navy) 0%, #2a3352 100%); padding: 8px 14px; }
     .card-index-badge { font-weight: 700; font-size: 12px; color: var(--brand-orange); letter-spacing: .5px; }
     .card-item-body { padding: 15px; }
@@ -150,15 +150,15 @@
         border-radius: 50%; transition: 0.2s; text-decoration: none;
     }
     .action-icon.enabled  { color: #10b981; background: #ecfdf5; }
-    .action-icon.disabled { color: #94a3b8; background: #f1f5f9; }
+    .action-icon.disabled { color: var(--text-muted); background: var(--bg-light); }
     .action-icon.delete   { color: #ef4444; background: #fef2f2; }
     .action-icon:hover    { transform: scale(1.1); }
 
     .btn-edit-section:hover { background: #f8f8f8 !important; border-color: var(--brand-navy) !important; color: var(--brand-navy); }
 
     .btn-sort {
-        border: 1px solid #eee; background: white; border-radius: 6px; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; padding: 5px; color: #94a3b8; transition: 0.2s;
+        border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; padding: 5px; color: var(--text-muted); transition: 0.2s;
     }
     .btn-sort:hover:not(:disabled) { background: var(--brand-navy); color: white; border-color: var(--brand-navy); }
     .btn-sort:disabled { opacity: 0.2; cursor: not-allowed; }
@@ -170,12 +170,12 @@
 
     .live-preview-container > :first-child { min-width: 0; }
     .preview-side { flex: 0 0 45%; min-width: 0; height: calc(100vh - 100px); }
-    .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; padding: 8px 12px; background: #f1f5f9; }
+    .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; padding: 8px 12px; background: var(--bg-light); }
     .preview-controls { display: flex; flex-wrap: wrap; gap: 4px; }
     .preview-controls button { background: none; border: 1px solid transparent; border-radius: 6px; color: #334155; cursor: pointer; min-width: 44px; min-height: 44px; padding: 4px 7px; }
-    .preview-controls [aria-pressed="true"] { background: white; border-color: #94a3b8; }
+    .preview-controls [aria-pressed="true"] { background: var(--white); border-color: var(--text-muted); }
     .preview-workspace { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; background: #e2e8f0; }
-    .preview-stage { position: relative; overflow: hidden; margin: 0 auto; background: white; }
+    .preview-stage { position: relative; overflow: hidden; margin: 0 auto; background: var(--white); }
     #iframePreview { position: absolute; inset: 0 auto auto 0; border: 0; max-width: none; transform-origin: top left; }
     @media (max-width: 1000px) {
         .live-preview-container { flex-direction: column; }
@@ -197,12 +197,12 @@
     }
     .pb-gallery { background: #f0f4f8; border-radius: 8px; padding: 16px; margin: 12px 0; }
     .pb-gallery-items { display: grid; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
-    .pb-gallery-item { background: white; border: 1px solid #dce3eb; border-radius: 8px; padding: 12px; }
+    .pb-gallery-item { background: var(--white); border: 1px solid #dce3eb; border-radius: 8px; padding: 12px; }
     .pb-gallery-row, .pb-gallery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pb-gallery-row { margin-bottom: 10px; }
-    .pb-gallery-thumb { width: 96px; height: 64px; object-fit: contain; background: #f1f5f9; border-radius: 6px; }
+    .pb-gallery-thumb { width: 96px; height: 64px; object-fit: contain; background: var(--bg-light); border-radius: 6px; }
     .pb-content-title { color: var(--brand-navy); margin: 0 0 12px; font-size: 16px; }
-    .pb-form-details { margin: 12px 0; padding: 0 12px; border: 1px solid #dce3eb; border-radius: 8px; background: white; }
+    .pb-form-details { margin: 12px 0; padding: 0 12px; border: 1px solid #dce3eb; border-radius: 8px; background: var(--white); }
     .pb-form-details summary { padding: 12px 0; color: var(--brand-navy); cursor: pointer; font-weight: 700; }
     .pb-form-details[open] > [data-editor-fields] { padding: 4px 0 12px; }
     .pb-insert-gap { display: block; margin: 0 auto; padding: 7px 12px; border: 0; background: transparent; color: var(--brand-navy); cursor: pointer; }
@@ -245,11 +245,11 @@
     .sm-card:hover { border-color: var(--brand-orange); box-shadow: 0 6px 18px rgba(0,0,0,.07);
         transform: translateY(-2px); }
     .sm-card__icon { display: flex; align-items: center; justify-content: center;
-        width: 42px; height: 42px; border-radius: 10px; background: #f1f5f9; color: var(--brand-navy); }
+        width: 42px; height: 42px; border-radius: 10px; background: var(--bg-light); color: var(--brand-navy); }
     .sm-card__icon svg { width: 22px; height: 22px; }
     /* Wireframe preview (Fase 4): structural SVG sketch of the section. */
     .sm-card__wire { display: flex; align-items: center; justify-content: center;
-        width: 100%; height: 64px; border-radius: 10px; background: #f8fafc;
+        width: 100%; height: 64px; border-radius: 10px; background: var(--bg-light);
         border: 1px solid #eef2f7; color: var(--brand-navy); margin-bottom: 4px; overflow: hidden; }
     .sm-card__wire svg { width: 86%; height: 86%; }
     .sm-card__wire i, .sm-card__wire [data-lucide] { width: 24px; height: 24px; }
@@ -274,13 +274,13 @@
     .seg-control { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; padding: 0; background: transparent; border: 0; }
     .seg-control .seg-btn {
         display: inline-flex; align-items: center; gap: 7px;
-        padding: 9px 15px; border: 1px solid #e2e8f0; border-radius: 9px;
-        background: #fff; cursor: pointer; font-size: 13px; font-weight: 600;
+        padding: 9px 15px; border: 1px solid var(--border-color); border-radius: 9px;
+        background: var(--white); cursor: pointer; font-size: 13px; font-weight: 600;
         color: #475569; line-height: 1; user-select: none;
         transition: border-color .15s, background .15s, color .15s, box-shadow .15s, transform .05s;
     }
     .seg-control .seg-btn [data-lucide], .seg-control .seg-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .seg-control .seg-btn:hover { border-color: #cbd5e1; background: #f8fafc; color: #1e293b; }
+    .seg-control .seg-btn:hover { border-color: var(--border-color); background: var(--bg-light); color: var(--text-main); }
     .seg-control .seg-btn:active { transform: scale(.97); }
     .seg-control .seg-btn.is-active {
         background: var(--brand-navy, #1c2234); border-color: var(--brand-navy, #1c2234);
@@ -458,13 +458,13 @@
                             <div class="form-group">
                                 <label for="publish_at">Publicar el (Fecha/Hora)</label>
                                 <input type="datetime-local" name="publish_at" id="publish_at" class="input" value="{{ page.publish_at_input }}">
-                                <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
+                                <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
                                 <p class="page-field-help">Si fijas una fecha futura y el estado es <strong>SCHEDULED</strong>, la página se publicará automáticamente cuando llegue ese momento.</p>
                             </div>
                             <div class="form-group">
                                 <label for="unpublish_at">Despublicar el (Fecha/Hora)</label>
                                 <input type="datetime-local" name="unpublish_at" id="unpublish_at" class="input" value="{{ page.unpublish_at_input }}">
-                                <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
+                                <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
                                 <p class="page-field-help">Útil para campañas o contenido estacional: al llegar esta fecha la página pasa a <strong>EXPIRED</strong> y deja de aparecer en la web pública.</p>
                             </div>
 
@@ -510,12 +510,12 @@
                             <div class="sm-header">
                                 <div>
                                     <h3 id="sm-title" style="margin:0;">Añadir una sección</h3>
-                                    <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Elige el tipo de bloque que quieres insertar en la página.</p>
+                                    <p style="margin:4px 0 0;font-size:13px;color:var(--text-muted);">Elige el tipo de bloque que quieres insertar en la página.</p>
                                 </div>
                                 <button type="button" class="sm-close" id="sectionModalClose" aria-label="Cerrar">&times;</button>
                             </div>
                             <div class="sm-search">
-                                <i data-lucide="search" style="width:16px;color:#94a3b8;"></i>
+                                <i data-lucide="search" style="width:16px;color:var(--text-muted);"></i>
                                 <input type="text" id="sectionSearch" aria-label="Buscar sección" autofocus placeholder="Buscar sección… (ej: logo, galería, formulario)" autocomplete="off">
                             </div>
                             <p id="sectionResultCount" class="sm-count" role="status"></p>
@@ -581,7 +581,7 @@
                                 <i data-lucide="layout-template" style="width:30px; color:#fff;"></i>
                             </div>
                             <h3 style="margin:0 0 6px; color:var(--brand-navy);">¡Tu página está lista para diseñar!</h3>
-                            <p style="font-size: 14px; color: #64748b; margin:0 auto 22px; max-width:420px;">
+                            <p style="font-size: 14px; color: var(--text-muted); margin:0 auto 22px; max-width:420px;">
                                 Las páginas se construyen con <strong>secciones</strong> (una portada, bloques de texto, galerías…).
                                 Añade la primera para empezar.
                             </p>
@@ -597,15 +597,15 @@
                             {% endfor %}
                         </div>
 
-                        <div id="draft-trash" {{ deleted_sections ? '' : 'hidden' }} style="margin-top: 80px; padding-top: 40px; border-top: 2px dashed #eee;">
-                            <h3 style="color: #94a3b8; display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                        <div id="draft-trash" {{ deleted_sections ? '' : 'hidden' }} style="margin-top: 80px; padding-top: 40px; border-top: 2px dashed var(--border-color);">
+                            <h3 style="color: var(--text-muted); display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
                                 <i data-lucide="trash-2" style="width: 24px;"></i> Papelera de la Página
                             </h3>
                             <div id="draft-trash-list">
                             {% for dSection in deleted_sections %}
                                 <div class="card" data-trash-id="{{ dSection.id }}" style="padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; opacity: 0.7;">
                                     <div>
-                                        <strong style="font-size: 13px; color: #94a3b8; text-transform: uppercase;">{{ dSection.type_label }}</strong>
+                                        <strong style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">{{ dSection.type_label }}</strong>
                                         <div style="font-size: 12px; color: #ccc;">Eliminada el {{ dSection.deleted_at_fmt }}</div>
                                     </div>
                                     <div style="display: flex; gap: 15px;">
@@ -626,7 +626,7 @@
             </div>
         </div>
 
-        <div class="preview-side" id="previewIframeSide" style="display: none; flex-direction: column; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; position: sticky; top: 20px; background: #fff; box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
+        <div class="preview-side" id="previewIframeSide" style="display: none; flex-direction: column; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: sticky; top: 20px; background: var(--white); box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
             <div class="preview-toolbar">
                 <strong>Vista previa en vivo</strong>
                 <span id="previewSize"></span>

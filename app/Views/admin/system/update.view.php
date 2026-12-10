@@ -29,7 +29,7 @@
         <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--brand-navy);"><?php echo $current_version; ?></strong></p>
     </div>
     <div style="text-align: right;">
-        <span class="tag" style="background: #f1f5f9; color: #64748b; padding: 8px 12px; font-size: 13px;">
+        <span class="tag" style="background: var(--bg-light); color: var(--text-muted); padding: 8px 12px; font-size: 13px;">
             <i data-lucide="info" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Modo de actualización manual por ZIP
         </span>
     </div>
@@ -38,11 +38,11 @@
 <div class="card" style="border-top: 4px solid var(--brand-orange);">
     <h3 class="u-mb-20">Subir Paquete de Actualización</h3>
     
-    <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+    <div style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 25px;">
         <h4 style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-main);">Arquitectura de Actualización Segura:</h4>
         
         <div class="u-mb-15">
-            <div style="background: #fff; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px;">
+            <div style="background: var(--white); border: 1px solid var(--border-color); padding: 15px; border-radius: 6px;">
                 <h5 style="color: #0369a1; margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;">
                     <i data-lucide="refresh-cw" class="u-icon-14"></i> Carpetas Actualizadas (Core)
                 </h5>

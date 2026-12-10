@@ -53,18 +53,18 @@
 
     <div class="card" style="padding:0; overflow:hidden;">
         {% if logs is empty %}
-            <div style="padding:60px; text-align:center; color:#94a3b8;">
+            <div style="padding:60px; text-align:center; color:var(--text-muted);">
                 <i data-lucide="inbox" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
                 <p>No hay registros de correo todavía.</p>
             </div>
         {% else %}
             <table style="width:100%; border-collapse:collapse;">
                 <thead>
-                    <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
+                    <tr style="background:var(--bg-light); border-bottom:2px solid var(--border-color);">
                         {% for h in ['Estado','Destinatario','Asunto','Proveedor','Error','Fecha'] %}
                             <th scope="col" style="padding:12px 16px;
                                        text-align:{{ loop.first ? 'left' : (loop.last ? 'right' : (loop.index == 4 ? 'center' : 'left')) }};
-                                       font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">
+                                       font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">
                                 {{ h }}
                             </th>
                         {% endfor %}
@@ -83,10 +83,10 @@
                                 </span>
                             </td>
                             <td style="padding:12px 16px; font-size:13px; color:var(--brand-navy);">{{ log.to_email }}</td>
-                            <td style="padding:12px 16px; font-size:13px; color:#64748b; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <td style="padding:12px 16px; font-size:13px; color:var(--text-muted); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                 {{ log.subject }}
                             </td>
-                            <td style="padding:12px 16px; text-align:center; font-size:12px; color:#94a3b8;">
+                            <td style="padding:12px 16px; text-align:center; font-size:12px; color:var(--text-muted);">
                                 {{ log.provider|upper }}
                             </td>
                             <td style="padding:12px 16px; font-size:12px; color:#ef4444; max-width:240px;">
@@ -96,7 +96,7 @@
                                     </span>
                                 {% endif %}
                             </td>
-                            <td style="padding:12px 16px; text-align:right; font-size:12px; color:#94a3b8; white-space:nowrap;">
+                            <td style="padding:12px 16px; text-align:right; font-size:12px; color:var(--text-muted); white-space:nowrap;">
                                 {{ log.created_at|date('d/m/Y H:i') }}
                             </td>
                         </tr>

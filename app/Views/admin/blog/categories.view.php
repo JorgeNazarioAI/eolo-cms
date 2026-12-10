@@ -44,7 +44,7 @@
         <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">Listado de Categorías</h3>
         <table class="table" style="width: 100%; border-collapse: collapse;">
             <thead>
-                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
                     <th scope="col" style="padding: 12px; color: var(--text-muted);">Nombre</th>
                     <th scope="col" style="padding: 12px; color: var(--text-muted);">Padre</th>
                     <th scope="col" style="padding: 12px; text-align: right; color: var(--text-muted);">Acciones</th>

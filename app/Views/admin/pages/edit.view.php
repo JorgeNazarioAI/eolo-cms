@@ -97,13 +97,13 @@
                     <label for="publish_at">Publicar el (Fecha/Hora)</label>
                     <input type="datetime-local" name="publish_at" id="publish_at" class="input"
                         value="<?php echo $page->publish_at ? date('Y-m-d\TH:i', strtotime($page->publish_at)) : ''; ?>">
-                    <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
+                    <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
                 </div>
                 <div class="form-group">
                     <label for="unpublish_at">Despublicar el (Fecha/Hora)</label>
                     <input type="datetime-local" name="unpublish_at" id="unpublish_at" class="input"
                         value="<?php echo $page->unpublish_at ? date('Y-m-d\TH:i', strtotime($page->unpublish_at)) : ''; ?>">
-                    <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
+                    <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
                 </div>
 
                 <div style="margin-top: 30px;">
@@ -128,34 +128,34 @@
                     <i data-lucide="plus"></i> Añadir Sección
                 </button>
                 <div id="sectionDropdown"
-                    style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 220px; z-index: 100; margin-top: 5px;">
+                    style="display: none; position: absolute; right: 0; top: 100%; background: var(--white); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 220px; z-index: 100; margin-top: 5px;">
                     <form action="<?php echo URLROOT; ?>/admin/pages/sections/add/<?= (int)$page->id ?>"
                         method="POST">
                         <?= csrf_field() ?>
                         <button type="submit" name="type" value="hero"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="image" style="width:14px; margin-right:8px;"></i> Hero Section</button>
                         <button type="submit" name="type" value="two_column"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="columns" style="width:14px; margin-right:8px;"></i> Two Column
                             (Cultura/Empresa)</button>
                         <button type="submit" name="type" value="cards_grid"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="grid" style="width:14px; margin-right:8px;"></i> Cards Grid
                             (Estrategia)</button>
                         <button type="submit" name="type" value="people_two_column"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="users" style="width:14px; margin-right:8px;"></i> People (Capital
                             Humano)</button>
                         <button type="submit" name="type" value="news_grid"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="newspaper" style="width:14px; margin-right:8px;"></i> Entradas del Blog</button>
                         <button type="submit" name="type" value="footer"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="layout" style="width:14px; margin-right:8px;"></i> Footer
                             (Links/Social)</button>
                         <button type="submit" name="type" value="rich_content"
-                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid #eee;"><i
+                            style="width: 100%; text-align: left; padding: 12px 15px; border: none; background: none; cursor: pointer; border-bottom: 1px solid var(--border-color);"><i
                                 data-lucide="code" style="width:14px; margin-right:8px;"></i> Rich Content
                             (HTML)</button>
                         <button type="submit" name="type" value="contact_form"
@@ -168,8 +168,8 @@
         </div>
 
         <?php if (empty($sections)): ?>
-        <div style="padding: 40px; text-align: center; border: 2px dashed #ddd; border-radius: 8px;">
-            <p style="color: #666; margin-bottom: 15px;">Esta página no tiene secciones.</p>
+        <div style="padding: 40px; text-align: center; border: 2px dashed var(--border-color); border-radius: 8px;">
+            <p style="color: var(--text-muted); margin-bottom: 15px;">Esta página no tiene secciones.</p>
             <p style="font-size: 14px; color: #999;">Usa el botón "Añadir Sección" para comenzar.</p>
         </div>
         <?php
@@ -224,12 +224,12 @@ else: ?>
                                 style="width: 20px;"></i>
                         </button>
                         <button onclick="toggleSectionEdit('<?php echo $section->id; ?>')" class="btn btn-edit-section"
-                            style="padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
+                            style="padding: 8px 16px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
                             <i data-lucide="settings-2" class="u-icon-16"></i> Editar
                         </button>
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/duplicate/<?php echo (int)$section->id; ?>', '¿Duplicar esta sección?')"
                             class="btn btn-edit-section"
-                            style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                            style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                             title="Duplicar sección">
                             <i data-lucide="copy" class="u-icon-16"></i>
                         </button>
@@ -242,7 +242,7 @@ else: ?>
 
                 <!-- Section Edit Form -->
                 <div id="edit-<?= (int)$section->id ?>"
-                    style="display: none; padding: 25px; border-top: 1px solid #ddd; background: #fafafa;">
+                    style="display: none; padding: 25px; border-top: 1px solid var(--border-color); background: #fafafa;">
                     <form action="<?php echo URLROOT; ?>/admin/pages/sections/update/<?= (int)$section->id ?>"
                         method="POST">
                         <?= csrf_field() ?>
@@ -261,7 +261,7 @@ else: ?>
         }
 ?>
                         <div
-                            style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: right;">
+                            style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); text-align: right;">
                             <button type="submit" class="btn btn-primary btn-premium"
                                 style="background: var(--brand-navy); box-shadow: 0 4px 10px rgba(28, 34, 52, 0.2);">
                                 <i data-lucide="check-circle"></i> Actualizar Sección
@@ -275,15 +275,15 @@ else: ?>
         </div>
 
         <?php if (!empty($deletedSections)): ?>
-        <div style="margin-top: 80px; padding-top: 40px; border-top: 2px dashed #eee;">
-            <h3 style="color: #94a3b8; display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+        <div style="margin-top: 80px; padding-top: 40px; border-top: 2px dashed var(--border-color);">
+            <h3 style="color: var(--text-muted); display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
                 <i data-lucide="trash-2" style="width: 24px;"></i> Papelera de la Página
             </h3>
             <?php foreach ($deletedSections as $dSection): ?>
             <div class="card"
                 style="padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; opacity: 0.7;">
                 <div>
-                    <strong style="font-size: 13px; color: #94a3b8; text-transform: uppercase;">
+                    <strong style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">
                         <?php echo str_replace('_', ' ', $dSection->type); ?>
                     </strong>
                     <div style="font-size: 12px; color: #ccc;">Eliminada el
@@ -312,8 +312,8 @@ else: ?>
     </div> <!-- end builder-side -->
 
     <!-- IFRAME SIDE -->
-    <div class="preview-side" id="previewIframeSide" style="display: none; width: 45%; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; position: sticky; top: 20px; height: calc(100vh - 100px); background: #fff; box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
-        <div style="background: #f1f5f9; padding: 10px 15px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;">
+    <div class="preview-side" id="previewIframeSide" style="display: none; width: 45%; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: sticky; top: 20px; height: calc(100vh - 100px); background: var(--white); box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
+        <div style="background: var(--bg-light); padding: 10px 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
             <strong style="font-size: 13px; color: var(--brand-navy); display: flex; align-items: center; gap: 6px;">
                 <i data-lucide="monitor" class="u-icon-14"></i> Vista Previa en Vivo
             </strong>
@@ -325,7 +325,7 @@ else: ?>
         </div>
         <div style="width: 100%; height: calc(100% - 40px); display: flex; justify-content: center; background: #e2e8f0; overflow-x: auto;">
             <!-- Cache busting query param via time to ensure fresh loads if checking manually -->
-            <iframe id="iframePreview" src="<?= e(URLROOT . '/' . $page->slug) ?>" style="width: 100%; height: 100%; border: none; background: #fff; transition: width 0.3s; box-shadow: 0 0 10px rgba(0,0,0,0.1);"></iframe>
+            <iframe id="iframePreview" src="<?= e(URLROOT . '/' . $page->slug) ?>" style="width: 100%; height: 100%; border: none; background: var(--white); transition: width 0.3s; box-shadow: 0 0 10px rgba(0,0,0,0.1);"></iframe>
         </div>
     </div>
 </div>
@@ -405,7 +405,7 @@ else: ?>
         width: 100%;
         padding: 10px 12px;
         border-radius: 6px;
-        border: 1px solid #ddd;
+        border: 1px solid var(--border-color);
         font-size: 14px;
         box-sizing: border-box;
     }
@@ -422,7 +422,7 @@ else: ?>
         width: 100%;
         padding: 10px 12px;
         border-radius: 6px;
-        border: 1px solid #ddd;
+        border: 1px solid var(--border-color);
         font-size: 14px;
         box-sizing: border-box;
     }
@@ -462,8 +462,8 @@ else: ?>
 
     /* Wrapper that contains preview + controls */
     .media-picker-row {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: var(--bg-light);
+        border: 1px solid var(--border-color);
         border-radius: 8px;
         padding: 16px;
     }
@@ -487,7 +487,7 @@ else: ?>
     .media-preview-box {
         width: 150px;
         height: 110px;
-        border: 1px solid #ddd;
+        border: 1px solid var(--border-color);
         border-radius: 6px;
         background: #f0f0f0;
         display: flex;
@@ -530,8 +530,8 @@ else: ?>
         display: flex;
         gap: 12px;
         align-items: center;
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
+        background: var(--bg-light);
+        border: 1px dashed var(--border-color);
         border-radius: 6px;
         padding: 10px;
     }
@@ -539,7 +539,7 @@ else: ?>
     .card-media-preview {
         width: 64px;
         height: 64px;
-        border: 1px solid #ddd;
+        border: 1px solid var(--border-color);
         border-radius: 6px;
         background: #f0f0f0;
         display: flex;
@@ -558,8 +558,8 @@ else: ?>
 
     /* Card item blocks (inside cards grid, news grid) */
     .card-item-block {
-        background: white;
-        border: 1px solid #e2e8f0;
+        background: var(--white);
+        border: 1px solid var(--border-color);
         border-radius: 8px;
         overflow: hidden;
         margin-bottom: 12px;
@@ -585,9 +585,9 @@ else: ?>
        SECTION LIST UX
     =============================================== */
     .btn-outline {
-        background: white;
-        border: 1px solid #ddd;
-        color: #666;
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
     }
 
     .btn-outline:hover {
@@ -631,7 +631,7 @@ else: ?>
     }
 
     .action-icon.enabled  { color: #10b981; background: #ecfdf5; }
-    .action-icon.disabled { color: #94a3b8; background: #f1f5f9; }
+    .action-icon.disabled { color: var(--text-muted); background: var(--bg-light); }
     .action-icon.delete   { color: #ef4444; background: #fef2f2; }
     .action-icon:hover    { transform: scale(1.1); }
 
@@ -642,15 +642,15 @@ else: ?>
     }
 
     .btn-sort {
-        border: 1px solid #eee;
-        background: white;
+        border: 1px solid var(--border-color);
+        background: var(--white);
         border-radius: 6px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 5px;
-        color: #94a3b8;
+        color: var(--text-muted);
         transition: 0.2s;
     }
 
@@ -731,10 +731,10 @@ else: ?>
 
 <!-- Media Library Modal -->
 <div id="mediaModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-    <div style="background: white; width: 90%; max-width: 900px; height: 80vh; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-        <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+    <div style="background: var(--white); width: 90%; max-width: 900px; height: 80vh; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
             <h3 style="margin: 0;">Seleccionar Medio</h3>
-            <button onclick="closeMediaModal()" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
+            <button onclick="closeMediaModal()" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
         </div>
         <div id="mediaModalContent" style="padding: 20px; overflow-y: auto; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">
             <!-- Loading -->
@@ -763,7 +763,7 @@ else: ?>
                     data.forEach(item => {
                         const isImage = item.mime && item.mime.startsWith('image/');
                         const div = document.createElement('div');
-                        div.style.cssText = 'border: 1px solid #eee; border-radius: 6px; overflow: hidden; cursor: pointer; transition: 0.2s;';
+                        div.style.cssText = 'border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; cursor: pointer; transition: 0.2s;';
                         div.onmouseover = () => div.style.borderColor = 'var(--brand-orange)';
                         div.onmouseout = () => div.style.borderColor = '#eee';
                         div.onclick = () => selectMedia(item.url);
@@ -777,7 +777,7 @@ else: ?>
 
                         div.innerHTML = `
                             ${preview}
-                            <div style="padding: 8px; font-size: 11px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="padding: 8px; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 ${item.title || 'Media'}
                             </div>
                         `;
@@ -810,7 +810,7 @@ else: ?>
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.innerHTML = '<i data-lucide="image" class="u-icon-16"></i> Bibli.';
-            btn.style.cssText = 'margin-left: 8px; padding: 10px; border-radius: 6px; border: 1px solid #ddd; background: #f8f8f8; cursor: pointer; color: #555; display: inline-flex; align-items: center; gap: 5px;';
+            btn.style.cssText = 'margin-left: 8px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: #f8f8f8; cursor: pointer; color: #555; display: inline-flex; align-items: center; gap: 5px;';
             btn.onclick = () => openMediaModal(input);
             
             // Adjust input width to fit button

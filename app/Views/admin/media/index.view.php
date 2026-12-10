@@ -3,7 +3,7 @@
 <div class="page-header">
     <div>
         <h1><?= e($data['title']) ?></h1>
-        <p style="color: #666; font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
+        <p style="color: var(--text-muted); font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
     </div>
     <div style="display: flex; gap: 10px;">
         <button id="showFolderBtn" class="btn btn-outline" style="border-color: var(--brand-navy); color: var(--brand-navy);">+ Nueva Carpeta</button>
@@ -95,7 +95,7 @@
     <form action="<?php echo URLROOT; ?>/admin/media" method="GET" style="display: flex; gap: 10px;">
         <div style="flex-grow: 1; position: relative;">
             <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; color: #999;"></i>
-            <input type="text" name="search" value="<?php echo htmlspecialchars($data['search'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Buscar por título o etiqueta alt..." style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid #ddd; border-radius: 6px;">
+            <input type="text" name="search" value="<?php echo htmlspecialchars($data['search'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Buscar por título o etiqueta alt..." style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid var(--border-color); border-radius: 6px;">
         </div>
         <button type="submit" class="btn btn-primary" style="background: var(--brand-navy);">Filtrar</button>
         <?php if (!empty($data['search'])): ?>
@@ -105,14 +105,14 @@
 </div>
 
 <?php if (empty($data['files'])): ?>
-    <div style="text-align: center; padding: 60px; background: #fefefe; border: 2px dashed #ddd; border-radius: 8px;">
+    <div style="text-align: center; padding: 60px; background: #fefefe; border: 2px dashed var(--border-color); border-radius: 8px;">
         <i data-lucide="image" style="width: 48px; height: 48px; color: #ccc; margin-bottom: 15px;"></i>
-        <p style="color: #666;">Esta carpeta está vacía.</p>
+        <p style="color: var(--text-muted);">Esta carpeta está vacía.</p>
     </div>
 <?php else: ?>
     <div class="media-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
         <?php foreach ($data['files'] as $file): ?>
-            <div class="card media-item" style="padding: 0; position: relative; overflow: hidden; border: 1px solid #eee; transition: transform 0.2s;">
+            <div class="card media-item" style="padding: 0; position: relative; overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.2s;">
                 <div style="height: 150px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                     <?php if (strpos($file->mime, 'image') !== false): ?>
                         <img src="<?= e(URLROOT . (!empty($file->thumb_url) ? $file->thumb_url : $file->url)) ?>" alt="<?= e($file->alt) ?>" style="width: 100%; height: 100%; object-fit: cover;">

@@ -23,7 +23,7 @@
             <div class="form-group">
                 <label for="status">Estado</label>
                 <select name="status" id="status"
-                    style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd;">
+                    style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color);">
                     <option value="DRAFT">Borrador</option>
                     <option value="PUBLISHED">Publicado</option>
                 </select>
@@ -31,7 +31,7 @@
             <div class="form-group">
                 <label for="layout">Layout</label>
                 <select name="layout" id="layout"
-                    style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd;">
+                    style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color);">
                     <option value="default">Default</option>
                     <option value="full-width">Full Width</option>
                 </select>
@@ -48,7 +48,7 @@
         <div class="form-group">
             <label for="meta_desc">Meta Description</label>
             <textarea name="meta_desc" id="meta_desc"
-                style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd; height: 100px;"
+                style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); height: 100px;"
                 placeholder="Descripción corta para buscadores"></textarea>
         </div>
 

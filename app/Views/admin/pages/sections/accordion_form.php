@@ -107,7 +107,7 @@ if ($imageWidth < 20 || $imageWidth > 80) $imageWidth = 40;
     </div>
 
     <!-- Colors -->
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;margin-bottom:20px;">
+    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:20px;margin-bottom:20px;">
         <strong style="color:var(--brand-navy);display:block;margin-bottom:15px;">Colores del Acordeón</strong>
         <div class="form-row-2 js-accent-wrap">
             <div class="form-group u-mb-0">
@@ -117,7 +117,7 @@ if ($imageWidth < 20 || $imageWidth > 80) $imageWidth = 40;
                         ? $settings->title_color : '';
                 ?>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <select class="js-accent-mode" style="font-size:13px;padding:8px;border:1px solid #ddd;border-radius:4px;background:white;">
+                    <select class="js-accent-mode" style="font-size:13px;padding:8px;border:1px solid var(--border-color);border-radius:4px;background:var(--white);">
                         <option value="global" <?= $titleAccentHex === '' ? 'selected' : '' ?>>Color de la marca</option>
                         <option value="custom" <?= $titleAccentHex !== '' ? 'selected' : '' ?>>Personalizado</option>
                     </select>

@@ -48,7 +48,7 @@
 <!-- Table -->
 <div class="card" style="padding:0; overflow:hidden;">
     <?php if (empty($redirects)): ?>
-    <div style="padding:60px; text-align:center; color:#94a3b8;">
+    <div style="padding:60px; text-align:center; color:var(--text-muted);">
         <i data-lucide="arrow-right-left" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
         <p>No hay redirecciones configuradas.</p>
         <button onclick="document.getElementById('addRedirectForm').style.display='block'; this.scrollIntoView();" class="btn btn-primary" style="margin-top:12px;">
@@ -58,26 +58,26 @@
     <?php else: ?>
     <table style="width:100%; border-collapse:collapse;">
         <thead>
-            <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
-                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">DE</th>
-                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HACIA</th>
-                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">CÓDIGO</th>
-                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HITS</th>
-                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ESTADO</th>
-                <th scope="col" style="padding:12px 20px; text-align:right; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ACCIONES</th>
+            <tr style="background:var(--bg-light); border-bottom:2px solid var(--border-color);">
+                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">DE</th>
+                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HACIA</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">CÓDIGO</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HITS</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ESTADO</th>
+                <th scope="col" style="padding:12px 20px; text-align:right; font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ACCIONES</th>
             </tr>
         </thead>
         <tbody>
         <?php foreach ($redirects as $r): ?>
             <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
                 <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--brand-navy); font-weight:600;"><?php echo htmlspecialchars($r->from_path); ?></td>
-                <td style="padding:14px 20px; font-size:13px; color:#64748b;"><?php echo htmlspecialchars($r->to_url); ?></td>
+                <td style="padding:14px 20px; font-size:13px; color:var(--text-muted);"><?php echo htmlspecialchars($r->to_url); ?></td>
                 <td style="padding:14px 20px; text-align:center;">
                     <span style="background:<?php echo $r->status_code==301?'#dbeafe':'#fef3c7'; ?>; color:<?php echo $r->status_code==301?'#1d4ed8':'#92400e'; ?>; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;">
                         <?php echo $r->status_code; ?>
                     </span>
                 </td>
-                <td style="padding:14px 20px; text-align:center; font-size:13px; color:#64748b;"><?php echo number_format($r->hits); ?></td>
+                <td style="padding:14px 20px; text-align:center; font-size:13px; color:var(--text-muted);"><?php echo number_format($r->hits); ?></td>
                 <td style="padding:14px 20px; text-align:center;">
                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/redirects/toggle/<?php echo (int)$r->id; ?>')" title="<?php echo $r->is_enabled?'Desactivar':'Activar'; ?>" style="background:none; border:0; padding:0; cursor:pointer;">
                         <span style="background:<?php echo $r->is_enabled?'#dcfce7':'#f1f5f9'; ?>; color:<?php echo $r->is_enabled?'#16a34a':'#94a3b8'; ?>; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;">

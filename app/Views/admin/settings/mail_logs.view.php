@@ -38,20 +38,20 @@
 <!-- Table -->
 <div class="card" style="padding:0; overflow:hidden;">
     <?php if (empty($logs)): ?>
-    <div style="padding:60px; text-align:center; color:#94a3b8;">
+    <div style="padding:60px; text-align:center; color:var(--text-muted);">
         <i data-lucide="inbox" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
         <p>No hay registros de correo todavía.</p>
     </div>
     <?php else: ?>
     <table style="width:100%; border-collapse:collapse;">
         <thead>
-            <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
-                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Estado</th>
-                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Destinatario</th>
-                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Asunto</th>
-                <th scope="col" style="padding:12px 16px; text-align:center; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Proveedor</th>
-                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Error</th>
-                <th scope="col" style="padding:12px 16px; text-align:right; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Fecha</th>
+            <tr style="background:var(--bg-light); border-bottom:2px solid var(--border-color);">
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Estado</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Destinatario</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Asunto</th>
+                <th scope="col" style="padding:12px 16px; text-align:center; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Proveedor</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Error</th>
+                <th scope="col" style="padding:12px 16px; text-align:right; font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Fecha</th>
             </tr>
         </thead>
         <tbody>
@@ -64,8 +64,8 @@
                     </span>
                 </td>
                 <td style="padding:12px 16px; font-size:13px; color:var(--brand-navy);"><?= e($log->to_email) ?></td>
-                <td style="padding:12px 16px; font-size:13px; color:#64748b; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><?= e($log->subject) ?></td>
-                <td style="padding:12px 16px; text-align:center; font-size:12px; color:#94a3b8;"><?= e(strtoupper($log->provider)) ?></td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--text-muted); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><?= e($log->subject) ?></td>
+                <td style="padding:12px 16px; text-align:center; font-size:12px; color:var(--text-muted);"><?= e(strtoupper($log->provider)) ?></td>
                 <td style="padding:12px 16px; font-size:12px; color:#ef4444; max-width:240px;">
                     <?php if ($log->error_message): ?>
                     <span title="<?php echo htmlspecialchars($log->error_message); ?>" style="cursor:help; border-bottom:1px dotted #ef4444;">
@@ -73,7 +73,7 @@
                     </span>
                     <?php endif; ?>
                 </td>
-                <td style="padding:12px 16px; text-align:right; font-size:12px; color:#94a3b8; white-space:nowrap;"><?php echo date('d/m/Y H:i', strtotime($log->created_at)); ?></td>
+                <td style="padding:12px 16px; text-align:right; font-size:12px; color:var(--text-muted); white-space:nowrap;"><?php echo date('d/m/Y H:i', strtotime($log->created_at)); ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

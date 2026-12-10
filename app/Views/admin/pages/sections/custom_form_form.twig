@@ -7,7 +7,7 @@
 {% set settings = section.settings %}
 {% set sid      = section.id %}
 
-<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
     <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Formulario embebido
     </h5>
@@ -36,7 +36,7 @@
 </div>
 
 {# ── Heading (Título sobre el formulario) ───────────────────────────── #}
-<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
     <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Título sobre el formulario
     </h5>
@@ -64,12 +64,12 @@
             <div style="display: flex; gap: 8px; align-items: center;">
                 <input id="content-heading-color-{{ sid }}" type="color" name="content[heading_color]"
                        value="{{ content.heading_color|default('#1e293b') }}"
-                       style="width: 45px; height: 35px; border: 1px solid #ddd; border-radius: 4px; padding: 2px; cursor: pointer;">
+                       style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
                 <input type="text" value="{{ content.heading_color|default('#1e293b') }}" readonly
-                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; background: #f8fafc;"
+                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-light);"
                        data-color-mirror-for="content-heading-color-{{ sid }}">
                 <button type="button" data-color-reset="content-heading-color-{{ sid }}" data-color-default="#1e293b"
-                        style="background:none; border:1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
+                        style="background:none; border:1px solid var(--border-color); border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
                     Por defecto
                 </button>
             </div>
@@ -78,7 +78,7 @@
 </div>
 
 {# ── Subtítulo ──────────────────────────────────────────────────────── #}
-<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
     <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Subtítulo
     </h5>
@@ -106,12 +106,12 @@
             <div style="display: flex; gap: 8px; align-items: center;">
                 <input id="content-subtitle-color-{{ sid }}" type="color" name="content[subtitle_color]"
                        value="{{ content.subtitle_color|default('#64748b') }}"
-                       style="width: 45px; height: 35px; border: 1px solid #ddd; border-radius: 4px; padding: 2px; cursor: pointer;">
+                       style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
                 <input type="text" value="{{ content.subtitle_color|default('#64748b') }}" readonly
-                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; background: #f8fafc;"
+                       style="width: 100px; font-family: monospace; font-size: 13px; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-light);"
                        data-color-mirror-for="content-subtitle-color-{{ sid }}">
                 <button type="button" data-color-reset="content-subtitle-color-{{ sid }}" data-color-default="#64748b"
-                        style="background:none; border:1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
+                        style="background:none; border:1px solid var(--border-color); border-radius: 4px; padding: 6px 10px; font-size: 11px; cursor: pointer;">
                     Por defecto
                 </button>
             </div>

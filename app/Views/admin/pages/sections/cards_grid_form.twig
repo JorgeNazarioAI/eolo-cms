@@ -44,7 +44,7 @@
                         <div data-editor-group="design" class="form-group js-accent-wrap">
                             <label>Color de acento · Tarjeta {{ i + 1 }}</label>
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <select class="js-accent-mode" aria-label="Modo de color de la tarjeta {{ i + 1 }}" style="font-size:13px;padding:8px;border:1px solid #ddd;border-radius:4px;background:white;">
+                                <select class="js-accent-mode" aria-label="Modo de color de la tarjeta {{ i + 1 }}" style="font-size:13px;padding:8px;border:1px solid var(--border-color);border-radius:4px;background:var(--white);">
                                     <option value="global" {{ card.accent ? '' : 'selected' }}>Color de la marca</option>
                                     <option value="custom" {{ card.accent ? 'selected' : '' }}>Personalizado</option>
                                 </select>

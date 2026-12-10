@@ -50,7 +50,7 @@
     </h4>
 
     {# ── Tabs Navigation ────────────────────────────────────────────────── #}
-    <div class="seo-tabs-nav" style="display:flex; border-bottom:1px solid var(--border-color, #e2e8f0); margin-bottom:18px; gap:8px;">
+    <div class="seo-tabs-nav" style="display:flex; border-bottom:1px solid var(--border-color, var(--border-color)); margin-bottom:18px; gap:8px;">
         <button type="button" class="seo-tab-btn active" data-target="seo-tab-general">
             General
         </button>
@@ -65,7 +65,7 @@
     {# ── Tab 1: General ─────────────────────────────────────────────────── #}
     <div class="seo-tab-content" id="seo-tab-general">
         {# ── Live SEO score widget ─────────────────────────────────────────── #}
-        <div class="js-seo-live-widget" style="display:flex; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--border-color, #e2e8f0); border-radius:8px; margin-bottom:14px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(4px);">
+        <div class="js-seo-live-widget" style="display:flex; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--border-color, var(--border-color)); border-radius:8px; margin-bottom:14px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(4px);">
             <div style="position:relative; width:52px; height:52px; flex-shrink:0;">
                 <svg viewBox="0 0 36 36" style="width:100%; height:100%; transform:rotate(-90deg);">
                     <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" stroke-width="3"/>
@@ -81,7 +81,7 @@
         </div>
 
         {# Live Google snippet preview #}
-        <div style="border:1px solid var(--border-color, #e2e8f0); border-radius:8px; padding:12px 14px; margin-bottom:14px; background:#fff;">
+        <div style="border:1px solid var(--border-color, var(--border-color)); border-radius:8px; padding:12px 14px; margin-bottom:14px; background:var(--white);">
             <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Vista previa en Google</div>
             <div class="js-seo-prev-url" style="color:#202124; font-size:12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ URLROOT }}</div>
             <div class="js-seo-prev-title" style="color:#1a0dab; font-size:18px; line-height:1.3; margin:2px 0; font-family: arial, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Título</div>
@@ -122,7 +122,7 @@
         {% endif %}
 
         {# ── Interactive Checklist ────────────────────────────────────────── #}
-        <div class="js-seo-checklist-container" style="margin-top:16px; border:1px solid var(--border-color, #e2e8f0); border-radius:8px; background:rgba(255,255,255,0.45); padding:14px;">
+        <div class="js-seo-checklist-container" style="margin-top:16px; border:1px solid var(--border-color, var(--border-color)); border-radius:8px; background:rgba(255,255,255,0.45); padding:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" class="js-seo-checklist-toggle">
                 <strong style="font-size:13px; display:flex; align-items:center; gap:6px; color: var(--text-color, #1e293b);">
                     <i data-lucide="list-checks" class="u-icon-14"></i> Detalle del análisis SEO
@@ -130,7 +130,7 @@
                 <span class="js-seo-checklist-summary" style="font-size:11px; color:var(--text-muted);">0 bien, 0 por mejorar</span>
                 <i data-lucide="chevron-down" style="width:14px; transition: transform 0.2s;" class="js-seo-checklist-chevron"></i>
             </div>
-            <div class="js-seo-checklist-body" style="display:none; margin-top:12px; border-top:1px solid var(--border-color, #e2e8f0); padding-top:10px;">
+            <div class="js-seo-checklist-body" style="display:none; margin-top:12px; border-top:1px solid var(--border-color, var(--border-color)); padding-top:10px;">
                 <div class="js-seo-checklist-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:4px;">
                     <!-- Dinámicamente poblado con checks semafóricos -->
                 </div>
@@ -154,14 +154,14 @@
         </div>
 
         {# ── Imagen Open Graph ── #}
-        <div class="form-group" style="border-top: 1px solid var(--border-color, #e2e8f0); padding-top:14px; margin-top:14px;">
+        <div class="form-group" style="border-top: 1px solid var(--border-color, var(--border-color)); padding-top:14px; margin-top:14px;">
             <label style="font-weight: 600;">Imagen Open Graph</label>
             <input type="hidden" name="seo_meta_og_image" id="seo_meta_og_image"
                    value="{{ seo.og_image|default('') }}">
             <div id="js-og-preview" style="margin:8px 0;">
                 {% if seo is defined and seo and seo.og_image is defined and seo.og_image %}
                     <div class="js-og-has-image">
-                        <img src="{{ URLROOT ~ seo.og_image }}" style="max-height:120px; border-radius:6px; border:1px solid #ddd;">
+                        <img src="{{ URLROOT ~ seo.og_image }}" style="max-height:120px; border-radius:6px; border:1px solid var(--border-color);">
                         <button type="button" class="js-og-clear"
                                 style="display:inline-block; margin-left:8px; background:#fee2e2; color:#b91c1c; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; vertical-align:top;">
                             ✕ Quitar
@@ -202,7 +202,7 @@
             </label>
         </div>
 
-        <div class="form-group" style="border-top:1px solid var(--border-color, #e2e8f0); padding-top:14px;">
+        <div class="form-group" style="border-top:1px solid var(--border-color, var(--border-color)); padding-top:14px;">
             <label for="seo_meta_schema">Schema personalizado (JSON-LD)</label>
             <textarea name="seo_meta_schema" id="seo_meta_schema" rows="4"
                       spellcheck="false"
@@ -212,7 +212,7 @@
         </div>
 
         {# ── FAQ Builder ── #}
-        <div style="border:1px solid var(--border-color, #e2e8f0); border-radius:8px; padding:14px; margin-top:14px; background: rgba(255,255,255,0.35);">
+        <div style="border:1px solid var(--border-color, var(--border-color)); border-radius:8px; padding:14px; margin-top:14px; background: rgba(255,255,255,0.35);">
             <div class="js-faq-toggle" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
                 <strong style="font-size:13px; display:flex; align-items:center; gap:6px;">
                     <i data-lucide="help-circle" style="width:14px; color: var(--brand-orange, #d4752f);"></i> Constructor FAQ (Preguntas Frecuentes)
@@ -234,8 +234,8 @@
 
 {# ── Media picker modal ──────────────────────────────────────────────── #}
 <div id="js-og-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.5);">
-    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; border-radius:12px; width:90%; max-width:780px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="padding:16px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--white); border-radius:12px; width:90%; max-width:780px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
             <strong>Seleccionar imagen</strong>
             <button type="button" class="js-og-modal-close" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
         </div>
@@ -468,12 +468,12 @@
         var qInput = document.createElement('input');
         qInput.type = 'text'; qInput.placeholder = 'Pregunta';
         qInput.value = q || '';
-        qInput.style.cssText = 'padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px;';
+        qInput.style.cssText = 'padding:8px; border:1px solid var(--border-color); border-radius:6px; font-size:13px;';
 
         var aText = document.createElement('textarea');
         aText.placeholder = 'Respuesta'; aText.rows = 2;
         aText.textContent = a || '';
-        aText.style.cssText = 'padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; resize:vertical;';
+        aText.style.cssText = 'padding:8px; border:1px solid var(--border-color); border-radius:6px; font-size:13px; resize:vertical;';
 
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -547,7 +547,7 @@
             var previewImg = document.createElement('img');
             previewImg.src = baseUrl + path;
             previewImg.alt = '';
-            previewImg.style.cssText = 'max-height:120px; border-radius:6px; border:1px solid #ddd;';
+            previewImg.style.cssText = 'max-height:120px; border-radius:6px; border:1px solid var(--border-color);';
             var clearBtn = document.createElement('button');
             clearBtn.type = 'button';
             clearBtn.className = 'js-og-clear';

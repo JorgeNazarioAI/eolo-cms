@@ -72,7 +72,7 @@
                 {% if is_super_admin %}
                     <a href="{{ url('admin/security/set-baseline') }}" class="btn btn-primary">Establecer Línea Base</a>
                 {% else %}
-                    <p style="color: #666; font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
+                    <p style="color: var(--text-muted); font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
                 {% endif %}
             {% endif %}
         </div>
@@ -115,11 +115,11 @@
                 <i data-lucide="key"></i> Seguridad de Acceso
             </h3>
             <ul style="list-style: none; padding: 0;">
-                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
                     <span style="font-size: 14px;">Protección Brute-Force</span>
                     <span class="tag tag-success">ACTIVO</span>
                 </li>
-                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
                     <span style="font-size: 14px;">Secure Sessions (HTTPOnly)</span>
                     <span class="tag tag-success">ACTIVO</span>
                 </li>
@@ -322,10 +322,10 @@
     .tpl-tab-panel p { margin: 0 0 10px; color: var(--text-muted); }
     .tpl-tab-panel ul, .tpl-tab-panel ol { padding-left: 20px; margin: 0 0 12px; color: var(--text-muted); }
     .tpl-tab-panel li { margin-bottom: 4px; }
-    .tpl-tab-panel code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    .tpl-tab-panel code { background: var(--bg-light); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
     .tpl-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
     .tpl-table th, .tpl-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
-    .tpl-table th { background: #f8fafc; font-weight: 600; }
+    .tpl-table th { background: var(--bg-light); font-weight: 600; }
     </style>
 
     <script nonce="{{ csp_nonce() }}">
@@ -463,7 +463,7 @@
             {% endif %}
         </h3>
         <table style="width: 100%; font-size: 13px;">
-            <tr style="background:#f9fafb;">
+            <tr style="background:var(--bg-light);">
                 <th scope="col" style="padding: 8px; text-align: left;">Comprobación</th>
                 <th scope="col" style="padding: 8px; text-align: left;">Estado</th>
                 <th scope="col" style="padding: 8px; text-align: left;">Detalle</th>
@@ -500,7 +500,7 @@
             <p style="color: var(--text-muted); font-size: 13px; padding: 14px;">No hay sesiones activas registradas.</p>
         {% else %}
             <table style="width: 100%; font-size: 12px;">
-                <tr style="background:#f9fafb;">
+                <tr style="background:var(--bg-light);">
                     <th scope="col" style="padding: 8px; text-align: left;">Usuario</th>
                     <th scope="col" style="padding: 8px; text-align: left;">Rol</th>
                     <th scope="col" style="padding: 8px; text-align: left;">IP hash</th>
@@ -593,7 +593,7 @@
     <div class="card" style="margin-top: 30px;">
         <h3 class="u-mb-20">Seguridad de Encabezados (HTTP Headers)</h3>
         <table style="width: 100%; font-size: 14px;">
-            <tr style="background: #f9fafb;">
+            <tr style="background: var(--bg-light);">
                 <td style="padding: 10px; font-weight: 600;">Header</td>
                 <td style="padding: 10px; font-weight: 600;">Estado</td>
             </tr>

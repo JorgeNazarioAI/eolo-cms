@@ -8,7 +8,7 @@ $content = $content ?? (object)[];
 $settings = $settings ?? (object)[];
 ?>
 <div class="card-inner"
-    style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 20px;">
+    style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
     <h5
         style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Configuración Visual</h5>
@@ -29,9 +29,9 @@ $settings = $settings ?? (object)[];
     </div>
 
     <div class="form-group bg-field bg-field-image-<?= $sid ?>" <?= $bgType === 'image' ? '' : 'hidden' ?>>
-        <label>Imagen de Fondo <small style="color: #666; font-weight: normal;">(Rec: 1920×1080px)</small></label>
+        <label>Imagen de Fondo <small style="color: var(--text-muted); font-weight: normal;">(Rec: 1920×1080px)</small></label>
         <div style="display: flex; gap: 15px; align-items: flex-start;">
-            <div id="hero-preview" style="width: 120px; height: 80px; border: 1px solid #ddd; border-radius: 4px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+            <div id="hero-preview" style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
                 <span style="color: #999; font-size: 10px;">Sin imagen</span>
             </div>
             <select name="content[background_media_id]" class="input" id="hero-media-select" style="flex-grow: 1;">
@@ -46,9 +46,9 @@ $settings = $settings ?? (object)[];
     </div>
 
     <div class="form-group bg-field bg-field-video-<?= $sid ?>" <?= $bgType === 'video' ? '' : 'hidden' ?>>
-        <label>Video del Servidor <small style="color:#666;font-weight:normal;">(MP4/WebM, &lt; 20MB)</small></label>
+        <label>Video del Servidor <small style="color:var(--text-muted);font-weight:normal;">(MP4/WebM, &lt; 20MB)</small></label>
         <div style="display: flex; gap: 15px; align-items: flex-start;">
-            <div id="hero-video-preview-<?= $sid ?>" style="width: 120px; height: 80px; border: 1px solid #ddd; border-radius: 4px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+            <div id="hero-video-preview-<?= $sid ?>" style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
                 <span style="color: #999; font-size: 10px;">Sin video</span>
             </div>
             <select name="content[background_video_id]" class="input media-picker" data-target="hero-video-preview-<?= $sid ?>" data-kind="video" style="flex-grow: 1;">
@@ -153,7 +153,7 @@ $settings = $settings ?? (object)[];
             <?php $voffset = (int) ($settings->valign_offset ?? 0); ?>
             <div style="margin-top: 10px;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <small style="color:#64748b;font-size:12px;">Desplazamiento fino</small>
+                    <small style="color:var(--text-muted);font-size:12px;">Desplazamiento fino</small>
                     <small class="js-voffset-val" style="font-weight:700;color:var(--brand-navy);font-size:12px;"><?= $voffset ?>vh</small>
                 </div>
                 <input type="range" name="settings[valign_offset]" min="-40" max="40" step="1"
@@ -168,7 +168,7 @@ $settings = $settings ?? (object)[];
     </div>
 </div>
 
-<div class="card-inner" style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee;">
+<div class="card-inner" style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
     <h5
         style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Contenido de Texto</h5>

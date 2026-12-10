@@ -3,15 +3,15 @@
 <!-- Native WYSIWYG Editor Styles -->
 <style nonce="<?= csp_nonce() ?>">
     .eolo-editor-container {
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--border-color);
         border-radius: 6px;
         overflow: hidden;
-        background: white;
+        background: var(--white);
         display: flex;
         flex-direction: column;
     }
     .eolo-editor-toolbar {
-        display: flex; gap: 4px; padding: 10px; background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+        display: flex; gap: 4px; padding: 10px; background: var(--bg-light); border-bottom: 1px solid var(--border-color);
         flex-wrap: wrap; align-items: center;
     }
     .eolo-editor-group {
@@ -34,22 +34,22 @@
         display: none;
     }
     .eolo-editor-area {
-        min-height: 500px; padding: 25px; background: white; font-family: 'Inter', sans-serif; font-size: 16px; outline: none; line-height: 1.6; flex: 1; overflow-y: auto;
+        min-height: 500px; padding: 25px; background: var(--white); font-family: 'Inter', sans-serif; font-size: 16px; outline: none; line-height: 1.6; flex: 1; overflow-y: auto;
     }
     .eolo-editor-area:empty:before {
-        content: attr(data-placeholder); color: #94a3b8; pointer-events: none; display: block;
+        content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; display: block;
     }
     .eolo-editor-source {
         display: none; width: 100%; min-height: 500px; padding: 20px; font-family: monospace; font-size: 14px; background: #1e293b; color: #f8fafc; border: none; outline: none; resize: vertical; line-height: 1.5;
     }
     
     .eolo-editor-select {
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--border-color);
         border-radius: 4px;
         padding: 4px 6px;
         font-size: 12px;
         color: #475569;
-        background: white;
+        background: var(--white);
         cursor: pointer;
         outline: none;
         height: 28px;
@@ -102,8 +102,8 @@
                     <label style="font-weight: bold; margin-bottom: 8px; display: block;">Slug (URL amigable)</label>
                     <input type="text" name="slug" value="<?php echo $post ? htmlspecialchars($post->slug) : ''; ?>" 
                            placeholder="Dejar en blanco para generar automáticamente"
-                           style="width: 100%; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; background: #f8fafc;">
-                    <small style="color: #64748b; margin-top: 5px; display: block;">Ej: mi-primer-articulo</small>
+                           style="width: 100%; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; background: var(--bg-light);">
+                    <small style="color: var(--text-muted); margin-top: 5px; display: block;">Ej: mi-primer-articulo</small>
                 </div>
 
                 <div class="form-group">

@@ -40,7 +40,7 @@ $settings = $settings ?? (object)[];
 <div id="footer-columns-container-<?php echo $section->id; ?>"
     style="background: #fafafa; padding: 20px; border-radius: 8px;">
     <strong>Columnas Extras (Próximamente)</strong>
-    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Gestiona enlaces adicionales en columnas
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Gestiona enlaces adicionales en columnas
         personalizadas.</p>
 
     <div class="form-group">

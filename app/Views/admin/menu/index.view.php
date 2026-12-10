@@ -9,17 +9,17 @@
     </h1>
     <div style="display: flex; gap: 10px; align-items: center;">
         <?php if (isset($is_trash) && $is_trash): ?>
-            <a href="<?php echo URLROOT; ?>/admin/menu" class="btn" style="background: #f1f5f9; color: #64748b;">
+            <a href="<?php echo URLROOT; ?>/admin/menu" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
                 <i data-lucide="arrow-left"></i> Volver a Menú
             </a>
         <?php else: ?>
             <button id="saveOrderBtn" onclick="saveNewOrder()" class="btn" style="background: #e0f2fe; color: #0369a1; display: none; align-items: center; gap: 8px;">
                 <i data-lucide="save"></i> Guardar Orden
             </button>
-            <a href="<?php echo URLROOT; ?>/admin/menu/trash" class="btn" style="background: #f1f5f9; color: #64748b;">
+            <a href="<?php echo URLROOT; ?>/admin/menu/trash" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
                 <i data-lucide="trash"></i> Ver Papelera
             </a>
-            <button onclick="openMenuSettingsModal()" class="btn" style="background: #f1f5f9; color: #475569; display: inline-flex; align-items: center; gap: 8px;">
+            <button onclick="openMenuSettingsModal()" class="btn" style="background: var(--bg-light); color: #475569; display: inline-flex; align-items: center; gap: 8px;">
                 <i data-lucide="palette"></i> Configuración Visual
             </button>
             <button onclick="openMenuModal()" class="btn btn-primary" style="background: var(--brand-orange); color: white; display: inline-flex; align-items: center; gap: 8px;">
@@ -43,8 +43,8 @@
         display: grid;
         grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px;
         align-items: center;
-        background: white;
-        border: 1px solid #e5e7eb;
+        background: var(--white);
+        border: 1px solid var(--border-color);
         border-radius: 10px;
         margin-bottom: 8px;
         padding: 6px 15px;
@@ -74,7 +74,7 @@
     .menu-item.is-parent { border-left: 4px solid var(--brand-orange); }
     .menu-item.is-child { 
         margin-left: 30px; 
-        border-left: 4px solid #cbd5e1; 
+        border-left: 4px solid var(--border-color); 
         background: #fdfdfd; 
         grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; 
         margin-top: -4px;
@@ -86,7 +86,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #f8fafc;
+        background: var(--bg-light);
         padding: 2px 8px;
         border-radius: 6px;
         border: 1px solid #f1f5f9;
@@ -106,7 +106,7 @@
         border: none;
         cursor: pointer;
         padding: 2px;
-        color: #94a3b8;
+        color: var(--text-muted);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -132,7 +132,7 @@
     .menu-label { font-weight: 700; color: var(--brand-navy); font-size: 14px; display: block; text-transform: uppercase; }
     .page-link-tag { font-size: 11px; color: var(--brand-orange); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 
-    .url-slug { font-family: monospace; color: #64748b; font-size: 12px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; border: 1px dashed #cbd5e1; }
+    .url-slug { font-family: monospace; color: var(--text-muted); font-size: 12px; background: var(--bg-light); padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; border: 1px dashed var(--border-color); }
 
     /* Action Icons (Exactly like Pages index) */
     .action-btns { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
@@ -147,7 +147,7 @@
 
 <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
     <!-- Headings -->
-    <div style="display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; padding: 0 15px 10px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+    <div style="display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; padding: 0 15px 10px; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
         <div></div>
         <div style="text-align:center;">Orden</div>
         <div style="padding-left:10px;">Etiqueta</div>
@@ -217,13 +217,13 @@
                                 <span class="order-num" style="font-size:12px; opacity:0.6;"><?php echo $child->sort_order; ?></span>
                                 <button onclick="moveItem(this, 'down')" class="btn-micro" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
                             </div>
-                            <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid #e5e7eb; margin-left: 5px;">
+                            <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid var(--border-color); margin-left: 5px;">
                                 <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;"><?= e($child->label) ?></span>
                                 <?php if($child->page_title): ?>
                                     <span class="page-link-tag" style="opacity:0.8;"><i data-lucide="file-text" style="width:10px;"></i> <?= e($child->page_title) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <div><span class="url-slug" style="background:#fff;"><?= e($child->url) ?></span></div>
+                            <div><span class="url-slug" style="background:var(--white);"><?= e($child->url) ?></span></div>
                             <div class="is-active-col" style="text-align:center;">
                                 <span style="font-size:9px; color: <?php echo $child->is_active ? '#22c55e' : '#64748b'; ?>; font-weight:800; border: 1px solid currentColor; padding: 1px 4px; border-radius: 3px;">
                                     <?php echo $child->is_active ? 'ON' : 'OFF'; ?>
@@ -257,26 +257,26 @@
 
 <!-- Modal for Create/Edit -->
 <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-    <div style="background: white; width: 90%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-        <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+    <div style="background: var(--white); width: 90%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
             <h3 id="modalTitle" style="margin: 0;">Agregar Enlace</h3>
-            <button onclick="closeMenuModal()" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
+            <button onclick="closeMenuModal()" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
         </div>
         <form id="menuForm" method="POST" action="<?php echo URLROOT; ?>/admin/menu/create" style="padding: 20px;">
             <?= csrf_field() ?>
             <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
                 <div style="display: flex; gap: 10px;">
-                    <input type="text" name="label" id="menuLabel" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                    <input type="text" name="label" id="menuLabel" style="flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
                     <div style="width: 100px;">
-                        <input type="text" name="icon" id="menuIcon" placeholder="Icono (Lucide)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" title="Nombre de icono Lucide (ej: home, star, info)">
+                        <input type="text" name="icon" id="menuIcon" placeholder="Icono (Lucide)" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" title="Nombre de icono Lucide (ej: home, star, info)">
                     </div>
                 </div>
                 <small style="color: #888;">Ejemplos de iconos: home, star, mail, info, phone.</small>
             </div>
             <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vincular a Página <small style="color:#888; font-weight:normal;">(Autocompleta URL)</small></label>
-                <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" onchange="suggestUrlFromPage(this)">
+                <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" onchange="suggestUrlFromPage(this)">
                     <option value="">-- Personalizado (Escribir URL abajo) --</option>
                     <?php if(isset($pages)): ?>
                         <?php foreach($pages as $p): ?>
@@ -287,11 +287,11 @@
             </div>
             <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Slug</label>
-                <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
             <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Enlace Superior (Opcional)</label>
-                <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                     <option value="">-- Ninguno (Enlace de nivel superior) --</option>
                     <?php if(isset($parentOptions)): ?>
                         <?php foreach($parentOptions as $parent): ?>
@@ -302,7 +302,7 @@
             </div>
             <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
-                <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
+                <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
             </div>
             <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
@@ -312,7 +312,7 @@
                     <input type="checkbox" name="target_blank" id="menuTarget"> Abrir en nueva pestaña
                 </label>
             </div>
-            <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+            <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
                 <button type="button" onclick="closeMenuModal()" class="btn" style="margin-right: 10px;">Cancelar</button>
                 <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Enlace</button>
             </div>
@@ -322,10 +322,10 @@
 
 <!-- Modal for Visual Settings -->
 <div id="menuSettingsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-    <div style="background: white; width: 90%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-        <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+    <div style="background: var(--white); width: 90%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
             <h3 style="margin: 0; display:flex; align-items:center; gap:8px;"><i data-lucide="palette"></i> Configuración Visual del Menú</h3>
-            <button onclick="closeMenuSettingsModal()" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
+            <button onclick="closeMenuSettingsModal()" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
         </div>
         <form method="POST" action="<?php echo URLROOT; ?>/admin/menu/settings" style="padding: 20px; max-height: 70vh; overflow-y: auto;">
             <?= csrf_field() ?>
@@ -333,7 +333,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Color Fondo Navbar</label>
-                    <input type="color" name="bg_color" value="<?php echo $menuStyle->bg_color ?? '#ffffff'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="bg_color" value="<?php echo $menuStyle->bg_color ?? '#ffffff'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Transparencia de Fondo (%)</label>
@@ -344,15 +344,15 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Color de Enlaces</label>
-                    <input type="color" name="link_color" value="<?php echo $menuStyle->link_color ?? '#1c2234'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="link_color" value="<?php echo $menuStyle->link_color ?? '#1c2234'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Color Enlaces (Hover)</label>
-                    <input type="color" name="link_hover_color" value="<?php echo $menuStyle->link_hover_color ?? '#20c997'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="link_hover_color" value="<?php echo $menuStyle->link_hover_color ?? '#20c997'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Velocidad Transición</label>
-                    <select name="transition_speed" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                    <select name="transition_speed" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
                         <option value="0.2s" <?php echo (($menuStyle->transition_speed ?? '') == '0.2s') ? 'selected' : ''; ?>>Rápida (0.2s)</option>
                         <option value="0.3s" <?php echo (($menuStyle->transition_speed ?? '0.3s') == '0.3s') ? 'selected' : ''; ?>>Normal (0.3s)</option>
                         <option value="0.5s" <?php echo (($menuStyle->transition_speed ?? '') == '0.5s') ? 'selected' : ''; ?>>Lenta (0.5s)</option>
@@ -360,7 +360,7 @@
                 </div>
             </div>
 
-            <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Botón Superior Derecho (CTA)</h4>
+            <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Botón Superior Derecho (CTA)</h4>
             <div class="form-group u-mb-15">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
                     <input type="checkbox" name="cta_enabled" value="1" <?php echo (!isset($menuStyle->cta_enabled) || $menuStyle->cta_enabled) ? 'checked' : ''; ?>> Mostrar botón
@@ -370,30 +370,30 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto del Botón</label>
-                    <input type="text" name="cta_text" value="<?php echo $menuStyle->cta_text ?? 'Contacto'; ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" name="cta_text" value="<?php echo $menuStyle->cta_text ?? 'Contacto'; ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Enlace</label>
-                    <input type="text" name="cta_url" value="<?php echo $menuStyle->cta_url ?? '/solicitar-informacion'; ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" name="cta_url" value="<?php echo $menuStyle->cta_url ?? '/solicitar-informacion'; ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Fondo Botón</label>
-                    <input type="color" name="cta_bg_color" value="<?php echo $menuStyle->cta_bg_color ?? '#20c997'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="cta_bg_color" value="<?php echo $menuStyle->cta_bg_color ?? '#20c997'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Fondo (Hover)</label>
-                    <input type="color" name="cta_hover_color" value="<?php echo $menuStyle->cta_hover_color ?? '#17a589'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="cta_hover_color" value="<?php echo $menuStyle->cta_hover_color ?? '#17a589'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto Botón</label>
-                    <input type="color" name="cta_text_color" value="<?php echo $menuStyle->cta_text_color ?? '#ffffff'; ?>" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 6px; height: 40px;">
+                    <input type="color" name="cta_text_color" value="<?php echo $menuStyle->cta_text_color ?? '#ffffff'; ?>" style="width: 100%; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; height: 40px;">
                 </div>
             </div>
 
-            <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+            <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
                 <button type="button" onclick="closeMenuSettingsModal()" class="btn" style="margin-right: 10px;">Cancelar</button>
                 <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Configuración</button>
             </div>
@@ -413,7 +413,7 @@
     }
     .btn-micro:hover { color: var(--brand-orange); transform: scale(1.2); }
     .menu-item.sortable-ghost { opacity: 0.4; background: #e0f2fe !important; }
-    .menu-item.sortable-drag { background: white !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .menu-item.sortable-drag { background: var(--white) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" integrity="sha384-eeLEhtwdMwD3X9y+8P3Cn7Idl/M+w8H4uZqkgD/2eJVkWIN1yKzEj6XegJ9dL3q0" crossorigin="anonymous"></script>

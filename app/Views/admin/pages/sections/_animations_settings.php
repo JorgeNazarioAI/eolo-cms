@@ -1,6 +1,6 @@
 <?php $settings = $settings ?? (object)[]; ?>
 <!-- Section Height and Spacing Settings Partial -->
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+<div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
         <i data-lucide="move-vertical" class="u-icon-18"></i> Altura y Espaciado (Relleno)
     </h4>
@@ -29,7 +29,7 @@
 </div>
 
 <!-- Section Background Settings Partial -->
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+<div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
         <i data-lucide="palette" class="u-icon-18"></i> Color de Fondo
     </h4>
@@ -47,12 +47,12 @@
             <button type="button" class="btn btn-outline" style="padding: 8px 12px; font-size: 13px;" 
                     onclick="this.previousElementSibling.value=''; this.previousElementSibling.previousElementSibling.value='#ffffff';">Borrar</button>
         </div>
-        <p style="font-size: 11px; color: #666; margin-top: 5px;">Selecciona el color de fondo para esta sección. Si lo dejas vacío, usará el fondo por defecto.</p>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">Selecciona el color de fondo para esta sección. Si lo dejas vacío, usará el fondo por defecto.</p>
     </div>
 </div>
 
 <!-- Section Animations Settings Partial -->
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+<div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
         <i data-lucide="sparkles" class="u-icon-18"></i> Animaciones de Entrada
     </h4>

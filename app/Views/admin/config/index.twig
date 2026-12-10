@@ -10,15 +10,15 @@
         transition: all 0.2s; display: flex; align-items: center; gap: 12px;
     }
     .config-tab i { width: 18px; }
-    .config-tab:hover { background: #f1f5f9; color: var(--text-main); }
-    .config-tab.active { background: white; box-shadow: var(--shadow); color: var(--brand-orange); border: 1px solid var(--border-color); }
+    .config-tab:hover { background: var(--bg-light); color: var(--text-main); }
+    .config-tab.active { background: var(--white); box-shadow: var(--shadow); color: var(--brand-orange); border: 1px solid var(--border-color); }
     .config-content { flex: 1; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); }
     .form-control {
-        width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-        font-size: 14px; color: var(--text-main); transition: border-color 0.2s; background: white;
+        width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;
+        font-size: 14px; color: var(--text-main); transition: border-color 0.2s; background: var(--white);
     }
     .form-control:focus { outline: none; border-color: var(--brand-orange); }
 </style>
@@ -109,7 +109,7 @@
                                     <option value="{{ code }}" {{ user_lang == code ? 'selected' }}>{{ name }}</option>
                                 {% endfor %}
                             </select>
-                            <small style="color: #666; margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
+                            <small style="color: var(--text-muted); margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
                         </div>
 
                         <div style="text-align: right; margin-bottom: 40px;">
@@ -117,7 +117,7 @@
                         </div>
                     </form>
 
-                    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 30px;">
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 30px;">
 
                     <h4 class="u-mb-15">{{ t('import_translations') }} / {{ t('export_translations') }}</h4>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -162,7 +162,7 @@
                         <form method="POST" action="{{ url('admin/config/translations/restore') }}" data-confirm-submit="¿Estás seguro? Las traducciones actuales se sobreescribirán" class="u-inline">
                             {{ csrf_field() }}
                             <input type="hidden" name="lang" value="es">
-                            <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#666; font-size:13px; text-decoration:none;">
+                            <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:var(--text-muted); font-size:13px; text-decoration:none;">
                                 <i data-lucide="rotate-ccw" style="width: 14px; vertical-align: middle;"></i> {{ t('restore_defaults') }}
                             </button>
                         </form>

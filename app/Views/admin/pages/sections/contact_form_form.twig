@@ -12,7 +12,7 @@
     </div>
 </div>
 
-<div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #e2e8f0;">
+<div style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid var(--border-color);">
     <h4 style="margin-bottom: 15px; color: var(--brand-navy);">Datos de la Empresa (Columna Izquierda)</h4>
     <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <div class="form-group">
@@ -34,7 +34,7 @@
         <div class="form-group">
             <label>Email que RECIBE los mensajes</label>
             <input type="email" name="content[email_recipient]" value="{{ content.email_recipient|default('') }}" placeholder="admin@tuempresa.com" required>
-            <p style="font-size: 11px; color: #666; margin-top: 5px;">A esta dirección llegarán los correos del formulario.</p>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">A esta dirección llegarán los correos del formulario.</p>
         </div>
         <div class="form-group">
             <label>Asunto del Correo</label>

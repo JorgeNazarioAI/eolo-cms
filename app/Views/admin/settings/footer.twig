@@ -2,22 +2,22 @@
 
 {% block head_extra %}
 <style nonce="{{ csp_nonce() }}">
-    .input { width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all .2s ease; background: #fff; }
+    .input { width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all .2s ease; background: var(--white); }
     .input:focus { outline: none; border-color: var(--brand-orange); box-shadow: 0 0 0 3px rgba(212,117,47,.1); }
     .input-premium { font-weight: 600; color: var(--brand-navy); background: #fcfcfc; }
     .links-list { display: flex; flex-direction: column; gap: 12px; }
-    .link-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: #fff; border: 1px solid #eee; border-radius: 10px; transition: all .3s ease; }
-    .link-item:hover { border-color: #ddd; box-shadow: 0 4px 12px rgba(0,0,0,.03); transform: translateY(-1px); }
+    .link-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--white); border: 1px solid var(--border-color); border-radius: 10px; transition: all .3s ease; }
+    .link-item:hover { border-color: var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,.03); transform: translateY(-1px); }
     .link-drag { cursor: grab; }
     .link-inputs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-remove-premium { background: #fff; color: #ff4d4d; border: 1px solid #ffebeb; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+    .btn-remove-premium { background: var(--white); color: #ff4d4d; border: 1px solid #ffebeb; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
     .btn-remove-premium:hover { background: #fff5f5; color: #e60000; border-color: #ffc2c2; }
     .btn-sm { padding: 6px 14px; font-size: 12px; }
-    .btn-outline { background: white; border: 1px solid #ddd; color: #555; }
+    .btn-outline { background: var(--white); border: 1px solid var(--border-color); color: #555; }
     .btn-outline:hover { background: #f8f8f8; border-color: #ccc; }
     .animate-in { animation: fadeIn 0.3s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .sortable-ghost { opacity: 0.4; background: #f8f9fa; border: 2px dashed var(--brand-orange); }
+    .sortable-ghost { opacity: 0.4; background: var(--bg-light); border: 2px dashed var(--brand-orange); }
 </style>
 {% endblock %}
 
@@ -53,8 +53,8 @@
                     <div class="form-group u-mb-20">
                         <label for="company_text">Texto de la Empresa</label>
                         <textarea name="company_text" id="company_text"
-                                  style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">{{ footer.company_text }}</textarea>
-                        <p style="font-size: 12px; color: #666; margin-top: 5px;">Aparece debajo del logo en el footer.</p>
+                                  style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">{{ footer.company_text }}</textarea>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Aparece debajo del logo en el footer.</p>
                     </div>
 
                     <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; margin-top: 30px;">
@@ -78,7 +78,7 @@
                     <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                         <i data-lucide="share-2" style="width: 20px;"></i> Redes Sociales
                     </h3>
-                    <p style="font-size: 12px; color: #666; margin-bottom: 15px; background: #fcfcfc; border: 1px solid #eee; border-radius: 6px; padding: 10px 12px;">
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px; background: #fcfcfc; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px;">
                         <i data-lucide="info" style="width:13px;height:13px;vertical-align:middle;margin-right:4px;"></i>
                         Arrastra usando el icono de la izquierda para cambiar el orden de visualización en la web.
                     </p>
@@ -179,8 +179,8 @@
                 {% endfor %}
             </div>
 
-            <div style="margin-top: 50px; padding: 25px; background: #fafafa; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee;">
-                <p style="margin: 0; color: #666; font-size: 14px;">
+            <div style="margin-top: 50px; padding: 25px; background: #fafafa; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);">
+                <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
                     <i data-lucide="info" style="width: 16px; vertical-align: middle; margin-right: 5px;"></i>
                     Los cambios se reflejarán inmediatamente en el sitio web al guardar.
                 </p>

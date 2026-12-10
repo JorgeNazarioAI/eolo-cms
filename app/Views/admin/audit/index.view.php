@@ -27,7 +27,7 @@
 <?php endif; ?>
 
 <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-    <div style="background: white; padding: 10px 15px; border-radius: 4px; border: 1px solid var(--border-color); color: #666; font-size: 13px; flex-grow: 1;">
+    <div style="background: var(--white); padding: 10px 15px; border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px; flex-grow: 1;">
         Mostrando los últimos registros del sistema.
     </div>
     <?php if ($data['settings'] && $data['settings']->retention_days > 0): ?>
@@ -66,7 +66,7 @@
                     <?= e($log->entity) ?> (ID:
                     <?= (int)$log->entity_id ?>)
                 </td>
-                <td style="padding: 15px 10px; font-size: 13px; color: #666;">
+                <td style="padding: 15px 10px; font-size: 13px; color: var(--text-muted);">
                     <?= e(date('d/m/Y H:i', strtotime($log->created_at))) ?>
                 </td>
                 <td style="padding: 15px 10px;">
@@ -89,28 +89,28 @@
 
 <!-- Modal para Detalles -->
 <div id="auditModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-    <div style="background: white; padding: 25px; border-radius: 8px; width: 500px; max-width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+    <div style="background: var(--white); padding: 25px; border-radius: 8px; width: 500px; max-width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2 style="font-size: 18px; margin: 0;">Detalles del Evento</h2>
             <button onclick="document.getElementById('auditModal').style.display = 'none'" style="border: none; background: none; cursor: pointer; font-size: 20px;">&times;</button>
         </div>
-        <pre id="auditJson" style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; font-family: monospace; font-size: 12px; white-space: pre-wrap;"></pre>
+        <pre id="auditJson" style="background: var(--bg-light); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); font-family: monospace; font-size: 12px; white-space: pre-wrap;"></pre>
     </div>
 </div>
 
 <!-- Modal para Configuración -->
 <div id="settingsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-    <div style="background: white; padding: 30px; border-radius: 12px; width: 450px; max-width: 90%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+    <div style="background: var(--white); padding: 30px; border-radius: 12px; width: 450px; max-width: 90%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
             <h2 style="font-size: 20px; font-weight: 700; color: #111827; margin: 0;">Configuración de Auditoría</h2>
-            <button onclick="document.getElementById('settingsModal').style.display = 'none'" style="border: none; background: #f3f4f6; cursor: pointer; font-size: 18px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6b7280;">&times;</button>
+            <button onclick="document.getElementById('settingsModal').style.display = 'none'" style="border: none; background: var(--bg-light); cursor: pointer; font-size: 18px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6b7280;">&times;</button>
         </div>
         
         <form action="<?php echo URLROOT; ?>/admin/audit/settings" method="POST">
             <?= csrf_field() ?>
             <div class="form-group" style="margin-bottom: 25px;">
                 <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #374151;">Días de Retención</label>
-                <select name="retention_days" style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; background-color: #f9fafb; font-size: 15px;">
+                <select name="retention_days" style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; background-color: var(--bg-light); font-size: 15px;">
                     <option value="0" <?php echo ($data['settings'] && $data['settings']->retention_days == 0) ? 'selected' : ''; ?>>Mantener siempre (Sin límite)</option>
                     <option value="7" <?php echo ($data['settings'] && $data['settings']->retention_days == 7) ? 'selected' : ''; ?>>7 días (1 semana)</option>
                     <option value="15" <?php echo ($data['settings'] && $data['settings']->retention_days == 15) ? 'selected' : ''; ?>>15 días</option>

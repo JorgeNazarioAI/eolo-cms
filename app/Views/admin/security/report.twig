@@ -65,14 +65,14 @@
             <div style="text-align: center; padding: 40px;">
                 <i data-lucide="alert-circle" style="width: 48px; height: 48px; color: #9a3412; margin-bottom: 20px;"></i>
                 <h2 style="color: #9a3412;">No hay un baseline válido</h2>
-                <p style="color: #666; margin-bottom: 20px;">Vuelve al dashboard y pulsa <strong>Establecer Línea Base</strong> para capturar el estado actual.</p>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Vuelve al dashboard y pulsa <strong>Establecer Línea Base</strong> para capturar el estado actual.</p>
                 <a href="{{ url('admin/security') }}" class="btn btn-primary" style="background: var(--brand-orange);">Volver al Dashboard</a>
             </div>
         {% elseif not anyIssue %}
             <div style="text-align: center; padding: 40px;">
                 <i data-lucide="check-circle" style="width: 48px; height: 48px; color: #059669; margin-bottom: 20px;"></i>
                 <h2 style="color: #059669;">Sistema Íntegro</h2>
-                <p style="color: #666;">No se detectaron cambios en los archivos críticos desde la última línea base.</p>
+                <p style="color: var(--text-muted);">No se detectaron cambios en los archivos críticos desde la última línea base.</p>
             </div>
         {% else %}
             {% if results.suspicious %}
@@ -91,7 +91,7 @@
                 {% if results.modified %}
                     <div style="border-left: 4px solid #f59e0b; padding-left: 15px;">
                         <h4 style="color: #92400e;">Archivos Modificados ({{ results.modified|length }})</h4>
-                        <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                             {% for f in results.modified %}<li>{{ f }}</li>{% endfor %}
                         </ul>
                     </div>
@@ -100,7 +100,7 @@
                 {% if results.added %}
                     <div style="border-left: 4px solid #3b82f6; padding-left: 15px;">
                         <h4 style="color: #1e40af;">Archivos Nuevos ({{ results.added|length }})</h4>
-                        <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                             {% for f in results.added %}<li>{{ f }}</li>{% endfor %}
                         </ul>
                     </div>
@@ -109,7 +109,7 @@
                 {% if results.missing %}
                     <div style="border-left: 4px solid #ef4444; padding-left: 15px;">
                         <h4 style="color: #991b1b;">Archivos Faltantes ({{ results.missing|length }})</h4>
-                        <ul style="font-size: 12px; font-family: monospace; color: #666; margin-top: 10px;">
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
                             {% for f in results.missing %}<li>{{ f }}</li>{% endfor %}
                         </ul>
                     </div>

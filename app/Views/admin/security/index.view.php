@@ -35,7 +35,7 @@
             <?php if ($_SESSION['user_role'] === 'SUPER_ADMIN'): ?>
                 <a href="<?php echo URLROOT; ?>/admin/security/set-baseline" class="btn btn-primary">Establecer Línea Base</a>
             <?php else: ?>
-                <p style="color: #666; font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
+                <p style="color: var(--text-muted); font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
             <?php endif; ?>
         <?php endif; ?>
     </div>
@@ -46,11 +46,11 @@
             <i data-lucide="key"></i> Seguridad de Acceso
         </h3>
         <ul style="list-style: none; padding: 0;">
-            <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+            <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
                 <span style="font-size: 14px;">Protección Brute-Force</span>
                 <span class="tag tag-success">ACTIVO</span>
             </li>
-            <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
+            <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
                 <span style="font-size: 14px;">Secure Sessions (HTTPOnly)</span>
                 <span class="tag tag-success">ACTIVO</span>
             </li>
@@ -65,7 +65,7 @@
 <div class="card" style="margin-top: 30px;">
     <h3 class="u-mb-20">Seguridad de Encabezados (HTTP Headers)</h3>
     <table style="width: 100%; font-size: 14px;">
-        <tr style="background: #f9fafb;">
+        <tr style="background: var(--bg-light);">
             <td style="padding: 10px; font-weight: 600;">Header</td>
             <td style="padding: 10px; font-weight: 600;">Estado</td>
         </tr>
