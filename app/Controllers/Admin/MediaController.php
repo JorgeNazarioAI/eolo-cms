@@ -665,7 +665,7 @@ class MediaController extends BaseAdminController
 
         $file = $this->mediaModel->findById($id);
         if ($file && !empty($file->deleted_at)) {
-            $ids = $this->unusedMediaIds([$file], '/admin/media/trash');
+            $ids = $this->unusedMediaIds([$file], '/admin/media/trash', [], allowHistorical: true);
             $this->purgeTrash($ids, 'DELETE_MEDIA_PERMANENT');
         }
         header('Location: ' . URLROOT . '/admin/media/trash?deleted=1');
@@ -682,7 +682,7 @@ class MediaController extends BaseAdminController
         $files = $ids ? $this->mediaModel->findByIds($ids) : [];
 
         $trash = array_filter($files, static fn ($file) => !empty($file->deleted_at));
-        $ids = $this->unusedMediaIds($trash, '/admin/media/trash');
+        $ids = $this->unusedMediaIds($trash, '/admin/media/trash', [], allowHistorical: true);
         $this->purgeTrash($ids, 'DELETE_MEDIA_PERMANENT_BULK');
         header('Location: ' . URLROOT . '/admin/media/trash?deleted=1');
         exit;
@@ -695,7 +695,7 @@ class MediaController extends BaseAdminController
         $this->requireRole('EDITOR');
 
         $files = $this->mediaModel->getTrashed('all') ?: [];
-        $ids = $this->unusedMediaIds($files, '/admin/media/trash');
+        $ids = $this->unusedMediaIds($files, '/admin/media/trash', [], allowHistorical: true);
         $this->purgeTrash($ids, 'EMPTY_MEDIA_TRASH');
         header('Location: ' . URLROOT . '/admin/media/trash?emptied=1');
         exit;
@@ -739,10 +739,21 @@ class MediaController extends BaseAdminController
         }
 
         // Moving to trash keeps the file on disk for historical revisions.
-        // Permanent deletion still checks every reference, including history.
+        // Historical references never block permanently deleting a file: a
+        // restored revision whose image is gone simply renders without it.
+        // Live references (sections, drafts, settings, apps…) still block.
         $blocking = $allowHistorical ? array_map($this->referencesBlockingTrash(...), $usage) : $usage;
-        if (array_filter($blocking)) {
-            $this->redirectMedia($returnTo, $context + ['error' => 'media_used']);
+        $blocked = array_filter($blocking);
+        if ($blocked) {
+            // Tell the admin WHERE it is used instead of a generic error.
+            $labels = [];
+            foreach ($blocked as $references) {
+                foreach ($references as $reference) $labels[$reference] = true;
+            }
+            $this->redirectMedia($returnTo, $context + [
+                'error'   => 'media_used',
+                'used_in' => mb_substr(implode(', ', array_keys($labels)), 0, 250),
+            ]);
         }
         return array_keys($usage);
     }

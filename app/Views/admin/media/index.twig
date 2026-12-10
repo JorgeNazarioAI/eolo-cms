@@ -37,7 +37,7 @@
     </div>
 
     {% if app.query.error == 'media_used' %}
-        <div class="library-notice is-warning" role="alert">Algunos archivos seleccionados están en uso. Abre «Ver ubicaciones» en sus tarjetas para saber dónde retirarlos o reemplazarlos antes de enviarlos a la papelera.</div>
+        <div class="library-notice is-warning" role="alert">Algunos archivos seleccionados están en uso{% if app.query.used_in %} (<strong>{{ app.query.used_in }}</strong>){% endif %}. Abre «Ver ubicaciones» en sus tarjetas para saber dónde retirarlos o reemplazarlos antes de enviarlos a la papelera.</div>
     {% elseif app.query.error == 'media_scan_failed' %}
         <div class="library-notice is-warning" role="alert">No se pudieron comprobar las referencias de los archivos. Inténtalo de nuevo.</div>
     {% elseif app.query.error == 'media_delete_failed' %}

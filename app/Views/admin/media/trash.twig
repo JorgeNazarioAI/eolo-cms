@@ -30,7 +30,11 @@
     </div>
 
     {% if app.query.error == 'media_used' %}
-        <p role="alert" style="margin-bottom:16px;">La selección incluye archivos referenciados por contenido actual o recuperable. Restáuralos para consultar sus referencias en la biblioteca.</p>
+        <p role="alert" style="margin-bottom:16px;">
+            No se puede eliminar: el archivo sigue en uso en
+            {% if app.query.used_in %}<strong>{{ app.query.used_in }}</strong>{% else %}contenido actual o borradores{% endif %}.
+            Quita la referencia de ese contenido (o restaura el archivo y consulta sus referencias en la biblioteca).
+        </p>
     {% elseif app.query.error in ['media_scan_failed', 'media_delete_failed'] %}
         <p role="alert" style="margin-bottom:16px;">No se pudo completar la eliminación. Consulta el registro del sistema.</p>
     {% endif %}
