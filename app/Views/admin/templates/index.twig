@@ -30,7 +30,7 @@
             <i data-lucide="info" style="width:22px; height: 22px;"></i>
         </div>
         <div style="flex: 1;">
-            <strong style="font-size: 14px;">¿Qué es una plantilla de diseño?</strong>
+            <strong style="font-size: 14px; color: var(--text-main);">¿Qué es una plantilla de diseño?</strong>
             <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">
                 Un ZIP con un manifiesto (<code>template.json</code>) y los datos del diseño
                 (<code>database.json</code>): páginas, secciones, identidad visual, iconos y menús.
@@ -39,7 +39,7 @@
             </p>
         </div>
         <div style="display: flex; gap: 6px; align-items: center;">
-            <button type="button" class="btn btn-outline" data-open-modal="help"
+            <button type="button" class="btn btn-outline btn-contrast" data-open-modal="help"
                     style="font-size: 12px; padding: 6px 12px; white-space: nowrap;">
                 Ver guía completa
             </button>
@@ -556,7 +556,7 @@
 </div>
 
 <style nonce="{{ csp_nonce() }}">
-.tpl-help-banner { background: #eff6ff; border-left: 4px solid var(--brand-orange, #d4752f); padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
+.tpl-help-banner { background: rgba(59,130,246,.12); border-left: 4px solid var(--brand-orange, #d4752f); padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
 .tpl-help-banner[hidden] { display: none !important; }
 .tpl-help-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; overflow-x: auto; }
 .tpl-tab { background: none; border: none; padding: 10px 14px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }

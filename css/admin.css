@@ -44,6 +44,9 @@
     --feedback-success-text: #6ee7b7;
     --feedback-danger-text: #fca5a5;
     --feedback-warn-text: #fcd34d;
+    /* Accent text on dark surfaces: the light-theme value (#b45309) would be
+       too dark to read; a light amber keeps AA contrast. */
+    --brand-orange-text: #fbbf24;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
@@ -61,6 +64,9 @@ body {
     display: flex;
     min-height: 100vh;
     transition: var(--transition);
+    /* Keep the layout still when the page grows past the viewport and the
+       scrollbar appears (icon bank, tables…). */
+    scrollbar-gutter: stable;
 }
 
 /* Sidebar */
@@ -379,6 +385,7 @@ body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-widt
 .btn-primary { background: var(--brand-orange-strong); color: white; box-shadow: 0 4px 10px rgba(212,117,47,0.2); }
 .btn-primary:hover { background: var(--brand-orange-hover); transform: translateY(-1px); box-shadow: 0 6px 15px rgba(212,117,47,0.3); }
 .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+.btn-outline.btn-contrast { border-color: var(--text-muted); }
 .btn-outline:hover { background: var(--bg-light); border-color: var(--brand-orange); color: var(--brand-orange-text); }
 
 .tag { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }

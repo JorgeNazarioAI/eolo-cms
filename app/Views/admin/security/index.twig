@@ -3,7 +3,7 @@
 {% block content %}
     <div class="page-header">
         <h1>Security Dashboard</h1>
-        <button type="button" class="btn btn-outline" data-open-modal="sec-help"
+        <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
                 style="font-size: 13px;">
             <i data-lucide="help-circle" style="width:14px; vertical-align: middle;"></i> ¿Qué protege cada parte?
         </button>
@@ -16,7 +16,7 @@
                 <i data-lucide="shield" style="width:22px; height: 22px;"></i>
             </div>
             <div style="flex: 1;">
-                <strong style="font-size: 14px;">Cómo te protege Eolo Web</strong>
+                <strong style="font-size: 14px; color: var(--text-main);">Cómo te protege Eolo Web</strong>
                 <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">
                     Este panel agrupa las tres capas activas en este sitio:
                     <strong>integridad</strong> (detecta archivos manipulados),
@@ -26,7 +26,7 @@
                 </p>
             </div>
             <div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn btn-outline" data-open-modal="sec-help"
+                <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
                         style="font-size: 12px; padding: 6px 12px; white-space: nowrap;">
                     Ver guía completa
                 </button>
@@ -307,7 +307,7 @@
     </div>
 
     <style nonce="{{ csp_nonce() }}">
-    .sec-help-banner { background: #eff6ff; border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
+    .sec-help-banner { background: rgba(59,130,246,.12); border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
     .sec-help-banner[hidden] { display: none !important; }
     .tpl-modal { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; }
     .tpl-modal[hidden] { display: none !important; }

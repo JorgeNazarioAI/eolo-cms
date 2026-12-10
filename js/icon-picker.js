@@ -298,8 +298,11 @@
         }
 
         function resetScroll() {
+            // Inside the modal, jump back to the top of the scrollable body.
+            // On the full-page bank the page itself scrolls: calling
+            // grid.scrollIntoView() there fought the user's scroll position and
+            // felt like a jump, so we leave it untouched.
             if (scrollRootEl) scrollRootEl.scrollTop = 0;
-            else if (grid) grid.scrollIntoView({ block: 'nearest' });
         }
 
         function updateCountText(total, shown) {
