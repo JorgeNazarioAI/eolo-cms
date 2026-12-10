@@ -44,6 +44,24 @@ class Router
     }
 
     /**
+     * In-memory route state, used to scope registrations (e.g. App
+     * capability enforcement) and roll them back on violation.
+     *
+     * @return array{routes: array, rawRoutes: array}
+     */
+    public function snapshot(): array
+    {
+        return ['routes' => $this->routes, 'rawRoutes' => $this->rawRoutes];
+    }
+
+    /** @param array{routes: array, rawRoutes: array} $snapshot */
+    public function restore(array $snapshot): void
+    {
+        $this->routes = $snapshot['routes'];
+        $this->rawRoutes = $snapshot['rawRoutes'];
+    }
+
+    /**
      * Static first-level path segments reserved by registered routes
      * (native + active Apps). Dynamic segments (":id") are skipped.
      * Returns a lowercase set: ['admin'=>true, 'blog'=>true, ...].

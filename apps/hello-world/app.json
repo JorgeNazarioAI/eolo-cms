@@ -7,5 +7,10 @@
     "icon": "hand",
     "requires": { "cms": ">=1.0" },
     "entry": "App\\Apps\\HelloWorld\\HelloWorldApp",
-    "capabilities": ["admin", "frontend", "hooks", "tables"]
+    "capabilities": ["admin", "frontend", "hooks", "tables"],
+    "tables": ["app_hello_world_log"],
+    "settings": {
+        "show_badge": { "type": "boolean" },
+        "greeting": { "type": "string", "max": 120 }
+    }
 }

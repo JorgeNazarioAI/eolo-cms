@@ -7,5 +7,6 @@
     "icon": "zap",
     "requires": { "cms": ">=1.0" },
     "entry": "App\\Apps\\EoloIndexNow\\IndexNowApp",
-    "capabilities": ["hooks", "tables", "admin"]
+    "capabilities": ["hooks", "tables", "admin"],
+    "tables": ["app_indexnow_log"]
 }

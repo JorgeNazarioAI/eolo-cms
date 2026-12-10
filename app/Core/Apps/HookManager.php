@@ -109,6 +109,18 @@ final class HookManager
         return !empty($this->listeners[$hook]);
     }
 
+    /** Snapshot of every registered listener (used to scope App registrations). */
+    public function snapshot(): array
+    {
+        return $this->listeners;
+    }
+
+    /** Restore a previous snapshot, discarding listeners added since. */
+    public function restore(array $snapshot): void
+    {
+        $this->listeners = $snapshot;
+    }
+
     /** Flatten a hook's listeners into a single priority-ordered list. */
     private function callbacksFor(string $hook): array
     {

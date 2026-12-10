@@ -110,6 +110,12 @@ final class AppManager
             'entry'        => $entry,
             'requires'     => is_array($data['requires'] ?? null) ? $data['requires'] : [],
             'capabilities' => is_array($data['capabilities'] ?? null) ? $data['capabilities'] : [],
+            // Optional: declared setting keys (filters what saveSettings stores).
+            'settings'     => is_array($data['settings'] ?? null) ? $data['settings'] : null,
+            // Optional: tables the App owns, dropped on uninstall.
+            'tables'       => is_array($data['tables'] ?? null)
+                ? array_values(array_filter($data['tables'], 'is_string'))
+                : [],
             'path'         => $this->appsRoot . '/' . $slug,
         ];
     }
@@ -242,7 +248,10 @@ final class AppManager
                 if ($app === null) {
                     continue;
                 }
+                $routerBefore = $router->snapshot();
+                $hooksBefore  = $hooks->snapshot();
                 $app->register($this->makeContext($manifest, $router, $hooks));
+                $this->enforceCapabilities($manifest, $router, $hooks, $routerBefore, $hooksBefore);
             } catch (\Throwable $e) {
                 app_log('[apps] "' . $slug . '" register() failed, auto-deactivating: ' . $e->getMessage());
                 $this->model->setStatus($slug, 'inactive');
@@ -272,7 +281,11 @@ final class AppManager
         }
 
         try {
-            $this->runMigrations($manifest);
+            if (in_array('tables', $manifest['capabilities'], true)) {
+                $this->runMigrations($manifest);
+            } elseif (is_dir($manifest['path'] . '/migrations')) {
+                app_log('[apps] "' . $slug . '" trae migraciones pero no declara la capacidad "tables"; se omiten.');
+            }
             $this->model->install($slug, $manifest['name'], $manifest['version']);
             $app = $this->instantiate($manifest);
             if ($app !== null) {
@@ -341,6 +354,12 @@ final class AppManager
                 }
             }
             $this->model->uninstall($slug);
+            $this->dropDeclaredTables($manifest);
+            try {
+                (new \App\Core\CacheService())->clearAll();
+            } catch (\Throwable $e) {
+                app_log('[apps] cache clear failed after uninstall: ' . $e->getMessage());
+            }
             return [true, 'App desinstalada.'];
         } catch (\Throwable $e) {
             app_log('[apps] uninstall "' . $slug . '" failed: ' . $e->getMessage());
@@ -364,6 +383,60 @@ final class AppManager
                 $migration($pdo);
             } else {
                 app_log('[apps] migration did not return a closure: ' . basename($file));
+            }
+        }
+    }
+
+    /**
+     * An App may only touch the extension points it declares in app.json:
+     * admin routes need "admin", any other route needs "frontend", hook
+     * listeners need "hooks" (the admin sidebar is covered by "admin") and
+     * migrations need "tables". Violations are rolled back and the App is
+     * auto-deactivated by boot().
+     */
+    private function enforceCapabilities(array $manifest, Router $router, HookManager $hooks, array $routerBefore, array $hooksBefore): void
+    {
+        $caps = $manifest['capabilities'];
+        $violations = [];
+
+        $routerAfter = $router->snapshot();
+        $newRoutes = array_slice($routerAfter['rawRoutes'], count($routerBefore['rawRoutes']));
+        foreach ($newRoutes as $route) {
+            $first = strtolower(explode('/', trim((string) $route, '/'))[0] ?? '');
+            $needed = $first === 'admin' ? 'admin' : 'frontend';
+            if (!in_array($needed, $caps, true)) {
+                $violations[] = 'ruta "' . $route . '" sin capacidad "' . $needed . '"';
+            }
+        }
+
+        $hooksAfter = $hooks->snapshot();
+        foreach ($hooksAfter as $hook => $listeners) {
+            if (($hooksBefore[$hook] ?? null) === $listeners) continue;
+            if (in_array('hooks', $caps, true)) continue;
+            if ($hook === 'admin.sidebar.sections' && in_array('admin', $caps, true)) continue;
+            $violations[] = 'hook "' . $hook . '" sin capacidad "hooks"';
+        }
+
+        if ($violations) {
+            $router->restore($routerBefore);
+            $hooks->restore($hooksBefore);
+            throw new \RuntimeException('Capacidades no declaradas: ' . implode('; ', $violations));
+        }
+    }
+
+    /** Drop the tables an App declares in app.json (uninstall cleanup). */
+    private function dropDeclaredTables(?array $manifest): void
+    {
+        if ($manifest === null || empty($manifest['tables'])) {
+            return;
+        }
+        $pdo = Database::getInstance()->getPdo();
+        foreach ($manifest['tables'] as $table) {
+            if (!is_string($table) || !preg_match('/^[a-z][a-z0-9_]{0,63}$/', $table)) continue;
+            try {
+                $pdo->exec('DROP TABLE IF EXISTS `' . $table . '`');
+            } catch (\Throwable $e) {
+                app_log('[apps] no se pudo borrar la tabla ' . $table . ': ' . $e->getMessage());
             }
         }
     }

@@ -7,5 +7,6 @@
     "icon": "message-circle",
     "requires": { "cms": ">=1.0" },
     "entry": "App\\Apps\\EoloWhatsApp\\WhatsAppApp",
-    "capabilities": ["admin", "frontend", "hooks", "tables"]
+    "capabilities": ["admin", "frontend", "hooks", "tables"],
+    "tables": ["app_whatsapp_clicks"]
 }

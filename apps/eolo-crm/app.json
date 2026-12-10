@@ -7,5 +7,6 @@
     "icon": "users-2",
     "requires": { "cms": ">=1.0" },
     "entry": "App\\Apps\\EoloCrm\\CRMApp",
-    "capabilities": ["admin", "hooks", "tables"]
+    "capabilities": ["admin", "hooks", "tables"],
+    "tables": ["app_crm_leads", "app_crm_lead_notes", "app_crm_custom_fields", "app_crm_lead_values"]
 }

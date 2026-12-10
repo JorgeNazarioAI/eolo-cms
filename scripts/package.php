@@ -83,7 +83,17 @@ $releasePaths = [
 $excludeDirs = [
     'storage/cache', 'storage/logs', 'storage/backups', 'storage/templates',
     'vendor/phpunit',
+    // Demo App: reference only, never shipped.
+    'apps/hello-world',
 ];
+
+// Extra Apps to leave out of the package, e.g.:
+//   EOLO_PACKAGE_EXCLUDE_APPS=eolo-crm,eolo-speed php scripts/package.php
+foreach (array_filter(array_map('trim', explode(',', (string) getenv('EOLO_PACKAGE_EXCLUDE_APPS')))) as $appToExclude) {
+    if (preg_match('/^[a-z0-9-]+$/', $appToExclude)) {
+        $excludeDirs[] = 'apps/' . $appToExclude;
+    }
+}
 
 $excludeFiles = [
     'database/seed.sql', 'database/setup.php',

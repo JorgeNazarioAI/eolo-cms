@@ -129,7 +129,7 @@
 
                         {% if not a.active %}
                             <form class="inline" action="{{ url('admin/apps/uninstall/' ~ a.slug) }}" method="POST"
-                                  data-confirm-submit="¿Desinstalar «{{ a.name }}»? Se eliminará su registro. Las tablas que creó no se borran automáticamente.">
+                                  data-confirm-submit="¿Desinstalar «{{ a.name }}»? Se eliminará su registro, sus ajustes y las tablas que tenga declaradas.">
                                 {{ csrf_field() }}
                                 <button type="submit" class="btn btn-outline app-btn app-btn--danger">Desinstalar</button>
                             </form>
