@@ -209,7 +209,7 @@
         position: fixed; top: 0; right: 0; height: 100vh; width: 480px;
         max-width: 100vw;
         transform: translateX(100%); transition: transform 0.3s ease;
-        background: var(--bg-section, #ffffff);
+        background: var(--white);
         border-left: 1px solid var(--border-color);
         box-shadow: -10px 0 30px rgba(15,23,42,0.18);
         z-index: 1500; display: flex; flex-direction: column;
@@ -233,7 +233,7 @@
     }
 
     .branding-preview-header {
-        padding: 12px 16px; background: var(--bg-section, #fff);
+        padding: 12px 16px; background: var(--white);
         border-bottom: 1px solid var(--border-color);
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         flex-wrap: wrap;
@@ -269,7 +269,7 @@
 
     .bpv-toolbar {
         display: flex; align-items: center; gap: 8px;
-        padding: 8px 10px; background: #e2e8f0; border-bottom: 1px solid var(--border-color);
+        padding: 8px 10px; background: var(--bg-light); border-bottom: 1px solid var(--border-color);
     }
     .bpv-dots { display: flex; gap: 5px; flex-shrink: 0; }
     .bpv-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -1172,7 +1172,7 @@
                     <small style="color: #888;">Ajusta la altura del logotipo entre 40px y 150px.</small>
                 </div>
 
-                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--brand-navy);">Comportamiento del Header</h4>
+                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--text-main);">Comportamiento del Header</h4>
 
                 {# Fondo del header tras hacer scroll: color sólido (una sola
                    opacidad) o gradiente de transparencia vertical (arriba→abajo). #}
@@ -1191,12 +1191,12 @@
                             <span id="bgOpacityTopLabelText">{{ bgStyle == 'gradient' ? 'Opacidad (arriba)' : 'Transparencia de Fondo' }}</span> (%)
                         </label>
                         <input type="range" name="bg_opacity" min="0" max="100" value="{{ hs.bg_opacity|default(98) }}" id="bgOpacityRange" style="width: 100%; margin-top: 10px;">
-                        <span id="bgOpacityLabel" style="font-size: 12px; font-weight: bold; color: var(--brand-navy);">{{ hs.bg_opacity|default(98) }}%</span>
+                        <span id="bgOpacityLabel" style="font-size: 12px; font-weight: bold; color: var(--text-main);">{{ hs.bg_opacity|default(98) }}%</span>
                     </div>
                     <div class="form-group" id="bgOpacityBottomWrap" style="{{ bgStyle == 'gradient' ? '' : 'display: none;' }}">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;">Opacidad (abajo) (%)</label>
                         <input type="range" name="bg_opacity_bottom" min="0" max="100" value="{{ hs.bg_opacity_bottom|default(0) }}" id="bgOpacityBottomRange" style="width: 100%; margin-top: 10px;">
-                        <span id="bgOpacityBottomLabel" style="font-size: 12px; font-weight: bold; color: var(--brand-navy);">{{ hs.bg_opacity_bottom|default(0) }}%</span>
+                        <span id="bgOpacityBottomLabel" style="font-size: 12px; font-weight: bold; color: var(--text-main);">{{ hs.bg_opacity_bottom|default(0) }}%</span>
                     </div>
                     <div class="form-group">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;">Velocidad Transición</label>
@@ -1209,7 +1209,7 @@
                     </div>
                 </div>
 
-                <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Elemento Superior Derecho</h4>
+                <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Elemento Superior Derecho</h4>
 
                 {# Back-compat: legacy DBs only have cta_enabled. Map it to the
                    new selector default the same way the backend does. #}
@@ -1279,7 +1279,7 @@
 
                 {# --- Panel: Redes sociales --- #}
                 <div class="right-panel" data-panel="social" style="{{ rightType == 'social' ? '' : 'display:none;' }}; margin-bottom: 20px;">
-                    <p style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #475569; margin: 0;">
+                    <p style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 14px; font-size: 13px; color: var(--text-muted); margin: 0;">
                         <i data-lucide="info" style="width:14px;height:14px;vertical-align:middle;"></i>
                         Se usarán los perfiles configurados en los <strong>Ajustes del Footer</strong>. Edítalos allí para añadir o quitar redes.
                     </p>
@@ -1290,7 +1290,7 @@
                 <div id="extendedHeaderSections" style="{{ headerLayout == 'extended' ? '' : 'display:none;' }}">
 
                     {# --- Barra Superior --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Superior</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Superior</h4>
                     <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-weight: 600; cursor: pointer;">
                         <input type="checkbox" name="top_bar_enabled" value="1" {{ hs.top_bar_enabled|default(0) ? 'checked' }}>
                         Mostrar barra superior
@@ -1325,7 +1325,7 @@
                     </label>
 
                     {# --- Barra Intermedia: tarjetas de contacto --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Intermedia — Tarjetas de contacto</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Intermedia — Tarjetas de contacto</h4>
                     <p style="font-size:13px;color:#888;margin:-5px 0 15px;">El logo grande y el botón CTA (configurado arriba) se muestran automáticamente.</p>
                     {% for n in [1, 2] %}
                         <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; cursor: pointer;">
@@ -1360,7 +1360,7 @@
                     </div>
 
                     {# --- Barra Inferior --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Inferior</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Inferior</h4>
                     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
                         <div class="form-group">
                             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto extra (dirección / ubicación)</label>
@@ -1388,7 +1388,7 @@
                     </div>
 
                     {# --- Comportamiento al hacer scroll --- #}
-                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Comportamiento al hacer scroll</h4>
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Comportamiento al hacer scroll</h4>
                     {% set scrollBehavior = hs.extended_scroll_behavior|default('sticky_navigation_only') %}
                     <div class="form-group u-mb-15">
                         <select name="extended_scroll_behavior" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">

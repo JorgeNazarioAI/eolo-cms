@@ -46,7 +46,7 @@
                         <a href="<?= e(URLROOT . '/' . $page->slug) ?>" target="_blank"
                             style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                         <a href="<?php echo URLROOT; ?>/admin/pages/edit/<?= (int)$page->id ?>"
-                            style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
+                            style="color: var(--text-main);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
                         <form method="POST" action="<?php echo URLROOT; ?>/admin/pages/delete/<?php echo (int)$page->id; ?>"
                               style="display:inline;"
                               onsubmit="return confirm('¿Mover esta página a la papelera? Podrás recuperarla más tarde.');">

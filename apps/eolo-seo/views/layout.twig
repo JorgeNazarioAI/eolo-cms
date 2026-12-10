@@ -6,10 +6,10 @@
         .seo-tabs-wrapper {
             position: relative;
             margin-bottom: 24px;
-            background: var(--card-bg, #ffffff);
+            background: var(--white);
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            border: 1px solid var(--border-color, #e2e8f0);
+            border: 1px solid var(--border-color, var(--border-color));
             overflow: hidden;
         }
         .seo-tabs-container {
@@ -69,7 +69,7 @@
             position: absolute;
             right: 0; top: 0; bottom: 0;
             width: 40px;
-            background: linear-gradient(90deg, transparent, var(--card-bg, #ffffff));
+            background: linear-gradient(90deg, transparent, var(--white));
             pointer-events: none;
             opacity: 0;
             transition: opacity 0.3s;
@@ -101,9 +101,9 @@
     {# Render unified status callout if flash exists #}
     {% if flash %}
         <div class="seo-callout" style="margin-bottom:22px;
-            {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
-            {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
-            {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
+            {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:var(--feedback-success-text);
+            {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:var(--feedback-danger-text);
+            {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:var(--feedback-warn-text);{% endif %}">
             <strong>{{ flash.msg }}</strong>
         </div>
     {% endif %}

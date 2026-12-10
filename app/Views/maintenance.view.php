@@ -92,7 +92,7 @@
 </head>
 <body>
     <div class="container">
-        <img src="<?php echo URLROOT; ?>/imag/logo-eolo-web-dark.svg" alt="Eolo Web" class="logo">
+        <img src="<?php echo URLROOT; ?>/imag/logo-eolo-web-white.svg" alt="Eolo Web" class="logo">
         <h1>Próximamente</h1>
         <p><?= nl2br(e($maintenance->message ?? '')) ?></p>
 

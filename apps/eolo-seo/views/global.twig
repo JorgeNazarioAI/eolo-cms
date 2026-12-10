@@ -2,16 +2,16 @@
 
 {% block seo_head_extra %}
 <style nonce="{{ csp_nonce() }}">
-    .image-upload-wrapper { border: 2px dashed #ddd; border-radius: 8px; padding: 20px; position: relative; background: #f9fafb; text-align: center; transition: all .3s; margin-top: 10px; }
+    .image-upload-wrapper { border: 2px dashed var(--border-color); border-radius: 8px; padding: 20px; position: relative; background: var(--bg-light); text-align: center; transition: all .3s; margin-top: 10px; }
     .image-upload-wrapper:hover { border-color: var(--brand-orange); }
     .image-preview-container { position: relative; display: inline-block; max-width: 100%; }
-    .image-preview-container img { max-width: 100%; max-height: 150px; border-radius: 4px; border: 1px solid #ddd; background: #fff; padding: 10px; object-fit: contain; }
+    .image-preview-container img { max-width: 100%; max-height: 150px; border-radius: 4px; border: 1px solid var(--border-color); background: #fff; padding: 10px; object-fit: contain; }
     .remove-btn { position: absolute; top: -10px; right: -10px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2); z-index: 10; }
     .remove-btn:hover { background: #dc2626; }
     .restore-btn { background: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto; }
     .restore-btn:hover { background: #475569; }
-    .file-info { font-size: 13px; color: #666; margin-top: 8px; }
-    .upload-btn { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: #334155; margin-bottom: 10px; transition: background .2s; }
+    .file-info { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+    .upload-btn { display: inline-block; background: var(--bg-light); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: #334155; margin-bottom: 10px; transition: background .2s; }
     .upload-btn:hover { background: #e2e8f0; }
     .file-input-hidden {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -34,29 +34,29 @@
         <form action="{{ url('admin/settings/update-seo') }}" method="POST" enctype="multipart/form-data">
             {{ csrf_field() }}
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="bar-chart-2" style="width: 20px; vertical-align: middle;"></i> Google Analytics 4
             </h3>
             <div class="form-group" style="margin-bottom: 30px;">
                 <label for="ga4_id" style="font-weight: 600; display: block; margin-bottom: 8px;">Measurement ID (GA4)</label>
                 <input type="text" name="ga4_id" id="ga4_id" value="{{ seo.ga4_id|default('') }}"
                        placeholder="G-XXXXXXXXXX"
-                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
-                <small style="color: #666; display: block; margin-top: 5px;">Deja en blanco si no utilizas Google Analytics.</small>
+                       style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+                <small style="color: var(--text-muted); display: block; margin-top: 5px;">Deja en blanco si no utilizas Google Analytics.</small>
             </div>
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="facebook" style="width: 20px; vertical-align: middle;"></i> Meta Pixel
             </h3>
             <div class="form-group" style="margin-bottom: 30px;">
                 <label for="pixel_id" style="font-weight: 600; display: block; margin-bottom: 8px;">Pixel ID</label>
                 <input type="text" name="pixel_id" id="pixel_id" value="{{ seo.pixel_id|default('') }}"
                        placeholder="123456789012345"
-                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
-                <small style="color: #666; display: block; margin-top: 5px;">Deja en blanco si no utilizas Facebook Pixel.</small>
+                       style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+                <small style="color: var(--text-muted); display: block; margin-top: 5px;">Deja en blanco si no utilizas Facebook Pixel.</small>
             </div>
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="share-2" style="width: 20px; vertical-align: middle;"></i> Compartir en Redes (Open Graph)
             </h3>
 
@@ -73,7 +73,7 @@
                 false,
                 'Formatos: JPG, PNG, WEBP. Peso máximo: 2MB. (Resolución recomendada: 1200x630px).') }}
 
-            <div class="form-group" style="margin-top: 24px; border-top: 1px dashed #e2e8f0; padding-top: 20px;">
+            <div class="form-group" style="margin-top: 24px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
                 <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
                     La gestión del <code>robots.txt</code> y del sitemap (estadísticas, URLs personalizadas y caché)
                     se realiza ahora desde la App
@@ -81,7 +81,7 @@
                 </p>
             </div>
 
-            <div style="margin-top: 30px; text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+            <div style="margin-top: 30px; text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
                 <button type="submit" class="btn btn-primary"
                         style="background: var(--brand-orange); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(212,117,47,.3);">
                     <i data-lucide="save" style="width: 18px;"></i> Guardar Configuración

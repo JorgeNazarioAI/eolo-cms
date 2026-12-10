@@ -38,9 +38,9 @@
                 <input type="radio" name="layout" value="list" <?php echo ($blogSettings->layout === 'list') ? 'checked' : ''; ?> style="display: none;">
                 <div style="border: 2px solid <?php echo ($blogSettings->layout === 'list') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; opacity: 0.7;">
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
                     </div>
                     <strong style="display: block; color: var(--text-main); font-size: 16px; margin-bottom: 5px;">Lista Moderna</strong>
                     <span style="font-size: 13px; color: var(--text-muted);">Imagen a la izquierda, texto a la derecha. Estilo noticias.</span>

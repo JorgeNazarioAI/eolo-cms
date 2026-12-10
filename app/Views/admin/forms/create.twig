@@ -120,7 +120,7 @@
 .form-grid .span-2 { grid-column: 1 / -1; }
 
 .form-field { display: flex; flex-direction: column; gap: 4px; }
-.form-field > label { font-size: 13px; font-weight: 500; color: #334155; }
+.form-field > label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
 .form-field > label .req { color: #ef4444; }
 .form-field > small { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
 
@@ -144,12 +144,13 @@
 
 /* Checkbox patterns — bigger hit target + clearer state. */
 .checkbox-label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0;
-    cursor: pointer; font-size: 14px; color: #334155; }
+    cursor: pointer; font-size: 14px; color: var(--text-muted); }
 .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand-orange, #d4752f); }
 .checkbox-label small { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
 
 .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px;
-    position: sticky; bottom: 16px; background: rgba(255,255,255,.9);
+    position: sticky; bottom: 16px; background: color-mix(in srgb, var(--bg-light) 92%, transparent);
+    border-top: 1px solid var(--border-color);
     padding: 14px; border-radius: 8px; backdrop-filter: blur(6px);
     box-shadow: 0 -2px 10px rgba(0,0,0,.04); }
 

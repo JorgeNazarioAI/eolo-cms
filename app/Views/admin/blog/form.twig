@@ -7,7 +7,7 @@
     .eolo-editor-group { display: flex; gap: 2px; align-items: center; }
     .eolo-editor-divider { width: 1px; background: var(--border-color); height: 24px; margin: 0 6px; }
     .eolo-editor-toolbar button, .eolo-editor-toolbar label {
-        background: transparent; border: none; padding: 6px; cursor: pointer; border-radius: 4px; color: #475569;
+        background: transparent; border: none; padding: 6px; cursor: pointer; border-radius: 4px; color: var(--text-muted);
         display: flex; align-items: center; justify-content: center; transition: all 0.2s; position: relative;
     }
     .eolo-editor-toolbar button:hover, .eolo-editor-toolbar label:hover { background: var(--border-color); color: var(--text-main); }
@@ -24,9 +24,9 @@
     }
     .eolo-editor-select {
         border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px; font-size: 12px;
-        color: #475569; background: var(--white); cursor: pointer; outline: none; height: 28px;
+        color: var(--text-muted); background: var(--white); cursor: pointer; outline: none; height: 28px;
     }
-    .eolo-editor-select:focus { border-color: var(--brand-navy); }
+    .eolo-editor-select:focus { border-color: var(--text-main); }
     .eolo-btn-tooltip { position: relative; }
     .eolo-btn-tooltip::after {
         content: attr(data-title); position: absolute; top: 100%; left: 50%; transform: translateX(-50%);

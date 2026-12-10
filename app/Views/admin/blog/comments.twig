@@ -11,9 +11,9 @@
         .cm-tab { padding: 10px 4px; font-size: 13.5px; font-weight: 600;
             color: var(--text-muted); border-bottom: 3px solid transparent;
             text-decoration: none; transition: color .2s, border-color .2s; }
-        .cm-tab:hover { color: var(--brand-navy); }
+        .cm-tab:hover { color: var(--text-main); }
         .cm-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
-        .cm-tab .count { display:inline-block; background:var(--bg-light); color:#475569;
+        .cm-tab .count { display:inline-block; background:var(--bg-light); color:var(--text-muted);
             font-size:11px; padding:1px 7px; border-radius:10px; margin-left:4px; font-weight:700; }
         .cm-tab.active .count { background: var(--brand-orange); color:#fff; }
         .cm-tab.tab-spam.active { color:#b91c1c; border-bottom-color:#b91c1c; }
@@ -35,11 +35,11 @@
 
         .cm-row { border-bottom:1px solid var(--border-color); }
         .cm-row td { padding:14px; vertical-align:top; }
-        .cm-author { font-weight:700; color: var(--brand-navy); font-size:14px; }
+        .cm-author { font-weight:700; color: var(--text-main); font-size:14px; }
         .cm-meta   { font-size:11.5px; color:var(--text-muted); margin-top:3px; }
         .cm-meta a { color:var(--text-muted); text-decoration:none; }
         .cm-meta a:hover { color: var(--brand-orange); }
-        .cm-snippet { font-size:13.5px; color:#334155; line-height:1.5; max-width:520px; }
+        .cm-snippet { font-size:13.5px; color:var(--text-muted); line-height:1.5; max-width:520px; }
 
         .actions-cell { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
         .actions-cell .btn-sm { padding:6px 10px; font-size:12px; }
@@ -167,7 +167,7 @@
                             <td>
                                 {% if c.post_slug %}
                                     <a href="{{ url('blog/' ~ c.post_slug) }}#comments" target="_blank"
-                                       style="color: var(--brand-navy); text-decoration:none; font-size:13px;">
+                                       style="color: var(--text-main); text-decoration:none; font-size:13px;">
                                         {{ c.post_title|default('—') }}
                                         <i data-lucide="external-link" style="width:11px;"></i>
                                     </a>

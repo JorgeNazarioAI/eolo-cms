@@ -30,7 +30,7 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            color: var(--brand-navy);
+            color: var(--text-main);
         }
 
         .login-card {

@@ -1,7 +1,7 @@
 <?php $settings = $settings ?? (object)[]; ?>
 <!-- Section Height and Spacing Settings Partial -->
 <div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="move-vertical" class="u-icon-18"></i> Altura y Espaciado (Relleno)
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
@@ -30,7 +30,7 @@
 
 <!-- Section Background Settings Partial -->
 <div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="palette" class="u-icon-18"></i> Color de Fondo
     </h4>
     <div class="form-group u-mb-0">
@@ -53,7 +53,7 @@
 
 <!-- Section Animations Settings Partial -->
 <div style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="sparkles" class="u-icon-18"></i> Animaciones de Entrada
     </h4>
     <div class="form-grid"

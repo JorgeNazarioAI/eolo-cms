@@ -46,7 +46,7 @@
                 </td>
                 <td style="padding: 15px 10px; text-align: right;">
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
+                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--text-main);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
                         <?php 
                         $userModel = new \App\Models\UserModel();
                         $isManageable = $userModel->canManage($_SESSION['user_role'], $user->role);

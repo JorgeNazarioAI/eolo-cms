@@ -21,7 +21,6 @@
             --brand-orange-hover: #b86226;
             --text-main: #333;
             --text-muted: #666;
-            --border-color: var(--border-color);
             --bg-light: #f9fafb;
             --white: #ffffff;
             --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -33,7 +32,7 @@
             --white: #1e293b;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
-            --border-color: #334155;
+            --border-color: var(--text-muted);
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             --brand-navy: #0b0f1a;
         }
@@ -56,7 +55,7 @@
         /* Sidebar */
         .sidebar {
             width: var(--sidebar-width);
-            background-color: var(--brand-navy);
+            background-color: var(--text-main);
             color: white;
             display: flex;
             flex-direction: column;
@@ -476,7 +475,7 @@
         }
 
         [data-theme="dark"] select, [data-theme="dark"] input, [data-theme="dark"] textarea {
-            background-color: var(--text-main);
+            background-color: #0f172a;
             border-color: #334155;
             color: #f1f5f9;
         }
@@ -550,7 +549,7 @@
 
         .tour-title {
             font-weight: 700;
-            color: var(--brand-navy);
+            color: var(--text-main);
             font-size: 16px;
             margin-bottom: 8px;
         }
@@ -639,7 +638,7 @@
             align-items: center;
             gap: 10px;
             padding: 10px 16px;
-            color: var(--brand-navy);
+            color: var(--text-main);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;

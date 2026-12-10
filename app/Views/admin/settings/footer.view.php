@@ -121,7 +121,7 @@ endif; ?>
             <!-- Columna 1 -->
             <div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px;">
-                    <h3 style="display: flex; align-items: center; gap: 10px; margin: 0; color: var(--brand-navy);">
+                    <h3 style="display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text-main);">
                         <i data-lucide="columns" style="width: 20px; color: var(--brand-orange);"></i> Column 1
                     </h3>
                 </div>
@@ -136,7 +136,7 @@ endif; ?>
                 </div>
 
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
-                    <label style="font-weight: 700; color: var(--brand-navy); font-size: 0.9rem;">Enlaces de
+                    <label style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">Enlaces de
                         Navegación</label>
                     <button type="button" class="btn btn-sm btn-outline" style="border-radius: 20px;"
                         onclick="addLinkRow('col1')">
@@ -173,7 +173,7 @@ endforeach; ?>
             <!-- Columna 2 -->
             <div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px;">
-                    <h3 style="display: flex; align-items: center; gap: 10px; margin: 0; color: var(--brand-navy);">
+                    <h3 style="display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text-main);">
                         <i data-lucide="columns" style="width: 20px; color: var(--brand-orange);"></i> Column 2
                     </h3>
                 </div>
@@ -188,7 +188,7 @@ endforeach; ?>
                 </div>
 
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
-                    <label style="font-weight: 700; color: var(--brand-navy); font-size: 0.9rem;">Enlaces de
+                    <label style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">Enlaces de
                         Navegación</label>
                     <button type="button" class="btn btn-sm btn-outline" style="border-radius: 20px;"
                         onclick="addLinkRow('col2')">
@@ -224,7 +224,7 @@ endforeach; ?>
         </div>
 
         <div
-            style="margin-top: 50px; padding: 25px; background: #fafafa; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);">
+            style="margin-top: 50px; padding: 25px; background: var(--bg-light); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);">
             <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
                 <i data-lucide="info" style="width: 16px; vertical-align: middle; margin-right: 5px;"></i>
                 Los cambios se reflejarán inmediatamente en el sitio web al guardar.
@@ -256,7 +256,7 @@ endforeach; ?>
 
     .input-premium {
         font-weight: 600;
-        color: var(--brand-navy);
+        color: var(--text-main);
         background: #fcfcfc;
     }
 
@@ -327,7 +327,7 @@ endforeach; ?>
     }
 
     .btn-outline:hover {
-        background: #f8f8f8;
+        background: var(--bg-light);
         border-color: #ccc;
     }
 

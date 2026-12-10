@@ -818,7 +818,7 @@ class SectionPresenter
             'dark_mode'    => $darkMode,
             'swap_columns' => !empty($settings->swap_columns),
             'bg_color'     => $this->sanitizeHex($settings->background_color ?? null)
-                             ?: ($darkMode ? 'var(--brand-navy)' : 'var(--bg-light, #f9fafb)'),
+                             ?: ($darkMode ? 'var(--brand-navy)' : 'var(--bg-section, #f9fafb)'),
             'text_color'   => $darkMode ? '#fff' : 'var(--brand-navy)',
             'muted_color'  => $darkMode ? '#cbd5e1' : '#64748b',
         ];

@@ -17,9 +17,9 @@
 
 {% if flash %}
     <div class="seo-callout" style="margin-bottom:22px;
-        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
-        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
-        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
+        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:var(--feedback-success-text);
+        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:var(--feedback-danger-text);
+        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:var(--feedback-warn-text);{% endif %}">
         <strong>{{ flash.msg }}</strong>
     </div>
 {% endif %}

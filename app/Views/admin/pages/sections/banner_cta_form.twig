@@ -5,7 +5,7 @@
 {% set sid      = section.id %}
 
 <div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Contenido
     </h5>
 
@@ -26,7 +26,7 @@
 </div>
 
 <div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Llamados a la Acción
     </h5>
 
@@ -38,7 +38,7 @@
         {% set k = cta.kind %}
         {% set styleNow = attribute(content, 'cta_' ~ k ~ '_style')|default(cta.defaultStyle) %}
         <div style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:6px; padding:14px; margin-bottom:14px;">
-            <strong style="display:block; margin-bottom:10px; color:var(--brand-navy);">{{ cta.label }} <small style="color:#888; font-weight:normal;">(deja Texto vacío para no mostrarla)</small></strong>
+            <strong style="display:block; margin-bottom:10px; color:var(--text-main);">{{ cta.label }} <small style="color:#888; font-weight:normal;">(deja Texto vacío para no mostrarla)</small></strong>
             <div class="form-row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
                 <div class="form-group">
                     <label>Texto</label>
@@ -66,7 +66,7 @@
 </div>
 
 <div data-editor-group="design" class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">
         Fondo y Layout
     </h5>
 

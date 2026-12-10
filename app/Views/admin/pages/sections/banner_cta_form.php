@@ -7,7 +7,7 @@ $settings = $settings ?? (object) [];
 ?>
 
 <div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Contenido</h5>
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Contenido</h5>
 
     <div class="form-group">
         <label>Eyebrow <small style="color:#888; font-weight:normal;">(opcional)</small></label>
@@ -26,7 +26,7 @@ $settings = $settings ?? (object) [];
 </div>
 
 <div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Llamados a la Acción</h5>
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Llamados a la Acción</h5>
 
     <?php
     $allowed = ['solid', 'outline', 'arrow'];
@@ -40,7 +40,7 @@ $settings = $settings ?? (object) [];
         if (!in_array($styleNow, $allowed, true)) $styleNow = $def['default'];
     ?>
         <div style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:6px; padding:14px; margin-bottom:14px;">
-            <strong style="display:block; margin-bottom:10px; color:var(--brand-navy);">
+            <strong style="display:block; margin-bottom:10px; color:var(--text-main);">
                 <?= e($def['label']) ?>
                 <small style="color:#888; font-weight:normal;">(deja Texto vacío para no mostrarla)</small>
             </strong>
@@ -71,7 +71,7 @@ $settings = $settings ?? (object) [];
 </div>
 
 <div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Fondo y Layout</h5>
+    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Fondo y Layout</h5>
 
     <div class="form-group">
         <label>Imagen de Fondo <small style="color:var(--text-muted); font-weight:normal;">(opcional — si no se elige, se usa color de fondo)</small></label>

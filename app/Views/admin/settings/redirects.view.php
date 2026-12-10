@@ -70,7 +70,7 @@
         <tbody>
         <?php foreach ($redirects as $r): ?>
             <tr style="border-bottom:1px solid var(--border-color); transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
-                <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--brand-navy); font-weight:600;"><?php echo htmlspecialchars($r->from_path); ?></td>
+                <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--text-main); font-weight:600;"><?php echo htmlspecialchars($r->from_path); ?></td>
                 <td style="padding:14px 20px; font-size:13px; color:var(--text-muted);"><?php echo htmlspecialchars($r->to_url); ?></td>
                 <td style="padding:14px 20px; text-align:center;">
                     <span style="background:<?php echo $r->status_code==301?'#dbeafe':'#fef3c7'; ?>; color:<?php echo $r->status_code==301?'#1d4ed8':'#92400e'; ?>; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;">

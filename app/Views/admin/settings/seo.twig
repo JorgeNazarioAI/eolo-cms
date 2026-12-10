@@ -11,8 +11,8 @@
     .restore-btn { background: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 10px; display: none; margin-left: auto; margin-right: auto; }
     .restore-btn:hover { background: #475569; }
     .file-info { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
-    .upload-btn { display: inline-block; background: var(--bg-light); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: #334155; margin-bottom: 10px; transition: background .2s; }
-    .upload-btn:hover { background: #e2e8f0; }
+    .upload-btn { display: inline-block; background: var(--bg-light); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; color: var(--text-muted); margin-bottom: 10px; transition: background .2s; }
+    .upload-btn:hover { background: var(--bg-light); }
     .file-input-hidden {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
         overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
@@ -38,7 +38,7 @@
         <form action="{{ url('admin/settings/update-seo') }}" method="POST" enctype="multipart/form-data">
             {{ csrf_field() }}
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);"><i data-lucide="search" style="width: 20px; vertical-align: middle;"></i> Valores SEO por defecto</h3>
+            <h3 style="margin-bottom: 20px; color: var(--text-main);"><i data-lucide="search" style="width: 20px; vertical-align: middle;"></i> Valores SEO por defecto</h3>
             <div class="form-group" style="margin-bottom: 18px;">
                 <label for="site_title">Título del sitio</label>
                 <input type="text" name="site_title" id="site_title" value="{{ seo.site_title|default(SITENAME) }}" maxlength="160" style="width:100%; padding:12px; border:1px solid var(--border-color); border-radius:6px;">
@@ -49,7 +49,7 @@
                 <small style="color:var(--text-muted); display:block; margin-top:5px;">Se usa cuando una página no define su propio título o descripción.</small>
             </div>
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="bar-chart-2" style="width: 20px; vertical-align: middle;"></i> Google Analytics 4
             </h3>
             <div class="form-group" style="margin-bottom: 30px;">
@@ -60,7 +60,7 @@
                 <small style="color: var(--text-muted); display: block; margin-top: 5px;">Deja en blanco si no utilizas Google Analytics.</small>
             </div>
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="facebook" style="width: 20px; vertical-align: middle;"></i> Meta Pixel
             </h3>
             <div class="form-group" style="margin-bottom: 30px;">
@@ -71,7 +71,7 @@
                 <small style="color: var(--text-muted); display: block; margin-top: 5px;">Deja en blanco si no utilizas Facebook Pixel.</small>
             </div>
 
-            <h3 style="margin-bottom: 20px; color: var(--brand-navy);">
+            <h3 style="margin-bottom: 20px; color: var(--text-main);">
                 <i data-lucide="share-2" style="width: 20px; vertical-align: middle;"></i> Compartir en Redes (Open Graph)
             </h3>
 

@@ -7,7 +7,7 @@ $content = $content ?? (object)[];
 $settings = $settings ?? (object)[];
 ?>
 <div class="form-grid"
-    style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
     <strong>Contacto & Redes</strong>
     <div class="form-group">
         <label>Teléfono</label>
@@ -38,7 +38,7 @@ $settings = $settings ?? (object)[];
 </div>
 
 <div id="footer-columns-container-<?php echo $section->id; ?>"
-    style="background: #fafafa; padding: 20px; border-radius: 8px;">
+    style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
     <strong>Columnas Extras (Próximamente)</strong>
     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Gestiona enlaces adicionales en columnas
         personalizadas.</p>

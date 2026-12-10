@@ -56,18 +56,20 @@ class HtmlSanitizer
         $config->set('AutoFormat.AutoParagraph', false);
         $config->set('AutoFormat.RemoveEmpty', true);
 
-        // Allow a useful but conservative subset of tags/attributes
+        // Allow a useful but conservative subset of tags/attributes.
+        // Only elements/attributes HTMLPurifier actually supports: listing
+        // unsupported ones (mark, figure, figcaption, iframe allow*) emitted
+        // E_USER_WARNING on the first (uncached) definition build.
         $config->set('HTML.Allowed',
             'p,br,hr,'
           . 'h1,h2,h3,h4,h5,h6,'
-          . 'strong,b,em,i,u,s,small,sub,sup,mark,'
+          . 'strong,b,em,i,u,s,small,sub,sup,'
           . 'ul,ol,li,'
           . 'blockquote,pre,code,'
           . 'a[href|title|target|rel],'
           . 'img[src|alt|title|width|height],'
           . 'table,thead,tbody,tr,th,td,'
-          . 'figure,figcaption,'
-          . 'iframe[src|width|height|frameborder|allowfullscreen|allow|title],'
+          . 'iframe[src|width|height|frameborder|title],'
           . 'span,div'
         );
 

@@ -13,13 +13,13 @@
                 <i data-lucide="arrow-left"></i> Volver a Menú
             </a>
         <?php else: ?>
-            <button id="saveOrderBtn" onclick="saveNewOrder()" class="btn" style="background: #e0f2fe; color: #0369a1; display: none; align-items: center; gap: 8px;">
+            <button id="saveOrderBtn" onclick="saveNewOrder()" class="btn" style="background: var(--bg-light); color: #0369a1; display: none; align-items: center; gap: 8px;">
                 <i data-lucide="save"></i> Guardar Orden
             </button>
             <a href="<?php echo URLROOT; ?>/admin/menu/trash" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
                 <i data-lucide="trash"></i> Ver Papelera
             </a>
-            <button onclick="openMenuSettingsModal()" class="btn" style="background: var(--bg-light); color: #475569; display: inline-flex; align-items: center; gap: 8px;">
+            <button onclick="openMenuSettingsModal()" class="btn" style="background: var(--bg-light); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px;">
                 <i data-lucide="palette"></i> Configuración Visual
             </button>
             <button onclick="openMenuModal()" class="btn btn-primary" style="background: var(--brand-orange); color: white; display: inline-flex; align-items: center; gap: 8px;">
@@ -75,7 +75,7 @@
     .menu-item.is-child { 
         margin-left: 30px; 
         border-left: 4px solid var(--border-color); 
-        background: #fdfdfd; 
+        background: var(--bg-light); 
         grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; 
         margin-top: -4px;
         z-index: 1;
@@ -96,7 +96,7 @@
     .order-num {
         font-weight: 800;
         font-family: 'JetBrains Mono', 'Courier New', monospace;
-        color: var(--brand-navy);
+        color: var(--text-main);
         font-size: 14px;
         min-width: 16px;
         text-align: center;
@@ -129,7 +129,7 @@
 
     /* Label Styling */
     .menu-label-box { line-height: 1.2; padding-left: 10px; }
-    .menu-label { font-weight: 700; color: var(--brand-navy); font-size: 14px; display: block; text-transform: uppercase; }
+    .menu-label { font-weight: 700; color: var(--text-main); font-size: 14px; display: block; text-transform: uppercase; }
     .page-link-tag { font-size: 11px; color: var(--brand-orange); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 
     .url-slug { font-family: monospace; color: var(--text-muted); font-size: 12px; background: var(--bg-light); padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; border: 1px dashed var(--border-color); }
@@ -181,7 +181,7 @@
                     <div><span class="url-slug"><?= e($menu->url) ?></span></div>
                     <div class="is-active-col" style="text-align:center;">
                         <?php if($menu->icon): ?>
-                            <i data-lucide="<?= e($menu->icon) ?>" style="width:14px; vertical-align:middle; margin-right:4px; color: var(--brand-navy);"></i>
+                            <i data-lucide="<?= e($menu->icon) ?>" style="width:14px; vertical-align:middle; margin-right:4px; color: var(--text-main);"></i>
                         <?php endif; ?>
                         <span style="background: <?php echo $menu->is_active ? '#d1fae5' : '#fee2e2'; ?>; color: <?php echo $menuStyle->is_active ? '#065f46' : '#991b1b'; ?>; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">
                             <?php echo $menu->is_active ? 'PUBLISHED' : 'DRAFT'; ?>
@@ -190,14 +190,14 @@
                     <div class="action-btns">
                         <?php if (isset($is_trash) && $is_trash): ?>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/restore/<?php echo (int)$menu->id; ?>')"
-                                class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
+                                class="action-icon" style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/deletePermanent/<?php echo (int)$menu->id; ?>', '¿Eliminar permanentemente?')"
                                 class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                         <?php else: ?>
                             <a href="<?= e($menu->url) ?>" target="_blank" rel="noopener noreferrer"
                                 class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                             <a href="javascript:void(0)" onclick='editMenu(<?= json_encode($menu, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'
-                                class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
+                                class="action-icon" style="color: var(--text-main);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/delete/<?php echo (int)$menu->id; ?>', '¿Mover este enlace a la papelera?')"
                                 class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                         <?php endif; ?>
@@ -218,7 +218,7 @@
                                 <button onclick="moveItem(this, 'down')" class="btn-micro" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
                             </div>
                             <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid var(--border-color); margin-left: 5px;">
-                                <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;"><?= e($child->label) ?></span>
+                                <span class="menu-label" style="font-weight:600; font-size:13px; color: var(--text-muted);"><?= e($child->label) ?></span>
                                 <?php if($child->page_title): ?>
                                     <span class="page-link-tag" style="opacity:0.8;"><i data-lucide="file-text" style="width:10px;"></i> <?= e($child->page_title) ?></span>
                                 <?php endif; ?>
@@ -232,14 +232,14 @@
                             <div class="action-btns">
                                 <?php if (isset($is_trash) && $is_trash): ?>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/restore/<?php echo (int)$child->id; ?>')"
-                                        class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
+                                        class="action-icon" style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/deletePermanent/<?php echo (int)$child->id; ?>', '¿Eliminar permanentemente?')"
                                         class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                 <?php else: ?>
                                     <a href="<?= e($child->url) ?>" target="_blank" rel="noopener noreferrer"
                                         class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-16"></i></a>
                                     <a href="javascript:void(0)" onclick='editMenu(<?= json_encode($child, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'
-                                        class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></a>
+                                        class="action-icon" style="color: var(--text-main);" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></a>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/delete/<?php echo (int)$child->id; ?>', '¿Mover este enlace a la papelera?')"
                                         class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                 <?php endif; ?>
@@ -329,7 +329,7 @@
         </div>
         <form method="POST" action="<?php echo URLROOT; ?>/admin/menu/settings" style="padding: 20px; max-height: 70vh; overflow-y: auto;">
             <?= csrf_field() ?>
-            <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--brand-navy);">Estilos Generales</h4>
+            <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--text-main);">Estilos Generales</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Color Fondo Navbar</label>
@@ -338,7 +338,7 @@
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Transparencia de Fondo (%)</label>
                     <input type="range" name="bg_opacity" min="0" max="100" value="<?php echo $menuStyle->bg_opacity ?? '98'; ?>" style="width: 100%; margin-top: 10px;" oninput="this.nextElementSibling.innerText = this.value + '%'">
-                    <span style="font-size: 12px; font-weight: bold; color: var(--brand-navy);"><?php echo $menuStyle->bg_opacity ?? '98'; ?>%</span>
+                    <span style="font-size: 12px; font-weight: bold; color: var(--text-main);"><?php echo $menuStyle->bg_opacity ?? '98'; ?>%</span>
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
@@ -360,7 +360,7 @@
                 </div>
             </div>
 
-            <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid var(--border-color); padding-top: 15px;">Botón Superior Derecho (CTA)</h4>
+            <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Botón Superior Derecho (CTA)</h4>
             <div class="form-group u-mb-15">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
                     <input type="checkbox" name="cta_enabled" value="1" <?php echo (!isset($menuStyle->cta_enabled) || $menuStyle->cta_enabled) ? 'checked' : ''; ?>> Mostrar botón
@@ -412,7 +412,7 @@
         transition: color 0.2s, transform 0.1s;
     }
     .btn-micro:hover { color: var(--brand-orange); transform: scale(1.2); }
-    .menu-item.sortable-ghost { opacity: 0.4; background: #e0f2fe !important; }
+    .menu-item.sortable-ghost { opacity: 0.4; background: var(--bg-light) !important; }
     .menu-item.sortable-drag { background: var(--white) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
 </style>
 

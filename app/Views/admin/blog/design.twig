@@ -14,7 +14,7 @@
             border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s;
         }
         .bd-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
-        .bd-tab:hover { color: var(--brand-navy); }
+        .bd-tab:hover { color: var(--text-main); }
         .bd-panel { display: none; }
         .bd-panel.active { display: block; }
 
@@ -22,12 +22,12 @@
         @media (max-width: 980px) { .bd-grid { grid-template-columns: 1fr; } }
 
         .bd-section { background: var(--white); border-radius: 10px; padding: 22px; border: 1px solid var(--border-color); margin-bottom: 18px; }
-        .bd-section h4 { margin: 0 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--brand-navy); }
+        .bd-section h4 { margin: 0 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-main); }
 
         .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
         @media (max-width: 600px) { .bd-row { grid-template-columns: 1fr; } }
 
-        .bd-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+        .bd-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
         .bd-field input[type="text"],
         .bd-field input[type="number"],
         .bd-field select {
@@ -37,7 +37,7 @@
         .bd-field .color-pair { display: flex; gap: 8px; align-items: center; }
         .bd-field input[type="color"] { width: 50px; height: 38px; padding: 2px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; background: var(--white); }
         .bd-field input[type="range"] { width: 100%; }
-        .bd-field .range-val { font-size: 13px; font-weight: 700; color: var(--brand-navy); float: right; }
+        .bd-field .range-val { font-size: 13px; font-weight: 700; color: var(--text-main); float: right; }
 
         .bd-toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
         .bd-toggle-group label {

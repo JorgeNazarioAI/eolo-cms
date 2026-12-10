@@ -325,11 +325,11 @@ document.addEventListener('DOMContentLoaded', function() {
         manualFeedback.style.display = 'block';
         if (type === 'success') {
             manualFeedback.style.background = 'rgba(16, 185, 129, 0.12)';
-            manualFeedback.style.color = '#065f46';
+            manualFeedback.style.color = 'var(--feedback-success-text)';
             manualFeedback.style.border = '1px solid rgba(16, 185, 129, 0.2)';
         } else {
             manualFeedback.style.background = 'rgba(239, 68, 68, 0.12)';
-            manualFeedback.style.color = '#991b1b';
+            manualFeedback.style.color = 'var(--feedback-danger-text)';
             manualFeedback.style.border = '1px solid rgba(239, 68, 68, 0.2)';
         }
     }

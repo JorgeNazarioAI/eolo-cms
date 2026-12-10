@@ -98,6 +98,52 @@
     :root:not([data-theme="light"]) .eolo-form-card {
         border-color: var(--border);
     }
+    /* Template-local components that hardcode light surfaces/ink. Kept here
+       so the dark theme has a single source of truth. */
+    :root:not([data-theme="light"]) :is(
+        .blog-card, .sb-card, .related-card, .pcat-card, .product-card,
+        .blog-pager a, .comments-wrap
+    ) {
+        background: var(--bg-card);
+    }
+    :root:not([data-theme="light"]) :is(.related-card .thumb, .product-card-media) {
+        background: var(--bg-section);
+    }
+    :root:not([data-theme="light"]) :is(
+        .single-content, .single-share strong, .pcat-empty,
+        .comments-closed, .accordion-trigger
+    ) {
+        color: var(--text-body);
+    }
+    :root:not([data-theme="light"]) :is(
+        .single-title, .related-card h3 a, .blog-card .body h2 a,
+        .comments-title, .pcat-card h3
+    ) {
+        color: var(--text-heading);
+    }
+    :root:not([data-theme="light"]) .blog-context {
+        background: var(--bg-card);
+        color: var(--text-body);
+    }
+    :root:not([data-theme="light"]) .blog-empty { background: var(--bg-section); }
+    :root:not([data-theme="light"]) .comments-closed { background: var(--bg-card); color: var(--text-muted); }
+    :root:not([data-theme="light"]) .comments-wrap :is(input, textarea) {
+        background: var(--bg-body);
+        color: var(--text-body);
+        border-color: var(--border);
+    }
+    :root:not([data-theme="light"]) .dropdown-menu {
+        background: var(--bg-card);
+        border-color: var(--border);
+    }
+    :root:not([data-theme="light"]) .logo-marquee img {
+        filter: none;
+        opacity: .9;
+    }
+    :root:not([data-theme="light"]) .accordion-item {
+        background: var(--bg-card);
+        border-color: var(--border);
+    }
 }
 
 * {
@@ -249,8 +295,8 @@ p {
 }
 
 .btn-outline-navy {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
+    border-color: var(--link);
+    color: var(--link);
 }
 
 /* `.btn-arrow` is a non-button link variant used as a tertiary CTA in
@@ -446,7 +492,7 @@ p {
     position: relative;
     margin-bottom: 16px;
     font-weight: 600;
-    color: var(--brand-primary);
+    color: var(--text-body);
 }
 
 .feature-list li::before {
@@ -867,7 +913,7 @@ p {
    first paint. Border + background + message text: never color alone. */
 .eolo-form :is(input, textarea, select):user-invalid {
     border-color: #d93025;
-    background-color: #fce8e6;
+    background-color: color-mix(in srgb, #d93025 10%, var(--bg-card, #ffffff));
 }
 .eolo-form-option input:user-invalid {
     outline: 2px solid #d93025;
@@ -900,7 +946,7 @@ p {
     margin: 0 0 8px;
     line-height: 1.2;
     font-weight: 700;
-    color: var(--brand-primary, #1e293b);
+    color: var(--text-heading, #1e293b);
 }
 .eolo-form-heading--small  { font-size: 18px; }
 .eolo-form-heading--medium { font-size: 28px; }
@@ -923,7 +969,7 @@ p {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    color: var(--brand-primary, #1e293b);
+    color: var(--text-body, #1e293b);
     margin-bottom: 6px;
     letter-spacing: 0.01em;
 }
@@ -961,7 +1007,7 @@ select.form-control {
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235a6a82'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
     background-size: 16px;
@@ -1025,7 +1071,7 @@ select.form-control {
     align-items: flex-start;
     line-height: 1.5;
     font-size: 13px;
-    color: #475569;
+    color: var(--text-muted);
 }
 .eolo-form-consent input {
     margin-top: 3px;

@@ -195,7 +195,7 @@ else: ?>
                                 <?php echo $index + 1; ?>
                             </span>
                             <h4
-                                style="margin: 0; font-size:16px; color: var(--brand-navy); display: flex; align-items: center; gap: 8px;">
+                                style="margin: 0; font-size:16px; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
                                 <?php
         $icons = [
             'hero' => 'image',
@@ -229,7 +229,7 @@ else: ?>
                         </button>
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/duplicate/<?php echo (int)$section->id; ?>', '¿Duplicar esta sección?')"
                             class="btn btn-edit-section"
-                            style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                            style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main);"
                             title="Duplicar sección">
                             <i data-lucide="copy" class="u-icon-16"></i>
                         </button>
@@ -281,7 +281,7 @@ else: ?>
             </h3>
             <?php foreach ($deletedSections as $dSection): ?>
             <div class="card"
-                style="padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; opacity: 0.7;">
+                style="padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; background: var(--bg-light); opacity: 0.7;">
                 <div>
                     <strong style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">
                         <?php echo str_replace('_', ' ', $dSection->type); ?>
@@ -314,7 +314,7 @@ else: ?>
     <!-- IFRAME SIDE -->
     <div class="preview-side" id="previewIframeSide" style="display: none; width: 45%; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: sticky; top: 20px; height: calc(100vh - 100px); background: var(--white); box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
         <div style="background: var(--bg-light); padding: 10px 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-            <strong style="font-size: 13px; color: var(--brand-navy); display: flex; align-items: center; gap: 6px;">
+            <strong style="font-size: 13px; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
                 <i data-lucide="monitor" class="u-icon-14"></i> Vista Previa en Vivo
             </strong>
             <div style="display: flex; gap: 10px;">
@@ -323,7 +323,7 @@ else: ?>
                 <button type="button" onclick="document.getElementById('iframePreview').src = document.getElementById('iframePreview').src;" style="background:none; border:none; cursor:pointer;" title="Recargar"><i data-lucide="refresh-cw" class="u-icon-14"></i></button>
             </div>
         </div>
-        <div style="width: 100%; height: calc(100% - 40px); display: flex; justify-content: center; background: #e2e8f0; overflow-x: auto;">
+        <div style="width: 100%; height: calc(100% - 40px); display: flex; justify-content: center; background: var(--bg-light); overflow-x: auto;">
             <!-- Cache busting query param via time to ensure fresh loads if checking manually -->
             <iframe id="iframePreview" src="<?= e(URLROOT . '/' . $page->slug) ?>" style="width: 100%; height: 100%; border: none; background: var(--white); transition: width 0.3s; box-shadow: 0 0 10px rgba(0,0,0,0.1);"></iframe>
         </div>
@@ -396,7 +396,7 @@ else: ?>
         margin-bottom: 6px;
         font-weight: 600;
         font-size: 13px;
-        color: #444;
+        color: var(--text-muted);
     }
 
     .form-group input,
@@ -636,9 +636,9 @@ else: ?>
     .action-icon:hover    { transform: scale(1.1); }
 
     .btn-edit-section:hover {
-        background: #f8f8f8 !important;
-        border-color: var(--brand-navy) !important;
-        color: var(--brand-navy);
+        background: var(--bg-light) !important;
+        border-color: var(--text-main) !important;
+        color: var(--text-main);
     }
 
     .btn-sort {
@@ -657,7 +657,7 @@ else: ?>
     .btn-sort:hover:not(:disabled) {
         background: var(--brand-navy);
         color: white;
-        border-color: var(--brand-navy);
+        border-color: var(--text-main);
     }
 
     .btn-sort:disabled {
@@ -772,7 +772,7 @@ else: ?>
                         if (isImage) {
                             preview = `<img src="<?php echo URLROOT; ?>${item.url}" style="width: 100%; height: 120px; object-fit: cover; display: block;">`;
                         } else {
-                            preview = `<div style="width: 100%; height: 120px; background: #f8f8f8; display: flex; align-items: center; justify-content: center; color: #999;"><i data-lucide="file" style="width: 40px; height: 40px;"></i></div>`;
+                            preview = `<div style="width: 100%; height: 120px; background: var(--bg-light); display: flex; align-items: center; justify-content: center; color: #999;"><i data-lucide="file" style="width: 40px; height: 40px;"></i></div>`;
                         }
 
                         div.innerHTML = `
@@ -810,7 +810,7 @@ else: ?>
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.innerHTML = '<i data-lucide="image" class="u-icon-16"></i> Bibli.';
-            btn.style.cssText = 'margin-left: 8px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: #f8f8f8; cursor: pointer; color: #555; display: inline-flex; align-items: center; gap: 5px;';
+            btn.style.cssText = 'margin-left: 8px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-light); cursor: pointer; color: #555; display: inline-flex; align-items: center; gap: 5px;';
             btn.onclick = () => openMediaModal(input);
             
             // Adjust input width to fit button

@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="page-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <h1 id="page-title-main" style="margin: 0; font-size: 24px; color: var(--brand-navy);">{{ form.title }}</h1>
+    <h1 id="page-title-main" style="margin: 0; font-size: 24px; color: var(--text-main);">{{ form.title }}</h1>
     <div style="display: flex; gap: 8px;">
         <a href="{{ url('form/' ~ form.slug) }}" id="public-url-top" target="_blank" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
             <i data-lucide="external-link" class="u-icon-14"></i> Ver público
@@ -47,28 +47,28 @@
                 <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
                     <i data-lucide="file-text" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
                     <div>
-                        <h3 style="margin: 0; font-size: 14px; color: var(--brand-navy);">Datos básicos</h3>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Datos básicos</h3>
                         <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Título, descripción y el mensaje tras enviar respuestas.</p>
                     </div>
                 </div>
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
                     <div class="form-field">
-                        <label for="f-title" style="font-size: 13px; font-weight: 500; color: #334155;">Título <span style="color: #ef4444;">*</span></label>
+                        <label for="f-title" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Título <span style="color: #ef4444;">*</span></label>
                         <input id="f-title" type="text" name="title" value="{{ form.title }}" required maxlength="150" class="form-input" style="width:100%;">
                     </div>
                     <div class="form-field">
-                        <label for="f-success" style="font-size: 13px; font-weight: 500; color: #334155;">Mensaje de éxito</label>
+                        <label for="f-success" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Mensaje de éxito</label>
                         <input id="f-success" type="text" name="success_message" value="{{ form.success_message }}" maxlength="500" class="form-input" style="width:100%;">
                     </div>
                     <div class="form-field" style="grid-column: 1 / -1;">
-                        <label for="f-desc" style="font-size: 13px; font-weight: 500; color: #334155;">Descripción</label>
+                        <label for="f-desc" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Descripción</label>
                         <textarea id="f-desc" name="description" rows="2" class="form-input" style="width:100%; font-family: inherit;">{{ form.description }}</textarea>
                     </div>
                     <div class="form-field" style="grid-column: 1 / -1;">
-                        <label style="font-size: 13px; font-weight: 500; color: #334155;">URL pública y Slug</label>
+                        <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">URL pública y Slug</label>
                         <div class="slug-row" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-light); border-radius: 6px; border: 1px solid var(--border-color); font-size: 13px;">
                             <span style="color: var(--text-muted); font-family: monospace;">{{ url('form/') }}</span>
-                            <input type="text" id="f-slug" name="slug" value="{{ form.slug }}" readonly style="border: none; background: transparent; font-family: monospace; font-size: 13px; color: #334155; padding: 0; outline: none; flex-grow: 1; min-width: 100px;" maxlength="80">
+                            <input type="text" id="f-slug" name="slug" value="{{ form.slug }}" readonly style="border: none; background: transparent; font-family: monospace; font-size: 13px; color: var(--text-muted); padding: 0; outline: none; flex-grow: 1; min-width: 100px;" maxlength="80">
                             <button type="button" id="edit-slug-btn" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; height: 24px; line-height: 1;">Editar</button>
                             <button type="button" id="copy-public-url" data-url="{{ url('form/' ~ form.slug) }}" class="btn btn-outline" style="padding: 4px; font-size: 11px; height: 24px; display: inline-flex; align-items: center; justify-content: center; width: 24px;" title="Copiar URL al portapapeles">
                                 <i data-lucide="copy" style="width: 12px;"></i>
@@ -87,17 +87,17 @@
                 <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
                     <i data-lucide="mail" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
                     <div>
-                        <h3 style="margin: 0; font-size: 14px; color: var(--brand-navy);">Notificaciones por email</h3>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Notificaciones por email</h3>
                         <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Recibe un aviso al correo cada vez que haya una nueva respuesta.</p>
                     </div>
                 </div>
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr; gap: 16px; padding: 20px;">
-                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: #334155;">
+                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
                         <input type="checkbox" name="email_notify" value="1" {{ form.email_notify ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
                         <span>Enviar email cuando lleguen respuestas</span>
                     </label>
                     <div class="form-field">
-                        <label for="f-recipients" style="font-size: 13px; font-weight: 500; color: #334155;">Destinatarios</label>
+                        <label for="f-recipients" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Destinatarios</label>
                         <input id="f-recipients" type="text" name="recipients" value="{{ form.recipients }}" class="form-input" style="width:100%;" placeholder="ventas@ejemplo.com, contacto@ejemplo.com">
                         <small style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Separa varios correos con comas.</small>
                     </div>
@@ -109,17 +109,17 @@
                 <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
                     <i data-lucide="settings-2" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
                     <div>
-                        <h3 style="margin: 0; font-size: 14px; color: var(--brand-navy);">Configuración avanzada</h3>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Configuración avanzada</h3>
                         <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Actividad del formulario y política de retención de datos.</p>
                     </div>
                 </div>
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
-                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: #334155; grid-column: 1 / -1;">
+                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted); grid-column: 1 / -1;">
                         <input type="checkbox" name="is_enabled" value="1" {{ form.is_enabled ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
                         <span>Formulario activo <small style="font-weight: 400; color: var(--text-muted); display: block; margin-top: 2px;">(si está desactivado, no acepta respuestas pero conserva las anteriores)</small></span>
                     </label>
                     <div class="form-field">
-                        <label for="f-retention" style="font-size: 13px; font-weight: 500; color: #334155;">Retención de respuestas</label>
+                        <label for="f-retention" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Retención de respuestas</label>
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <input id="f-retention" type="number" name="retention_days" value="{{ form.retention_days }}" min="0" max="3650" style="width: 100px;" class="form-input">
                             <span style="color: var(--text-muted); font-size: 13px;">días</span>
@@ -136,13 +136,13 @@
                 <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
                     <i data-lucide="palette" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
                     <div>
-                        <h3 style="margin: 0; font-size: 14px; color: var(--brand-navy);">Diseño de cabecera</h3>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Diseño de cabecera</h3>
                         <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Personaliza el aspecto visual y la cabecera de la página del formulario.</p>
                     </div>
                 </div>
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
                     <div class="form-field">
-                        <label for="theme-bg-type" style="font-size: 13px; font-weight: 500; color: #334155;">Tipo de Fondo</label>
+                        <label for="theme-bg-type" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Tipo de Fondo</label>
                         <select id="theme-bg-type" name="theme[background_type]" class="form-input" style="width:100%;">
                             <option value="color" {{ bgType == 'color' ? 'selected' }}>Color Sólido</option>
                             <option value="image" {{ bgType == 'image' ? 'selected' }}>Imagen de la Biblioteca</option>
@@ -151,7 +151,7 @@
                     </div>
                     
                     <div class="form-field">
-                        <label for="theme-height" style="font-size: 13px; font-weight: 500; color: #334155;">Alto de Cabecera</label>
+                        <label for="theme-height" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Alto de Cabecera</label>
                         <select id="theme-height" name="theme[header_height]" class="form-input" style="width:100%;">
                             <option value="small" {{ theme.header_height|default('medium') == 'small' ? 'selected' }}>Chico (150px)</option>
                             <option value="medium" {{ theme.header_height|default('medium') == 'medium' ? 'selected' }}>Mediano (250px)</option>
@@ -163,21 +163,21 @@
                     <div class="form-field theme-bg-field theme-bg-color-field" style="grid-column: 1 / -1;">
                         <div style="display: flex; gap: 20px; flex-wrap: wrap;">
                             <div>
-                                <label for="theme-bg-color" style="font-size: 13px; font-weight: 500; color: #334155; display: block; margin-bottom: 4px;">Color de Fondo</label>
+                                <label for="theme-bg-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Fondo</label>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <input id="theme-bg-color" type="color" name="theme[background_color]" value="{{ theme.background_color|default('#f8fafc') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
                                     <input type="text" id="theme-bg-color-hex" class="form-input" style="width: 100px;" value="{{ theme.background_color|default('#f8fafc') }}" maxlength="7">
                                 </div>
                             </div>
                             <div>
-                                <label for="theme-text-color" style="font-size: 13px; font-weight: 500; color: #334155; display: block; margin-bottom: 4px;">Color de Texto</label>
+                                <label for="theme-text-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Texto</label>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <input id="theme-text-color" type="color" name="theme[text_color]" value="{{ theme.text_color|default('#1e293b') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
                                     <input type="text" id="theme-text-color-hex" class="form-input" style="width: 100px;" value="{{ theme.text_color|default('#1e293b') }}" maxlength="7">
                                 </div>
                             </div>
                             <div>
-                                <label for="theme-accent-color" style="font-size: 13px; font-weight: 500; color: #334155; display: block; margin-bottom: 4px;">Color de Acento (Botón y Focos)</label>
+                                <label for="theme-accent-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Acento (Botón y Focos)</label>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <input id="theme-accent-color" type="color" name="theme[accent_color]" value="{{ theme.accent_color|default('#d4752f') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
                                     <input type="text" id="theme-accent-color-hex" class="form-input" style="width: 100px;" value="{{ theme.accent_color|default('#d4752f') }}" maxlength="7">
@@ -188,7 +188,7 @@
 
                     {# Fondo de Imagen #}
                     <div class="form-field theme-bg-field theme-bg-image-field" style="grid-column: 1 / -1; display: none;">
-                        <label style="font-size: 13px; font-weight: 500; color: #334155;">Imagen de la Biblioteca</label>
+                        <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Imagen de la Biblioteca</label>
                         <div style="display: flex; gap: 16px; align-items: flex-start;">
                             <div id="theme-header-preview" style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative;">
                                 {% if theme.background_image_url %}
@@ -213,20 +213,20 @@
 
                     {# Fondo de Video #}
                     <div class="form-field theme-bg-field theme-bg-video-field" style="grid-column: 1 / -1; display: none;">
-                        <label for="theme-video-url" style="font-size: 13px; font-weight: 500; color: #334155;">Enlace de Video (YouTube o Vimeo)</label>
+                        <label for="theme-video-url" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Enlace de Video (YouTube o Vimeo)</label>
                         <input type="text" id="theme-video-url" name="theme[video_url]" value="{{ theme.video_url|default('') }}" class="form-input" style="width:100%;" placeholder="Ej: https://www.youtube.com/watch?v=... o https://vimeo.com/...">
                         <small style="color: var(--text-muted); font-size: 11px;">Pega un enlace de video de YouTube o Vimeo. Se reproducirá silenciado, en bucle y automáticamente.</small>
                     </div>
 
                     {# Textos de Cabecera #}
                     <div class="form-field" style="grid-column: 1 / -1; border-top: 1px dashed var(--border-color); padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: #334155;">
+                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
                             {# hidden 0 so the key is always posted — an unchecked box sends nothing otherwise #}
                             <input type="hidden" name="theme[show_header_title]" value="0">
                             <input type="checkbox" name="theme[show_header_title]" value="1" {{ (theme.show_header_title ?? theme.show_title ?? 1) ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
                             <span>Mostrar título del formulario en la cabecera</span>
                         </label>
-                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: #334155;">
+                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
                             <input type="hidden" name="theme[show_header_subtitle]" value="0">
                             <input type="checkbox" name="theme[show_header_subtitle]" value="1" {{ (theme.show_header_subtitle ?? theme.show_title ?? 1) ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
                             <span>Mostrar descripción/subtítulo en la cabecera</span>
@@ -234,7 +234,7 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="theme-title" style="font-size: 13px; font-weight: 500; color: #334155;">Título Alternativo (Opcional)</label>
+                        <label for="theme-title" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Título Alternativo (Opcional)</label>
                         <input id="theme-title" type="text" name="theme[custom_title]" value="{{ theme.custom_title|default('') }}" placeholder="Ej: ¡Hablemos!" class="form-input" style="width:100%;">
                         <small style="color: var(--text-muted); font-size: 11px;">Sobrescribe el título principal del formulario en la cabecera.</small>
                     </div>
@@ -245,7 +245,7 @@
                     {% set tts = theme.custom_title_size|default('medium') %}
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                         <div class="form-field">
-                            <label style="font-size: 12px; color: #334155;">Tamaño del título</label>
+                            <label style="font-size: 12px; color: var(--text-muted);">Tamaño del título</label>
                             <select name="theme[custom_title_size]" class="form-input">
                                 <option value="small"  {{ tts == 'small'  ? 'selected' }}>Pequeño</option>
                                 <option value="medium" {{ tts == 'medium' ? 'selected' }}>Mediano — por defecto</option>
@@ -253,7 +253,7 @@
                             </select>
                         </div>
                         <div class="form-field">
-                            <label style="font-size: 12px; color: #334155;">Color del título</label>
+                            <label style="font-size: 12px; color: var(--text-muted);">Color del título</label>
                             <div style="display: flex; gap: 6px; align-items: center;">
                                 <input type="color" name="theme[custom_title_color]"
                                        value="{{ theme.custom_title_color|default('#ffffff') }}"
@@ -265,7 +265,7 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="theme-subtitle" style="font-size: 13px; font-weight: 500; color: #334155;">Subtítulo Alternativo (Opcional)</label>
+                        <label for="theme-subtitle" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Subtítulo Alternativo (Opcional)</label>
                         <input id="theme-subtitle" type="text" name="theme[custom_subtitle]" value="{{ theme.custom_subtitle|default('') }}" placeholder="Completa el formulario a continuación..." class="form-input" style="width:100%;">
                         <small style="color: var(--text-muted); font-size: 11px;">Sobrescribe la descripción del formulario en la cabecera.</small>
                     </div>
@@ -273,7 +273,7 @@
                     {% set tss = theme.custom_subtitle_size|default('medium') %}
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                         <div class="form-field">
-                            <label style="font-size: 12px; color: #334155;">Tamaño del subtítulo</label>
+                            <label style="font-size: 12px; color: var(--text-muted);">Tamaño del subtítulo</label>
                             <select name="theme[custom_subtitle_size]" class="form-input">
                                 <option value="small"  {{ tss == 'small'  ? 'selected' }}>Pequeño</option>
                                 <option value="medium" {{ tss == 'medium' ? 'selected' }}>Mediano — por defecto</option>
@@ -281,7 +281,7 @@
                             </select>
                         </div>
                         <div class="form-field">
-                            <label style="font-size: 12px; color: #334155;">Color del subtítulo</label>
+                            <label style="font-size: 12px; color: var(--text-muted);">Color del subtítulo</label>
                             <input type="color" name="theme[custom_subtitle_color]"
                                    value="{{ theme.custom_subtitle_color|default('#ffffff') }}"
                                    style="width: 42px; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
@@ -290,7 +290,7 @@
 
                     {# Video Incrustado en Cabecera #}
                     <div class="form-field" style="grid-column: 1 / -1; border-top: 1px dashed var(--border-color); padding-top: 16px;">
-                        <label for="theme-header-video-url" style="font-size: 13px; font-weight: 500; color: #334155;">Video Incrustado en Cabecera (Opcional)</label>
+                        <label for="theme-header-video-url" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Video Incrustado en Cabecera (Opcional)</label>
                         <input type="text" id="theme-header-video-url" name="theme[header_video_url]" value="{{ theme.header_video_url|default('') }}" class="form-input" style="width:100%;" placeholder="Ej: https://www.youtube.com/watch?v=... o https://vimeo.com/...">
                         <small style="color: var(--text-muted); font-size: 11px;">Pega un enlace de video de YouTube o Vimeo. Se incrustará como un reproductor interactivo en la cabecera, junto a los textos del formulario (ideal para páginas de captura / leads).</small>
                     </div>
@@ -509,10 +509,10 @@
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px; }
 .form-field { display: flex; flex-direction: column; gap: 4px; }
-.form-field > label { font-size: 13px; font-weight: 500; color: #334155; }
+.form-field > label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
 .form-field > small { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
 
-.checkbox-label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: #334155; }
+.checkbox-label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted); }
 .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand-orange, #d4752f); }
 
 /* Slug row */

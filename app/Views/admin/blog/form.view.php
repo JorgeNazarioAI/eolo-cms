@@ -21,11 +21,11 @@
         width: 1px; background: #cbd5e1; height: 24px; margin: 0 6px;
     }
     .eolo-editor-toolbar button, .eolo-editor-toolbar label {
-        background: transparent; border: none; padding: 6px; cursor: pointer; border-radius: 4px; color: #475569;
+        background: transparent; border: none; padding: 6px; cursor: pointer; border-radius: 4px; color: var(--text-muted);
         display: flex; align-items: center; justify-content: center; transition: all 0.2s; position: relative;
     }
     .eolo-editor-toolbar button:hover, .eolo-editor-toolbar label:hover { 
-        background: #e2e8f0; color: var(--brand-navy); 
+        background: var(--bg-light); color: var(--text-main); 
     }
     .eolo-editor-toolbar button.active {
         background: var(--brand-navy); color: white;
@@ -48,14 +48,14 @@
         border-radius: 4px;
         padding: 4px 6px;
         font-size: 12px;
-        color: #475569;
+        color: var(--text-muted);
         background: var(--white);
         cursor: pointer;
         outline: none;
         height: 28px;
     }
     .eolo-editor-select:focus {
-        border-color: var(--brand-navy);
+        border-color: var(--text-main);
     }
     
     /* Native Tooltip implementation for buttons */

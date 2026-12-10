@@ -95,7 +95,7 @@ $sectionId = $section->id;
 
     <!-- Bullets -->
     <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-top:8px;">
-        <h5 style="margin-bottom:12px;color:var(--brand-navy);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
+        <h5 style="margin-bottom:12px;color:var(--text-main);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
             <i data-lucide="list" class="u-icon-14"></i> Bullets / Puntos clave
         </h5>
         <div class="form-row-2">

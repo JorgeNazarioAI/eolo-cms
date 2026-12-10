@@ -55,8 +55,8 @@ $sectionId = $section->id;
     </div>
 
     <!-- Navigation Links -->
-    <div style="background:#f0f4f8;border-radius:8px;padding:20px;margin-bottom:20px;">
-        <strong style="color:var(--brand-navy);">Menú de Navegación</strong>
+    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
+        <strong style="color:var(--text-main);">Menú de Navegación</strong>
         <p style="font-size:12px;color:var(--text-muted);margin:6px 0 15px;">Añade los enlaces del menú principal. Deja vacío para omitir.</p>
 
         <?php for ($i = 0; $i < 8; $i++):
@@ -78,8 +78,8 @@ $sectionId = $section->id;
     </div>
 
     <!-- CTA Button -->
-    <div style="background:#fafafa;border:1px solid var(--border-color);border-radius:8px;padding:20px;">
-        <strong style="color:var(--brand-navy);">Botón de Acción (CTA)</strong>
+    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:20px;">
+        <strong style="color:var(--text-main);">Botón de Acción (CTA)</strong>
         <div class="form-row-2" style="margin-top:12px;">
             <div class="form-group">
                 <label>Texto del Botón</label>

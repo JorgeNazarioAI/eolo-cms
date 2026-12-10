@@ -38,7 +38,7 @@
                         </td>
                         <td style="padding: 15px 10px; text-align: right;">
                             <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                                <a href="{{ url('admin/users/edit/' ~ u.id) }}" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
+                                <a href="{{ url('admin/users/edit/' ~ u.id) }}" style="color: var(--text-main);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
                                 {% if u.can_delete %}
                                     <form method="POST" action="{{ url('admin/users/delete/' ~ u.id) }}"
                                           data-confirm-submit="¿Estás seguro de que deseas eliminar permanentemente a este usuario?" class="u-inline">

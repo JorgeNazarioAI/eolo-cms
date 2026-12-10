@@ -22,9 +22,9 @@ $sectionId = $section->id;
         </div>
     </div>
 
-    <div style="background:#f0f4f8;border-radius:8px;padding:20px;margin-bottom:20px;">
+    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-            <strong style="color:var(--brand-navy);">Tarjetas <small style="font-weight:normal;color:#888;">(Máximo 6 — se guarda solo si el título no está vacío)</small></strong>
+            <strong style="color:var(--text-main);">Tarjetas <small style="font-weight:normal;color:#888;">(Máximo 6 — se guarda solo si el título no está vacío)</small></strong>
         </div>
 
         <?php for ($i = 0; $i < 6; $i++):

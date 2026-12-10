@@ -167,7 +167,7 @@
             btn.classList.add('active');
             var filterVal = btn.getAttribute('data-filter');
             btn.style.background = filterVal === 'all' ? 'var(--text-main)' : colors[filterVal];
-            btn.style.color = '#fff';
+            btn.style.color = filterVal === 'all' ? 'var(--bg-light)' : '#fff';
 
             var visible = 0;
             rows.forEach(function(row) {

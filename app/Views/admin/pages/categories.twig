@@ -93,7 +93,7 @@
                     {% else %}
                         {% for cat in categories %}
                             <tr style="border-bottom: 1px solid var(--border-color);
-                                       {{ editCategory and editCategory.id == cat.id ? 'background: #eff6ff;' }}">
+                                       {{ editCategory and editCategory.id == cat.id ? 'background: rgba(212,117,47,.15);' }}">
                                 <td style="padding: 12px;">
                                     <strong style="color: var(--text-main); font-size: 14px;">{{ cat.name }}</strong>
                                     <div style="font-size: 12px; color: var(--text-muted);">{{ cat.slug }}</div>

@@ -16,7 +16,7 @@
     .menu-item:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: #d1d5db; }
     .menu-item.is-parent { border-left: 4px solid var(--brand-orange); }
     .menu-item.is-child {
-        margin-left: 30px; border-left: 4px solid var(--border-color); background: #fdfdfd;
+        margin-left: 30px; border-left: 4px solid var(--border-color); background: var(--bg-light);
         grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; margin-top: -4px; z-index: 1;
     }
     .order-container {
@@ -25,7 +25,7 @@
     }
     .order-num {
         font-weight: 800; font-family: 'JetBrains Mono', 'Courier New', monospace;
-        color: var(--brand-navy); font-size: 14px; min-width: 16px; text-align: center;
+        color: var(--text-main); font-size: 14px; min-width: 16px; text-align: center;
     }
     .btn-micro {
         background: none; border: none; cursor: pointer; padding: 2px; color: var(--text-muted);
@@ -40,7 +40,7 @@
     .drag-handle:active { cursor: grabbing; }
     .drag-handle i, .drag-handle svg { pointer-events: none; }
     .menu-label-box { line-height: 1.2; padding-left: 10px; }
-    .menu-label { font-weight: 700; color: var(--brand-navy); font-size: 14px; display: block; text-transform: uppercase; }
+    .menu-label { font-weight: 700; color: var(--text-main); font-size: 14px; display: block; text-transform: uppercase; }
     .page-link-tag { font-size: 11px; color: var(--brand-orange); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
     .url-slug {
         font-family: monospace; color: var(--text-muted); font-size: 12px; background: var(--bg-light);
@@ -50,7 +50,7 @@
     .action-btns { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
     .action-icon { transition: transform 0.2s; display: inline-flex; align-items: center; }
     .action-icon:hover { transform: scale(1.15); }
-    .menu-item.sortable-ghost { opacity: 0.4; background: #e0f2fe !important; }
+    .menu-item.sortable-ghost { opacity: 0.4; background: var(--bg-light) !important; }
     .menu-item.sortable-drag  { background: var(--white) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
     @media (max-width: 768px) {
         .menu-item { grid-template-columns: 30px 40px 1fr 80px; gap: 5px; }
@@ -73,7 +73,7 @@
                     <i data-lucide="arrow-left"></i> Volver a Menú
                 </a>
             {% else %}
-                <button id="saveOrderBtn" type="button" class="btn" style="background: #e0f2fe; color: #0369a1; display: none; align-items: center; gap: 8px;">
+                <button id="saveOrderBtn" type="button" class="btn" style="background: var(--bg-light); color: #0369a1; display: none; align-items: center; gap: 8px;">
                     <i data-lucide="save"></i> Guardar Orden
                 </button>
                 <a href="{{ url('admin/menu/trash') }}" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
@@ -122,7 +122,7 @@
                         <div><span class="url-slug">{{ menu.url }}</span></div>
                         <div class="is-active-col" style="text-align:center;">
                             {% if menu.icon %}
-                                {{ icon(menu.icon, {style: 'font-size:14px;width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--brand-navy);'}) }}
+                                {{ icon(menu.icon, {style: 'font-size:14px;width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--text-main);'}) }}
                             {% endif %}
                             <span style="background: {{ menu.is_active ? '#d1fae5' : '#fee2e2' }}; color: {{ menu.is_active ? '#065f46' : '#991b1b' }}; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">
                                 {{ menu.is_active ? 'PUBLISHED' : 'DRAFT' }}
@@ -131,14 +131,14 @@
                         <div class="action-btns">
                             {% if is_trash %}
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ menu.id) }}"
-                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
+                                        style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ menu.id) }}" data-confirm="¿Eliminar permanentemente?"
                                         style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                             {% else %}
                                 <a href="{{ menu.href }}" target="_blank" rel="noopener noreferrer"
                                    class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                                 <button type="button" class="action-icon js-edit" data-menu="{{ menu.json }}"
-                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></button>
+                                        style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></button>
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ menu.id) }}" data-confirm="¿Mover este enlace a la papelera?"
                                         style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                             {% endif %}
@@ -155,7 +155,7 @@
                                     <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
                                 </div>
                                 <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid var(--border-color); margin-left: 5px;">
-                                    <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;">{{ child.label }}</span>
+                                    <span class="menu-label" style="font-weight:600; font-size:13px; color: var(--text-muted);">{{ child.label }}</span>
                                     {% if child.page_title %}
                                         <a href="{{ url('admin/pages/edit/' ~ child.page_id) }}" class="page-link-tag" style="opacity:0.8;"><i data-lucide="file-text" style="width:10px;"></i> {{ child.page_title }}</a>
                                     {% endif %}
@@ -169,14 +169,14 @@
                                 <div class="action-btns">
                                     {% if is_trash %}
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ child.id) }}"
-                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
+                                                style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ child.id) }}" data-confirm="¿Eliminar permanentemente?"
                                                 style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                     {% else %}
                                         <a href="{{ child.href }}" target="_blank" rel="noopener noreferrer"
                                            class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-16"></i></a>
                                         <button type="button" class="action-icon js-edit" data-menu="{{ child.json }}"
-                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></button>
+                                                style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></button>
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ child.id) }}" data-confirm="¿Mover este enlace a la papelera?"
                                                 style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                     {% endif %}

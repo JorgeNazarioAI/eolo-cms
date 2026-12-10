@@ -79,9 +79,9 @@ if ($imageWidth < 20 || $imageWidth > 80) $imageWidth = 40;
         </div>
     </div>
 
-    <div style="background:#f0f4f8;border-radius:8px;padding:20px;margin-bottom:20px;">
+    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-            <strong style="color:var(--brand-navy);">Preguntas y Respuestas <small style="font-weight:normal;color:#888;">(Máximo 8 — se guarda solo si la pregunta o la respuesta no están vacías)</small></strong>
+            <strong style="color:var(--text-main);">Preguntas y Respuestas <small style="font-weight:normal;color:#888;">(Máximo 8 — se guarda solo si la pregunta o la respuesta no están vacías)</small></strong>
         </div>
 
         <?php for ($i = 0; $i < 8; $i++):
@@ -108,7 +108,7 @@ if ($imageWidth < 20 || $imageWidth > 80) $imageWidth = 40;
 
     <!-- Colors -->
     <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:20px;margin-bottom:20px;">
-        <strong style="color:var(--brand-navy);display:block;margin-bottom:15px;">Colores del Acordeón</strong>
+        <strong style="color:var(--text-main);display:block;margin-bottom:15px;">Colores del Acordeón</strong>
         <div class="form-row-2 js-accent-wrap">
             <div class="form-group u-mb-0">
                 <label>Color del Título</label>

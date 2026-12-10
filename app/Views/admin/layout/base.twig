@@ -10,6 +10,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ title }} - {{ SITENAME }}</title>
 
+    {# Apply the saved theme before first paint (no light flash in dark). #}
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('js/vendor/lucide.min.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
@@ -214,8 +222,7 @@
     mobileLayout.addEventListener('change', () => setMobileSidebar(false));
     setMobileSidebar(false);
 
-    const currentTheme = localStorage.getItem('theme') || 'light';
-    html.setAttribute('data-theme', currentTheme);
+    const currentTheme = html.getAttribute('data-theme') || localStorage.getItem('theme') || 'light';
     updateThemeIcon(currentTheme);
 
     themeToggle.addEventListener('click', () => {

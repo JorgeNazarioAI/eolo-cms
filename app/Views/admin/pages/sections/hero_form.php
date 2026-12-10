@@ -10,7 +10,7 @@ $settings = $settings ?? (object)[];
 <div class="card-inner"
     style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
     <h5
-        style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+        style="margin-bottom: 15px; color: var(--text-main); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Configuración Visual</h5>
     
     <?php $bgType = $settings->background_type ?? 'image';
@@ -154,7 +154,7 @@ $settings = $settings ?? (object)[];
             <div style="margin-top: 10px;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
                     <small style="color:var(--text-muted);font-size:12px;">Desplazamiento fino</small>
-                    <small class="js-voffset-val" style="font-weight:700;color:var(--brand-navy);font-size:12px;"><?= $voffset ?>vh</small>
+                    <small class="js-voffset-val" style="font-weight:700;color:var(--text-main);font-size:12px;"><?= $voffset ?>vh</small>
                 </div>
                 <input type="range" name="settings[valign_offset]" min="-40" max="40" step="1"
                        value="<?= $voffset ?>" style="width:100%;accent-color:var(--brand-orange);cursor:pointer;"
@@ -170,7 +170,7 @@ $settings = $settings ?? (object)[];
 
 <div class="card-inner" style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
     <h5
-        style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+        style="margin-bottom: 15px; color: var(--text-main); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Contenido de Texto</h5>
 
     <div class="form-group">

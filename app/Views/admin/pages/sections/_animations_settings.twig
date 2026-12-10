@@ -4,7 +4,7 @@
 {% set sp = settings.spacing|default({}) %}
 {% set spOpts = {'none':'Ninguno','sm':'Pequeño','md':'Mediano','lg':'Grande','xl':'Extra Grande'} %}
 <div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="move-vertical" class="u-icon-18"></i> Altura y Espaciado (Relleno)
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
@@ -34,11 +34,11 @@
 </div>
 
 <div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="monitor-smartphone" class="u-icon-18"></i> Visibilidad y Espaciado (Responsive)
     </h4>
 
-    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Ocultar esta sección en…</label>
+    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Ocultar esta sección en…</label>
     <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:18px;">
         <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
             <input type="checkbox" name="settings[hide][desktop]" value="1" {{ settings.hide.desktop|default(false) ? 'checked' }}> Escritorio
@@ -56,7 +56,7 @@
         Invertir orden de columnas en móvil <span style="color:var(--text-muted);">(para secciones de dos columnas)</span>
     </label>
 
-    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Márgenes y rellenos extra</label>
+    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Márgenes y rellenos extra</label>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
         {% for edge, lbl in {'pt':'Relleno arriba','pb':'Relleno abajo','mt':'Margen arriba','mb':'Margen abajo'} %}
             <div class="form-group u-mb-0">
@@ -73,7 +73,7 @@
 </div>
 
 <div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="palette" class="u-icon-18"></i> Color de Fondo
     </h4>
     <div class="form-group u-mb-0">
@@ -94,7 +94,7 @@
 </div>
 
 <div data-editor-group="advanced" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
         <i data-lucide="sparkles" class="u-icon-18"></i> Animaciones de Entrada
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">

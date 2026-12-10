@@ -63,7 +63,7 @@
                         <?= $isFailed ? '✗' : '✓' ?> <?= e(ucfirst($log->status)) ?>
                     </span>
                 </td>
-                <td style="padding:12px 16px; font-size:13px; color:var(--brand-navy);"><?= e($log->to_email) ?></td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--text-main);"><?= e($log->to_email) ?></td>
                 <td style="padding:12px 16px; font-size:13px; color:var(--text-muted); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><?= e($log->subject) ?></td>
                 <td style="padding:12px 16px; text-align:center; font-size:12px; color:var(--text-muted);"><?= e(strtoupper($log->provider)) ?></td>
                 <td style="padding:12px 16px; font-size:12px; color:#ef4444; max-width:240px;">

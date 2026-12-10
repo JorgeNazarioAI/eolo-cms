@@ -6,7 +6,7 @@
         <p style="color: var(--text-muted); font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
     </div>
     <div style="display: flex; gap: 10px;">
-        <button id="showFolderBtn" class="btn btn-outline" style="border-color: var(--brand-navy); color: var(--brand-navy);">+ Nueva Carpeta</button>
+        <button id="showFolderBtn" class="btn btn-outline" style="border-color: var(--text-main); color: var(--text-main);">+ Nueva Carpeta</button>
         <button id="showUploadBtn" class="btn btn-primary" style="background: var(--brand-orange);">+ Subir Archivo</button>
     </div>
 </div>
@@ -64,7 +64,7 @@
 
 <!-- Breadcrumbs & Navigation -->
 <div style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 14px;">
-    <a href="<?php echo URLROOT; ?>/admin/media" style="color: var(--brand-navy); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+    <a href="<?php echo URLROOT; ?>/admin/media" style="color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 5px;">
         <i data-lucide="home" class="u-icon-16"></i> Raíz
     </a>
     <?php if ($data['current_folder_obj']): ?>
@@ -91,7 +91,7 @@
 <?php endif; ?>
 
 <!-- Search & Filter Bar -->
-<div class="card" style="padding: 15px; margin-bottom: 20px; background: #fafafa;">
+<div class="card" style="padding: 15px; margin-bottom: 20px; background: var(--bg-light);">
     <form action="<?php echo URLROOT; ?>/admin/media" method="GET" style="display: flex; gap: 10px;">
         <div style="flex-grow: 1; position: relative;">
             <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; color: #999;"></i>
@@ -105,7 +105,7 @@
 </div>
 
 <?php if (empty($data['files'])): ?>
-    <div style="text-align: center; padding: 60px; background: #fefefe; border: 2px dashed var(--border-color); border-radius: 8px;">
+    <div style="text-align: center; padding: 60px; background: var(--bg-light); border: 2px dashed var(--border-color); border-radius: 8px;">
         <i data-lucide="image" style="width: 48px; height: 48px; color: #ccc; margin-bottom: 15px;"></i>
         <p style="color: var(--text-muted);">Esta carpeta está vacía.</p>
     </div>

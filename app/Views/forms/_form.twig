@@ -86,7 +86,7 @@
 
                     {% if f.field_type == 'static_text' %}
                         {% set text_opts = f.options_json ? f.options_json|json_decode : {} %}
-                        <div class="eolo-form-static-text" style="color: {{ text_opts.color|default('#333333') }}; font-size: {{ text_opts.font_size|default('16') }}px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px;">{{ f.label }}</div>
+                        <div class="eolo-form-static-text" style="color: {{ text_opts.color|default('var(--text-body, #333333)') }}; font-size: {{ text_opts.font_size|default('16') }}px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px;">{{ f.label }}</div>
 
                     {% elseif f.field_type == 'textarea' %}
                         <textarea id="f-{{ f.id }}" name="fields[{{ f.field_key }}]" rows="4"

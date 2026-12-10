@@ -38,14 +38,14 @@
             {% if not section.reusable_id %}
                 <button type="button" data-action-url="{{ url('admin/pages/sections/save-global/' ~ section.id) }}"
                         class="js-action js-save-global btn btn-edit-section"
-                        style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                        style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main);"
                         title="Guardar como bloque global reutilizable" aria-label="Guardar como bloque global reutilizable">
                     <i data-lucide="globe" class="u-icon-16"></i>
                 </button>
             {% endif %}
             <button type="button" data-action-url="{{ url('admin/pages/sections/duplicate/' ~ section.id) }}" data-confirm="¿Duplicar esta sección?"
                     class="js-action js-duplicate btn btn-edit-section"
-                    style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
+                    style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main);"
                     title="Duplicar sección" aria-label="Duplicar sección">
                 <i data-lucide="copy" class="u-icon-16"></i>
             </button>

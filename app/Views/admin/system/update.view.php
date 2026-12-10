@@ -26,7 +26,7 @@
 <div class="card" style="display: flex; gap: 30px; align-items: center;">
     <div style="flex: 1;">
         <h3 style="margin-bottom: 10px; color: var(--text-main);">Estado Actual</h3>
-        <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--brand-navy);"><?php echo $current_version; ?></strong></p>
+        <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--text-main);"><?php echo $current_version; ?></strong></p>
     </div>
     <div style="text-align: right;">
         <span class="tag" style="background: var(--bg-light); color: var(--text-muted); padding: 8px 12px; font-size: 13px;">

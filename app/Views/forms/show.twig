@@ -53,7 +53,7 @@
 
 {% include 'forms/_theme_header.twig' with { form: form, theme: theme } only %}
 
-<section class="section eolo-form-section" style="padding: {% if has_header %}50px 0 80px 0{% else %}60px 0{% endif %}; background: #f8fafc;">
+<section class="section eolo-form-section" style="padding: {% if has_header %}50px 0 80px 0{% else %}60px 0{% endif %}; background: var(--bg-section, #f8fafc);">
     {# Flash banner sits ABOVE the form card so it's never cut off by the
        overlap when there's a visual header. #}
     {% if flash %}

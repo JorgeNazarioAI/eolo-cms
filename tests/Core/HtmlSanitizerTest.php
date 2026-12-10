@@ -44,4 +44,22 @@ final class HtmlSanitizerTest extends TestCase
         self::assertStringContainsString('youtube.com/embed/abc', $clean);
         self::assertStringNotContainsString('evil.example', $clean);
     }
+
+    public function testUnsupportedElementsAreStripped(): void
+    {
+        $clean = HtmlSanitizer::clean('<figure><figcaption>cap</figcaption></figure><mark>hl</mark>');
+
+        self::assertStringNotContainsString('<figure', $clean);
+        self::assertStringNotContainsString('<mark', $clean);
+    }
+
+    public function testIframeAllowAttributesAreStripped(): void
+    {
+        $clean = HtmlSanitizer::clean(
+            '<iframe src="https://www.youtube.com/embed/abc" allowfullscreen allow="autoplay"></iframe>'
+        );
+
+        self::assertStringNotContainsString('allowfullscreen', $clean);
+        self::assertStringNotContainsString('allow=', $clean);
+    }
 }

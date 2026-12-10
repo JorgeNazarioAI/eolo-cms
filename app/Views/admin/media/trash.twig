@@ -10,7 +10,7 @@
             <p style="color: var(--text-muted); font-size: 14px;">Restaura archivos o elimínalos definitivamente del servidor.</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="{{ url('admin/media') }}" class="btn btn-outline" style="border-color: var(--brand-navy); color: var(--text-main);">← Volver a la Biblioteca</a>
+            <a href="{{ url('admin/media') }}" class="btn btn-outline" style="border-color: var(--text-main); color: var(--text-main);">← Volver a la Biblioteca</a>
             {% if files is not empty %}
                 <form id="emptyTrashForm" action="{{ url('admin/media/empty-trash') }}" method="POST" style="margin:0;">
                     {{ csrf_field() }}

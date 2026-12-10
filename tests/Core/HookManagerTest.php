@@ -43,4 +43,15 @@ final class HookManagerTest extends TestCase
         self::assertTrue($hooks->has('keep'));
         self::assertFalse($hooks->has('drop'));
     }
+
+    public function testThrowingListenerDoesNotBreakTheChain(): void
+    {
+        $hooks = new HookManager();
+        $hooks->addFilter('demo', static function (): void {
+            throw new \RuntimeException('boom');
+        });
+        $hooks->addFilter('demo', static fn(string $v): string => $v . 'ok', 20);
+
+        self::assertSame('ok', $hooks->applyFilters('demo', ''));
+    }
 }

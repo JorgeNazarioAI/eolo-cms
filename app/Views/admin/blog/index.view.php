@@ -28,7 +28,7 @@
             <?php if (empty($posts)): ?>
             <tr>
                 <td colspan="5" style="padding: 30px; text-align: center; color: var(--text-muted);">
-                    No hay artículos todavía. <a href="<?php echo URLROOT; ?>/admin/blog/create" style="color: var(--brand-navy);">Crea el primero.</a>
+                    No hay artículos todavía. <a href="<?php echo URLROOT; ?>/admin/blog/create" style="color: var(--text-main);">Crea el primero.</a>
                 </td>
             </tr>
             <?php else: ?>
@@ -45,7 +45,7 @@
                         <?php if ($post->status === 'published'): ?>
                             <span style="background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Publicado</span>
                         <?php else: ?>
-                            <span style="background: var(--bg-light); color: #475569; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Borrador</span>
+                            <span style="background: var(--bg-light); color: var(--text-muted); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">Borrador</span>
                         <?php endif; ?>
                     </td>
                     <td style="padding: 15px; color: var(--text-muted); font-size: 13px;">
