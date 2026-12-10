@@ -33,7 +33,7 @@
             </tr>
             <?php else: ?>
                 <?php foreach($posts as $post): ?>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
+                <tr style="border-bottom: 1px solid var(--border-color);">
                     <td style="padding: 15px;">
                         <strong style="color: var(--text-main); font-size: 15px;"><?php echo htmlspecialchars($post->title); ?></strong>
                         <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">/blog/<?php echo htmlspecialchars($post->slug); ?></div>

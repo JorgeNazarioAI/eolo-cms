@@ -57,7 +57,7 @@
                 </tr>
                 <?php else: ?>
                     <?php foreach($categories as $cat): ?>
-                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <tr style="border-bottom: 1px solid var(--border-color);">
                         <td style="padding: 12px;">
                             <strong style="color: var(--text-main); font-size: 14px;"><?php echo htmlspecialchars($cat->name); ?></strong>
                             <div style="font-size: 12px; color: var(--text-muted);">/blog/categoria/<?php echo htmlspecialchars($cat->slug); ?></div>

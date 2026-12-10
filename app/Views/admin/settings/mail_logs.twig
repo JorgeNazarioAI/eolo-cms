@@ -73,7 +73,7 @@
                 <tbody>
                     {% for log in logs %}
                         {% set failed = log.status == 'failed' %}
-                        <tr style="border-bottom:1px solid #f1f5f9; background:{{ failed ? '#fffbfb' : '' }};">
+                        <tr style="border-bottom:1px solid var(--border-color); background:{{ failed ? '#fffbfb' : '' }};">
                             <td style="padding:12px 16px;">
                                 <span style="background:{{ failed ? '#fef2f2' : '#f0fdf4' }};
                                              color:{{ failed ? '#ef4444' : '#16a34a' }};

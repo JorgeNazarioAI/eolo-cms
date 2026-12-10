@@ -494,7 +494,7 @@
                     </small>
                 </div>
 
-                <p style="font-size:12px; color:var(--text-muted); margin:14px 0 0; padding-top:12px; border-top:1px solid #f1f5f9;">
+                <p style="font-size:12px; color:var(--text-muted); margin:14px 0 0; padding-top:12px; border-top:1px solid var(--border-color);">
                     <strong>Defensas siempre activas</strong> (no requieren configuración):
                     honeypot, time-trap (≥ 3s), límite por IP (3/min, 30/hora), CSRF.
                 </p>
@@ -552,9 +552,9 @@
         document.querySelectorAll('input[name="layout"]').forEach(radio => {
             radio.addEventListener('change', function () {
                 document.querySelectorAll('.layout-card').forEach(c => {
-                    c.style.borderColor = '#e2e8f0';
+                    c.style.borderColor = 'var(--border-color)';
                     const mk = c.querySelector('.layout-mockup');
-                    if (mk) mk.style.color = '#cbd5e1';
+                    if (mk) mk.style.color = 'var(--text-muted)';
                 });
                 if (this.checked) {
                     const card = this.nextElementSibling;
@@ -696,7 +696,7 @@
                 if (img && img.src) {
                     prevHero.style.background = "url('" + img.src + "') center/cover no-repeat";
                 } else {
-                    prevHero.style.background = '#f1f5f9';
+                    prevHero.style.background = 'var(--bg-light)';
                 }
                 const ov = prevHero.querySelector('.overlay');
                 const opv = getOverlay();

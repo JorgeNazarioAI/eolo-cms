@@ -69,7 +69,7 @@
         </thead>
         <tbody>
         <?php foreach ($redirects as $r): ?>
-            <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+            <tr style="border-bottom:1px solid var(--border-color); transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
                 <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--brand-navy); font-weight:600;"><?php echo htmlspecialchars($r->from_path); ?></td>
                 <td style="padding:14px 20px; font-size:13px; color:var(--text-muted);"><?php echo htmlspecialchars($r->to_url); ?></td>
                 <td style="padding:14px 20px; text-align:center;">

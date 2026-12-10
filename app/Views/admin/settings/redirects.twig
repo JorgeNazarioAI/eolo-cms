@@ -73,7 +73,7 @@
                 </thead>
                 <tbody>
                 {% for r in redirects %}
-                    <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" class="admin-hover-row">
+                    <tr style="border-bottom:1px solid var(--border-color); transition:background .15s;" class="admin-hover-row">
                         <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--brand-navy); font-weight:600;">{{ r.from_path }}</td>
                         <td style="padding:14px 20px; font-size:13px; color:var(--text-muted);">{{ r.to_url }}</td>
                         <td style="padding:14px 20px; text-align:center;">

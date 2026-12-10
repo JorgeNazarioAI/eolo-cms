@@ -89,7 +89,7 @@
         background: var(--bg-light);
         padding: 2px 8px;
         border-radius: 6px;
-        border: 1px solid #f1f5f9;
+        border: 1px solid var(--border-color);
         justify-content: center;
         margin-right: 20px; /* Stronger separation from name */
     }

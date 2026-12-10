@@ -57,7 +57,7 @@
         <tbody>
         <?php foreach ($logs as $log): ?>
             <?php $isFailed = $log->status === 'failed'; ?>
-            <tr style="border-bottom:1px solid #f1f5f9; background:<?php echo $isFailed?'#fffbfb':''; ?>; transition:background .15s;" onmouseover="this.style.background='<?php echo $isFailed?'#fff5f5':'#f8fafc'; ?>'" onmouseout="this.style.background='<?php echo $isFailed?'#fffbfb':''; ?>'">
+            <tr style="border-bottom:1px solid var(--border-color); background:<?php echo $isFailed?'#fffbfb':''; ?>; transition:background .15s;" onmouseover="this.style.background='<?php echo $isFailed?'#fff5f5':'#f8fafc'; ?>'" onmouseout="this.style.background='<?php echo $isFailed?'#fffbfb':''; ?>'">
                 <td style="padding:12px 16px;">
                     <span style="background:<?php echo $isFailed?'#fef2f2':'#f0fdf4'; ?>; color:<?php echo $isFailed?'#ef4444':'#16a34a'; ?>; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;">
                         <?= $isFailed ? '✗' : '✓' ?> <?= e(ucfirst($log->status)) ?>
