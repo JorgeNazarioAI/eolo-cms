@@ -294,14 +294,21 @@ class MediaController extends BaseAdminController
             return MediaStoreResult::fail('too_large', 'El archivo es demasiado grande (máximo 5MB).');
         }
 
-        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)
-            && !@getimagesize($file['tmp_name'])) {
-            return MediaStoreResult::fail('invalid_image', 'No se pudo leer la imagen. Vuelve a exportarla.');
+        $sanitizedMarkup = null;
+        $widthPx = $heightPx = null;
+
+        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            $imageInfo = @getimagesize($file['tmp_name']);
+            if (!$imageInfo) {
+                return MediaStoreResult::fail('invalid_image', 'No se pudo leer la imagen. Vuelve a exportarla.');
+            }
+            // Keep the intrinsic size: stored in the DB and used to build the
+            // WebP variant below (tmp_name no longer exists after the move).
+            $widthPx  = (int) $imageInfo[0];
+            $heightPx = (int) $imageInfo[1];
         }
 
         // ── SVG sanitization (icon kind only — D5) ──────────────────────
-        $sanitizedMarkup = null;
-        $widthPx = $heightPx = null;
         if ($mime === 'image/svg+xml') {
             $raw = file_get_contents($file['tmp_name']);
             if (!is_string($raw)) {
