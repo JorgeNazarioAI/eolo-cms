@@ -553,3 +553,47 @@ SET @eolo_ddl = IF(@eolo_legacy_autosaves, CONCAT('ALTER TABLE page_autosaves ',
 PREPARE eolo_builder_stmt FROM @eolo_ddl;
 EXECUTE eolo_builder_stmt;
 DEALLOCATE PREPARE eolo_builder_stmt;
+
+-- -----------------------------------------------------------------------------
+-- Tablas que antes solo creaban migraciones manuales (idempotente).
+-- Una instalación limpia ya no depende de ejecutar database/migrate_*.php.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS seo_404_logs (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    path        VARCHAR(255) NOT NULL,
+    hits        INT NOT NULL DEFAULT 1,
+    referer     VARCHAR(255) NULL,
+    resolved    TINYINT(1) NOT NULL DEFAULT 0,
+    last_seen   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_404_path (path),
+    INDEX ix_404_resolved (resolved, hits)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS seo_keywords (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    keyword      VARCHAR(160) NOT NULL,
+    target_url   VARCHAR(255) NULL,
+    intent       ENUM('informativa','comercial','transaccional','local','marca') NULL,
+    priority     ENUM('alta','media','baja') NOT NULL DEFAULT 'media',
+    volume       INT NULL,
+    difficulty   INT NULL,
+    current_pos  INT NULL,
+    target_pos   INT NULL,
+    review_date  DATE NULL,
+    notes        TEXT NULL,
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_keyword (keyword),
+    INDEX ix_kw_priority (priority)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS license_state (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
+    status VARCHAR(32) NULL,
+    last_check_at DATETIME NULL,
+    last_success_at DATETIME NULL,
+    last_error VARCHAR(255) NULL,
+    updated_at DATETIME NULL,
+    CONSTRAINT chk_license_state_single_row CHECK (id = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

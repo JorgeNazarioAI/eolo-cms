@@ -67,6 +67,11 @@ final class AuthenticationService
             throw new \RuntimeException('User is not eligible for an admin session.');
         }
         Session::ensureStarted();
+        // regenerate_id() requires an active session; if headers were already
+        // sent, ensureStarted() fails closed and this would only emit a warning.
+        if (!Session::ensureStarted()) {
+            throw new \RuntimeException('No se pudo iniciar la sesión: las cabeceras ya fueron enviadas.');
+        }
         session_regenerate_id(true);
         $_SESSION = ['csrf_token' => bin2hex(random_bytes(32)), 'login_time' => time(), 'last_activity_at' => time(), 'reauthenticated_at' => time()];
         $_SESSION['user_id'] = (int) $user->id;
