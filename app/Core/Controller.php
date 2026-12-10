@@ -23,7 +23,8 @@ class Controller
      */
     public function view($view, $data = [])
     {
-        extract($data);
+        // EXTR_SKIP: a data key can never overwrite $view, $viewFile or $data.
+        extract($data, EXTR_SKIP);
 
         $viewFile = APPROOT . '/app/Views/' . $view . '.view.php';
 
