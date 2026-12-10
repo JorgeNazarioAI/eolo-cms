@@ -15,6 +15,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
     <title>{{ title|default(SITENAME) }}</title>
 
     {# No <meta name="csrf-token"> here on purpose: nothing on the public
@@ -38,7 +41,9 @@
     <link rel="icon" href="{{ favicon }}"{% if icon_type %} type="{{ icon_type }}"{% endif %}>
 
     {# Fonts — Inter is self-hosted (@font-face in css/style.css); no external
-       Google Fonts request/DNS/TLS round-trip on the critical path. #}
+       Google Fonts request/DNS/TLS round-trip on the critical path.
+       Preload the variable font so it isn't discovered late via the CSS. #}
+    <link rel="preload" href="{{ asset('css/vendor/fonts/inter-variable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     {# Deferred (not removed): FA/custom icons render server-side via IconService
        and never need this, but any icon stored as "lucide:" or a bare legacy

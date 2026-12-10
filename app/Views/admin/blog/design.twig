@@ -759,12 +759,29 @@
         function setHeaderImage(id, url) {
             hdrImgId.value = id || '';
             if (id && url) {
-                hdrImgPreview.innerHTML =
-                    '<img id="hdrImg" src="' + url + '" alt="">' +
-                    '<button type="button" class="clear-btn" id="hdrImgClear" title="Quitar"><i data-lucide="x" style="width:14px;"></i></button>';
+                const img = document.createElement('img');
+                img.id = 'hdrImg';
+                img.src = url;
+                img.alt = '';
+                const clear = document.createElement('button');
+                clear.type = 'button';
+                clear.className = 'clear-btn';
+                clear.id = 'hdrImgClear';
+                clear.title = 'Quitar';
+                const icon = document.createElement('i');
+                icon.dataset.lucide = 'x';
+                icon.style.width = '14px';
+                clear.append(icon);
+                hdrImgPreview.replaceChildren(img, clear);
                 bindImgClear();
             } else {
-                hdrImgPreview.innerHTML = '<span style="color:#94a3b8;"><i data-lucide="image" style="width:28px;"></i> Sin imagen</span>';
+                const empty = document.createElement('span');
+                empty.style.color = '#94a3b8';
+                const icon = document.createElement('i');
+                icon.dataset.lucide = 'image';
+                icon.style.width = '28px';
+                empty.append(icon, document.createTextNode(' Sin imagen'));
+                hdrImgPreview.replaceChildren(empty);
             }
             refreshLucide();
             updatePreview();

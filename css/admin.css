@@ -744,3 +744,17 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
     color: var(--text-main);
     cursor: pointer;
 }
+
+/* Formularios admin reutilizables ------------------------------------ */
+.admin-form-group { margin-bottom: 20px; }
+.admin-label { display: block; margin-bottom: 8px; font-weight: 600; }
+.admin-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--text-main);
+}
+.admin-input:disabled { background: var(--bg-light); color: var(--text-muted); }
+.admin-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }

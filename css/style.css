@@ -60,6 +60,44 @@
     /* Animation Defaults */
     --animate-duration: 800ms;
     --animate-delay: 0ms;
+
+    /* Native UI (scrollbars, form controls, canvas) follows the OS theme. */
+    color-scheme: light dark;
+}
+
+/* Dark mode ---------------------------------------------------------------
+   Follows the OS preference (see `color-scheme` above). The brand palette
+   injected inline by BrandingPresenter is kept as-is: it is the site
+   identity. Only surfaces, text and neutral tokens flip.
+   `:root:not([data-theme="light"])` outranks the inline :root block, and a
+   page can force light mode with data-theme="light" on <html>. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --neutral-bg: #0f172a;
+        --neutral-border: #334155;
+        --neutral-dark: #f1f5f9;
+        --brand-gray: #cbd5e1;
+        --bg-body: #0b1120;
+        --bg-section: #0f172a;
+        --bg-card: #1e293b;
+        --border: #334155;
+        --text-body: #cbd5e1;
+        --text-muted: #94a3b8;
+        --text-heading: #f1f5f9;
+        --link: #93c5fd;
+        --link-hover: #bfdbfe;
+        --footer-bg: #0f172a;
+        --footer-text: #cbd5e1;
+        --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    /* Surfaces that hardcode --white as a background. --white itself stays
+       white because it is also the text color on brand-colored buttons. */
+    :root:not([data-theme="light"]) :is(.header.scrolled, .strategy-card, .news-card, .eolo-form-card, .form-control) {
+        background-color: var(--bg-card);
+    }
+    :root:not([data-theme="light"]) .eolo-form-card {
+        border-color: var(--border);
+    }
 }
 
 * {
@@ -206,7 +244,7 @@ p {
 }
 
 .btn-secondary:hover {
-    background-color: var(--btn-secondary-hover-bg, #f1f5f9);
+    background-color: var(--btn-secondary-hover-bg, var(--neutral-bg));
     transform: translateY(-2px);
 }
 
@@ -812,7 +850,7 @@ p {
     padding: 36px 40px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
                 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-    border: 1px solid #f1f5f9;
+    border: 1px solid var(--neutral-border);
     box-sizing: border-box;
 }
 .eolo-form-card-overlap {
@@ -822,6 +860,37 @@ p {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
                 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Native validation feedback. :user-invalid only matches after the user
+   interacted with (or submitted) the field, so nothing looks broken on
+   first paint. Border + background + message text: never color alone. */
+.eolo-form :is(input, textarea, select):user-invalid {
+    border-color: #d93025;
+    background-color: #fce8e6;
+}
+.eolo-form-option input:user-invalid {
+    outline: 2px solid #d93025;
+    outline-offset: 2px;
+}
+.eolo-form-error {
+    color: #d93025;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 6px;
+}
+
+/* Hides content visually but keeps it in the accessibility tree. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
 }
 
 /* Heading + subheading inside the form card.
@@ -916,7 +985,7 @@ select.form-control {
     border: 1px solid var(--neutral-border, #e2e8f0);
     border-radius: var(--radius-md, 8px);
     padding: 10px 14px;
-    background: #f8fafc;
+    background: var(--neutral-bg);
 }
 .eolo-form-option {
     display: flex;
@@ -949,7 +1018,7 @@ select.form-control {
 /* GDPR consent gets a distinct visual treatment so the legal context is
    visually self-evident (not "just another checkbox"). */
 .eolo-form-consent {
-    background: #f8fafc;
+    background: var(--neutral-bg);
     border: 1px solid var(--neutral-border, #e2e8f0);
     border-radius: var(--radius-md, 8px);
     padding: 12px 14px;

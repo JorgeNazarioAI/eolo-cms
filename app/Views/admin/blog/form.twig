@@ -544,17 +544,33 @@
             function setFeatured(id, url) {
                 hidImgId.value = id || '';
                 if (id && url) {
-                    previewEl.innerHTML = `<img id="featuredImg" src="${url}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                        <button type="button" id="featuredClear" title="Quitar imagen"
-                                style="position:absolute; top:6px; right:6px; background:rgba(15,23,42,.75); color:#fff; border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-                            <i data-lucide="x" style="width:14px;"></i>
-                        </button>`;
+                    const img = document.createElement('img');
+                    img.id = 'featuredImg';
+                    img.src = url;
+                    img.alt = '';
+                    img.style.cssText = 'width:100%; height:100%; object-fit:cover;';
+                    const clear = document.createElement('button');
+                    clear.type = 'button';
+                    clear.id = 'featuredClear';
+                    clear.title = 'Quitar imagen';
+                    clear.style.cssText = 'position:absolute; top:6px; right:6px; background:rgba(15,23,42,.75); color:#fff; border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center;';
+                    const icon = document.createElement('i');
+                    icon.dataset.lucide = 'x';
+                    icon.style.width = '14px';
+                    clear.append(icon);
+                    previewEl.replaceChildren(img, clear);
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                     bindClear();
                 } else {
-                    previewEl.innerHTML = `<span style="color:#94a3b8; display:flex; flex-direction:column; align-items:center; gap:8px;">
-                        <i data-lucide="image" style="width:32px;"></i>
-                        <small>Sin imagen</small></span>`;
+                    const empty = document.createElement('span');
+                    empty.style.cssText = 'color:#94a3b8; display:flex; flex-direction:column; align-items:center; gap:8px;';
+                    const icon = document.createElement('i');
+                    icon.dataset.lucide = 'image';
+                    icon.style.width = '32px';
+                    const label = document.createElement('small');
+                    label.textContent = 'Sin imagen';
+                    empty.append(icon, label);
+                    previewEl.replaceChildren(empty);
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 }
             }

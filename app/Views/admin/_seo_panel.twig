@@ -542,12 +542,24 @@
     function ogUpdatePreview(path) {
         if (!ogPreview) return;
         if (path) {
-            ogPreview.innerHTML = '<div class="js-og-has-image">'
-                + '<img src="' + baseUrl + path + '" style="max-height:120px; border-radius:6px; border:1px solid #ddd;">'
-                + ' <button type="button" class="js-og-clear" style="display:inline-block; margin-left:8px; background:#fee2e2; color:#b91c1c; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; vertical-align:top;">✕ Quitar</button>'
-                + '</div>';
+            var wrap = document.createElement('div');
+            wrap.className = 'js-og-has-image';
+            var previewImg = document.createElement('img');
+            previewImg.src = baseUrl + path;
+            previewImg.alt = '';
+            previewImg.style.cssText = 'max-height:120px; border-radius:6px; border:1px solid #ddd;';
+            var clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'js-og-clear';
+            clearBtn.style.cssText = 'display:inline-block; margin-left:8px; background:#fee2e2; color:#b91c1c; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; vertical-align:top;';
+            clearBtn.textContent = '✕ Quitar';
+            wrap.append(previewImg, clearBtn);
+            ogPreview.replaceChildren(wrap);
         } else {
-            ogPreview.innerHTML = '<span style="color:var(--text-muted); font-size:13px;">Sin imagen OG. Se usa la predeterminada del sitio.</span>';
+            var empty = document.createElement('span');
+            empty.style.cssText = 'color:var(--text-muted); font-size:13px;';
+            empty.textContent = 'Sin imagen OG. Se usa la predeterminada del sitio.';
+            ogPreview.replaceChildren(empty);
         }
     }
 
@@ -574,13 +586,20 @@
                             ogGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px;">No hay imágenes en la biblioteca.</div>';
                             return;
                         }
-                        ogGrid.innerHTML = '';
+                        ogGrid.replaceChildren();
                         images.forEach(function(img){
                             var path = img.filepath || img.path || ('/uploads/' + img.filename);
                             var thumb = document.createElement('div');
                             thumb.style.cssText = 'cursor:pointer; border:2px solid transparent; border-radius:8px; overflow:hidden; transition: border-color .2s;';
-                            thumb.innerHTML = '<img src="' + baseUrl + path + '" style="width:100%; height:100px; object-fit:cover; display:block;" loading="lazy">'
-                                + '<div style="font-size:11px; padding:4px 6px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (img.original_name || img.filename || '') + '</div>';
+                            var thumbImg = document.createElement('img');
+                            thumbImg.src = baseUrl + path;
+                            thumbImg.alt = '';
+                            thumbImg.loading = 'lazy';
+                            thumbImg.style.cssText = 'width:100%; height:100px; object-fit:cover; display:block;';
+                            var thumbCap = document.createElement('div');
+                            thumbCap.style.cssText = 'font-size:11px; padding:4px 6px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+                            thumbCap.textContent = img.original_name || img.filename || '';
+                            thumb.append(thumbImg, thumbCap);
                             thumb.addEventListener('mouseenter', function(){ this.style.borderColor = 'var(--brand-orange, #d4752f)'; });
                             thumb.addEventListener('mouseleave', function(){ this.style.borderColor = 'transparent'; });
                             thumb.addEventListener('click', function(){

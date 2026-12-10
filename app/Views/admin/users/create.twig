@@ -15,22 +15,22 @@
 
         <form action="{{ url('admin/users/create') }}" method="POST">
             {{ csrf_field() }}
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label for="name" style="display: block; margin-bottom: 5px; font-weight: 600;">Nombre Completo</label>
-                <input type="text" name="name" id="name" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+            <div class="form-group admin-form-group">
+                <label for="name" class="admin-label">Nombre Completo</label>
+                <input type="text" name="name" id="name" class="admin-input" required>
             </div>
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label for="email" style="display: block; margin-bottom: 5px; font-weight: 600;">Email</label>
-                <input type="email" name="email" id="email" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+            <div class="form-group admin-form-group">
+                <label for="email" class="admin-label">Email</label>
+                <input type="email" name="email" id="email" class="admin-input" required>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                 <div class="form-group">
-                    <label for="password" style="display: block; margin-bottom: 5px; font-weight: 600;">Contraseña</label>
-                    <input type="password" name="password" id="password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+                    <label for="password" class="admin-label">Contraseña</label>
+                    <input type="password" name="password" id="password" class="admin-input" required>
                 </div>
                 <div class="form-group">
-                    <label for="confirm_password" style="display: block; margin-bottom: 5px; font-weight: 600;">Confirmar Contraseña</label>
-                    <input type="password" name="confirm_password" id="confirm_password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+                    <label for="confirm_password" class="admin-label">Confirmar Contraseña</label>
+                    <input type="password" name="confirm_password" id="confirm_password" class="admin-input" required>
                 </div>
             </div>
             <div class="form-group">
@@ -40,7 +40,7 @@
                         <i data-lucide="help-circle" size="14" style="color: var(--text-muted);"></i>
                     </span>
                 </label>
-                <select name="role" id="role" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                <select name="role" id="role" class="admin-input">
                     {% for opt in role_options %}
                         <option value="{{ opt.value }}" data-tooltip="{{ opt.tooltip }}">{{ opt.value }}</option>
                     {% endfor %}
