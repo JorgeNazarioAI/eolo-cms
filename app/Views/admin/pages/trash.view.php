@@ -15,9 +15,9 @@
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
-                <th style="padding: 15px 10px;">Título</th>
-                <th style="padding: 15px 10px;">Eliminada el</th>
-                <th style="padding: 15px 10px; text-align: right;">Acciones</th>
+                <th scope="col" style="padding: 15px 10px;">Título</th>
+                <th scope="col" style="padding: 15px 10px;">Eliminada el</th>
+                <th scope="col" style="padding: 15px 10px; text-align: right;">Acciones</th>
             </tr>
         </thead>
         <tbody>

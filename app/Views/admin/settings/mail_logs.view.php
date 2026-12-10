@@ -46,12 +46,12 @@
     <table style="width:100%; border-collapse:collapse;">
         <thead>
             <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
-                <th style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Estado</th>
-                <th style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Destinatario</th>
-                <th style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Asunto</th>
-                <th style="padding:12px 16px; text-align:center; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Proveedor</th>
-                <th style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Error</th>
-                <th style="padding:12px 16px; text-align:right; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Fecha</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Estado</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Destinatario</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Asunto</th>
+                <th scope="col" style="padding:12px 16px; text-align:center; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Proveedor</th>
+                <th scope="col" style="padding:12px 16px; text-align:left; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Error</th>
+                <th scope="col" style="padding:12px 16px; text-align:right; font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Fecha</th>
             </tr>
         </thead>
         <tbody>

@@ -9,6 +9,9 @@
     --brand-navy: #1c2234;
     --brand-orange: #d4752f;
     --brand-orange-hover: #b86226;
+    /* WCAG AA variants: text on white and white text on the button. */
+    --brand-orange-text: #b45309;
+    --brand-orange-strong: #c2410c;
     --text-main: #333;
     --text-muted: #666;
     --border-color: #eee;
@@ -37,6 +40,13 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+/* Keyboard focus must stay visible even where a component sets
+   outline:none inline: :focus-visible never matches a mouse click. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-orange) !important;
+    outline-offset: 2px;
+}
 
 body {
     background-color: var(--bg-light);
@@ -293,7 +303,7 @@ body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-widt
 .user-dropdown {
     position: absolute;
     top: 100%; right: 0;
-    background: white;
+    background: var(--white);
     min-width: 180px;
     border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -359,10 +369,10 @@ body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-widt
     border: none;
     font-size: 14px;
 }
-.btn-primary { background: var(--brand-orange); color: white; box-shadow: 0 4px 10px rgba(212,117,47,0.2); }
+.btn-primary { background: var(--brand-orange-strong); color: white; box-shadow: 0 4px 10px rgba(212,117,47,0.2); }
 .btn-primary:hover { background: var(--brand-orange-hover); transform: translateY(-1px); box-shadow: 0 6px 15px rgba(212,117,47,0.3); }
 .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
-.btn-outline:hover { background: var(--bg-light); border-color: var(--brand-orange); color: var(--brand-orange); }
+.btn-outline:hover { background: var(--bg-light); border-color: var(--brand-orange); color: var(--brand-orange-text); }
 
 .tag { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .tag-success { background: rgba(16,185,129,0.1); color: #10b981; }
@@ -402,7 +412,7 @@ body.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed-widt
 /* Guided tour */
 .tour-step-box {
     position: fixed;
-    background: white;
+    background: var(--white);
     padding: 24px;
     border-radius: 12px;
     box-shadow: 0 15px 40px rgba(0,0,0,0.25);

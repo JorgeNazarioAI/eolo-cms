@@ -337,7 +337,7 @@
             <p>Manifiesto del paquete. Es lo primero que lee el instalador.</p>
 
             <table class="tpl-table">
-                <thead><tr><th>Campo</th><th>Req</th><th>Tipo</th><th>Descripción</th></tr></thead>
+                <thead><tr><th scope="col">Campo</th><th scope="col">Req</th><th scope="col">Tipo</th><th scope="col">Descripción</th></tr></thead>
                 <tbody>
                     <tr><td><code>name</code></td><td>✓</td><td>string</td><td>Nombre visible (máx 150 caracteres)</td></tr>
                     <tr><td><code>slug</code></td><td>✓</td><td>string</td><td>Identificador único <code>[a-z0-9][a-z0-9-]{0,99}</code></td></tr>
@@ -392,7 +392,7 @@
             <p>Datos serializados que el instalador inserta en la BD. Cada entidad se procesa con su propia lógica:</p>
 
             <table class="tpl-table">
-                <thead><tr><th>Entidad</th><th>Acción al instalar</th></tr></thead>
+                <thead><tr><th scope="col">Entidad</th><th scope="col">Acción al instalar</th></tr></thead>
                 <tbody>
                     <tr><td><code>pages</code></td><td>Inserta como <strong>DRAFT</strong>. Slug deduplicado con sufijo <code>-2</code>, <code>-3</code>… Nunca sobrescribe.</td></tr>
                     <tr><td><code>sections</code></td><td>Inserta. Remapea <code>page_id</code> al nuevo id. Reescribe <code>media_id</code>, <code>image_id</code>, <code>bg_image_id</code>, <code>thumbnail_id</code>, <code>featured_image_id</code> dentro de <code>content_json</code> y <code>settings_json</code>.</td></tr>
@@ -456,7 +456,7 @@
             <p>Si el upload o la instalación fallan, verás un mensaje. Equivalencias:</p>
 
             <table class="tpl-table">
-                <thead><tr><th>Mensaje</th><th>Causa</th><th>Cómo arreglar</th></tr></thead>
+                <thead><tr><th scope="col">Mensaje</th><th scope="col">Causa</th><th scope="col">Cómo arreglar</th></tr></thead>
                 <tbody>
                     <tr>
                         <td><code>Manifest inválido: missing_required:name</code></td>

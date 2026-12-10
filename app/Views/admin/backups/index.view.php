@@ -38,10 +38,10 @@
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
-                <th style="padding: 15px 10px;">Archivo</th>
-                <th style="padding: 15px 10px;">Tamaño</th>
-                <th style="padding: 15px 10px;">Fecha</th>
-                <th style="padding: 15px 10px; text-align: right;">Acciones</th>
+                <th scope="col" style="padding: 15px 10px;">Archivo</th>
+                <th scope="col" style="padding: 15px 10px;">Tamaño</th>
+                <th scope="col" style="padding: 15px 10px;">Fecha</th>
+                <th scope="col" style="padding: 15px 10px; text-align: right;">Acciones</th>
             </tr>
         </thead>
         <tbody>

@@ -156,7 +156,7 @@
                 <p>El panel de seguridad cubre tres capas independientes. Cada una protege contra ataques distintos:</p>
 
                 <table class="tpl-table">
-                    <thead><tr><th>Sección</th><th>Qué protege</th><th>Tipo de ataque que detiene</th></tr></thead>
+                    <thead><tr><th scope="col">Sección</th><th scope="col">Qué protege</th><th scope="col">Tipo de ataque que detiene</th></tr></thead>
                     <tbody>
                         <tr>
                             <td><strong>Integridad de archivos</strong></td>
@@ -196,7 +196,7 @@
 
                 <h3>Qué detecta</h3>
                 <table class="tpl-table">
-                    <thead><tr><th>Tipo</th><th>Significa</th><th>Severidad típica</th></tr></thead>
+                    <thead><tr><th scope="col">Tipo</th><th scope="col">Significa</th><th scope="col">Severidad típica</th></tr></thead>
                     <tbody>
                         <tr><td><strong>Modificado</strong></td><td>Un archivo del baseline tiene un hash distinto</td><td>🟠 Alta si no hubo update legítimo</td></tr>
                         <tr><td><strong>Añadido</strong></td><td>Existe un archivo nuevo que no estaba</td><td>🟡 Media. Puede ser un asset legítimo o un webshell</td></tr>
@@ -464,9 +464,9 @@
         </h3>
         <table style="width: 100%; font-size: 13px;">
             <tr style="background:#f9fafb;">
-                <th style="padding: 8px; text-align: left;">Comprobación</th>
-                <th style="padding: 8px; text-align: left;">Estado</th>
-                <th style="padding: 8px; text-align: left;">Detalle</th>
+                <th scope="col" style="padding: 8px; text-align: left;">Comprobación</th>
+                <th scope="col" style="padding: 8px; text-align: left;">Estado</th>
+                <th scope="col" style="padding: 8px; text-align: left;">Detalle</th>
             </tr>
             {% for c in fs_audit.checks %}
                 <tr style="border-top: 1px solid var(--border-color);">
@@ -501,12 +501,12 @@
         {% else %}
             <table style="width: 100%; font-size: 12px;">
                 <tr style="background:#f9fafb;">
-                    <th style="padding: 8px; text-align: left;">Usuario</th>
-                    <th style="padding: 8px; text-align: left;">Rol</th>
-                    <th style="padding: 8px; text-align: left;">IP hash</th>
-                    <th style="padding: 8px; text-align: left;">User-Agent</th>
-                    <th style="padding: 8px; text-align: left;">Última actividad</th>
-                    <th style="padding: 8px;"></th>
+                    <th scope="col" style="padding: 8px; text-align: left;">Usuario</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">Rol</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">IP hash</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">User-Agent</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">Última actividad</th>
+                    <th scope="col" style="padding: 8px;"></th>
                 </tr>
                 {% for s in active_sessions %}
                     <tr style="border-top: 1px solid var(--border-color);">

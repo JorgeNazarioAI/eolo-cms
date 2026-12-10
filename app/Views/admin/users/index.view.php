@@ -17,11 +17,11 @@
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
-                <th style="padding: 15px 10px;">Nombre</th>
-                <th style="padding: 15px 10px;">Email</th>
-                <th style="padding: 15px 10px;">Rol</th>
-                <th style="padding: 15px 10px;">Estado</th>
-                <th style="padding: 15px 10px; text-align: right;">Acciones</th>
+                <th scope="col" style="padding: 15px 10px;">Nombre</th>
+                <th scope="col" style="padding: 15px 10px;">Email</th>
+                <th scope="col" style="padding: 15px 10px;">Rol</th>
+                <th scope="col" style="padding: 15px 10px;">Estado</th>
+                <th scope="col" style="padding: 15px 10px; text-align: right;">Acciones</th>
             </tr>
         </thead>
         <tbody>

@@ -59,12 +59,12 @@
     <table style="width:100%; border-collapse:collapse;">
         <thead>
             <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
-                <th style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">DE</th>
-                <th style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HACIA</th>
-                <th style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">CÓDIGO</th>
-                <th style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HITS</th>
-                <th style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ESTADO</th>
-                <th style="padding:12px 20px; text-align:right; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ACCIONES</th>
+                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">DE</th>
+                <th scope="col" style="padding:12px 20px; text-align:left; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HACIA</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">CÓDIGO</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">HITS</th>
+                <th scope="col" style="padding:12px 20px; text-align:center; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ESTADO</th>
+                <th scope="col" style="padding:12px 20px; text-align:right; font-size:12px; color:#64748b; font-weight:700; text-transform:uppercase; letter-spacing:.5px;">ACCIONES</th>
             </tr>
         </thead>
         <tbody>

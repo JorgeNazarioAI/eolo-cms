@@ -45,12 +45,10 @@
        Preload the variable font so it isn't discovered late via the CSS. #}
     <link rel="preload" href="{{ asset('css/vendor/fonts/inter-variable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    {# Deferred (not removed): FA/custom icons render server-side via IconService
-       and never need this, but any icon stored as "lucide:" or a bare legacy
-       name (existing content saved before the FA-only picker) still relies on
-       lucide.createIcons() to hydrate client-side. defer keeps it off the
-       critical rendering path without breaking those older icon values. #}
-    <script src="{{ asset('js/vendor/lucide.min.js') }}" defer></script>
+    {# Lucide se carga bajo demanda al final del <body>: solo las páginas que
+       realmente contienen [data-lucide] (valores antiguos guardados en BD o las
+       pocas secciones que lo usan) descargan el bundle de 365 KB. Font Awesome
+       y los iconos custom se renderizan en servidor con IconService. #}
     {# Font Awesome auto-hospedado — para iconos elegidos con el IconPicker #}
     <link rel="stylesheet" href="{{ asset('css/vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
@@ -840,13 +838,14 @@
 {% include 'layout/footer.twig' %}
 
 <script nonce="{{ csp_nonce() }}">
-    // Icons — lucide.min.js loads with `defer`, which runs after this inline
-    // script during initial parse, so `window.lucide` isn't ready yet here.
-    // DOMContentLoaded fires after all deferred scripts have run, so this is
-    // the first safe point to hydrate any [data-lucide] left over from
-    // legacy/DB-stored icon values.
+    // Icons — load lucide.min.js only when the page actually contains
+    // [data-lucide] elements (legacy/DB-stored icon values), then hydrate them.
     document.addEventListener('DOMContentLoaded', () => {
-        if (window.lucide) lucide.createIcons();
+        if (!document.querySelector('[data-lucide]')) return;
+        const lucideScript = document.createElement('script');
+        lucideScript.src = '{{ asset('js/vendor/lucide.min.js') }}';
+        lucideScript.onload = () => { if (window.lucide) lucide.createIcons(); };
+        document.head.appendChild(lucideScript);
     });
 
     // Animation observer (data-animation="...")
