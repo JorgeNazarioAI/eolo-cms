@@ -23,7 +23,9 @@
  */
 
 // The release packager embeds the public verification key here.
-const EOLO_PACKAGE_PUBLIC_KEY = 'IfRNHNHnC7bGTgiw7p+fRuA9g+SWeD0ziRUbCjMOVSU=';
+// Empty in the source checkout: scripts/package.php injects the real key into
+// the distributed ZIP. A local/dev installation skips the signature check.
+const EOLO_PACKAGE_PUBLIC_KEY = '';
 
 function checkPackageIntegrity(string $root): bool
 {
