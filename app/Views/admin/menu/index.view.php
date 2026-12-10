@@ -190,16 +190,16 @@
                     <div class="action-btns">
                         <?php if (isset($is_trash) && $is_trash): ?>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/restore/<?php echo (int)$menu->id; ?>')"
-                                class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 18px;"></i></button>
+                                class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/deletePermanent/<?php echo (int)$menu->id; ?>', '¿Eliminar permanentemente?')"
-                                class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                                class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                         <?php else: ?>
                             <a href="<?= e($menu->url) ?>" target="_blank" rel="noopener noreferrer"
-                                class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 18px;"></i></a>
+                                class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                             <a href="javascript:void(0)" onclick='editMenu(<?= json_encode($menu, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'
-                                class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" style="width: 18px;"></i></a>
+                                class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
                             <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/delete/<?php echo (int)$menu->id; ?>', '¿Mover este enlace a la papelera?')"
-                                class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                                class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -213,9 +213,9 @@
                         <div class="menu-item is-child" data-id="<?php echo $child->id; ?>">
                             <div class="drag-handle"><i data-lucide="grip-vertical" style="width:16px;"></i></div>
                             <div class="order-container">
-                                <button onclick="moveItem(this, 'up')" class="btn-micro" title="Subir"><i data-lucide="chevron-up" style="width:14px;"></i></button>
+                                <button onclick="moveItem(this, 'up')" class="btn-micro" title="Subir"><i data-lucide="chevron-up" class="u-icon-14"></i></button>
                                 <span class="order-num" style="font-size:12px; opacity:0.6;"><?php echo $child->sort_order; ?></span>
-                                <button onclick="moveItem(this, 'down')" class="btn-micro" title="Bajar"><i data-lucide="chevron-down" style="width:14px;"></i></button>
+                                <button onclick="moveItem(this, 'down')" class="btn-micro" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
                             </div>
                             <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid #e5e7eb; margin-left: 5px;">
                                 <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;"><?= e($child->label) ?></span>
@@ -232,16 +232,16 @@
                             <div class="action-btns">
                                 <?php if (isset($is_trash) && $is_trash): ?>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/restore/<?php echo (int)$child->id; ?>')"
-                                        class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 16px;"></i></button>
+                                        class="action-icon" style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/deletePermanent/<?php echo (int)$child->id; ?>', '¿Eliminar permanentemente?')"
-                                        class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                        class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                 <?php else: ?>
                                     <a href="<?= e($child->url) ?>" target="_blank" rel="noopener noreferrer"
-                                        class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 16px;"></i></a>
+                                        class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-16"></i></a>
                                     <a href="javascript:void(0)" onclick='editMenu(<?= json_encode($child, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'
-                                        class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" style="width: 16px;"></i></a>
+                                        class="action-icon" style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></a>
                                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/menu/delete/<?php echo (int)$child->id; ?>', '¿Mover este enlace a la papelera?')"
-                                        class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                        class="action-icon" style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -264,7 +264,7 @@
         </div>
         <form id="menuForm" method="POST" action="<?php echo URLROOT; ?>/admin/menu/create" style="padding: 20px;">
             <?= csrf_field() ?>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
                 <div style="display: flex; gap: 10px;">
                     <input type="text" name="label" id="menuLabel" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
@@ -274,7 +274,7 @@
                 </div>
                 <small style="color: #888;">Ejemplos de iconos: home, star, mail, info, phone.</small>
             </div>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vincular a Página <small style="color:#888; font-weight:normal;">(Autocompleta URL)</small></label>
                 <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" onchange="suggestUrlFromPage(this)">
                     <option value="">-- Personalizado (Escribir URL abajo) --</option>
@@ -285,11 +285,11 @@
                     <?php endif; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Slug</label>
                 <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
             </div>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Enlace Superior (Opcional)</label>
                 <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
                     <option value="">-- Ninguno (Enlace de nivel superior) --</option>
@@ -300,7 +300,7 @@
                     <?php endif; ?>
                 </select>
             </div>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
                 <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
             </div>
@@ -361,7 +361,7 @@
             </div>
 
             <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Botón Superior Derecho (CTA)</h4>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
                     <input type="checkbox" name="cta_enabled" value="1" <?php echo (!isset($menuStyle->cta_enabled) || $menuStyle->cta_enabled) ? 'checked' : ''; ?>> Mostrar botón
                 </label>

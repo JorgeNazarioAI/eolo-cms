@@ -31,7 +31,7 @@ $sectionId = $section->id;
                 <?php endif; ?>
             </div>
             <div class="media-picker-controls">
-                <div class="form-group" style="margin-bottom:0;">
+                <div class="form-group u-mb-0">
                     <label>Logo del Header</label>
                     <select name="content[logo_media_id]" id="hdr-select-<?= (int)$sectionId ?>" onchange="hdrUpdatePreview('<?= (int)$sectionId ?>', '<?php echo URLROOT; ?>')">
                         <option value="">— Sin logo —</option>
@@ -63,12 +63,12 @@ $sectionId = $section->id;
             $link = $menu_links[$i] ?? (object)[];
         ?>
         <div class="form-row-2" style="background:white;border:1px solid #e2e8f0;padding:10px;border-radius:6px;margin-bottom:8px;">
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label style="font-size:11px;">Etiqueta #<?php echo $i + 1; ?></label>
                 <input type="text" name="content[menu_links][<?php echo $i; ?>][label]"
                     value="<?php echo htmlspecialchars($link->label ?? ''); ?>" placeholder="Ej: Nosotros">
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label style="font-size:11px;">URL / Slug</label>
                 <input type="text" name="content[menu_links][<?php echo $i; ?>][url]"
                     value="<?php echo htmlspecialchars($link->url ?? ''); ?>" placeholder="Ej: /nosotros">

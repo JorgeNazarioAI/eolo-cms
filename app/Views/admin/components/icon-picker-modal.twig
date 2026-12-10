@@ -10,7 +10,7 @@
      data-csrf-token="{{ csrf_token() }}">
     <div class="icn-modal-box">
         <div class="icn-modal-head">
-            <h3 id="iconPickerTitle"><i data-lucide="shapes" style="width: 18px;"></i> Seleccionar icono</h3>
+            <h3 id="iconPickerTitle"><i data-lucide="shapes" class="u-icon-18"></i> Seleccionar icono</h3>
             <button type="button" class="icn-close" data-icn-close aria-label="Cerrar">
                 <i data-lucide="x"></i>
             </button>
@@ -36,7 +36,7 @@
                 <button type="button" class="icn-custom-upload-btn"
                         data-icn-custom-upload hidden
                         title="Subir un nuevo icono (SVG/PNG/WebP)">
-                    <i data-lucide="upload" style="width:14px;"></i> Subir nuevo
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir nuevo
                 </button>
             </div>
         </div>
@@ -63,12 +63,12 @@
         </div>
         <form class="icn-upload-form" data-icn-upload-form enctype="multipart/form-data">
             <div class="form-group">
-                <label for="iconUploadFile">Archivo <small style="color:#888;font-weight:normal;">(SVG ≤ 100 KB · PNG/WebP ≤ 50 KB)</small></label>
+                <label for="iconUploadFile">Archivo <small class="u-muted">(SVG ≤ 100 KB · PNG/WebP ≤ 50 KB)</small></label>
                 <input id="iconUploadFile" type="file" name="file" autofocus accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" required>
                 <div class="icn-upload-preview" data-icn-upload-preview hidden></div>
             </div>
             <div class="form-group">
-                <label for="iconUploadLabel">Etiqueta <small style="color:#888;font-weight:normal;">(visible al elegir)</small></label>
+                <label for="iconUploadLabel">Etiqueta <small class="u-muted">(visible al elegir)</small></label>
                 <input id="iconUploadLabel" type="text" name="label" maxlength="120" placeholder="Ej: Logo principal" required>
             </div>
             <div class="form-group icn-upload-svg-only" hidden>
@@ -80,7 +80,7 @@
             <div class="form-group" style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:0;">
                 <button type="button" class="btn" data-icn-upload-close>Cancelar</button>
                 <button type="submit" class="btn btn-primary">
-                    <i data-lucide="upload" style="width:14px;"></i> Subir
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir
                 </button>
             </div>
             <p class="icn-upload-error" data-icn-upload-error hidden></p>

@@ -5,13 +5,13 @@
     <h1 id="page-title-main" style="margin: 0; font-size: 24px; color: var(--brand-navy);">{{ form.title }}</h1>
     <div style="display: flex; gap: 8px;">
         <a href="{{ url('form/' ~ form.slug) }}" id="public-url-top" target="_blank" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
-            <i data-lucide="external-link" style="width:14px;"></i> Ver público
+            <i data-lucide="external-link" class="u-icon-14"></i> Ver público
         </a>
         <a href="{{ url('admin/forms/submissions/' ~ form.id) }}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
-            <i data-lucide="inbox" style="width:14px;"></i> Respuestas
+            <i data-lucide="inbox" class="u-icon-14"></i> Respuestas
         </a>
         <a href="{{ url('admin/forms') }}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
-            <i data-lucide="arrow-left" style="width:14px;"></i> ← Lista
+            <i data-lucide="arrow-left" class="u-icon-14"></i> ← Lista
         </a>
     </div>
 </div>
@@ -22,7 +22,7 @@
     <div style="background: {{ bg }}; color: {{ fg }}; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">{{ flash.msg }}</div>
 {% endif %}
 
-<form id="meta-form" method="POST" action="{{ url('admin/forms/save') }}" style="margin-bottom: 20px;">
+<form id="meta-form" method="POST" action="{{ url('admin/forms/save') }}" class="u-mb-20">
     {{ csrf_field() }}
     <input type="hidden" name="id" value="{{ form.id }}">
     
@@ -366,7 +366,7 @@
                                 <i data-lucide="grip-vertical" style="width:18px;"></i>
                             </span>
                             <span class="field-row-type">
-                                <i data-lucide="{{ field_types[f.field_type].icon ?? 'help-circle' }}" style="width:14px;"></i>
+                                <i data-lucide="{{ field_types[f.field_type].icon ?? 'help-circle' }}" class="u-icon-14"></i>
                                 {{ field_types[f.field_type].label ?? f.field_type }}
                             </span>
                             <input class="field-row-label" type="text" value="{{ f.label }}" maxlength="200" placeholder="Etiqueta del campo">
@@ -390,19 +390,19 @@
                                         <input class="field-row-colorform" type="color" value="{{ static_opts.color|default('#333333') }}" style="width: 100%; height: 35px; padding: 2px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;">
                                     </label>
                                     <label style="font-size: 11px; flex: 1;">Tamaño de letra (px)<br>
-                                        <input class="field-row-sizeform" type="number" min="8" max="72" value="{{ static_opts.font_size|default('16') }}" class="form-input" style="width:100%;">
+                                        <input class="field-row-sizeform form-input" type="number" min="8" max="72" value="{{ static_opts.font_size|default('16') }}"  style="width:100%;">
                                     </label>
                                 </div>
                             {% else %}
                                 <label style="font-size: 11px;">Placeholder<br>
-                                    <input class="field-row-placeholder" type="text" value="{{ f.placeholder }}" maxlength="200" class="form-input" style="width:100%;">
+                                    <input class="field-row-placeholder form-input" type="text" value="{{ f.placeholder }}" maxlength="200"  style="width:100%;">
                                 </label>
                                 <label style="font-size: 11px; margin-top: 8px; display: block;">Texto de ayuda<br>
-                                    <input class="field-row-help" type="text" value="{{ f.help_text }}" maxlength="500" class="form-input" style="width:100%;">
+                                    <input class="field-row-help form-input" type="text" value="{{ f.help_text }}" maxlength="500"  style="width:100%;">
                                 </label>
                                 {% if f.field_type in ['select', 'radio', 'checkbox'] %}
                                     <label style="font-size: 11px; margin-top: 8px; display: block;">Opciones (una por línea)<br>
-                                        <textarea class="field-row-options" rows="3" class="form-input" style="width:100%; font-family: monospace; font-size: 12px;">{% if f.options_json %}{{ f.options_json|json_decode|join("\n") }}{% endif %}</textarea>
+                                        <textarea class="field-row-options form-input" rows="3"  style="width:100%; font-family: monospace; font-size: 12px;">{% if f.options_json %}{{ f.options_json|json_decode|join("\n") }}{% endif %}</textarea>
                                     </label>
                                 {% endif %}
                             {% endif %}
@@ -560,7 +560,7 @@
         div.innerHTML = '' +
             '<div class="field-row-head">' +
                 '<span class="drag-handle" title="Arrastrar para reordenar (o Alt+↑↓ con teclado)" aria-label="Arrastrar"><i data-lucide="grip-vertical" style="width:18px;"></i></span>' +
-                '<span class="field-row-type"><i data-lucide="' + meta.icon + '" style="width:14px;"></i> ' + escapeHtml(meta.label) + '</span>' +
+                '<span class="field-row-type"><i data-lucide="' + meta.icon + '" class="u-icon-14"></i> ' + escapeHtml(meta.label) + '</span>' +
                 '<input class="field-row-label" type="text" value="' + escapeHtml(label) + '" maxlength="200" placeholder="Etiqueta del campo">' +
                 (!isStatic ? '<label class="field-row-required-wrap"><input type="checkbox" class="field-row-required"> Obligatorio</label>' : '') +
                 '<button type="button" class="field-row-toggle btn btn-outline" aria-expanded="false"><span class="toggle-label">Detalles</span></button>' +
@@ -570,12 +570,12 @@
                 (isStatic
                     ? '<div style="display: flex; gap: 12px; margin-top: 8px;">' +
                           '<label style="font-size: 11px; flex: 1;">Color del texto<br><input class="field-row-colorform" type="color" value="#333333" style="width: 100%; height: 35px; padding: 2px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;"></label>' +
-                          '<label style="font-size: 11px; flex: 1;">Tamaño de letra (px)<br><input class="field-row-sizeform" type="number" min="8" max="72" value="16" class="form-input" style="width:100%;"></label>' +
+                          '<label style="font-size: 11px; flex: 1;">Tamaño de letra (px)<br><input class="field-row-sizeform form-input" type="number" min="8" max="72" value="16"  style="width:100%;"></label>' +
                       '</div>'
-                    : '<label style="font-size: 11px;">Placeholder<br><input class="field-row-placeholder" type="text" maxlength="200" class="form-input" style="width:100%;"></label>' +
-                      '<label style="font-size: 11px; margin-top: 8px; display: block;">Texto de ayuda<br><input class="field-row-help" type="text" maxlength="500" class="form-input" style="width:100%;"></label>' +
+                    : '<label style="font-size: 11px;">Placeholder<br><input class="field-row-placeholder form-input" type="text" maxlength="200"  style="width:100%;"></label>' +
+                      '<label style="font-size: 11px; margin-top: 8px; display: block;">Texto de ayuda<br><input class="field-row-help form-input" type="text" maxlength="500"  style="width:100%;"></label>' +
                       ((['select','radio','checkbox'].indexOf(type) >= 0)
-                          ? '<label style="font-size: 11px; margin-top: 8px; display: block;">Opciones (una por línea)<br><textarea class="field-row-options" rows="3" class="form-input" style="width:100%; font-family: monospace; font-size: 12px;"></textarea></label>'
+                          ? '<label style="font-size: 11px; margin-top: 8px; display: block;">Opciones (una por línea)<br><textarea class="field-row-options form-input" rows="3"  style="width:100%; font-family: monospace; font-size: 12px;"></textarea></label>'
                           : '')) +
             '</div>';
         return div;

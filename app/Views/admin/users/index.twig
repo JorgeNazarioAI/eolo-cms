@@ -38,13 +38,13 @@
                         </td>
                         <td style="padding: 15px 10px; text-align: right;">
                             <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                                <a href="{{ url('admin/users/edit/' ~ u.id) }}" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" style="width: 18px;"></i></a>
+                                <a href="{{ url('admin/users/edit/' ~ u.id) }}" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
                                 {% if u.can_delete %}
-                                    <form method="POST" action="{{ url('admin/users/delete/' ~ u.id) }}" style="display:inline;"
-                                          data-confirm-submit="¿Estás seguro de que deseas eliminar permanentemente a este usuario?">
+                                    <form method="POST" action="{{ url('admin/users/delete/' ~ u.id) }}"
+                                          data-confirm-submit="¿Estás seguro de que deseas eliminar permanentemente a este usuario?" class="u-inline">
                                         {{ csrf_field() }}
                                         <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444;" data-tooltip="Eliminar permanentemente (Acción irreversible).">
-                                            <i data-lucide="trash-2" style="width: 18px;"></i>
+                                            <i data-lucide="trash-2" class="u-icon-18"></i>
                                         </button>
                                     </form>
                                 {% endif %}

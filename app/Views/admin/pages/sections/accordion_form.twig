@@ -25,7 +25,7 @@
             </div>
             <div class="media-picker-controls">
                 <div class="form-group" style="margin-bottom:15px;">
-                    <label>Imagen Lateral <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+                    <label>Imagen Lateral <small class="u-muted">(Opcional)</small></label>
                     <select name="content[right_media_id]" class="media-picker"
                             data-target="acc-preview-{{ sid }}" data-kind="cover">
                         <option value="">— Sin imagen —</option>
@@ -37,9 +37,9 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div data-editor-group="design" class="form-row-2" style="margin-bottom:0;">
+                <div data-editor-group="design" class="form-row-2 u-mb-0">
                     {% set imagePosition = settings.image_position|default('right') %}
-                    <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-group u-mb-0">
                         <label>Posición de la Imagen</label>
                         <select name="settings[image_position]" class="input">
                             <option value="left"  {{ imagePosition == 'left'  ? 'selected' }}>Izquierda</option>
@@ -47,7 +47,7 @@
                             <option value="none"  {{ imagePosition == 'none'  ? 'selected' }}>Sin imagen</option>
                         </select>
                     </div>
-                    <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-group u-mb-0">
                         <label>Ancho de la Imagen (%)</label>
                         <input type="number" name="settings[image_width]" value="{{ settings.image_width|default(40) }}" min="20" max="80" step="5">
                     </div>
@@ -71,7 +71,7 @@
                         <label>Pregunta</label>
                         <input type="text" name="content[items][{{ i }}][question]" value="{{ item.question }}" placeholder="Ej: ¿Cómo puedo contactarlos?">
                     </div>
-                    <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-group u-mb-0">
                         <label>Respuesta</label>
                         <textarea name="content[items][{{ i }}][answer]" style="height:70px;">{{ item.answer }}</textarea>
                     </div>
@@ -83,7 +83,7 @@
     <div data-editor-group="design" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;margin-bottom:20px;">
         <strong style="color:var(--brand-navy);display:block;margin-bottom:15px;">Colores del Acordeón</strong>
         <div class="form-row-2 js-accent-wrap">
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Color del Título</label>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <select class="js-accent-mode" aria-label="Modo de color" style="font-size:13px;padding:8px;border:1px solid #ddd;border-radius:4px;background:white;">
@@ -97,17 +97,17 @@
                     <input type="hidden" name="settings[title_color]" value="{{ settings.title_color }}" class="js-accent-value">
                 </div>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Fondo del Panel</label>
                 <input type="color" name="settings[accordion_bg]" value="{{ settings.accordion_bg|default('#ffffff') }}" style="height:38px;width:100%;padding:2px;border-radius:4px;border:1px solid #ccc;">
             </div>
         </div>
         <div class="form-row-2" style="margin-top:14px;">
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Texto del Panel</label>
                 <input type="color" name="settings[accordion_color]" value="{{ settings.accordion_color|default('#1e293b') }}" style="height:38px;width:100%;padding:2px;border-radius:4px;border:1px solid #ccc;">
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Borde del Panel</label>
                 <input type="color" name="settings[accordion_border_color]" value="{{ settings.accordion_border_color|default('#e2e8f0') }}" style="height:38px;width:100%;padding:2px;border-radius:4px;border:1px solid #ccc;">
             </div>

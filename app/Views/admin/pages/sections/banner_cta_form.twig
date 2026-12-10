@@ -53,7 +53,7 @@
                            placeholder="/contacto">
                 </div>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Estilo del botón</label>
                 <select name="content[cta_{{ k }}_style]" class="input">
                     <option value="solid"   {{ styleNow == 'solid'   ? 'selected' }}>Sólido (botón pastilla)</option>
@@ -83,7 +83,7 @@
         </select>
     </div>
 
-    <div class="form-group" style="margin-bottom:0;">
+    <div class="form-group u-mb-0">
         <label>Alineación horizontal</label>
         {% set align = settings.alignment|default('center') %}
         <select name="settings[alignment]" class="input">

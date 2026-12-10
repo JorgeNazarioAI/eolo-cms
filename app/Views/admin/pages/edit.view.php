@@ -23,7 +23,7 @@
         <div class="card">
             <form action="<?php echo URLROOT; ?>/admin/pages/edit/<?= (int)$page->id ?>" method="POST">
                 <?= csrf_field() ?>
-                <h3 style="margin-bottom: 20px;">Configuración</h3>
+                <h3 class="u-mb-20">Configuración</h3>
                 <div class="form-group">
                     <label for="title">Título</label>
                     <input type="text" name="title" id="title" value="<?= e($page->title) ?>" required>
@@ -63,10 +63,10 @@
                     <input type="hidden" name="status" value="<?= e($page->status) ?>">
                     <div style="display: flex; gap: 8px; margin-top: 10px;">
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/publish/<?php echo (int)$page->id; ?>', '¿Publicar ahora?')" class="btn btn-primary btn-premium" style="flex:1; justify-content:center; padding: 8px 0; font-size: 13px;">
-                            <i data-lucide="send" style="width:14px;"></i> Publicar Ya
+                            <i data-lucide="send" class="u-icon-14"></i> Publicar Ya
                         </button>
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/draft/<?php echo (int)$page->id; ?>', '¿Volver a Borrador?')" class="btn btn-outline" style="flex:1; justify-content:center; padding: 8px 0; font-size: 13px;">
-                            <i data-lucide="file" style="width:14px;"></i> A Borrador
+                            <i data-lucide="file" class="u-icon-14"></i> A Borrador
                         </button>
                     </div>
                 </div>
@@ -81,7 +81,7 @@
                 </div>
 
                 <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                <h4 style="margin-bottom: 15px;">SEO</h4>
+                <h4 class="u-mb-15">SEO</h4>
                 <div class="form-group">
                     <label for="meta_title">Meta Title</label>
                     <input type="text" name="meta_title" id="meta_title" value="<?= e($page->meta_title) ?>">
@@ -92,7 +92,7 @@
                 </div>
 
                 <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" style="width:14px;"></i> Programación</h4>
+                <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" class="u-icon-14"></i> Programación</h4>
                 <div class="form-group">
                     <label for="publish_at">Publicar el (Fecha/Hora)</label>
                     <input type="datetime-local" name="publish_at" id="publish_at" class="input"
@@ -183,11 +183,10 @@ else: ?>
                     <div style="display:flex; align-items:center; gap:25px;">
                         <div style="display: flex; flex-direction: column; gap: 4px;">
                             <button onclick="moveSection(<?php echo $index; ?>, 'up')" class="btn-sort" <?php echo
-                                ($index==0) ? 'disabled' : '' ; ?> title="Subir"><i data-lucide="chevron-up"
-                                    style="width: 16px;"></i></button>
+                                ($index==0) ? 'disabled' : '' ; ?> title="Subir"><i data-lucide="chevron-up" class="u-icon-16"></i></button>
                             <button onclick="moveSection(<?php echo $index; ?>, 'down')" class="btn-sort" <?php echo
                                 ($index==count($sections) - 1) ? 'disabled' : '' ; ?> title="Bajar"><i
-                                    data-lucide="chevron-down" style="width: 16px;"></i></button>
+                                    data-lucide="chevron-down" class="u-icon-16"></i></button>
                         </div>
                         <div>
                             <span
@@ -226,13 +225,13 @@ else: ?>
                         </button>
                         <button onclick="toggleSectionEdit('<?php echo $section->id; ?>')" class="btn btn-edit-section"
                             style="padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
-                            <i data-lucide="settings-2" style="width: 16px;"></i> Editar
+                            <i data-lucide="settings-2" class="u-icon-16"></i> Editar
                         </button>
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/duplicate/<?php echo (int)$section->id; ?>', '¿Duplicar esta sección?')"
                             class="btn btn-edit-section"
                             style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                             title="Duplicar sección">
-                            <i data-lucide="copy" style="width: 16px;"></i>
+                            <i data-lucide="copy" class="u-icon-16"></i>
                         </button>
                         <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/delete/<?php echo (int)$section->id; ?>', '¿Mover esta sección a la papelera? Podrás recuperarla al final de esta página.')"
                             class="action-icon delete" style="color: #ffb8b8; transition: 0.2s; background:none; border:0; padding:0; cursor:pointer;">
@@ -294,11 +293,11 @@ else: ?>
                 <div style="display: flex; gap: 15px;">
                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/restore/<?php echo (int)$dSection->id; ?>')"
                         style="background:none; border:0; padding:0; cursor:pointer; color:#10b981; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                        <i data-lucide="rotate-ccw" style="width: 14px;"></i> Restaurar
+                        <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar
                     </button>
                     <button type="button" onclick="postWithCsrf('<?php echo URLROOT; ?>/admin/pages/sections/permanent-delete/<?php echo (int)$dSection->id; ?>', '¿Eliminar definitivamente?')"
                         style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                        <i data-lucide="trash-2" style="width: 14px;"></i> Eliminar Permanente
+                        <i data-lucide="trash-2" class="u-icon-14"></i> Eliminar Permanente
                     </button>
                 </div>
             </div>
@@ -316,12 +315,12 @@ else: ?>
     <div class="preview-side" id="previewIframeSide" style="display: none; width: 45%; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; position: sticky; top: 20px; height: calc(100vh - 100px); background: #fff; box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
         <div style="background: #f1f5f9; padding: 10px 15px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;">
             <strong style="font-size: 13px; color: var(--brand-navy); display: flex; align-items: center; gap: 6px;">
-                <i data-lucide="monitor" style="width: 14px;"></i> Vista Previa en Vivo
+                <i data-lucide="monitor" class="u-icon-14"></i> Vista Previa en Vivo
             </strong>
             <div style="display: flex; gap: 10px;">
-                <button type="button" onclick="document.getElementById('iframePreview').style.width = '375px';" style="background:none; border:none; cursor:pointer;" title="Móvil"><i data-lucide="smartphone" style="width: 14px;"></i></button>
-                <button type="button" onclick="document.getElementById('iframePreview').style.width = '100%';" style="background:none; border:none; cursor:pointer;" title="Desktop"><i data-lucide="monitor" style="width: 14px;"></i></button>
-                <button type="button" onclick="document.getElementById('iframePreview').src = document.getElementById('iframePreview').src;" style="background:none; border:none; cursor:pointer;" title="Recargar"><i data-lucide="refresh-cw" style="width: 14px;"></i></button>
+                <button type="button" onclick="document.getElementById('iframePreview').style.width = '375px';" style="background:none; border:none; cursor:pointer;" title="Móvil"><i data-lucide="smartphone" class="u-icon-14"></i></button>
+                <button type="button" onclick="document.getElementById('iframePreview').style.width = '100%';" style="background:none; border:none; cursor:pointer;" title="Desktop"><i data-lucide="monitor" class="u-icon-14"></i></button>
+                <button type="button" onclick="document.getElementById('iframePreview').src = document.getElementById('iframePreview').src;" style="background:none; border:none; cursor:pointer;" title="Recargar"><i data-lucide="refresh-cw" class="u-icon-14"></i></button>
             </div>
         </div>
         <div style="width: 100%; height: calc(100% - 40px); display: flex; justify-content: center; background: #e2e8f0; overflow-x: auto;">
@@ -810,7 +809,7 @@ else: ?>
         imageInputs.forEach(input => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.innerHTML = '<i data-lucide="image" style="width: 16px;"></i> Bibli.';
+            btn.innerHTML = '<i data-lucide="image" class="u-icon-16"></i> Bibli.';
             btn.style.cssText = 'margin-left: 8px; padding: 10px; border-radius: 6px; border: 1px solid #ddd; background: #f8f8f8; cursor: pointer; color: #555; display: inline-flex; align-items: center; gap: 5px;';
             btn.onclick = () => openMediaModal(input);
             

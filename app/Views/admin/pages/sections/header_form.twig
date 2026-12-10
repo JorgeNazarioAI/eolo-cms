@@ -14,7 +14,7 @@
                 {% endif %}
             </div>
             <div class="media-picker-controls">
-                <div class="form-group" style="margin-bottom:0;">
+                <div class="form-group u-mb-0">
                     <label>Logo del Header</label>
                     <select name="content[logo_media_id]" class="media-picker"
                             data-target="hdr-preview-{{ sid }}" data-kind="logo">
@@ -46,11 +46,11 @@
         {% for i in 0..7 %}
             {% set link = menu_links[i]|default({}) %}
             <div class="form-row-2" style="background:white;border:1px solid #e2e8f0;padding:10px;border-radius:6px;margin-bottom:8px;">
-                <div class="form-group" style="margin-bottom:0;">
+                <div class="form-group u-mb-0">
                     <label style="font-size:11px;">Etiqueta #{{ i + 1 }}</label>
                     <input type="text" name="content[menu_links][{{ i }}][label]" value="{{ link.label|default('') }}" placeholder="Ej: Nosotros">
                 </div>
-                <div class="form-group" style="margin-bottom:0;">
+                <div class="form-group u-mb-0">
                     <label style="font-size:11px;">URL / Slug</label>
                     <input type="text" name="content[menu_links][{{ i }}][url]" value="{{ link.url|default('') }}" placeholder="Ej: /nosotros">
                 </div>

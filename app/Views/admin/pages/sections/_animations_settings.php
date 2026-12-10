@@ -2,10 +2,10 @@
 <!-- Section Height and Spacing Settings Partial -->
 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
-        <i data-lucide="move-vertical" style="width: 18px;"></i> Altura y Espaciado (Relleno)
+        <i data-lucide="move-vertical" class="u-icon-18"></i> Altura y Espaciado (Relleno)
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Relleno Superior (Padding Top)</label>
             <select name="settings[padding_top]">
                 <option value="" <?php echo (($settings->padding_top ?? '') == '') ? 'selected' : ''; ?>>Por defecto (120px)</option>
@@ -15,7 +15,7 @@
                 <option value="large" <?php echo (($settings->padding_top ?? '') == 'large') ? 'selected' : ''; ?>>Grande (120px)</option>
             </select>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Relleno Inferior (Padding Bottom)</label>
             <select name="settings[padding_bottom]">
                 <option value="" <?php echo (($settings->padding_bottom ?? '') == '') ? 'selected' : ''; ?>>Por defecto (120px)</option>
@@ -31,9 +31,9 @@
 <!-- Section Background Settings Partial -->
 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
-        <i data-lucide="palette" style="width: 18px;"></i> Color de Fondo
+        <i data-lucide="palette" class="u-icon-18"></i> Color de Fondo
     </h4>
-    <div class="form-group" style="margin-bottom:0;">
+    <div class="form-group u-mb-0">
         <label>Color (Hex, RGB o Nombre)</label>
         <div style="display: flex; align-items: center; gap: 10px;">
             <input type="color" 
@@ -54,11 +54,11 @@
 <!-- Section Animations Settings Partial -->
 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
     <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
-        <i data-lucide="sparkles" style="width: 18px;"></i> Animaciones de Entrada
+        <i data-lucide="sparkles" class="u-icon-18"></i> Animaciones de Entrada
     </h4>
     <div class="form-grid"
         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Tipo</label>
             <select name="settings[animation][type]">
                 <option value="none" <?php echo (($settings->animation->type ?? '') == 'none') ? 'selected' : '';
@@ -73,17 +73,17 @@
                     ?>>Zoom In</option>
             </select>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Duración (ms)</label>
             <input type="number" name="settings[animation][duration_ms]"
                 value="<?php echo $settings->animation->duration_ms ?? 800; ?>" step="100" min="0">
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Retraso (ms)</label>
             <input type="number" name="settings[animation][delay_ms]"
                 value="<?php echo $settings->animation->delay_ms ?? 0; ?>" step="100" min="0">
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Repetir</label>
             <select name="settings[animation][once]">
                 <option value="1" <?php echo (($settings->animation->once ?? true)) ? 'selected' : ''; ?>>Sólo una vez

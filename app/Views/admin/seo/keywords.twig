@@ -153,7 +153,7 @@
                     <td style="text-align:right; white-space:nowrap;">
                         <button type="button" class="btn btn-outline js-kw-edit" style="padding:6px 12px; font-size:13px; font-weight:600;"
                                 data-kw='{{ {id:k.id, keyword:k.keyword, target_url:k.target_url, intent:k.intent, priority:k.priority, volume:k.volume, difficulty:k.difficulty, current_pos:k.current_pos, target_pos:k.target_pos, review_date:k.review_date}|json_encode|e('html_attr') }}'>Editar</button>
-                        <form action="{{ url('admin/seo/keywords/delete/' ~ k.id) }}" method="POST" style="display:inline;" data-confirm-submit="¿Eliminar esta palabra clave?">
+                        <form action="{{ url('admin/seo/keywords/delete/' ~ k.id) }}" method="POST" data-confirm-submit="¿Eliminar esta palabra clave?" class="u-inline">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline" style="padding:6px 12px; font-size:13px; font-weight:600; color:#b91c1c;">Eliminar</button>
                         </form>

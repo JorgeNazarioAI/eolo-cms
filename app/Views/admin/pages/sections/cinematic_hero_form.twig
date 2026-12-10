@@ -51,7 +51,7 @@
                 {% endfor %}
             </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label style="font-size:12px;">Alineación del texto</label>
             {% set ta = settings.text_align|default('') %}
             <select name="settings[text_align]" class="input">
@@ -88,12 +88,12 @@
     </div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Desenfoque del fondo (px)</label>
             <input type="number" step="1" min="0" max="50" name="settings[blur_px]"
                    value="{{ settings.blur_px|default(0) }}">
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Opacidad del overlay oscuro (0–1)</label>
             <input type="number" step="0.05" min="0" max="1" name="settings[overlay_opacity]"
                    value="{{ settings.overlay_opacity|default(0.5) }}">
@@ -139,7 +139,7 @@
                             {% endfor %}
                         </select>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Posición</label>
                                 {% set op = ov.position|default('top-right') %}
                                 <select name="content[overlays][{{ i }}][position]" class="input" style="font-size:13px;">
@@ -151,7 +151,7 @@
                                     <option value="bottom-right" {{ op == 'bottom-right' ? 'selected' }}>Abajo derecha</option>
                                 </select>
                             </div>
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Movimiento</label>
                                 {% set om = ov.motion|default('float') %}
                                 <select name="content[overlays][{{ i }}][motion]" class="input" style="font-size:13px;">
@@ -160,22 +160,22 @@
                                     <option value="pulse" {{ om == 'pulse' ? 'selected' }}>Latir (escala)</option>
                                 </select>
                             </div>
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Ancho (px)</label>
                                 <input type="number" step="10" min="20" max="600"
                                        name="content[overlays][{{ i }}][width]" value="{{ ov.width|default(160) }}">
                             </div>
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Opacidad (0–1)</label>
                                 <input type="number" step="0.05" min="0" max="1"
                                        name="content[overlays][{{ i }}][opacity]" value="{{ ov.opacity|default(0.9) }}">
                             </div>
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Velocidad / ciclo (s)</label>
                                 <input type="number" step="1" min="2" max="30"
                                        name="content[overlays][{{ i }}][float_speed]" value="{{ ov.float_speed|default(6) }}">
                             </div>
-                            <div class="form-group" style="margin-bottom:0;">
+                            <div class="form-group u-mb-0">
                                 <label style="font-size:12px;">Repeticiones</label>
                                 {% set ol = ov.loop|default(0) %}
                                 <select name="content[overlays][{{ i }}][loop]" class="input" style="font-size:13px;">
@@ -253,7 +253,7 @@
 
     {# Subtítulo: color + tamaño #}
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Color del subtítulo</label>
             <div style="display:flex; gap:8px; align-items:center;">
                 <input id="ch-text-color-{{ sid }}" type="color" name="settings[text_color]"
@@ -266,7 +266,7 @@
                         style="background:none; border:1px solid #ddd; border-radius:4px; padding:6px 10px; font-size:11px; cursor:pointer;">Por defecto</button>
             </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Tamaño del subtítulo</label>
             {% set ts = settings.text_size|default('medium') %}
             <select name="settings[text_size]" class="input">
@@ -299,17 +299,17 @@
     </div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Duración (ms)</label>
             <input type="number" step="50" min="0" max="60000" name="settings[anim_duration]"
                    value="{{ settings.anim_duration|default(800) }}">
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Retraso base (ms)</label>
             <input type="number" step="50" min="0" max="60000" name="settings[anim_delay]"
                    value="{{ settings.anim_delay|default(0) }}">
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group u-mb-0">
             <label>Desfase entre elementos (ms)</label>
             <input type="number" step="25" min="0" max="5000" name="settings[anim_stagger]"
                    value="{{ settings.anim_stagger|default(150) }}">
@@ -368,7 +368,7 @@
     <div data-editor-group="design" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
         {% for c in ctaColors %}
             {% set cur = attribute(settings, c.name)|default(c.default) %}
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>{{ c.label }}</label>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <input id="ch-{{ c.id }}-{{ sid }}" type="color" name="settings[{{ c.name }}]"

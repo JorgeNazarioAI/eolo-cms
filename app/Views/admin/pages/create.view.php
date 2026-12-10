@@ -40,7 +40,7 @@
 
         <hr style="margin: 30px 0; border: 0; border-top: 1px solid var(--border-color);">
 
-        <h3 style="margin-bottom: 20px;">SEO (Opcional)</h3>
+        <h3 class="u-mb-20">SEO (Opcional)</h3>
         <div class="form-group">
             <label for="meta_title">Meta Title</label>
             <input type="text" name="meta_title" id="meta_title" placeholder="Título para buscadores">

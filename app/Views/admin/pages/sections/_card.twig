@@ -5,10 +5,10 @@
     <input type="hidden" class="section-id-data" value="{{ section.id }}">
     <div class="section-card-header {{ section.is_enabled ? '' : 'is-disabled' }}">
         <div class="section-card-summary">
-            <span class="sort-handle" title="Arrastra para reordenar" aria-label="Arrastrar sección"><i data-lucide="grip-vertical" style="width: 18px;"></i></span>
+            <span class="sort-handle" title="Arrastra para reordenar" aria-label="Arrastrar sección"><i data-lucide="grip-vertical" class="u-icon-18"></i></span>
             <div style="display: flex; flex-direction: column; gap: 4px;">
-                <button type="button" data-move="up" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_first ? 'disabled' }} title="Subir" aria-label="Subir sección"><i data-lucide="chevron-up" style="width: 16px;"></i></button>
-                <button type="button" data-move="down" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_last ? 'disabled' }} title="Bajar" aria-label="Bajar sección"><i data-lucide="chevron-down" style="width: 16px;"></i></button>
+                <button type="button" data-move="up" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_first ? 'disabled' }} title="Subir" aria-label="Subir sección"><i data-lucide="chevron-up" class="u-icon-16"></i></button>
+                <button type="button" data-move="down" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_last ? 'disabled' }} title="Bajar" aria-label="Bajar sección"><i data-lucide="chevron-down" class="u-icon-16"></i></button>
             </div>
             <div>
                 <span class="js-section-num" style="font-size: 11px; font-weight: 800; color: var(--brand-orange); letter-spacing: 1px; display: block; margin-bottom: 2px;">SECCIÓN # {{ section.index + 1 }}</span>
@@ -33,21 +33,21 @@
             </button>
             <button type="button" data-toggle-edit="{{ section.id }}" aria-expanded="false" aria-controls="edit-{{ section.id }}" class="btn btn-edit-section"
                     style="padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
-                <i data-lucide="settings-2" style="width: 16px;"></i> Editar
+                <i data-lucide="settings-2" class="u-icon-16"></i> Editar
             </button>
             {% if not section.reusable_id %}
                 <button type="button" data-action-url="{{ url('admin/pages/sections/save-global/' ~ section.id) }}"
                         class="js-action js-save-global btn btn-edit-section"
                         style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                         title="Guardar como bloque global reutilizable" aria-label="Guardar como bloque global reutilizable">
-                    <i data-lucide="globe" style="width: 16px;"></i>
+                    <i data-lucide="globe" class="u-icon-16"></i>
                 </button>
             {% endif %}
             <button type="button" data-action-url="{{ url('admin/pages/sections/duplicate/' ~ section.id) }}" data-confirm="¿Duplicar esta sección?"
                     class="js-action js-duplicate btn btn-edit-section"
                     style="padding: 8px 14px; border: 1px solid #ddd; background: white; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--brand-navy);"
                     title="Duplicar sección" aria-label="Duplicar sección">
-                <i data-lucide="copy" style="width: 16px;"></i>
+                <i data-lucide="copy" class="u-icon-16"></i>
             </button>
             <button type="button" data-action-url="{{ url('admin/pages/sections/delete/' ~ section.id) }}"
                     data-restore-url="{{ url('admin/pages/sections/restore/' ~ section.id) }}"

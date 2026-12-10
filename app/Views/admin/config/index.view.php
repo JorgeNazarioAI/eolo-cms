@@ -30,11 +30,11 @@
                 <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="info" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> <?php echo __('general'); ?></h3>
                 <form action="<?php echo URLROOT; ?>/admin/config/update-general" method="POST">
                     <?= csrf_field() ?>
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label><?php echo __('site_name'); ?></label>
                         <input type="text" name="site_name" value="<?= e($general->site_name ?? '') ?>" required class="form-control">
                     </div>
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label><?php echo __('main_url'); ?></label>
                         <input type="url" name="site_url" value="<?= e($general->site_url ?? '') ?>" required class="form-control">
                     </div>
@@ -73,7 +73,7 @@
                 <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="languages" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> <?php echo __('language'); ?></h3>
                 <form action="<?php echo URLROOT; ?>/admin/config/update-language" method="POST">
                     <?= csrf_field() ?>
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label><?php echo __('language_global'); ?></label>
                         <select name="default_lang" class="form-control">
                             <?php foreach ($available_langs as $code => $name): ?>
@@ -98,7 +98,7 @@
 
                 <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 30px;">
 
-                <h4 style="margin-bottom: 15px;"><?php echo __('import_translations'); ?> / <?php echo __('export_translations'); ?></h4>
+                <h4 class="u-mb-15"><?php echo __('import_translations'); ?> / <?php echo __('export_translations'); ?></h4>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                     <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                         <div style="display: flex; flex-direction: column; gap: 10px;">

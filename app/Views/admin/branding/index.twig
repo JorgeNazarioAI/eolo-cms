@@ -549,12 +549,12 @@
 
     {% if branding_saved %}
         <div style="background: #d1fae5; color: #065f46; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <i data-lucide="check-circle" style="width: 18px;"></i> Identidad visual guardada correctamente.
+            <i data-lucide="check-circle" class="u-icon-18"></i> Identidad visual guardada correctamente.
         </div>
     {% endif %}
     {% if app.query.reset is defined %}
         <div style="background: #fef3c7; color: #92400e; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <i data-lucide="rotate-ccw" style="width: 18px;"></i> Paleta restaurada a los valores por defecto.
+            <i data-lucide="rotate-ccw" class="u-icon-18"></i> Paleta restaurada a los valores por defecto.
         </div>
     {% endif %}
 
@@ -574,7 +574,7 @@
                 {% for g in groups %}
                     <div class="card branding-panel {{ loop.first ? 'active' }}" id="panel-{{ g.key }}" style="padding: 24px;">
                         <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="{{ g.icon }}" style="width: 18px;"></i> {{ g.label }}
+                            <i data-lucide="{{ g.icon }}" class="u-icon-18"></i> {{ g.label }}
                         </h3>
 
                         {# Per-section help, only visible when "Mostrar ayuda" is on #}
@@ -595,7 +595,7 @@
                                            {{ distribution.auto == '1' ? 'checked' }}
                                            style="width: 18px; height: 18px; margin-top: 1px; accent-color: var(--brand-orange);">
                                     <span style="display: flex; align-items: center; gap: 8px;">
-                                        <i data-lucide="wand-2" style="width: 16px;"></i>
+                                        <i data-lucide="wand-2" class="u-icon-16"></i>
                                         Auto-distribución armónica al guardar
                                     </span>
                                 </label>
@@ -745,7 +745,7 @@
                                 </div>
                                 <button type="button" id="openHeaderSettingsBtn"
                                         style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--brand-navy); color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
-                                    <i data-lucide="sliders" style="width: 16px;"></i> Ajustes del Header
+                                    <i data-lucide="sliders" class="u-icon-16"></i> Ajustes del Header
                                 </button>
                             </div>
 
@@ -995,13 +995,13 @@
 
                 <div class="branding-actions">
                     <button type="button" class="btn btn-outline" id="resetBrandingBtn">
-                        <i data-lucide="rotate-ccw" style="width: 14px;"></i> Restaurar valores por defecto
+                        <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar valores por defecto
                     </button>
                     <button type="button" class="btn btn-outline" data-reload-page>
                         Cancelar
                     </button>
                     <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">
-                        <i data-lucide="save" style="width: 14px;"></i> Guardar cambios
+                        <i data-lucide="save" class="u-icon-14"></i> Guardar cambios
                     </button>
                 </div>
             </div>
@@ -1154,7 +1154,7 @@
                 {# Layout selector: classic (single row) vs extended (Davana-style
                    three-row header). Extended-only sections below toggle with it. #}
                 {% set headerLayout = hs.header_layout|default('classic') %}
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Diseño del Header</label>
                     <select name="header_layout" id="headerLayoutSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
                         <option value="classic"  {{ headerLayout == 'classic'  ? 'selected' }}>Clásico (una fila)</option>
@@ -1164,7 +1164,7 @@
                 </div>
 
                 {# Tamaño del logo: aplica tanto al header clásico como al extendido. #}
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">
                         Alto del Logo: <span id="logoSizeLabel" style="font-weight: bold; color: var(--brand-orange);">{{ hs.extended_logo_size|default(40) }}px</span>
                     </label>
@@ -1177,7 +1177,7 @@
                 {# Fondo del header tras hacer scroll: color sólido (una sola
                    opacidad) o gradiente de transparencia vertical (arriba→abajo). #}
                 {% set bgStyle = hs.bg_style|default('solid') %}
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Estilo de fondo (al hacer scroll)</label>
                     <select name="bg_style" id="bgStyleSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
                         <option value="solid"    {{ bgStyle == 'solid'    ? 'selected' }}>Color sólido</option>
@@ -1214,7 +1214,7 @@
                 {# Back-compat: legacy DBs only have cta_enabled. Map it to the
                    new selector default the same way the backend does. #}
                 {% set rightType = hs.right_element_type|default((hs.cta_enabled is not defined or hs.cta_enabled) ? 'button' : 'none') %}
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Elemento del lado derecho</label>
                     <select name="right_element_type" id="rightElementType" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
                         <option value="button" {{ rightType == 'button' ? 'selected' }}>Botón CTA</option>
@@ -1390,7 +1390,7 @@
                     {# --- Comportamiento al hacer scroll --- #}
                     <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--brand-navy); border-top: 1px solid #eee; padding-top: 15px;">Comportamiento al hacer scroll</h4>
                     {% set scrollBehavior = hs.extended_scroll_behavior|default('sticky_navigation_only') %}
-                    <div class="form-group" style="margin-bottom: 15px;">
+                    <div class="form-group u-mb-15">
                         <select name="extended_scroll_behavior" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
                             <option value="sticky_navigation_only" {{ scrollBehavior == 'sticky_navigation_only' ? 'selected' }}>Solo barra de navegación (Compacto)</option>
                             <option value="sticky_all" {{ scrollBehavior == 'sticky_all' ? 'selected' }}>Todo el cabezal fijo (Completo)</option>

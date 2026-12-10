@@ -133,13 +133,13 @@
                 </div>
                 <div class="user-dropdown">
                     <a href="{{ url('admin/users_profile') }}" class="dropdown-item" data-tooltip="{{ t('profile_link_tooltip') }}">
-                        <i data-lucide="user" style="width: 16px;"></i> {{ t('my_profile') }}
+                        <i data-lucide="user" class="u-icon-16"></i> {{ t('my_profile') }}
                     </a>
                     <div class="dropdown-divider"></div>
                     <form action="{{ url('admin/logout') }}" method="POST">
                         {{ csrf_field() }}
                         <button type="submit" class="dropdown-item" data-tooltip="{{ t('logout_link_tooltip') }}" style="color: #ef4444; border: 0; background: none; width: 100%; text-align: left;">
-                            <i data-lucide="log-out" style="width: 16px;"></i> {{ t('logout') }}
+                            <i data-lucide="log-out" class="u-icon-16"></i> {{ t('logout') }}
                         </button>
                     </form>
                 </div>

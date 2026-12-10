@@ -3,7 +3,7 @@
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h1><?php echo htmlspecialchars($title); ?></h1>
     <a href="<?php echo URLROOT; ?>/admin/blog/create" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
-        <i data-lucide="plus-circle" style="width: 18px;"></i> Añadir Nuevo
+        <i data-lucide="plus-circle" class="u-icon-18"></i> Añadir Nuevo
     </a>
 </div>
 
@@ -53,12 +53,12 @@
                     </td>
                     <td style="padding: 15px; text-align: right;">
                         <a href="<?php echo URLROOT; ?>/admin/blog/edit/<?php echo $post->id; ?>" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">
-                            <i data-lucide="edit-3" style="width: 14px;"></i> Editar
+                            <i data-lucide="edit-3" class="u-icon-14"></i> Editar
                         </a>
                         <form action="<?php echo URLROOT; ?>/admin/blog/delete/<?php echo $post->id; ?>" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este artículo? Esta acción no se puede deshacer.');">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">
-                                <i data-lucide="trash-2" style="width: 14px;"></i>
+                                <i data-lucide="trash-2" class="u-icon-14"></i>
                             </button>
                         </form>
                     </td>

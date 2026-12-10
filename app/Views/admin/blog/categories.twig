@@ -1,7 +1,7 @@
 {% extends "admin/layout/base.twig" %}
 
 {% block content %}
-    <div class="page-header" style="margin-bottom: 20px;">
+    <div class="page-header u-mb-20">
         <h1>{{ title }}</h1>
     </div>
 
@@ -28,14 +28,14 @@
                     <input type="hidden" name="id" value="{{ editCategory.id }}">
                 {% endif %}
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 8px; font-weight: bold;">Nombre *</label>
                     <input type="text" name="name" required
                            value="{{ editCategory.name|default('') }}"
                            style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 8px; font-weight: bold;">Categoría Padre</label>
                     <select name="parent_id" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
                         <option value="">Ninguna</option>
@@ -105,12 +105,12 @@
                                            class="btn btn-outline"
                                            style="padding: 4px 8px; font-size: 12px;"
                                            title="Editar categoría y SEO">
-                                            <i data-lucide="pencil" style="width: 14px;"></i>
+                                            <i data-lucide="pencil" class="u-icon-14"></i>
                                         </a>
-                                        <form action="{{ url('admin/blog/categories/delete/' ~ cat.id) }}" method="POST" style="display:inline;" data-confirm-submit="¿Eliminar esta categoría?">
+                                        <form action="{{ url('admin/blog/categories/delete/' ~ cat.id) }}" method="POST" data-confirm-submit="¿Eliminar esta categoría?" class="u-inline">
                                             {{ csrf_field() }}
                                             <button type="submit" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">
-                                                <i data-lucide="trash-2" style="width: 14px;"></i>
+                                                <i data-lucide="trash-2" class="u-icon-14"></i>
                                             </button>
                                         </form>
                                     </div>

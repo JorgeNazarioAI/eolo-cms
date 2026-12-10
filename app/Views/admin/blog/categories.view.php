@@ -1,6 +1,6 @@
 <?php require APPROOT . '/app/Views/admin/layout/header.view.php'; ?>
 
-<div class="page-header" style="margin-bottom: 20px;">
+<div class="page-header u-mb-20">
     <h1><?php echo htmlspecialchars($title); ?></h1>
 </div>
 
@@ -17,12 +17,12 @@
         <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">Añadir Nueva Categoría</h3>
         <form action="<?php echo URLROOT; ?>/admin/blog/categories/save" method="POST">
             <?= csrf_field() ?>
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 8px; font-weight: bold;">Nombre *</label>
                 <input type="text" name="name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
             </div>
             
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group u-mb-15">
                 <label style="display: block; margin-bottom: 8px; font-weight: bold;">Categoría Padre</label>
                 <select name="parent_id" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
                     <option value="">Ninguna</option>
@@ -69,7 +69,7 @@
                             <form action="<?php echo URLROOT; ?>/admin/blog/categories/delete/<?= (int)$cat->id ?>" method="POST" style="display:inline;" onsubmit="return confirm('¿Eliminar esta categoría?');">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">
-                                    <i data-lucide="trash-2" style="width: 14px;"></i>
+                                    <i data-lucide="trash-2" class="u-icon-14"></i>
                                 </button>
                             </form>
                         </td>

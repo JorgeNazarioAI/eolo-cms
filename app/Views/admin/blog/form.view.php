@@ -92,13 +92,13 @@
         <!-- Contenedor Principal (Izquierda) -->
         <div style="display: flex; flex-direction: column; gap: 20px;">
             <div class="card" style="padding: 20px;">
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label style="font-weight: bold; margin-bottom: 8px; display: block;">Título del Artículo *</label>
                     <input type="text" name="title" required value="<?php echo $post ? htmlspecialchars($post->title) : ''; ?>" 
                            style="width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px;">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label style="font-weight: bold; margin-bottom: 8px; display: block;">Slug (URL amigable)</label>
                     <input type="text" name="slug" value="<?php echo $post ? htmlspecialchars($post->slug) : ''; ?>" 
                            placeholder="Dejar en blanco para generar automáticamente"
@@ -113,8 +113,8 @@
                         <div class="eolo-editor-toolbar" id="toolbar">
                             <!-- Actions -->
                             <div class="eolo-editor-group">
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_undo'); ?>" onclick="formatDoc('undo')"><i data-lucide="undo" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_redo'); ?>" onclick="formatDoc('redo')"><i data-lucide="redo" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_undo'); ?>" onclick="formatDoc('undo')"><i data-lucide="undo" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_redo'); ?>" onclick="formatDoc('redo')"><i data-lucide="redo" class="u-icon-16"></i></button>
                             </div>
                             
                             <div class="eolo-editor-divider"></div>
@@ -146,12 +146,12 @@
 
                                 <div class="eolo-editor-divider" style="margin: 0 2px;"></div>
 
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="bold" data-title="<?php echo \App\Core\LanguageService::translate('editor_bold'); ?>" onclick="formatDoc('bold')"><i data-lucide="bold" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="italic" data-title="<?php echo \App\Core\LanguageService::translate('editor_italic'); ?>" onclick="formatDoc('italic')"><i data-lucide="italic" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="underline" data-title="<?php echo \App\Core\LanguageService::translate('editor_underline'); ?>" onclick="formatDoc('underline')"><i data-lucide="underline" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="strikeThrough" data-title="<?php echo \App\Core\LanguageService::translate('editor_strike'); ?>" onclick="formatDoc('strikeThrough')"><i data-lucide="strikethrough" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="subscript" data-title="<?php echo \App\Core\LanguageService::translate('editor_subscript'); ?>" onclick="formatDoc('subscript')"><i data-lucide="subscript" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="superscript" data-title="<?php echo \App\Core\LanguageService::translate('editor_superscript'); ?>" onclick="formatDoc('superscript')"><i data-lucide="superscript" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="bold" data-title="<?php echo \App\Core\LanguageService::translate('editor_bold'); ?>" onclick="formatDoc('bold')"><i data-lucide="bold" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="italic" data-title="<?php echo \App\Core\LanguageService::translate('editor_italic'); ?>" onclick="formatDoc('italic')"><i data-lucide="italic" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="underline" data-title="<?php echo \App\Core\LanguageService::translate('editor_underline'); ?>" onclick="formatDoc('underline')"><i data-lucide="underline" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="strikeThrough" data-title="<?php echo \App\Core\LanguageService::translate('editor_strike'); ?>" onclick="formatDoc('strikeThrough')"><i data-lucide="strikethrough" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="subscript" data-title="<?php echo \App\Core\LanguageService::translate('editor_subscript'); ?>" onclick="formatDoc('subscript')"><i data-lucide="subscript" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="superscript" data-title="<?php echo \App\Core\LanguageService::translate('editor_superscript'); ?>" onclick="formatDoc('superscript')"><i data-lucide="superscript" class="u-icon-16"></i></button>
                             </div>
 
                             <div class="eolo-editor-divider"></div>
@@ -172,43 +172,43 @@
 
                             <!-- Blocks & Alignments -->
                             <div class="eolo-editor-group">
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyLeft" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_left'); ?>" onclick="formatDoc('justifyLeft')"><i data-lucide="align-left" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyCenter" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_center'); ?>" onclick="formatDoc('justifyCenter')"><i data-lucide="align-center" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyRight" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_right'); ?>" onclick="formatDoc('justifyRight')"><i data-lucide="align-right" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyFull" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_justify'); ?>" onclick="formatDoc('justifyFull')"><i data-lucide="align-justify" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyLeft" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_left'); ?>" onclick="formatDoc('justifyLeft')"><i data-lucide="align-left" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyCenter" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_center'); ?>" onclick="formatDoc('justifyCenter')"><i data-lucide="align-center" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyRight" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_right'); ?>" onclick="formatDoc('justifyRight')"><i data-lucide="align-right" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyFull" data-title="<?php echo \App\Core\LanguageService::translate('editor_align_justify'); ?>" onclick="formatDoc('justifyFull')"><i data-lucide="align-justify" class="u-icon-16"></i></button>
                             </div>
 
                             <div class="eolo-editor-divider"></div>
 
                             <!-- Headings & Lists -->
                             <div class="eolo-editor-group">
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h1'); ?>" onclick="formatDoc('formatBlock', 'H1')"><i data-lucide="heading-1" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h2'); ?>" onclick="formatDoc('formatBlock', 'H2')"><i data-lucide="heading-2" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h3'); ?>" onclick="formatDoc('formatBlock', 'H3')"><i data-lucide="heading-3" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_p'); ?>" onclick="formatDoc('formatBlock', 'P')"><i data-lucide="type" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h1'); ?>" onclick="formatDoc('formatBlock', 'H1')"><i data-lucide="heading-1" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h2'); ?>" onclick="formatDoc('formatBlock', 'H2')"><i data-lucide="heading-2" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_h3'); ?>" onclick="formatDoc('formatBlock', 'H3')"><i data-lucide="heading-3" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_p'); ?>" onclick="formatDoc('formatBlock', 'P')"><i data-lucide="type" class="u-icon-16"></i></button>
                                 
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertUnorderedList" data-title="<?php echo \App\Core\LanguageService::translate('editor_list_ul'); ?>" onclick="formatDoc('insertUnorderedList')"><i data-lucide="list" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertOrderedList" data-title="<?php echo \App\Core\LanguageService::translate('editor_list_ol'); ?>" onclick="formatDoc('insertOrderedList')"><i data-lucide="list-ordered" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertUnorderedList" data-title="<?php echo \App\Core\LanguageService::translate('editor_list_ul'); ?>" onclick="formatDoc('insertUnorderedList')"><i data-lucide="list" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertOrderedList" data-title="<?php echo \App\Core\LanguageService::translate('editor_list_ol'); ?>" onclick="formatDoc('insertOrderedList')"><i data-lucide="list-ordered" class="u-icon-16"></i></button>
                             </div>
 
                             <div class="eolo-editor-divider"></div>
 
                             <!-- Media & Insertions -->
                             <div class="eolo-editor-group">
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_link'); ?>" onclick="addLink()"><i data-lucide="link" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_unlink'); ?>" onclick="formatDoc('unlink')"><i data-lucide="unlink" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_image'); ?>" onclick="addImage()"><i data-lucide="image" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_video'); ?>" onclick="addVideo()"><i data-lucide="video" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_hr'); ?>" onclick="formatDoc('insertHorizontalRule')"><i data-lucide="minus" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_quote'); ?>" onclick="formatDoc('formatBlock', 'BLOCKQUOTE')"><i data-lucide="text-quote" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_link'); ?>" onclick="addLink()"><i data-lucide="link" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_unlink'); ?>" onclick="formatDoc('unlink')"><i data-lucide="unlink" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_image'); ?>" onclick="addImage()"><i data-lucide="image" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_video'); ?>" onclick="addVideo()"><i data-lucide="video" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_hr'); ?>" onclick="formatDoc('insertHorizontalRule')"><i data-lucide="minus" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_quote'); ?>" onclick="formatDoc('formatBlock', 'BLOCKQUOTE')"><i data-lucide="text-quote" class="u-icon-16"></i></button>
                             </div>
 
                             <div style="flex-grow: 1;"></div>
 
                             <!-- Tools -->
                             <div class="eolo-editor-group">
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_clear'); ?>" onclick="formatDoc('removeFormat')"><i data-lucide="eraser" style="width: 16px;"></i></button>
-                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_source'); ?>" onclick="toggleSource()" id="btnSource"><i data-lucide="code" style="width: 16px;"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_clear'); ?>" onclick="formatDoc('removeFormat')"><i data-lucide="eraser" class="u-icon-16"></i></button>
+                                <button type="button" class="eolo-btn-tooltip" data-title="<?php echo \App\Core\LanguageService::translate('editor_source'); ?>" onclick="toggleSource()" id="btnSource"><i data-lucide="code" class="u-icon-16"></i></button>
                             </div>
                         </div>
                         
@@ -235,7 +235,7 @@
             <div class="card" style="padding: 20px;">
                 <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 16px;">Publicación</h3>
                 
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label style="display: block; margin-bottom: 8px;">Estado</label>
                     <select name="status" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
                         <option value="draft" <?php echo ($post && $post->status === 'draft') ? 'selected' : ''; ?>>Borrador</option>
@@ -244,7 +244,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
-                    <i data-lucide="save" style="width: 18px;"></i> Guardar Artículo
+                    <i data-lucide="save" class="u-icon-18"></i> Guardar Artículo
                 </button>
             </div>
 

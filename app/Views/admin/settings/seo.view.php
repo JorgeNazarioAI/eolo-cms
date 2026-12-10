@@ -150,7 +150,7 @@
                 </label>
                 
                 <div id="preview_container_site_logo_light" class="image-preview-container" style="<?php echo empty($seo->site_logo_light) ? 'display:none;' : ''; ?>">
-                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('site_logo_light')"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('site_logo_light')"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                     <img id="preview_img_site_logo_light" src="<?php echo !empty($seo->site_logo_light) ? htmlspecialchars($seo->site_logo_light, ENT_QUOTES, 'UTF-8') : ''; ?>" alt="Logo Principal">
                 </div>
                 
@@ -176,7 +176,7 @@
                 </label>
                 
                 <div id="preview_container_site_logo_dark" class="image-preview-container" style="background:#334155; padding: 5px; border-radius: 4px; <?php echo empty($seo->site_logo_dark) ? 'display:none;' : ''; ?>">
-                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('site_logo_dark')"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('site_logo_dark')"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                     <img id="preview_img_site_logo_dark" src="<?php echo !empty($seo->site_logo_dark) ? htmlspecialchars($seo->site_logo_dark, ENT_QUOTES, 'UTF-8') : ''; ?>" alt="Logo Alternativo" style="background:transparent; border:none; padding:0;">
                 </div>
                 
@@ -202,7 +202,7 @@
                 </label>
                 
                 <div id="preview_container_favicon" class="image-preview-container" style="<?php echo empty($seo->favicon) ? 'display:none;' : ''; ?>">
-                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('favicon')"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('favicon')"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                     <img id="preview_img_favicon" src="<?php echo !empty($seo->favicon) ? htmlspecialchars($seo->favicon, ENT_QUOTES, 'UTF-8') : ''; ?>" alt="Favicon" style="max-height: 50px;">
                 </div>
                 
@@ -228,7 +228,7 @@
                 </label>
                 
                 <div id="preview_container_og_image" class="image-preview-container" style="<?php echo empty($seo->og_image) ? 'display:none;' : ''; ?>">
-                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('og_image')"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                    <button type="button" class="remove-btn" title="Eliminar imagen" onclick="removeImage('og_image')"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                     <img id="preview_img_og_image" src="<?php echo !empty($seo->og_image) ? htmlspecialchars($seo->og_image, ENT_QUOTES, 'UTF-8') : ''; ?>" alt="OG Image">
                 </div>
                 
@@ -241,7 +241,7 @@
 
         <div style="margin-top: 30px; text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
             <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(212, 117, 47, 0.3);">
-                <i data-lucide="save" style="width: 18px;"></i> Guardar Configuración
+                <i data-lucide="save" class="u-icon-18"></i> Guardar Configuración
             </button>
         </div>
     </form>

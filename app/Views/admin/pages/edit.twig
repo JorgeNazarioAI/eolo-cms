@@ -381,7 +381,7 @@
                                     <button type="button" id="dismissAutosave" class="btn btn-outline" style="margin-top:8px; padding:5px 9px; font-size:12px;">Descartar aviso</button>
                                 </div>
                             {% endif %}
-                            <h3 style="margin-bottom: 20px;">Configuración</h3>
+                            <h3 class="u-mb-20">Configuración</h3>
                             <div class="form-group">
                                 <label for="title">Título</label>
                                 <input type="text" name="title" id="title" value="{{ page.title }}" required>
@@ -406,7 +406,7 @@
                                 <div style="display: flex; gap: 8px; margin-top: 10px;">
                                     {% if page.status != 'DRAFT' %}
                                     <button type="button" data-action-url="{{ url('admin/pages/draft/' ~ page.id) }}" data-confirm="¿Despublicar esta página? El borrador se conserva." class="js-action js-final-action btn btn-outline" style="flex:1; justify-content:center; padding: 8px 0; font-size: 13px;">
-                                        <i data-lucide="file" style="width:14px;"></i> Despublicar
+                                        <i data-lucide="file" class="u-icon-14"></i> Despublicar
                                     </button>
                                     {% endif %}
                                 </div>
@@ -427,7 +427,7 @@
                             {% include 'admin/_seo_panel.twig' with { seo: seo, show_basic: true, entity_type: 'page', entity_id: page.id } only %}
 
                             <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="folder-open" style="width:14px;"></i> Categorías</h4>
+                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="folder-open" class="u-icon-14"></i> Categorías</h4>
                             {% if categories_tree|length == 0 %}
                                 <p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">
                                     No hay categorías aún.
@@ -454,7 +454,7 @@
                             {% endif %}
 
                             <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" style="width:14px;"></i> Programación</h4>
+                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" class="u-icon-14"></i> Programación</h4>
                             <div class="form-group">
                                 <label for="publish_at">Publicar el (Fecha/Hora)</label>
                                 <input type="datetime-local" name="publish_at" id="publish_at" class="input" value="{{ page.publish_at_input }}">
@@ -611,11 +611,11 @@
                                     <div style="display: flex; gap: 15px;">
                                         <button type="button" data-action-url="{{ url('admin/pages/sections/restore/' ~ dSection.id) }}" class="js-action js-trash-restore"
                                                 style="background:none; border:0; padding:0; cursor:pointer; color:#10b981; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="rotate-ccw" style="width: 14px;"></i> Restaurar
+                                            <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar
                                         </button>
                                         <button type="button" data-action-url="{{ url('admin/pages/sections/permanent-delete/' ~ dSection.id) }}" data-confirm="¿Eliminar definitivamente del borrador?" class="js-action js-trash-purge"
                                                 style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="trash-2" style="width: 14px;"></i> Eliminar Permanente
+                                            <i data-lucide="trash-2" class="u-icon-14"></i> Eliminar Permanente
                                         </button>
                                     </div>
                                 </div>

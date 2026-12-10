@@ -131,16 +131,16 @@
                         <div class="action-btns">
                             {% if is_trash %}
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ menu.id) }}"
-                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 18px;"></i></button>
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ menu.id) }}" data-confirm="¿Eliminar permanentemente?"
-                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                             {% else %}
                                 <a href="{{ menu.href }}" target="_blank" rel="noopener noreferrer"
-                                   class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 18px;"></i></a>
+                                   class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                                 <button type="button" class="action-icon js-edit" data-menu="{{ menu.json }}"
-                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" style="width: 18px;"></i></button>
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></button>
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ menu.id) }}" data-confirm="¿Mover este enlace a la papelera?"
-                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 18px;"></i></button>
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-18"></i></button>
                             {% endif %}
                         </div>
                     </div>
@@ -150,9 +150,9 @@
                             <div class="menu-item is-child" data-id="{{ child.id }}">
                                 <div class="drag-handle"><i data-lucide="grip-vertical" style="width:16px;"></i></div>
                                 <div class="order-container">
-                                    <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" style="width:14px;"></i></button>
+                                    <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" class="u-icon-14"></i></button>
                                     <span class="order-num" style="font-size:12px; opacity:0.6;">{{ child.sort_order }}</span>
-                                    <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" style="width:14px;"></i></button>
+                                    <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
                                 </div>
                                 <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid #e5e7eb; margin-left: 5px;">
                                     <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;">{{ child.label }}</span>
@@ -169,16 +169,16 @@
                                 <div class="action-btns">
                                     {% if is_trash %}
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ child.id) }}"
-                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" style="width: 16px;"></i></button>
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ child.id) }}" data-confirm="¿Eliminar permanentemente?"
-                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                     {% else %}
                                         <a href="{{ child.href }}" target="_blank" rel="noopener noreferrer"
-                                           class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" style="width: 16px;"></i></a>
+                                           class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-16"></i></a>
                                         <button type="button" class="action-icon js-edit" data-menu="{{ child.json }}"
-                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" style="width: 16px;"></i></button>
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></button>
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ child.id) }}" data-confirm="¿Mover este enlace a la papelera?"
-                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" style="width: 16px;"></i></button>
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-16"></i></button>
                                     {% endif %}
                                 </div>
                             </div>
@@ -198,15 +198,15 @@
             </div>
             <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px;">
                 {{ csrf_field() }}
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
                     <input type="text" name="label" id="menuLabel" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono <small style="color: #888; font-weight: normal;">(opcional)</small></label>
                     {% include 'admin/components/icon-picker.twig' with {name: 'icon', value: '', id: 'menuIcon'} only %}
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vincular a Página <small style="color:#888; font-weight:normal;">(Autocompleta URL)</small></label>
                     <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
                         <option value="">-- Personalizado (Escribir URL abajo) --</option>
@@ -215,11 +215,11 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Slug</label>
                     <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Enlace Superior (Opcional)</label>
                     <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
                         <option value="">-- Ninguno (Enlace de nivel superior) --</option>
@@ -228,7 +228,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
                     <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>

@@ -58,7 +58,7 @@ $settings = $settings ?? (object) [];
                            placeholder="/contacto">
                 </div>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group u-mb-0">
                 <label>Estilo del botón</label>
                 <select name="content[cta_<?= $k ?>_style]" class="input">
                     <option value="solid"   <?= $styleNow === 'solid'   ? 'selected' : '' ?>>Sólido (botón pastilla)</option>
@@ -86,7 +86,7 @@ $settings = $settings ?? (object) [];
         </select>
     </div>
 
-    <div class="form-group" style="margin-bottom:0;">
+    <div class="form-group u-mb-0">
         <?php $align = $settings->alignment ?? 'center'; ?>
         <label>Alineación horizontal</label>
         <select name="settings[alignment]" class="input">

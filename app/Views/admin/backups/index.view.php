@@ -57,19 +57,19 @@
                 <td style="padding: 15px 10px;"><?= e($backup['date']) ?></td>
                 <td style="padding: 15px 10px; text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
                     <a href="<?php echo URLROOT; ?>/admin/backups/download/<?= e($backup['filename']) ?>" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" data-tooltip="Descargar archivo">
-                        <i data-lucide="download" style="width: 14px;"></i>
+                        <i data-lucide="download" class="u-icon-14"></i>
                     </a>
                     <?php if ($_SESSION['user_role'] === 'SUPER_ADMIN'): ?>
                     <form method="POST" action="<?php echo URLROOT; ?>/admin/backups/restore/<?php echo e($backup['filename']); ?>" style="display:inline;" onsubmit="return confirm('¿Está seguro de restaurar este backup? El sistema se sobrescribirá por completo.');">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; border-color: #10b981; color: #10b981;" data-tooltip="Restaurar este punto">
-                            <i data-lucide="rotate-ccw" style="width: 14px;"></i> Restaurar
+                            <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar
                         </button>
                     </form>
                     <form method="POST" action="<?php echo URLROOT; ?>/admin/backups/delete/<?php echo e($backup['filename']); ?>" style="display:inline;" onsubmit="return confirm('¿Seguro que desea eliminar?');">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; border-color: #ef4444; color: #ef4444;" data-tooltip="Eliminar para siempre">
-                            <i data-lucide="trash-2" style="width: 14px;"></i>
+                            <i data-lucide="trash-2" class="u-icon-14"></i>
                         </button>
                     </form>
                     <?php endif; ?>

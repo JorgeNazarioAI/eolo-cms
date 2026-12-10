@@ -44,17 +44,15 @@
                 <td style="padding: 15px 10px; text-align: right;">
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
                         <a href="<?= e(URLROOT . '/' . $page->slug) ?>" target="_blank"
-                            style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link"
-                                style="width: 18px;"></i></a>
+                            style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
                         <a href="<?php echo URLROOT; ?>/admin/pages/edit/<?= (int)$page->id ?>"
-                            style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit"
-                                style="width: 18px;"></i></a>
+                            style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
                         <form method="POST" action="<?php echo URLROOT; ?>/admin/pages/delete/<?php echo (int)$page->id; ?>"
                               style="display:inline;"
                               onsubmit="return confirm('¿Mover esta página a la papelera? Podrás recuperarla más tarde.');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444;" title="Eliminar">
-                                <i data-lucide="trash-2" style="width: 18px;"></i>
+                                <i data-lucide="trash-2" class="u-icon-18"></i>
                             </button>
                         </form>
                     </div>

@@ -5,10 +5,10 @@
     <h1 style="margin:0;">Formularios</h1>
     <div style="display: flex; gap: 8px;">
         <a href="{{ url('admin/forms/trash') }}" class="btn btn-outline">
-            <i data-lucide="trash" style="width:14px;"></i> Papelera
+            <i data-lucide="trash" class="u-icon-14"></i> Papelera
         </a>
         <a href="{{ url('admin/forms/create') }}" class="btn btn-primary" style="background: var(--brand-orange);">
-            <i data-lucide="plus" style="width:14px;"></i> Nuevo formulario
+            <i data-lucide="plus" class="u-icon-14"></i> Nuevo formulario
         </a>
     </div>
 </div>
@@ -65,8 +65,8 @@
                            we use 36px for a friendlier target). #}
                         <a href="{{ url('admin/forms/edit/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Editar</a>
                         <a href="{{ url('admin/forms/submissions/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Respuestas</a>
-                        <form method="POST" action="{{ url('admin/forms/delete/' ~ f.id) }}" style="display:inline;"
-                              data-confirm-submit="¿Archivar este formulario? Las respuestas se mantienen.">
+                        <form method="POST" action="{{ url('admin/forms/delete/' ~ f.id) }}"
+                              data-confirm-submit="¿Archivar este formulario? Las respuestas se mantienen." class="u-inline">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline" aria-label="Archivar formulario"
                                     style="padding: 6px 12px; font-size: 12px; min-height: 36px; border-color: #ef4444; color: #ef4444; display: inline-flex; align-items: center;">

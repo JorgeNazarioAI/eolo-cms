@@ -48,7 +48,7 @@ else: ?>
                         <form method="POST" action="<?php echo URLROOT; ?>/admin/pages/restore/<?php echo (int)$page->id; ?>" style="display:inline;">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#10b981; font-size:14px; font-weight:600; display:flex; align-items:center; gap:5px;">
-                                <i data-lucide="rotate-ccw" style="width: 16px;"></i> Restaurar
+                                <i data-lucide="rotate-ccw" class="u-icon-16"></i> Restaurar
                             </button>
                         </form>
                         <form method="POST" action="<?php echo URLROOT; ?>/admin/pages/permanent-delete/<?php echo (int)$page->id; ?>"
@@ -56,7 +56,7 @@ else: ?>
                               onsubmit="return confirm('¿Eliminar PERMANENTEMENTE? Esta acción no se puede deshacer.');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; font-size:14px; font-weight:600; display:flex; align-items:center; gap:5px;">
-                                <i data-lucide="trash-2" style="width: 16px;"></i> Eliminar Definitivamente
+                                <i data-lucide="trash-2" class="u-icon-16"></i> Eliminar Definitivamente
                             </button>
                         </form>
                     </div>

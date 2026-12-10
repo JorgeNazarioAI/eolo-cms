@@ -37,7 +37,7 @@ $sectionId = $section->id;
             </div>
             <div class="media-picker-controls">
                 <div class="form-group" style="margin-bottom:15px;">
-                    <label>Imagen Izquierda <small style="color:#888;font-weight:normal;">(Rec: 600×600px cuadrada)</small></label>
+                    <label>Imagen Izquierda <small class="u-muted">(Rec: 600×600px cuadrada)</small></label>
                     <select name="content[left_media_id]" id="ptc-select-<?= (int)$sectionId ?>" onchange="ptcUpdatePreview('<?= (int)$sectionId ?>', '<?php echo URLROOT; ?>')">
                         <option value="">— Sin imagen —</option>
                         <?php foreach ($media as $item): ?>
@@ -48,8 +48,8 @@ $sectionId = $section->id;
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Video URL <small style="color:#888;font-weight:normal;">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                <div class="form-group u-mb-0">
+                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
                     <input type="text" name="content[video_url]" value="<?php echo htmlspecialchars($content->video_url ?? ''); ?>" placeholder="Ej: https://www.youtube.com/watch?v=...">
                 </div>
             </div>
@@ -96,15 +96,15 @@ $sectionId = $section->id;
     <!-- Bullets -->
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-top:8px;">
         <h5 style="margin-bottom:12px;color:var(--brand-navy);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
-            <i data-lucide="list" style="width:14px;"></i> Bullets / Puntos clave
+            <i data-lucide="list" class="u-icon-14"></i> Bullets / Puntos clave
         </h5>
         <div class="form-row-2">
-            <div class="form-group" style="margin-bottom:0;">
-                <label>Bullets Columna Izquierda <small style="color:#888;font-weight:normal;">(uno por línea)</small></label>
+            <div class="form-group u-mb-0">
+                <label>Bullets Columna Izquierda <small class="u-muted">(uno por línea)</small></label>
                 <textarea name="content[bullets_left_raw]" style="height:90px;"><?php echo isset($bullets_left) ? implode("\n", (array)$bullets_left) : ''; ?></textarea>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-                <label>Bullets Columna Derecha <small style="color:#888;font-weight:normal;">(uno por línea)</small></label>
+            <div class="form-group u-mb-0">
+                <label>Bullets Columna Derecha <small class="u-muted">(uno por línea)</small></label>
                 <textarea name="content[bullets_right_raw]" style="height:90px;"><?php echo isset($bullets_right) ? implode("\n", (array)$bullets_right) : ''; ?></textarea>
             </div>
         </div>

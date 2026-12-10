@@ -19,26 +19,26 @@
 <div class="card" style="max-width: 600px;">
     <form action="<?php echo URLROOT; ?>/admin/users_update_profile" method="POST">
         <?= csrf_field() ?>
-        <div class="form-group" style="margin-bottom: 20px;">
+        <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nombre Completo</label>
             <input type="text" name="name" value="<?= e($user->name) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
         </div>
 
-        <div class="form-group" style="margin-bottom: 20px;">
+        <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Correo Electrónico</label>
             <input type="email" value="<?= e($user->email) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f9fafb;" disabled>
             <small style="color: #666;">El correo no puede ser modificado.</small>
         </div>
 
-        <div class="form-group" style="margin-bottom: 20px;">
+        <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Rol</label>
             <input type="text" value="<?= e($user->role) ?>" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f9fafb;" disabled>
         </div>
 
         <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
-        <h3 style="margin-bottom: 20px;">Cambiar Contraseña</h3>
+        <h3 class="u-mb-20">Cambiar Contraseña</h3>
 
-        <div class="form-group" style="margin-bottom: 20px;">
+        <div class="form-group u-mb-20">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Contraseña Actual</label>
             <input type="password" name="current_password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
         </div>

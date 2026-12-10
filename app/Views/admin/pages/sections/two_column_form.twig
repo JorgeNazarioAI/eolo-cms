@@ -14,7 +14,7 @@
             </div>
             <div class="media-picker-controls">
                 <div class="form-group" style="margin-bottom:15px;">
-                    <label>Imagen / Media <small style="color:#888;font-weight:normal;">(Rec: 1000×800px)</small></label>
+                    <label>Imagen / Media <small class="u-muted">(Rec: 1000×800px)</small></label>
                     <select name="content[right_media_id]" class="media-picker"
                             data-target="tc-preview-{{ sid }}" data-kind="cover">
                         <option value="">— Sin imagen —</option>
@@ -26,8 +26,8 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Video URL <small style="color:#888;font-weight:normal;">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                <div class="form-group u-mb-0">
+                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
                     <input type="text" name="content[video_url]" value="{{ content.video_url|default('') }}" placeholder="Ej: https://www.youtube.com/watch?v=...">
                 </div>
             </div>
@@ -61,7 +61,7 @@
 
     <div class="form-row-2">
         <div class="form-group">
-            <label>Texto del Botón <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+            <label>Texto del Botón <small class="u-muted">(Opcional)</small></label>
             <input type="text" name="content[left_link_text]" value="{{ content.left_link_text|default('') }}" placeholder="Ej: Conoce más">
         </div>
         <div class="form-group">

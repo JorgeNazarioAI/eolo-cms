@@ -63,7 +63,7 @@
 </div>
 
 <div class="card" style="margin-top: 30px;">
-    <h3 style="margin-bottom: 20px;">Seguridad de Encabezados (HTTP Headers)</h3>
+    <h3 class="u-mb-20">Seguridad de Encabezados (HTTP Headers)</h3>
     <table style="width: 100%; font-size: 14px;">
         <tr style="background: #f9fafb;">
             <td style="padding: 10px; font-weight: 600;">Header</td>

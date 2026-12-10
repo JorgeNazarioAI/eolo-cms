@@ -15,7 +15,7 @@
         </div>
         <div class="library-toolbar">
             <a href="{{ url('admin/media/trash') }}" class="btn btn-outline media-btn--danger" style="display: inline-flex; align-items: center; gap: 6px; width: auto;">
-                <i data-lucide="trash-2" style="width: 16px;"></i> Papelera
+                <i data-lucide="trash-2" class="u-icon-16"></i> Papelera
             </a>
             <button id="showFolderBtn" type="button" class="btn btn-outline" aria-controls="folderSection" aria-expanded="false">{{ current_folder_obj ? '+ Nueva subcarpeta' : '+ Nueva carpeta' }}</button>
 
@@ -93,7 +93,7 @@
 
     <div style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 14px;">
         <a href="{{ url('admin/media') }}" style="color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 5px;">
-            <i data-lucide="home" style="width: 16px;"></i> Raíz
+            <i data-lucide="home" class="u-icon-16"></i> Raíz
         </a>
         {% for crumb in folder_trail|default([]) %}
             <span aria-hidden="true">›</span>
@@ -111,7 +111,7 @@
                     </a>
                     <button type="button" class="js-folder-delete" data-id="{{ folder.id }}"
                             style="background:none; border:0; padding:0; cursor:pointer; color:var(--danger); opacity:0.3;" title="Borrar carpeta">
-                        <i data-lucide="x-circle" style="width: 16px;"></i>
+                        <i data-lucide="x-circle" class="u-icon-16"></i>
                     </button>
                 </div>
             {% endfor %}
@@ -209,13 +209,13 @@
 
                             <button type="button" class="btn btn-outline media-btn media-btn--move js-move-open" data-id="{{ file.id }}" data-title="{{ file.title }}"
                                     data-tooltip="Mover a carpeta" aria-label="Mover archivo a otra carpeta">
-                                <i data-lucide="folder-input" style="width: 14px;"></i>
+                                <i data-lucide="folder-input" class="u-icon-14"></i>
                             </button>
 
                             {% if file.usage_blocks_trash %}
                                 <button type="button" class="btn btn-outline media-btn js-show-media-usage"
                                         data-tooltip="Ver por qué está en uso" aria-label="Ver ubicaciones de {{ file.title }}">
-                                    <i data-lucide="link" style="width: 14px;"></i>
+                                    <i data-lucide="link" class="u-icon-14"></i>
                                 </button>
                             {% else %}
                             <form action="{{ url('admin/media/delete/' ~ file.id) }}" method="POST" data-confirm-submit="¿Mover el archivo a la papelera?">
@@ -223,7 +223,7 @@
                                 <input type="hidden" name="folder_id" value="{{ current_folder }}">
                                 <input type="hidden" name="search" value="{{ search }}">
                                 <button type="submit" class="btn btn-outline media-btn media-btn--danger" data-tooltip="Enviar a la papelera" aria-label="Enviar archivo a la papelera">
-                                    <i data-lucide="trash-2" style="width: 14px;"></i>
+                                    <i data-lucide="trash-2" class="u-icon-14"></i>
                                 </button>
                             </form>
                             {% endif %}

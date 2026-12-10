@@ -50,7 +50,7 @@
                     <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                         <i data-lucide="info" style="width: 20px;"></i> Información General
                     </h3>
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label for="company_text">Texto de la Empresa</label>
                         <textarea name="company_text" id="company_text"
                                   style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">{{ footer.company_text }}</textarea>
@@ -65,7 +65,7 @@
                         { name: 'phone',   label: 'Teléfono',              placeholder: '+58 (212) 000-0000', type: 'text',  val: footer.contact.phone|default('') },
                         { name: 'address', label: 'Dirección / Ubicación', placeholder: 'Caracas, Venezuela', type: 'text',  val: footer.contact.address|default('') }
                     ] %}
-                        <div class="form-group" style="margin-bottom: 15px;">
+                        <div class="form-group u-mb-15">
                             <label for="{{ f.name }}">{{ f.label }}</label>
                             <input type="{{ f.type }}" name="{{ f.name }}" id="{{ f.name }}"
                                    value="{{ f.val }}" placeholder="{{ f.placeholder }}" class="input">
@@ -153,7 +153,7 @@
                             <label style="font-weight: 700; color: var(--brand-navy); font-size: 0.9rem;">Enlaces de Navegación</label>
                             <button type="button" class="btn btn-sm btn-outline" style="border-radius: 20px;"
                                     data-add-row="{{ col.key }}">
-                                <i data-lucide="plus" style="width: 14px;"></i> Nuevo
+                                <i data-lucide="plus" class="u-icon-14"></i> Nuevo
                             </button>
                         </div>
                         <div id="{{ col.key }}-links-container" class="links-list">
@@ -170,7 +170,7 @@
                                     </div>
                                     <button type="button" class="btn-remove-premium" data-remove-row
                                             title="Eliminar enlace">
-                                        <i data-lucide="trash-2" style="width: 16px;"></i>
+                                        <i data-lucide="trash-2" class="u-icon-16"></i>
                                     </button>
                                 </div>
                             {% endfor %}
@@ -217,7 +217,7 @@
             const remove = document.createElement('button');
             remove.type = 'button'; remove.className = 'btn-remove-premium'; remove.title = 'Eliminar enlace';
             remove.setAttribute('data-remove-row', '');
-            remove.innerHTML = '<i data-lucide="trash-2" style="width: 16px;"></i>';
+            remove.innerHTML = '<i data-lucide="trash-2" class="u-icon-16"></i>';
 
             item.appendChild(drag); item.appendChild(inputs); item.appendChild(remove);
             container.appendChild(item);

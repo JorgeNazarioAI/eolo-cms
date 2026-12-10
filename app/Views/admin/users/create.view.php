@@ -14,11 +14,11 @@
 
     <form action="<?php echo URLROOT; ?>/admin/users/create" method="POST">
         <?= csrf_field() ?>
-        <div class="form-group" style="margin-bottom: 15px;">
+        <div class="form-group u-mb-15">
             <label for="name" style="display: block; margin-bottom: 5px; font-weight: 600;">Nombre Completo</label>
             <input type="text" name="name" id="name" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>
-        <div class="form-group" style="margin-bottom: 15px;">
+        <div class="form-group u-mb-15">
             <label for="email" style="display: block; margin-bottom: 5px; font-weight: 600;">Email</label>
             <input type="email" name="email" id="email" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>

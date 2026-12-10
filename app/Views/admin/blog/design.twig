@@ -123,7 +123,7 @@
 {% endblock %}
 
 {% block content %}
-    <div class="page-header" style="margin-bottom: 20px;">
+    <div class="page-header u-mb-20">
         <h1>{{ title }}</h1>
         <p style="color: var(--text-muted); margin-top: 5px;">Personaliza cómo se presenta el blog en el sitio público.</p>
     </div>
@@ -284,7 +284,7 @@
                             <div class="featured-preview" id="hdrImgPreview">
                                 {% if header_image and header_image.url %}
                                     <img id="hdrImg" src="{{ URLROOT ~ header_image.url }}" alt="">
-                                    <button type="button" class="clear-btn" id="hdrImgClear" title="Quitar"><i data-lucide="x" style="width:14px;"></i></button>
+                                    <button type="button" class="clear-btn" id="hdrImgClear" title="Quitar"><i data-lucide="x" class="u-icon-14"></i></button>
                                 {% else %}
                                     <span style="color:#94a3b8;">
                                         <i data-lucide="image" style="width:28px;"></i> Sin imagen
@@ -292,7 +292,7 @@
                                 {% endif %}
                             </div>
                             <button type="button" id="hdrPickBtn" class="btn btn-outline-navy" style="width:100%;">
-                                <i data-lucide="image-up" style="width:14px;"></i> Elegir o subir imagen
+                                <i data-lucide="image-up" class="u-icon-14"></i> Elegir o subir imagen
                             </button>
                             <div class="bd-field" style="margin-top: 14px;">
                                 <label>Oscurecer imagen <span class="range-val" id="overlayVal">{{ (header.overlay_opacity * 100)|round }}%</span></label>
@@ -423,7 +423,7 @@
                         <span>Notificar al admin cuando llegue un comentario pendiente</span>
                     </label>
                 </div>
-                <div class="bd-field" style="margin-bottom:0;">
+                <div class="bd-field u-mb-0">
                     <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
                         <input type="checkbox" name="comments[notify_commenter_on_approve]" value="1"
                                {{ comments_settings.notify_commenter_on_approve ? 'checked' }}
@@ -503,7 +503,7 @@
 
         <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px;">
             <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 15px;">
-                <i data-lucide="save" style="width: 18px;"></i> Guardar diseño
+                <i data-lucide="save" class="u-icon-18"></i> Guardar diseño
             </button>
         </div>
     </form>
@@ -517,7 +517,7 @@
             </div>
             <div class="ipw-upload">
                 <label>
-                    <i data-lucide="upload" style="width:14px;"></i> Subir nueva imagen
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir nueva imagen
                     <input type="file" id="ipwFile" accept="image/jpeg,image/png,image/webp">
                 </label>
                 <span class="ipw-upload-status" id="ipwStatus"></span>

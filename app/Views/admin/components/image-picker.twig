@@ -44,7 +44,7 @@
                  style="position: relative; display: inline-block; max-width: 100%; {{ dark_bg ? 'background:#334155; padding: 5px; border-radius: 4px;' : '' }} {{ current is empty ? 'display:none;' : '' }}">
                 <button type="button" class="remove-btn" title="Eliminar imagen" data-remove="{{ field }}"
                         style="position: absolute; top: -10px; right: -10px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,.2); z-index: 10;">
-                    <i data-lucide="trash-2" style="width: 16px;"></i>
+                    <i data-lucide="trash-2" class="u-icon-16"></i>
                 </button>
                 <img id="preview_img_{{ field }}" src="{{ imageUrl }}" alt="{{ label }}"
                      style="max-width: 100%; max-height: 150px; border-radius: 4px; border: 1px solid #ddd; background: #fff; padding: 10px; object-fit: contain; {{ dark_bg ? 'background:transparent; border:none; padding:0;' : '' }}{{ field == 'favicon' ? 'max-height:50px;' : '' }}">

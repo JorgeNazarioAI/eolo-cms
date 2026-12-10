@@ -34,7 +34,7 @@ $sectionId = $section->id;
             </div>
             <div class="media-picker-controls">
                 <div class="form-group" style="margin-bottom:15px;">
-                    <label>Imagen / Media <small style="color:#888;font-weight:normal;">(Rec: 1000×800px)</small></label>
+                    <label>Imagen / Media <small class="u-muted">(Rec: 1000×800px)</small></label>
                     <select name="content[right_media_id]" id="tc-select-<?= (int)$sectionId ?>" onchange="tcUpdatePreview('<?= (int)$sectionId ?>', '<?php echo URLROOT; ?>')">
                         <option value="">— Sin imagen —</option>
                         <?php foreach ($media as $item): ?>
@@ -45,8 +45,8 @@ $sectionId = $section->id;
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Video URL <small style="color:#888;font-weight:normal;">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                <div class="form-group u-mb-0">
+                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
                     <input type="text" name="content[video_url]" value="<?= e($content->video_url ?? '') ?>" placeholder="Ej: https://www.youtube.com/watch?v=...">
                 </div>
             </div>
@@ -81,7 +81,7 @@ $sectionId = $section->id;
 
     <div class="form-row-2">
         <div class="form-group">
-            <label>Texto del Botón <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+            <label>Texto del Botón <small class="u-muted">(Opcional)</small></label>
             <input type="text" name="content[left_link_text]" value="<?php echo htmlspecialchars($content->left_link_text ?? ''); ?>" placeholder="Ej: Conoce más">
         </div>
         <div class="form-group">

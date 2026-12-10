@@ -50,15 +50,15 @@
                     <td style="padding: 12px; text-align: center;">{{ f.submission_count }}</td>
                     <td style="padding: 12px; color: var(--text-muted); font-size: 12px;">{{ f.deleted_at|date('d/m/Y H:i') }}</td>
                     <td style="padding: 12px; text-align: right;">
-                        <form method="POST" action="{{ url('admin/forms/restore/' ~ f.id) }}" style="display:inline;">
+                        <form method="POST" action="{{ url('admin/forms/restore/' ~ f.id) }}" class="u-inline">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #10b981; color: #10b981;">
                                 <i data-lucide="rotate-ccw" style="width:13px;"></i> Restaurar
                             </button>
                         </form>
                         {% if user_role == 'SUPER_ADMIN' %}
-                            <form method="POST" action="{{ url('admin/forms/permanent-delete/' ~ f.id) }}" style="display:inline;"
-                                  data-confirm-submit="¿Eliminar permanentemente &quot;{{ f.title }}&quot;? Se borrarán también sus {{ f.field_count }} campos y {{ f.submission_count }} respuestas. Esta acción NO se puede deshacer.">
+                            <form method="POST" action="{{ url('admin/forms/permanent-delete/' ~ f.id) }}"
+                                  data-confirm-submit="¿Eliminar permanentemente &quot;{{ f.title }}&quot;? Se borrarán también sus {{ f.field_count }} campos y {{ f.submission_count }} respuestas. Esta acción NO se puede deshacer." class="u-inline">
                                 {{ csrf_field() }}
                                 <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #ef4444; color: #ef4444;">
                                     <i data-lucide="trash-2" style="width:13px;"></i> Eliminar

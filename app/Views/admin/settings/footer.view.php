@@ -32,7 +32,7 @@ endif; ?>
                 <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                     <i data-lucide="info" style="width: 20px;"></i> Información General
                 </h3>
-                <div class="form-group" style="margin-bottom: 20px;">
+                <div class="form-group u-mb-20">
                     <label for="company_text">Texto de la Empresa</label>
                     <textarea name="company_text" id="company_text"
                         style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ddd; border-radius: 6px;"><?= e($footer->company_text) ?></textarea>
@@ -42,17 +42,17 @@ endif; ?>
                 <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; margin-top: 30px;">
                     <i data-lucide="phone" style="width: 20px;"></i> Información de Contacto
                 </h3>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label for="email">Email</label>
                     <input type="email" name="email" id="email" value="<?= e($footer->contact->email ?? '') ?>"
                         placeholder="info@ejemplo.com" class="input">
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label for="phone">Teléfono</label>
                     <input type="text" name="phone" id="phone" value="<?= e($footer->contact->phone ?? '') ?>"
                         placeholder="+58 (212) 000-0000" class="input">
                 </div>
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label for="address">Dirección / Ubicación</label>
                     <input type="text" name="address" id="address"
                         value="<?= e($footer->contact->address ?? '') ?>" placeholder="Caracas, Venezuela"
@@ -66,7 +66,7 @@ endif; ?>
                     <i data-lucide="share-2" style="width: 20px;"></i> Redes Sociales
                 </h3>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="facebook" style="width: 16px; color: #1877F2;"></i> Facebook URL
                     </label>
@@ -74,7 +74,7 @@ endif; ?>
                         placeholder="https://facebook.com/..." class="input">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="youtube" style="width: 16px; color: #FF0000;"></i> YouTube URL
                     </label>
@@ -82,7 +82,7 @@ endif; ?>
                         placeholder="https://youtube.com/..." class="input">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="instagram" style="width: 16px; color: #E4405F;"></i> Instagram URL
                     </label>
@@ -90,7 +90,7 @@ endif; ?>
                         placeholder="https://instagram.com/..." class="input">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="linkedin" style="width: 16px; color: #0A66C2;"></i> LinkedIn URL
                     </label>
@@ -98,7 +98,7 @@ endif; ?>
                         placeholder="https://linkedin.com/..." class="input">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="twitter" style="width: 16px; color: #000000;"></i> X (Twitter) URL
                     </label>
@@ -106,7 +106,7 @@ endif; ?>
                         placeholder="https://x.com/..." class="input">
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
+                <div class="form-group u-mb-15">
                     <label style="display: flex; align-items: center; gap: 8px;">
                         <i data-lucide="music-2" style="width: 16px; color: #000000;"></i> TikTok URL
                     </label>
@@ -140,7 +140,7 @@ endif; ?>
                         Navegación</label>
                     <button type="button" class="btn btn-sm btn-outline" style="border-radius: 20px;"
                         onclick="addLinkRow('col1')">
-                        <i data-lucide="plus" style="width: 14px;"></i> Nuevo
+                        <i data-lucide="plus" class="u-icon-14"></i> Nuevo
                     </button>
                 </div>
 
@@ -162,7 +162,7 @@ foreach ($links1 as $link):
                         </div>
                         <button type="button" class="btn-remove-premium" onclick="this.closest('.link-item').remove()"
                             title="Eliminar enlace">
-                            <i data-lucide="trash-2" style="width: 16px;"></i>
+                            <i data-lucide="trash-2" class="u-icon-16"></i>
                         </button>
                     </div>
                     <?php
@@ -192,7 +192,7 @@ endforeach; ?>
                         Navegación</label>
                     <button type="button" class="btn btn-sm btn-outline" style="border-radius: 20px;"
                         onclick="addLinkRow('col2')">
-                        <i data-lucide="plus" style="width: 14px;"></i> Nuevo
+                        <i data-lucide="plus" class="u-icon-14"></i> Nuevo
                     </button>
                 </div>
 
@@ -214,7 +214,7 @@ foreach ($links2 as $link):
                         </div>
                         <button type="button" class="btn-remove-premium" onclick="this.closest('.link-item').remove()"
                             title="Eliminar enlace">
-                            <i data-lucide="trash-2" style="width: 16px;"></i>
+                            <i data-lucide="trash-2" class="u-icon-16"></i>
                         </button>
                     </div>
                     <?php
@@ -373,7 +373,7 @@ endforeach; ?>
                 <input type="text" name="${col}_url[]" placeholder="URL o Ruta" class="input">
             </div>
             <button type="button" class="btn-remove-premium" onclick="this.closest('.link-item').remove()" title="Eliminar enlace">
-                <i data-lucide="trash-2" style="width: 16px;"></i>
+                <i data-lucide="trash-2" class="u-icon-16"></i>
             </button>
         `;
 

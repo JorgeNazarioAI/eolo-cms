@@ -55,13 +55,13 @@
         <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 20px;">
             <div style="display: flex; flex-direction: column; gap: 20px;">
                 <div class="card" style="padding: 20px;">
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label style="font-weight: bold; margin-bottom: 8px; display: block;">Título del Artículo *</label>
                         <input type="text" name="title" required value="{{ post.title|default('') }}"
                                style="width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px;">
                     </div>
 
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group u-mb-20">
                         <label style="font-weight: bold; margin-bottom: 8px; display: block;">Slug (URL amigable)</label>
                         <input type="text" name="slug" value="{{ post.slug|default('') }}"
                                placeholder="Dejar en blanco para generar automáticamente"
@@ -79,8 +79,8 @@
                         <div class="eolo-editor-container">
                             <div class="eolo-editor-toolbar" id="toolbar">
                                 <div class="eolo-editor-group">
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_undo') }}" data-cmd="undo"><i data-lucide="undo" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_redo') }}" data-cmd="redo"><i data-lucide="redo" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_undo') }}" data-cmd="undo"><i data-lucide="undo" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_redo') }}" data-cmd="redo"><i data-lucide="redo" class="u-icon-16"></i></button>
                                 </div>
 
                                 <div class="eolo-editor-divider"></div>
@@ -111,12 +111,12 @@
 
                                     <div class="eolo-editor-divider" style="margin: 0 2px;"></div>
 
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="bold"          data-title="{{ t('editor_bold') }}"><i data-lucide="bold" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="italic"        data-title="{{ t('editor_italic') }}"><i data-lucide="italic" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="underline"     data-title="{{ t('editor_underline') }}"><i data-lucide="underline" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="strikeThrough" data-title="{{ t('editor_strike') }}"><i data-lucide="strikethrough" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="subscript"     data-title="{{ t('editor_subscript') }}"><i data-lucide="subscript" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="superscript"   data-title="{{ t('editor_superscript') }}"><i data-lucide="superscript" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="bold"          data-title="{{ t('editor_bold') }}"><i data-lucide="bold" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="italic"        data-title="{{ t('editor_italic') }}"><i data-lucide="italic" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="underline"     data-title="{{ t('editor_underline') }}"><i data-lucide="underline" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="strikeThrough" data-title="{{ t('editor_strike') }}"><i data-lucide="strikethrough" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="subscript"     data-title="{{ t('editor_subscript') }}"><i data-lucide="subscript" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="superscript"   data-title="{{ t('editor_superscript') }}"><i data-lucide="superscript" class="u-icon-16"></i></button>
                                 </div>
 
                                 <div class="eolo-editor-divider"></div>
@@ -135,40 +135,40 @@
                                 <div class="eolo-editor-divider"></div>
 
                                 <div class="eolo-editor-group">
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyLeft"   data-title="{{ t('editor_align_left') }}"><i data-lucide="align-left" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyCenter" data-title="{{ t('editor_align_center') }}"><i data-lucide="align-center" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyRight"  data-title="{{ t('editor_align_right') }}"><i data-lucide="align-right" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyFull"   data-title="{{ t('editor_align_justify') }}"><i data-lucide="align-justify" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyLeft"   data-title="{{ t('editor_align_left') }}"><i data-lucide="align-left" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyCenter" data-title="{{ t('editor_align_center') }}"><i data-lucide="align-center" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyRight"  data-title="{{ t('editor_align_right') }}"><i data-lucide="align-right" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyFull"   data-title="{{ t('editor_align_justify') }}"><i data-lucide="align-justify" class="u-icon-16"></i></button>
                                 </div>
 
                                 <div class="eolo-editor-divider"></div>
 
                                 <div class="eolo-editor-group">
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h1') }}" data-cmd="formatBlock" data-value="H1"><i data-lucide="heading-1" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h2') }}" data-cmd="formatBlock" data-value="H2"><i data-lucide="heading-2" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h3') }}" data-cmd="formatBlock" data-value="H3"><i data-lucide="heading-3" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_p') }}"  data-cmd="formatBlock" data-value="P"><i data-lucide="type" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h1') }}" data-cmd="formatBlock" data-value="H1"><i data-lucide="heading-1" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h2') }}" data-cmd="formatBlock" data-value="H2"><i data-lucide="heading-2" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h3') }}" data-cmd="formatBlock" data-value="H3"><i data-lucide="heading-3" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_p') }}"  data-cmd="formatBlock" data-value="P"><i data-lucide="type" class="u-icon-16"></i></button>
 
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertUnorderedList" data-title="{{ t('editor_list_ul') }}"><i data-lucide="list" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertOrderedList"   data-title="{{ t('editor_list_ol') }}"><i data-lucide="list-ordered" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertUnorderedList" data-title="{{ t('editor_list_ul') }}"><i data-lucide="list" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertOrderedList"   data-title="{{ t('editor_list_ol') }}"><i data-lucide="list-ordered" class="u-icon-16"></i></button>
                                 </div>
 
                                 <div class="eolo-editor-divider"></div>
 
                                 <div class="eolo-editor-group">
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_link') }}"   data-cmd-custom="addLink"><i data-lucide="link" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_unlink') }}" data-cmd="unlink"><i data-lucide="unlink" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_image') }}"  data-cmd-custom="addImage"><i data-lucide="image" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_video') }}"  data-cmd-custom="addVideo"><i data-lucide="video" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_hr') }}"     data-cmd="insertHorizontalRule"><i data-lucide="minus" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_quote') }}"  data-cmd="formatBlock" data-value="BLOCKQUOTE"><i data-lucide="text-quote" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_link') }}"   data-cmd-custom="addLink"><i data-lucide="link" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_unlink') }}" data-cmd="unlink"><i data-lucide="unlink" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_image') }}"  data-cmd-custom="addImage"><i data-lucide="image" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_video') }}"  data-cmd-custom="addVideo"><i data-lucide="video" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_hr') }}"     data-cmd="insertHorizontalRule"><i data-lucide="minus" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_quote') }}"  data-cmd="formatBlock" data-value="BLOCKQUOTE"><i data-lucide="text-quote" class="u-icon-16"></i></button>
                                 </div>
 
                                 <div style="flex-grow: 1;"></div>
 
                                 <div class="eolo-editor-group">
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_clear') }}"  data-cmd="removeFormat"><i data-lucide="eraser" style="width: 16px;"></i></button>
-                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_source') }}" id="btnSource"><i data-lucide="code" style="width: 16px;"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_clear') }}"  data-cmd="removeFormat"><i data-lucide="eraser" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_source') }}" id="btnSource"><i data-lucide="code" class="u-icon-16"></i></button>
                                 </div>
                             </div>
 
@@ -247,7 +247,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
-                        <i data-lucide="save" style="width: 18px;"></i> Guardar Artículo
+                        <i data-lucide="save" class="u-icon-18"></i> Guardar Artículo
                     </button>
                 </div>
 
@@ -261,7 +261,7 @@
                             <img id="featuredImg" src="{{ URLROOT ~ featured_media.url }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                             <button type="button" id="featuredClear" title="Quitar imagen"
                                     style="position:absolute; top:6px; right:6px; background:rgba(15,23,42,.75); color:#fff; border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-                                <i data-lucide="x" style="width:14px;"></i>
+                                <i data-lucide="x" class="u-icon-14"></i>
                             </button>
                         {% else %}
                             <span style="color:#94a3b8; display:flex; flex-direction:column; align-items:center; gap:8px;">
@@ -272,7 +272,7 @@
                     </div>
 
                     <button type="button" id="featuredPick" class="btn btn-outline-navy" style="width:100%; justify-content:center;">
-                        <i data-lucide="image-up" style="width:14px;"></i> Elegir imagen
+                        <i data-lucide="image-up" class="u-icon-14"></i> Elegir imagen
                     </button>
                 </div>
 

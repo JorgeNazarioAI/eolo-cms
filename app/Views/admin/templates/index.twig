@@ -14,11 +14,11 @@
     <div style="display: flex; gap: 10px; align-items: center;">
         <button type="button" class="btn btn-outline" data-open-modal="upload"
                 style="font-size: 13px;">
-            <i data-lucide="upload" style="width:14px;"></i> Subir plantilla
+            <i data-lucide="upload" class="u-icon-14"></i> Subir plantilla
         </button>
         <button type="button" class="btn btn-primary" data-open-modal="save-current"
                 style="background: var(--brand-orange); font-size: 13px;">
-            <i data-lucide="download" style="width:14px;"></i> Guardar diseño actual
+            <i data-lucide="download" class="u-icon-14"></i> Guardar diseño actual
         </button>
     </div>
 </div>
@@ -64,8 +64,7 @@
         {% if flash.backup %}
             <form method="POST"
                   action="{{ url('admin/templates/restore-pre-install/' ~ flash.backup) }}"
-                  data-confirm-submit="¿Restaurar el estado anterior a la última instalación? Se perderán los cambios actuales que no estuvieran en ese momento."
-                  style="display:inline;">
+                  data-confirm-submit="¿Restaurar el estado anterior a la última instalación? Se perderán los cambios actuales que no estuvieran en ese momento." class="u-inline">
                 {{ csrf_field() }}
                 <button type="submit" class="btn btn-outline"
                         style="border-color: #92400e; color: #92400e; padding: 6px 12px; font-size: 12px;">
@@ -106,7 +105,7 @@
                             data-tpl-name="{{ t.name }}"
                             title="Ver vista previa">
                         <img src="{{ url('admin/templates/screenshot/' ~ t.slug) }}" alt="Vista previa de {{ t.name }}" loading="lazy">
-                        <span class="tpl-thumb-zoom"><i data-lucide="maximize-2" style="width:14px;"></i></span>
+                        <span class="tpl-thumb-zoom"><i data-lucide="maximize-2" class="u-icon-14"></i></span>
                     </button>
                 {% else %}
                     <div class="tpl-thumb tpl-thumb-empty">
@@ -145,8 +144,7 @@
                     </button>
                     {% endif %}
                     <form method="POST" action="{{ url('admin/templates/delete/' ~ t.slug) }}"
-                          data-confirm-submit="¿Eliminar esta plantilla? El sitio actual no se modifica."
-                          style="display:inline;">
+                          data-confirm-submit="¿Eliminar esta plantilla? El sitio actual no se modifica." class="u-inline">
                         {{ csrf_field() }}
                         <button type="submit" class="btn btn-outline"
                                 style="border-color: #ef4444; color: #ef4444; padding: 6px 10px; font-size: 12px;"

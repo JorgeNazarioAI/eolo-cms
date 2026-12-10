@@ -1006,13 +1006,13 @@
 
                     <div class="user-dropdown">
                         <a href="<?php echo URLROOT; ?>/admin/users_profile" class="dropdown-item">
-                            <i data-lucide="user" style="width: 16px;"></i> <?php echo __('my_profile'); ?>
+                            <i data-lucide="user" class="u-icon-16"></i> <?php echo __('my_profile'); ?>
                         </a>
                         <div class="dropdown-divider"></div>
                         <form action="<?php echo URLROOT; ?>/admin/logout" method="POST">
                             <?= csrf_field() ?>
                             <button type="submit" class="dropdown-item" style="color: #ef4444; border: 0; background: none; width: 100%; text-align: left;">
-                                <i data-lucide="log-out" style="width: 16px;"></i> <?php echo __('logout'); ?>
+                                <i data-lucide="log-out" class="u-icon-16"></i> <?php echo __('logout'); ?>
                             </button>
                         </form>
                     </div>

@@ -46,8 +46,7 @@
                 </td>
                 <td style="padding: 15px 10px; text-align: right;">
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit"
-                                style="width: 18px;"></i></a>
+                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
                         <?php 
                         $userModel = new \App\Models\UserModel();
                         $isManageable = $userModel->canManage($_SESSION['user_role'], $user->role);
@@ -59,7 +58,7 @@
                               onsubmit="return confirm('¿Estás seguro de que deseas eliminar permanentemente a este usuario?');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444;" data-tooltip="Eliminar permanentemente (Acción irreversible).">
-                                <i data-lucide="trash-2" style="width: 18px;"></i>
+                                <i data-lucide="trash-2" class="u-icon-18"></i>
                             </button>
                         </form>
                         <?php endif; ?>

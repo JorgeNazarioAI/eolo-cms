@@ -5,14 +5,14 @@
         <h1><i data-lucide="mail" style="vertical-align:middle; margin-right:8px;"></i> Logs de Correo</h1>
         <div style="display:flex; gap:10px;">
             <a href="{{ url('admin/settings/smtp') }}" class="btn btn-outline">← Config SMTP</a>
-            <form action="{{ url('admin/mail-logs/test') }}" method="POST" style="display:inline;">
+            <form action="{{ url('admin/mail-logs/test') }}" method="POST" class="u-inline">
                 {{ csrf_field() }}
                 <div style="display:flex; gap:8px; align-items:center;">
                     <input type="email" name="test_email" placeholder="correo@destino.com" class="input"
                            style="width:200px; padding:8px 12px; font-size:13px;"
                            value="{{ current_user.email|default('') }}">
                     <button type="submit" class="btn btn-primary">
-                        <i data-lucide="send" style="width:14px;"></i> Enviar prueba
+                        <i data-lucide="send" class="u-icon-14"></i> Enviar prueba
                     </button>
                 </div>
             </form>
@@ -46,7 +46,7 @@
         <input type="date" name="date_to" class="input" style="padding:8px 12px; font-size:13px;"
                value="{{ filters.date_to|default('') }}">
         <button type="submit" class="btn btn-primary" style="padding:8px 16px;">
-            <i data-lucide="search" style="width:14px;"></i> Filtrar
+            <i data-lucide="search" class="u-icon-14"></i> Filtrar
         </button>
         <a href="{{ url('admin/mail-logs') }}" class="btn btn-outline" style="padding:8px 16px;">Reset</a>
     </form>

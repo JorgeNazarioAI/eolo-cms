@@ -44,17 +44,17 @@
                             </td>
                             <td style="padding: 15px 10px; text-align: right;">
                                 <div style="display: flex; gap: 15px; justify-content: flex-end; align-items: center;">
-                                    <form method="POST" action="{{ url('admin/pages/restore/' ~ page.id) }}" style="display:inline;">
+                                    <form method="POST" action="{{ url('admin/pages/restore/' ~ page.id) }}" class="u-inline">
                                         {{ csrf_field() }}
                                         <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#10b981; font-size:14px; font-weight:600; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="rotate-ccw" style="width: 16px;"></i> Restaurar
+                                            <i data-lucide="rotate-ccw" class="u-icon-16"></i> Restaurar
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ url('admin/pages/permanent-delete/' ~ page.id) }}" style="display:inline;"
-                                          data-confirm-submit="¿Eliminar PERMANENTEMENTE? Esta acción no se puede deshacer.">
+                                    <form method="POST" action="{{ url('admin/pages/permanent-delete/' ~ page.id) }}"
+                                          data-confirm-submit="¿Eliminar PERMANENTEMENTE? Esta acción no se puede deshacer." class="u-inline">
                                         {{ csrf_field() }}
                                         <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; font-size:14px; font-weight:600; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="trash-2" style="width: 16px;"></i> Eliminar Definitivamente
+                                            <i data-lucide="trash-2" class="u-icon-16"></i> Eliminar Definitivamente
                                         </button>
                                     </form>
                                 </div>

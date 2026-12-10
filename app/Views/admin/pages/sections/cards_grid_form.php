@@ -81,7 +81,7 @@ $sectionId = $section->id;
     <!-- CTA -->
     <div class="form-row-2">
         <div class="form-group">
-            <label>Texto CTA Final <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
+            <label>Texto CTA Final <small class="u-muted">(Opcional)</small></label>
             <input type="text" name="content[cta_text]" value="<?php echo htmlspecialchars($content->cta_text ?? ''); ?>">
         </div>
         <div class="form-group">

@@ -1,6 +1,6 @@
 <?php require APPROOT . '/app/Views/admin/layout/header.view.php'; ?>
 
-<div class="page-header" style="margin-bottom: 20px;">
+<div class="page-header u-mb-20">
     <h1><?php echo htmlspecialchars($title); ?></h1>
     <p style="color: var(--text-muted); margin-top: 5px;">Elige cómo se presentarán los artículos en tu sitio web público.</p>
 </div>
@@ -65,7 +65,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 15px;">
-            <i data-lucide="save" style="width: 18px;"></i> Guardar Diseño
+            <i data-lucide="save" class="u-icon-18"></i> Guardar Diseño
         </button>
     </div>
 </form>

@@ -29,7 +29,7 @@
 </div>
 
 <div class="card">
-    <h3 style="margin-bottom: 20px;">Acciones Rápidas</h3>
+    <h3 class="u-mb-20">Acciones Rápidas</h3>
     <div style="display: flex; gap: 15px;">
         <a href="<?php echo URLROOT; ?>/admin/pages/create" class="btn btn-primary"
             style="background: var(--brand-navy);">

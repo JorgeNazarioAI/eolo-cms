@@ -30,7 +30,7 @@
         <h3 style="margin: 0;">Subir Nuevo Recurso</h3>
         <div style="background: #fff3e0; border: 1px solid #ffe0b2; padding: 10px 15px; border-radius: 8px; max-width: 400px; font-size: 13px; color: #6d4c41;">
             <div style="display: flex; gap: 8px; align-items: center; font-weight: 700; margin-bottom: 5px; color: var(--brand-orange);">
-                <i data-lucide="info" style="width: 16px;"></i> Mejores Prácticas
+                <i data-lucide="info" class="u-icon-16"></i> Mejores Prácticas
             </div>
             <ul style="margin: 0; padding-left: 18px;">
                 <li><strong>Tamaño Máximo:</strong> 5MB por archivo.</li>
@@ -65,7 +65,7 @@
 <!-- Breadcrumbs & Navigation -->
 <div style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 14px;">
     <a href="<?php echo URLROOT; ?>/admin/media" style="color: var(--brand-navy); text-decoration: none; display: flex; align-items: center; gap: 5px;">
-        <i data-lucide="home" style="width: 16px;"></i> Raíz
+        <i data-lucide="home" class="u-icon-16"></i> Raíz
     </a>
     <?php if ($data['current_folder_obj']): ?>
         <i data-lucide="chevron-right" style="width: 14px; color: #999;"></i>
@@ -83,7 +83,7 @@
                 <span style="font-weight: 600; font-size: 14px;"><?= e($folder->name) ?></span>
             </div>
             <button type="button" onclick="event.stopPropagation(); postWithCsrf('<?php echo URLROOT; ?>/admin/media/deleteFolder/<?php echo (int)$folder->id; ?>', '¿Borrar carpeta?')" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; opacity:0.3;" title="Borrar carpeta">
-                <i data-lucide="x-circle" style="width: 16px;"></i>
+                <i data-lucide="x-circle" class="u-icon-16"></i>
             </button>
         </div>
     <?php endforeach; ?>
@@ -130,13 +130,13 @@
                         </button>
 
                         <button onclick='openMoveModal(<?= (int)$file->id ?>, <?= json_encode($file->title) ?>)' class="btn btn-outline" style="padding: 6px; font-size: 10px; color: var(--brand-orange); border-color: #ffe0b2;" title="Mover a carpeta">
-                            <i data-lucide="folder-input" style="width: 14px;"></i>
+                            <i data-lucide="folder-input" class="u-icon-14"></i>
                         </button>
 
                         <form action="<?php echo URLROOT; ?>/admin/media/delete/<?= (int)$file->id ?>" method="POST" onsubmit="return confirm('¿Eliminar archivo?');">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-outline" style="padding: 6px; color: #ef4444; border-color: #fecaca; background: #fef2f2; width: 100%;">
-                                <i data-lucide="trash-2" style="width: 14px;"></i>
+                                <i data-lucide="trash-2" class="u-icon-14"></i>
                             </button>
                         </form>
                     </div>

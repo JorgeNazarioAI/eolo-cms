@@ -9,7 +9,7 @@
             <?= csrf_field() ?>
             <div style="display:flex; gap:8px; align-items:center;">
                 <input type="email" name="test_email" placeholder="correo@destino.com" class="input" style="width:200px; padding:8px 12px; font-size:13px;" value="<?php echo htmlspecialchars($currentUser->email ?? ''); ?>">
-                <button type="submit" class="btn btn-primary"><i data-lucide="send" style="width:14px;"></i> Enviar prueba</button>
+                <button type="submit" class="btn btn-primary"><i data-lucide="send" class="u-icon-14"></i> Enviar prueba</button>
             </div>
         </form>
     </div>
@@ -31,7 +31,7 @@
     <input type="text" name="search" placeholder="Buscar destinatario..." class="input" style="width:220px; padding:8px 12px; font-size:13px;" value="<?php echo htmlspecialchars($filters['search']); ?>">
     <input type="date" name="date_from" class="input" style="padding:8px 12px; font-size:13px;" value="<?php echo htmlspecialchars($filters['date_from']); ?>">
     <input type="date" name="date_to" class="input" style="padding:8px 12px; font-size:13px;" value="<?php echo htmlspecialchars($filters['date_to']); ?>">
-    <button type="submit" class="btn btn-primary" style="padding:8px 16px;"><i data-lucide="search" style="width:14px;"></i> Filtrar</button>
+    <button type="submit" class="btn btn-primary" style="padding:8px 16px;"><i data-lucide="search" class="u-icon-14"></i> Filtrar</button>
     <a href="<?php echo URLROOT; ?>/admin/mail-logs" class="btn btn-outline" style="padding:8px 16px;">Reset</a>
 </form>
 

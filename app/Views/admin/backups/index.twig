@@ -71,22 +71,22 @@
                         <td style="padding: 15px 10px;">{{ backup.date }}</td>
                         <td style="padding: 15px 10px; text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
                             <a href="{{ url('admin/backups/download/' ~ backup.filename) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" data-tooltip="Descargar archivo">
-                                <i data-lucide="download" style="width: 14px;"></i>
+                                <i data-lucide="download" class="u-icon-14"></i>
                             </a>
                             {% if can_restore %}
-                                <form method="POST" action="{{ url('admin/backups/verify/' ~ backup.filename) }}" style="display:inline;">
+                                <form method="POST" action="{{ url('admin/backups/verify/' ~ backup.filename) }}" class="u-inline">
                                     {{ csrf_field() }}<button type="submit" class="btn btn-outline" style="padding:6px 12px;font-size:12px;" title="Extraer y validar en entorno aislado">Verificar</button>
                                 </form>
-                                <form method="POST" action="{{ url('admin/backups/restore/' ~ backup.filename) }}" style="display:inline;" data-confirm-submit="¿Está seguro de restaurar este backup? El sistema se sobrescribirá por completo.">
+                                <form method="POST" action="{{ url('admin/backups/restore/' ~ backup.filename) }}" data-confirm-submit="¿Está seguro de restaurar este backup? El sistema se sobrescribirá por completo." class="u-inline">
                                     {{ csrf_field() }}
                                     <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; border-color: #10b981; color: #10b981;" data-tooltip="Restaurar este punto">
-                                        <i data-lucide="rotate-ccw" style="width: 14px;"></i> Restaurar
+                                        <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar
                                     </button>
                                 </form>
-                                <form method="POST" action="{{ url('admin/backups/delete/' ~ backup.filename) }}" style="display:inline;" data-confirm-submit="¿Seguro que desea eliminar?">
+                                <form method="POST" action="{{ url('admin/backups/delete/' ~ backup.filename) }}" data-confirm-submit="¿Seguro que desea eliminar?" class="u-inline">
                                     {{ csrf_field() }}
                                     <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; border-color: #ef4444; color: #ef4444;" data-tooltip="Eliminar para siempre">
-                                        <i data-lucide="trash-2" style="width: 14px;"></i>
+                                        <i data-lucide="trash-2" class="u-icon-14"></i>
                                     </button>
                                 </form>
                             {% endif %}

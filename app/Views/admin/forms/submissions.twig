@@ -8,7 +8,7 @@
     </div>
     <div style="display: flex; gap: 8px;">
         <a href="{{ url('admin/forms/export/' ~ form.id) }}" class="btn btn-outline">
-            <i data-lucide="download" style="width:14px;"></i> Exportar CSV
+            <i data-lucide="download" class="u-icon-14"></i> Exportar CSV
         </a>
         <a href="{{ url('admin/forms/edit/' ~ form.id) }}" class="btn btn-outline">Editar</a>
         <a href="{{ url('admin/forms') }}" class="btn btn-outline">← Lista</a>
@@ -86,7 +86,7 @@
                                 {% endfor %}
                             </div>
                         </details>
-                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/status/' ~ r.id) }}" style="display:inline;">
+                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/status/' ~ r.id) }}" class="u-inline">
                             {{ csrf_field() }}
                             <select name="status" data-submit-on-change class="form-input" style="font-size: 11px; padding: 2px 4px;">
                                 <option value="new"     {{ r.status == 'new'     ? 'selected' }}>nuevo</option>
@@ -95,15 +95,15 @@
                                 <option value="spam"    {{ r.status == 'spam'    ? 'selected' }}>spam</option>
                             </select>
                         </form>
-                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/delete/' ~ r.id) }}" style="display:inline;"
-                              data-confirm-submit="¿Borrar esta respuesta?">
+                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/delete/' ~ r.id) }}"
+                              data-confirm-submit="¿Borrar esta respuesta?" class="u-inline">
                             {{ csrf_field() }}
                             <button type="submit" style="background:none; border:none; color: #ef4444; cursor:pointer;">
                                 <i data-lucide="trash-2" style="width:13px;"></i>
                             </button>
                         </form>
                         {% if r.email_status in ['failed','pending'] and (r.email_attempts|default(0)) < 5 %}
-                            <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/retry/' ~ r.id) }}" style="display:inline;">
+                            <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/retry/' ~ r.id) }}" class="u-inline">
                                 {{ csrf_field() }}<button type="submit" class="btn btn-outline" style="padding:2px 6px;font-size:11px;">Reintentar correo</button>
                             </form>
                         {% endif %}

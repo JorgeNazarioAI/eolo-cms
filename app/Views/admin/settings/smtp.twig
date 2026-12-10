@@ -20,7 +20,7 @@
         <form action="{{ url('admin/settings/update-smtp') }}" method="POST">
             {{ csrf_field() }}
 
-            <div class="form-group" style="margin-bottom: 20px;">
+            <div class="form-group u-mb-20">
                 <label for="host" style="font-weight: 600; display: block; margin-bottom: 8px;">Servidor SMTP (Host)</label>
                 <input type="text" name="host" id="host" value="{{ smtp.host|default('') }}"
                        placeholder="smtp.gmail.com o mail.tuempresa.com"
@@ -80,7 +80,7 @@
             <div style="margin-top: 30px; text-align: right;">
                 <button type="submit" class="btn btn-primary"
                         style="background: var(--brand-orange); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(212,117,47,0.3);">
-                    <i data-lucide="mail" style="width: 18px;"></i> Guardar Configuración
+                    <i data-lucide="mail" class="u-icon-18"></i> Guardar Configuración
                 </button>
             </div>
         </form>
