@@ -230,7 +230,8 @@ $packageItems = static function () use ($root, $releasePaths, $excludeDirs, $exc
         new RecursiveCallbackFilterIterator(
             new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
             static function (SplFileInfo $item) use ($root, $releasePaths, $excludeDirs, $excludeFiles, $excludeNamePatterns): bool {
-                $path = substr($item->getPathname(), strlen($root) + 1);
+                // Normalise separators: on Windows getPathname() returns "\".
+                $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
                 return !$item->isLink() && in_array(explode('/', $path, 2)[0], $releasePaths, true)
                     && !shouldExclude($path, $excludeDirs, $excludeFiles, $excludeNamePatterns);
             }
@@ -258,7 +259,8 @@ if ($ionCubeEncoderPath !== null) {
         @rmdir($temporary);
     });
     foreach ($packageItems() as $item) {
-        $path = substr($item->getPathname(), strlen($root) + 1);
+        // ZIP entries must use "/" (the loop above only normalised the filter).
+        $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
         if (!$item->isFile() || !$encodePath($path)) continue;
         $destination = $sourceRoot . '/' . $path;
         $directory = dirname($destination);
@@ -295,7 +297,8 @@ $fileCount = 0;
 $encodedCount = 0;
 $hashes = [];
 foreach ($packageItems() as $item) {
-    $path = substr($item->getPathname(), strlen($root) + 1);
+    // ZIP entries must use "/" even on Windows.
+    $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
     if (isInsideUploadsButNotHtaccess($path, $emptyButKeepHtaccess)) continue;
     if ($item->isDir()) {
         $zip->addEmptyDir($path);

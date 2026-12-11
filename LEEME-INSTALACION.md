@@ -1,4 +1,4 @@
-# Guía de instalación de Eolo CMS 2.5
+# Guía de instalación de Eolo CMS 2.6
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -38,7 +38,7 @@ Instalación en hosting compartido (cPanel / Apache / Linux). ~10 minutos.
 1. En **cPanel → File Manager**, entra a la carpeta pública:
    - Dominio principal → `public_html`
    - Subdominio o carpeta → la carpeta que corresponda
-2. Sube el ZIP de **Eolo CMS 2.5**. El paquete es para una instalación nueva en una base de datos vacía.
+2. Sube el ZIP de **Eolo CMS 2.6**. El paquete es para una instalación nueva en una base de datos vacía.
 3. Selecciónalo y pulsa **Extract** (Extraer).
 4. Borra el `.zip` después de extraer.
 
