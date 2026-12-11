@@ -1,0 +1,57 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>{{ t('license_page_title') }}</h1>
+    </div>
+
+    {% if flash_success %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            {{ flash_success }}
+        </div>
+    {% endif %}
+    {% if flash_error %}
+        <div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            {{ flash_error }}
+        </div>
+    {% endif %}
+
+    <div class="card" style="max-width: 640px;">
+        <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="{{ status.state == 'active' ? 'shield-check' : (status.state == 'suspended' ? 'shield-alert' : 'shield-question') }}"></i>
+            {{ t('license_status') }}
+        </h3>
+
+        {% if status.state == 'active' %}
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #1e40af;">
+                <strong>{{ t('license_state_active') }}</strong>
+                {% if status.reason == 'grace_period' %}
+                    — {{ t('license_grace_notice') }} ({{ status.grace_days_left }} {{ t('days') }})
+                {% endif %}
+            </div>
+        {% elseif status.state == 'suspended' %}
+            <div style="background: #fee2e2; border: 1px solid #fecaca; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #991b1b;">
+                <strong>{{ t('license_state_suspended') }}</strong> — {{ t('license_reason_' ~ status.reason) }}
+                <p style="margin-top: 8px; font-size: 13px;">{{ t('license_suspended_notice') }}</p>
+            </div>
+        {% else %}
+            <div style="background: #fef9c3; border: 1px solid #fde68a; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #854d0e;">
+                <strong>{{ t('license_state_not_activated') }}</strong>
+            </div>
+        {% endif %}
+
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+            {{ t('license_domain_label') }}: <code>{{ domain }}</code>
+        </p>
+
+        <form action="{{ url('admin/license/activate') }}" method="POST">
+            {{ csrf_field() }}
+            <div class="form-group u-mb-15">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">{{ t('license_key_label') }}</label>
+                <input type="text" name="license_key" placeholder="EOLO-XXXX-YYYY-ZZZZ"
+                       style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-family: monospace;" required>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ t('license_activate_button') }}</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{# ────────────────────────────────────────────────────────────────────────
+   Modal selector de iconos — compartido. Se incluye UNA sola vez en el
+   layout admin; cualquier campo .icn-field lo abre. Lo cablea
+   js/icon-picker.js.
+   ──────────────────────────────────────────────────────────────────────── #}
+<dialog class="icn-modal" id="iconPickerModal" aria-labelledby="iconPickerTitle"
+     data-catalog-url="{{ url('admin/icons/catalog') }}"
+     data-custom-url="{{ url('admin/icons/custom/list') }}"
+     data-custom-upload-url="{{ url('admin/icons/custom/upload') }}"
+     data-csrf-token="{{ csrf_token() }}">
+    <div class="icn-modal-box">
+        <div class="icn-modal-head">
+            <h3 id="iconPickerTitle"><i data-lucide="shapes" class="u-icon-18"></i> Seleccionar icono</h3>
+            <button type="button" class="icn-close" data-icn-close aria-label="Cerrar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="icn-modal-toolbar">
+            <div class="icn-toolbar">
+                <div class="icn-tabs" role="group" aria-label="Librería de iconos">
+                    <button type="button" class="icn-tab active" data-lib="fa">Font Awesome</button>
+                    <button type="button" class="icn-tab" data-lib="lucide">Lucide</button>
+                    <button type="button" class="icn-tab" data-lib="custom">Iconos de la marca</button>
+                </div>
+                <div class="icn-search">
+                    <i data-lucide="search" class="icn-search-ico"></i>
+                    <input type="text" placeholder="Buscar icono…" data-icn-search aria-label="Buscar icono">
+                </div>
+                <select class="icn-filter" data-icn-filter aria-label="Filtrar por categoría">
+                    <option value="">Todas las categorías</option>
+                </select>
+                <span class="icn-count" data-icn-count aria-live="polite"></span>
+
+                {# Counter + upload action — only visible on the Custom tab. #}
+                <span class="icn-custom-counter" data-icn-custom-counter hidden></span>
+                <button type="button" class="icn-custom-upload-btn"
+                        data-icn-custom-upload hidden
+                        title="Subir un nuevo icono (SVG/PNG/WebP)">
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir nuevo
+                </button>
+            </div>
+        </div>
+        <div class="icn-modal-body">
+            <div class="icn-grid" data-icn-grid></div>
+            <div class="icn-empty" data-icn-empty hidden>Sin resultados.</div>
+        </div>
+    </div>
+</dialog>
+
+{# ───────────────────────────────────────────────────────────────────────
+   Nested upload modal (Subir nuevo). Shows on top of the picker when the
+   user clicks "Subir nuevo". File + label + optional currentColor toggle.
+   The picker JS captures submit, POSTs multipart, and re-fetches /custom/list.
+
+   ─────────────────────────────────────────────────────────────────────── #}
+<dialog class="icn-upload-modal" id="iconCustomUploadModal" aria-labelledby="iconUploadTitle">
+    <div class="icn-upload-box">
+        <div class="icn-modal-head">
+            <h3 id="iconUploadTitle"><i data-lucide="upload" style="width:18px;"></i> Subir icono de la marca</h3>
+            <button type="button" class="icn-close" data-icn-upload-close aria-label="Cerrar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <form class="icn-upload-form" data-icn-upload-form enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="iconUploadFile">Archivo <small class="u-muted">(SVG ≤ 100 KB · PNG/WebP ≤ 50 KB)</small></label>
+                <input id="iconUploadFile" type="file" name="file" autofocus accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" required>
+                <div class="icn-upload-preview" data-icn-upload-preview hidden></div>
+            </div>
+            <div class="form-group">
+                <label for="iconUploadLabel">Etiqueta <small class="u-muted">(visible al elegir)</small></label>
+                <input id="iconUploadLabel" type="text" name="label" maxlength="120" placeholder="Ej: Logo principal" required>
+            </div>
+            <div class="form-group icn-upload-svg-only" hidden>
+                <label style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" name="use_current_color" value="1" checked>
+                    <span>Permitir colorear desde CSS <small style="color:#888;">(recomendado — el icono adopta el color de acento)</small></span>
+                </label>
+            </div>
+            <div class="form-group" style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:0;">
+                <button type="button" class="btn" data-icn-upload-close>Cancelar</button>
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir
+                </button>
+            </div>
+            <p class="icn-upload-error" data-icn-upload-error hidden></p>
+        </form>
+    </div>
+</dialog>

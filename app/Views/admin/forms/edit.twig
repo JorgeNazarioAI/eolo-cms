@@ -1,0 +1,953 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <h1 id="page-title-main" style="margin: 0; font-size: 24px; color: var(--text-main);">{{ form.title }}</h1>
+    <div style="display: flex; gap: 8px;">
+        <a href="{{ url('form/' ~ form.slug) }}" id="public-url-top" target="_blank" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+            <i data-lucide="external-link" class="u-icon-14"></i> Ver público
+        </a>
+        <a href="{{ url('admin/forms/submissions/' ~ form.id) }}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+            <i data-lucide="inbox" class="u-icon-14"></i> Respuestas
+        </a>
+        <a href="{{ url('admin/forms') }}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+            <i data-lucide="arrow-left" class="u-icon-14"></i> ← Lista
+        </a>
+    </div>
+</div>
+
+{% if flash %}
+    {% set bg = flash.kind == 'success' ? '#d1fae5' : '#fee2e2' %}
+    {% set fg = flash.kind == 'success' ? '#065f46' : '#991b1b' %}
+    <div style="background: {{ bg }}; color: {{ fg }}; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">{{ flash.msg }}</div>
+{% endif %}
+
+<form id="meta-form" method="POST" action="{{ url('admin/forms/save') }}" class="u-mb-20">
+    {{ csrf_field() }}
+    <input type="hidden" name="id" value="{{ form.id }}">
+    
+    <details open class="card header-details" style="padding: 0; overflow: hidden; border: 1px solid var(--border-color); border-radius: 8px;">
+        <summary style="display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 14px 18px; background: var(--bg-light); font-weight: 600; font-size: 14px; list-style: none; user-select: none;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="settings" style="width: 16px; color: var(--brand-orange);"></i>
+                <span id="header-title-display">Configuración: {{ form.title }}</span>
+                <span id="meta-dirty-dot" class="header-dirty-dot" title="Tienes cambios sin guardar en la configuración"></span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;" data-stop-click>
+                <button type="submit" id="meta-save-btn" class="btn btn-primary" style="background: var(--brand-orange); font-size: 12px; padding: 6px 12px; height: 32px; display: inline-flex; align-items: center; gap: 6px;">
+                    <i data-lucide="save" style="width:13px;"></i> Guardar configuración
+                </button>
+            </div>
+        </summary>
+        
+        <div style="border-top: 1px solid var(--border-color); background: var(--white);">
+            
+            {# ── Sub-sección: Datos básicos ── #}
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
+                    <i data-lucide="file-text" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Datos básicos</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Título, descripción y el mensaje tras enviar respuestas.</p>
+                    </div>
+                </div>
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
+                    <div class="form-field">
+                        <label for="f-title" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Título <span style="color: #ef4444;">*</span></label>
+                        <input id="f-title" type="text" name="title" value="{{ form.title }}" required maxlength="150" class="form-input" style="width:100%;">
+                    </div>
+                    <div class="form-field">
+                        <label for="f-success" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Mensaje de éxito</label>
+                        <input id="f-success" type="text" name="success_message" value="{{ form.success_message }}" maxlength="500" class="form-input" style="width:100%;">
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label for="f-desc" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Descripción</label>
+                        <textarea id="f-desc" name="description" rows="2" class="form-input" style="width:100%; font-family: inherit;">{{ form.description }}</textarea>
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">URL pública y Slug</label>
+                        <div class="slug-row" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-light); border-radius: 6px; border: 1px solid var(--border-color); font-size: 13px;">
+                            <span style="color: var(--text-muted); font-family: monospace;">{{ url('form/') }}</span>
+                            <input type="text" id="f-slug" name="slug" value="{{ form.slug }}" readonly style="border: none; background: transparent; font-family: monospace; font-size: 13px; color: var(--text-muted); padding: 0; outline: none; flex-grow: 1; min-width: 100px;" maxlength="80">
+                            <button type="button" id="edit-slug-btn" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; height: 24px; line-height: 1;">Editar</button>
+                            <button type="button" id="copy-public-url" data-url="{{ url('form/' ~ form.slug) }}" class="btn btn-outline" style="padding: 4px; font-size: 11px; height: 24px; display: inline-flex; align-items: center; justify-content: center; width: 24px;" title="Copiar URL al portapapeles">
+                                <i data-lucide="copy" style="width: 12px;"></i>
+                            </button>
+                            <a href="{{ url('form/' ~ form.slug) }}" id="public-url-link" target="_blank" class="btn btn-outline" style="padding: 4px; font-size: 11px; height: 24px; display: inline-flex; align-items: center; justify-content: center; width: 24px;" title="Ver en pestaña nueva">
+                                <i data-lucide="external-link" style="width: 12px;"></i>
+                            </a>
+                        </div>
+                        <small id="slug-warning" style="color: #d97706; display: none; margin-top: 4px; font-size: 11px;">⚠ Cambiar el slug romperá los enlaces compartidos y las integraciones existentes.</small>
+                    </div>
+                </div>
+            </div>
+
+            {# ── Sub-sección: Notificación por email ── #}
+            <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
+                    <i data-lucide="mail" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Notificaciones por email</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Recibe un aviso al correo cada vez que haya una nueva respuesta.</p>
+                    </div>
+                </div>
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr; gap: 16px; padding: 20px;">
+                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
+                        <input type="checkbox" name="email_notify" value="1" {{ form.email_notify ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
+                        <span>Enviar email cuando lleguen respuestas</span>
+                    </label>
+                    <div class="form-field">
+                        <label for="f-recipients" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Destinatarios</label>
+                        <input id="f-recipients" type="text" name="recipients" value="{{ form.recipients }}" class="form-input" style="width:100%;" placeholder="ventas@ejemplo.com, contacto@ejemplo.com">
+                        <small style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Separa varios correos con comas.</small>
+                    </div>
+                </div>
+            </div>
+
+            {# ── Sub-sección: Configuración avanzada ── #}
+            <div style="padding-bottom: 20px;">
+                <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
+                    <i data-lucide="settings-2" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Configuración avanzada</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Actividad del formulario y política de retención de datos.</p>
+                    </div>
+                </div>
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
+                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted); grid-column: 1 / -1;">
+                        <input type="checkbox" name="is_enabled" value="1" {{ form.is_enabled ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
+                        <span>Formulario activo <small style="font-weight: 400; color: var(--text-muted); display: block; margin-top: 2px;">(si está desactivado, no acepta respuestas pero conserva las anteriores)</small></span>
+                    </label>
+                    <div class="form-field">
+                        <label for="f-retention" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Retención de respuestas</label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input id="f-retention" type="number" name="retention_days" value="{{ form.retention_days }}" min="0" max="3650" style="width: 100px;" class="form-input">
+                            <span style="color: var(--text-muted); font-size: 13px;">días</span>
+                        </div>
+                        <small style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Las respuestas más antiguas se borran automáticamente. 0 = sin auto-purga.</small>
+                    </div>
+                </div>
+            </div>
+
+            {# ── Sub-sección: Diseño de Cabecera ── #}
+            {% set theme = form.theme_json ? form.theme_json|json_decode : {} %}
+            {% set bgType = theme.background_type|default('color') %}
+            <div style="border-top: 1px solid var(--border-color); padding-bottom: 20px;">
+                <div class="section-card-head" style="display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start;">
+                    <i data-lucide="palette" style="width:18px; color: var(--brand-orange); margin-top: 2px;"></i>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: var(--text-main);">Diseño de cabecera</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-muted);">Personaliza el aspecto visual y la cabecera de la página del formulario.</p>
+                    </div>
+                </div>
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px;">
+                    <div class="form-field">
+                        <label for="theme-bg-type" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Tipo de Fondo</label>
+                        <select id="theme-bg-type" name="theme[background_type]" class="form-input" style="width:100%;">
+                            <option value="color" {{ bgType == 'color' ? 'selected' }}>Color Sólido</option>
+                            <option value="image" {{ bgType == 'image' ? 'selected' }}>Imagen de la Biblioteca</option>
+                            <option value="video" {{ bgType == 'video' ? 'selected' }}>Video de Fondo (YouTube/Vimeo)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="theme-height" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Alto de Cabecera</label>
+                        <select id="theme-height" name="theme[header_height]" class="form-input" style="width:100%;">
+                            <option value="small" {{ theme.header_height|default('medium') == 'small' ? 'selected' }}>Chico (150px)</option>
+                            <option value="medium" {{ theme.header_height|default('medium') == 'medium' ? 'selected' }}>Mediano (250px)</option>
+                            <option value="large" {{ theme.header_height|default('medium') == 'large' ? 'selected' }}>Grande (380px)</option>
+                        </select>
+                    </div>
+
+                    {# Fondo de Color #}
+                    <div class="form-field theme-bg-field theme-bg-color-field" style="grid-column: 1 / -1;">
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                            <div>
+                                <label for="theme-bg-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Fondo</label>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <input id="theme-bg-color" type="color" name="theme[background_color]" value="{{ theme.background_color|default('#f8fafc') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
+                                    <input type="text" id="theme-bg-color-hex" class="form-input" style="width: 100px;" value="{{ theme.background_color|default('#f8fafc') }}" maxlength="7">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="theme-text-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Texto</label>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <input id="theme-text-color" type="color" name="theme[text_color]" value="{{ theme.text_color|default('#1e293b') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
+                                    <input type="text" id="theme-text-color-hex" class="form-input" style="width: 100px;" value="{{ theme.text_color|default('#1e293b') }}" maxlength="7">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="theme-accent-color" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px;">Color de Acento (Botón y Focos)</label>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <input id="theme-accent-color" type="color" name="theme[accent_color]" value="{{ theme.accent_color|default('#d4752f') }}" style="width: 45px; height: 35px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
+                                    <input type="text" id="theme-accent-color-hex" class="form-input" style="width: 100px;" value="{{ theme.accent_color|default('#d4752f') }}" maxlength="7">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Fondo de Imagen #}
+                    <div class="form-field theme-bg-field theme-bg-image-field" style="grid-column: 1 / -1; display: none;">
+                        <label style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Imagen de la Biblioteca</label>
+                        <div style="display: flex; gap: 16px; align-items: flex-start;">
+                            <div id="theme-header-preview" style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative;">
+                                {% if theme.background_image_url %}
+                                    <img src="{{ URLROOT ~ theme.background_image_url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 11px;">Sin imagen</span>
+                                {% endif %}
+                            </div>
+                            <div style="flex-grow: 1;">
+                                <select name="theme[background_media_id]" class="form-input media-picker" data-target="theme-header-preview" data-kind="cover" style="width: 100%; margin-bottom: 6px;">
+                                    <option value="">Seleccionar del Media Library...</option>
+                                    {% for item in media %}
+                                        <option value="{{ item.id }}" data-url="{{ item.url }}" {{ theme.background_media_id|default('') == item.id ? 'selected' }}>
+                                            {{ item.title|default(item.url|split('/')|last) }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small style="color: var(--text-muted); font-size: 11px;">Selecciona una imagen de fondo para la cabecera visual de tu formulario.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Fondo de Video #}
+                    <div class="form-field theme-bg-field theme-bg-video-field" style="grid-column: 1 / -1; display: none;">
+                        <label for="theme-video-url" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Enlace de Video (YouTube o Vimeo)</label>
+                        <input type="text" id="theme-video-url" name="theme[video_url]" value="{{ theme.video_url|default('') }}" class="form-input" style="width:100%;" placeholder="Ej: https://www.youtube.com/watch?v=... o https://vimeo.com/...">
+                        <small style="color: var(--text-muted); font-size: 11px;">Pega un enlace de video de YouTube o Vimeo. Se reproducirá silenciado, en bucle y automáticamente.</small>
+                    </div>
+
+                    {# Textos de Cabecera #}
+                    <div class="form-field" style="grid-column: 1 / -1; border-top: 1px dashed var(--border-color); padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
+                            {# hidden 0 so the key is always posted — an unchecked box sends nothing otherwise #}
+                            <input type="hidden" name="theme[show_header_title]" value="0">
+                            <input type="checkbox" name="theme[show_header_title]" value="1" {{ (theme.show_header_title ?? theme.show_title ?? 1) ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
+                            <span>Mostrar título del formulario en la cabecera</span>
+                        </label>
+                        <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted);">
+                            <input type="hidden" name="theme[show_header_subtitle]" value="0">
+                            <input type="checkbox" name="theme[show_header_subtitle]" value="1" {{ (theme.show_header_subtitle ?? theme.show_title ?? 1) ? 'checked' }} style="width: 18px; height: 18px; accent-color: var(--brand-orange); margin-top: 2px;">
+                            <span>Mostrar descripción/subtítulo en la cabecera</span>
+                        </label>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="theme-title" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Título Alternativo (Opcional)</label>
+                        <input id="theme-title" type="text" name="theme[custom_title]" value="{{ theme.custom_title|default('') }}" placeholder="Ej: ¡Hablemos!" class="form-input" style="width:100%;">
+                        <small style="color: var(--text-muted); font-size: 11px;">Sobrescribe el título principal del formulario en la cabecera.</small>
+                    </div>
+
+                    {# Editor-controlled size + color for the hero TITLE. Default
+                       behavior (medium + theme.text_color) preserved when these
+                       fields are absent in legacy theme_json rows. #}
+                    {% set tts = theme.custom_title_size|default('medium') %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted);">Tamaño del título</label>
+                            <select name="theme[custom_title_size]" class="form-input">
+                                <option value="small"  {{ tts == 'small'  ? 'selected' }}>Pequeño</option>
+                                <option value="medium" {{ tts == 'medium' ? 'selected' }}>Mediano — por defecto</option>
+                                <option value="large"  {{ tts == 'large'  ? 'selected' }}>Grande</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted);">Color del título</label>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <input type="color" name="theme[custom_title_color]"
+                                       value="{{ theme.custom_title_color|default('#ffffff') }}"
+                                       style="width: 42px; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;"
+                                       data-color-empty-on-default="1">
+                                <small style="color: var(--text-muted); font-size: 11px;">Vacío = usar color de texto del tema</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="theme-subtitle" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Subtítulo Alternativo (Opcional)</label>
+                        <input id="theme-subtitle" type="text" name="theme[custom_subtitle]" value="{{ theme.custom_subtitle|default('') }}" placeholder="Completa el formulario a continuación..." class="form-input" style="width:100%;">
+                        <small style="color: var(--text-muted); font-size: 11px;">Sobrescribe la descripción del formulario en la cabecera.</small>
+                    </div>
+
+                    {% set tss = theme.custom_subtitle_size|default('medium') %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted);">Tamaño del subtítulo</label>
+                            <select name="theme[custom_subtitle_size]" class="form-input">
+                                <option value="small"  {{ tss == 'small'  ? 'selected' }}>Pequeño</option>
+                                <option value="medium" {{ tss == 'medium' ? 'selected' }}>Mediano — por defecto</option>
+                                <option value="large"  {{ tss == 'large'  ? 'selected' }}>Grande</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted);">Color del subtítulo</label>
+                            <input type="color" name="theme[custom_subtitle_color]"
+                                   value="{{ theme.custom_subtitle_color|default('#ffffff') }}"
+                                   style="width: 42px; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    {# Video Incrustado en Cabecera #}
+                    <div class="form-field" style="grid-column: 1 / -1; border-top: 1px dashed var(--border-color); padding-top: 16px;">
+                        <label for="theme-header-video-url" style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Video Incrustado en Cabecera (Opcional)</label>
+                        <input type="text" id="theme-header-video-url" name="theme[header_video_url]" value="{{ theme.header_video_url|default('') }}" class="form-input" style="width:100%;" placeholder="Ej: https://www.youtube.com/watch?v=... o https://vimeo.com/...">
+                        <small style="color: var(--text-muted); font-size: 11px;">Pega un enlace de video de YouTube o Vimeo. Se incrustará como un reproductor interactivo en la cabecera, junto a los textos del formulario (ideal para páginas de captura / leads).</small>
+                    </div>
+
+                </div>
+            </div>
+
+            {# ── Metadata Footer ── #}
+            <div class="header-meta" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border-color); background: var(--bg-light);">
+                <div>
+                    <span>Creado: {{ form.created_at|date('d/m/Y H:i') }}</span>
+                    <span style="margin: 0 8px; color: var(--border-color);">|</span>
+                    <span>Actualizado: {{ form.updated_at|date('d/m/Y H:i') }}</span>
+                </div>
+                <div>
+                    <a href="{{ url('admin/forms/submissions/' ~ form.id) }}" style="color: var(--brand-orange); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+                        <i data-lucide="inbox" style="width:12px;"></i>
+                        📬 {{ submission_count }} respuestas
+                        {% if new_count > 0 %}
+                            (<strong style="color: #ef4444;">{{ new_count }} nuevas</strong>)
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </details>
+</form>
+
+<div class="builder-grid" style="display: grid; grid-template-columns: 240px 1fr; gap: 24px;">
+
+    {# ── Sidebar: paleta de tipos de campo ───────────────────────────── #}
+    <div class="card" style="position: sticky; top: 80px; align-self: flex-start;">
+        <h3 style="font-size: 14px; margin: 0 0 12px;">Tipos de campo</h3>
+        <p style="font-size: 11px; color: var(--text-muted); margin: 0 0 12px;">
+            Haz clic en uno para añadirlo al formulario.
+        </p>
+        <div id="field-palette" style="display: flex; flex-direction: column; gap: 4px;">
+            {% for type, meta in field_types %}
+                <button type="button" class="btn btn-outline" data-add-type="{{ type }}"
+                        style="justify-content: flex-start; padding: 8px 10px; font-size: 12px; text-align: left;">
+                    <i data-lucide="{{ meta.icon }}" style="width:14px; vertical-align: middle; margin-right: 6px;"></i>
+                    {{ meta.label }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# ── Canvas: lista ordenable de campos ──────────────────────────── #}
+    <div>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap;">
+                <h3 style="margin:0; font-size: 14px;">Campos (<span id="field-count">{{ fields|length }}</span>)</h3>
+                <button type="button" id="save-fields-btn" class="btn btn-primary" style="background: var(--brand-orange); font-size: 12px;">
+                    <i data-lucide="save" style="width:13px;"></i> Guardar campos
+                </button>
+            </div>
+            <div id="unsaved-banner">⚠ Tienes cambios sin guardar. Pulsa <kbd>Ctrl+S</kbd> o el botón naranja arriba.</div>
+            <p style="font-size: 11px; color: var(--text-muted); margin: 0 0 14px;">
+                Arrastra para reordenar. <strong>Alt+↑/↓</strong> con un campo enfocado también funciona (accesible con teclado).
+            </p>
+
+            <div id="fields-canvas" style="display: flex; flex-direction: column; gap: 8px; min-height: 60px;">
+                {% if fields is empty %}
+                    <div id="canvas-empty" style="text-align: center; padding: 30px; color: var(--text-muted); border: 2px dashed var(--border-color); border-radius: 8px;">
+                        Empieza añadiendo campos desde la paleta de la izquierda.
+                    </div>
+                {% endif %}
+                {% for f in fields %}
+                    <div class="field-row" data-sort-id="{{ f.id }}" data-field-key="{{ f.field_key }}" data-field-type="{{ f.field_type }}">
+                        <div class="field-row-head">
+                            <span class="drag-handle" title="Arrastrar para reordenar (o Alt+↑↓ con teclado)" aria-label="Arrastrar">
+                                <i data-lucide="grip-vertical" style="width:18px;"></i>
+                            </span>
+                            <span class="field-row-type">
+                                <i data-lucide="{{ field_types[f.field_type].icon ?? 'help-circle' }}" class="u-icon-14"></i>
+                                {{ field_types[f.field_type].label ?? f.field_type }}
+                            </span>
+                            <input class="field-row-label" type="text" value="{{ f.label }}" maxlength="200" placeholder="Etiqueta del campo">
+                            {% if f.field_type != 'static_text' %}
+                            <label class="field-row-required-wrap">
+                                <input type="checkbox" class="field-row-required" {{ f.is_required ? 'checked' }}> Obligatorio
+                            </label>
+                            {% endif %}
+                            <button type="button" class="field-row-toggle btn btn-outline" aria-expanded="false">
+                                <span class="toggle-label">Detalles</span>
+                            </button>
+                            <button type="button" class="field-row-delete" title="Quitar campo" aria-label="Quitar campo">
+                                <i data-lucide="x" style="width:16px;"></i>
+                            </button>
+                        </div>
+                        <div class="field-row-body" hidden>
+                            {% if f.field_type == 'static_text' %}
+                                {% set static_opts = f.options_json ? f.options_json|json_decode : {} %}
+                                <div style="display: flex; gap: 12px; margin-top: 8px;">
+                                    <label style="font-size: 11px; flex: 1;">Color del texto<br>
+                                        <input class="field-row-colorform" type="color" value="{{ static_opts.color|default('#333333') }}" style="width: 100%; height: 35px; padding: 2px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;">
+                                    </label>
+                                    <label style="font-size: 11px; flex: 1;">Tamaño de letra (px)<br>
+                                        <input class="field-row-sizeform form-input" type="number" min="8" max="72" value="{{ static_opts.font_size|default('16') }}"  style="width:100%;">
+                                    </label>
+                                </div>
+                            {% else %}
+                                <label style="font-size: 11px;">Placeholder<br>
+                                    <input class="field-row-placeholder form-input" type="text" value="{{ f.placeholder }}" maxlength="200"  style="width:100%;">
+                                </label>
+                                <label style="font-size: 11px; margin-top: 8px; display: block;">Texto de ayuda<br>
+                                    <input class="field-row-help form-input" type="text" value="{{ f.help_text }}" maxlength="500"  style="width:100%;">
+                                </label>
+                                {% if f.field_type in ['select', 'radio', 'checkbox'] %}
+                                    <label style="font-size: 11px; margin-top: 8px; display: block;">Opciones (una por línea)<br>
+                                        <textarea class="field-row-options form-input" rows="3"  style="width:100%; font-family: monospace; font-size: 12px;">{% if f.options_json %}{{ f.options_json|json_decode|join("\n") }}{% endif %}</textarea>
+                                    </label>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style nonce="{{ csp_nonce() }}">
+/* Layout: collapses to a single column on tablet/mobile so the palette
+   doesn't squeeze the canvas to nothing. The palette becomes a horizontal
+   strip of chips above the canvas. */
+.builder-grid { align-items: flex-start; }
+@media (max-width: 900px) {
+    .builder-grid { grid-template-columns: 1fr !important; }
+    #field-palette { flex-direction: row !important; flex-wrap: wrap; }
+    #field-palette button { flex: 1 1 calc(50% - 4px); }
+}
+
+.field-row { border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; background: var(--white);
+    transition: box-shadow .15s, transform .15s; }
+.field-row.is-dragging { opacity: .5; transform: scale(.98); }
+.field-row.is-drag-over { box-shadow: 0 0 0 2px var(--brand-orange, #d4752f); }
+
+/* Cabecera flex-wrap: campos largos hacen wrap en lugar de desbordar. */
+.field-row-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.field-row-head .drag-handle { flex: 0 0 32px; height: 32px; display: inline-flex;
+    align-items: center; justify-content: center; cursor: grab; color: var(--text-muted);
+    border-radius: 4px; touch-action: none; }
+.field-row-head .drag-handle:hover { background: var(--bg-light); }
+.field-row-head .drag-handle:active { cursor: grabbing; }
+.field-row-type { font-size: 12px; color: var(--text-muted); white-space: nowrap;
+    background: var(--bg-light); padding: 4px 8px; border-radius: 4px; }
+.field-row-label { flex: 1 1 200px; min-width: 160px; padding: 8px 10px;
+    border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; }
+.field-row-required-wrap { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+.field-row-toggle { padding: 6px 10px !important; font-size: 12px !important; }
+.field-row-delete { background: none; border: none; cursor: pointer; color: #ef4444;
+    width: 32px; height: 32px; border-radius: 4px; display: inline-flex;
+    align-items: center; justify-content: center; }
+.field-row-delete:hover { background: #fef2f2; }
+
+.field-row-body { padding-top: 12px; border-top: 1px dashed var(--border-color); margin-top: 12px; }
+.field-row-body label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+.form-input { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; box-sizing: border-box; }
+
+/* "Cambios sin guardar" indicator + sticky save bar. */
+#save-fields-btn { transition: background .2s; }
+#save-fields-btn.is-dirty { box-shadow: 0 0 0 3px rgba(212,117,47,.25); }
+#save-fields-btn.is-saving { opacity: .7; cursor: wait; }
+#unsaved-banner { background: #fef3c7; color: #92400e; padding: 8px 14px; border-radius: 6px;
+    font-size: 12px; margin-bottom: 10px; display: none; }
+#unsaved-banner.is-visible { display: block; }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Cabecera colapsable details */
+.header-details { margin-bottom: 20px; }
+.header-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    padding: 14px 18px;
+    background: var(--bg-light);
+    font-weight: 600;
+    font-size: 14px;
+    list-style: none;
+    user-select: none;
+    transition: background .15s;
+}
+.header-details > summary:hover { background: var(--bg-light); }
+.header-details > summary::-webkit-details-marker { display: none; }
+.header-details > summary::before {
+    content: '▸';
+    display: inline-block;
+    transition: transform .2s;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 8px;
+}
+.header-details[open] > summary::before { transform: rotate(90deg); }
+
+/* Dirty indicator para cabecera */
+.header-dirty-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-orange, #d4752f);
+    display: none;
+    margin-left: 6px;
+}
+.header-dirty-dot.is-visible { display: inline-block; }
+
+/* Subsección estilos */
+.section-card-head { display: flex; gap: 14px; padding: 16px 20px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); align-items: flex-start; }
+.section-card-head h3 { margin: 0; font-size: 14px; color: var(--text-main); }
+.section-card-head p { margin: 2px 0 0; font-size: 11px; color: var(--text-muted); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 20px; }
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field > label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.form-field > small { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+.checkbox-label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; color: var(--text-muted); }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand-orange, #d4752f); }
+
+/* Slug row */
+.slug-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-light); border-radius: 6px; border: 1px solid var(--border-color); font-size: 13px; }
+.slug-row span { font-family: monospace; color: var(--text-muted); }
+
+/* Toast de guardado */
+.save-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: transform .3s, opacity .3s;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.save-toast.is-visible { transform: translateY(0); opacity: 1; }
+.save-toast.success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.save-toast.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+</style>
+
+<script nonce="{{ csp_nonce() }}" src="{{ asset('js/admin-sortable.js') }}"></script>
+<script nonce="{{ csp_nonce() }}">
+(function(){
+    var URLROOT = {{ url('')|json_encode|raw }};
+    var FORM_ID = {{ form.id }};
+    var FIELD_TYPES = {{ field_types|json_encode|raw }};
+
+    var canvas = document.getElementById('fields-canvas');
+    var empty  = document.getElementById('canvas-empty');
+
+    function makeRow(type, label) {
+        var meta = FIELD_TYPES[type] || { label: type, icon: 'help-circle' };
+        var div = document.createElement('div');
+        div.className = 'field-row';
+        div.dataset.sortId = 'new-' + Math.random().toString(36).slice(2, 8);
+        div.dataset.fieldType = type;
+        
+        var isStatic = (type === 'static_text');
+        div.innerHTML = '' +
+            '<div class="field-row-head">' +
+                '<span class="drag-handle" title="Arrastrar para reordenar (o Alt+↑↓ con teclado)" aria-label="Arrastrar"><i data-lucide="grip-vertical" style="width:18px;"></i></span>' +
+                '<span class="field-row-type"><i data-lucide="' + meta.icon + '" class="u-icon-14"></i> ' + escapeHtml(meta.label) + '</span>' +
+                '<input class="field-row-label" type="text" value="' + escapeHtml(label) + '" maxlength="200" placeholder="Etiqueta del campo">' +
+                (!isStatic ? '<label class="field-row-required-wrap"><input type="checkbox" class="field-row-required"> Obligatorio</label>' : '') +
+                '<button type="button" class="field-row-toggle btn btn-outline" aria-expanded="false"><span class="toggle-label">Detalles</span></button>' +
+                '<button type="button" class="field-row-delete" title="Quitar campo" aria-label="Quitar campo"><i data-lucide="x" style="width:16px;"></i></button>' +
+            '</div>' +
+            '<div class="field-row-body" hidden>' +
+                (isStatic
+                    ? '<div style="display: flex; gap: 12px; margin-top: 8px;">' +
+                          '<label style="font-size: 11px; flex: 1;">Color del texto<br><input class="field-row-colorform" type="color" value="#333333" style="width: 100%; height: 35px; padding: 2px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;"></label>' +
+                          '<label style="font-size: 11px; flex: 1;">Tamaño de letra (px)<br><input class="field-row-sizeform form-input" type="number" min="8" max="72" value="16"  style="width:100%;"></label>' +
+                      '</div>'
+                    : '<label style="font-size: 11px;">Placeholder<br><input class="field-row-placeholder form-input" type="text" maxlength="200"  style="width:100%;"></label>' +
+                      '<label style="font-size: 11px; margin-top: 8px; display: block;">Texto de ayuda<br><input class="field-row-help form-input" type="text" maxlength="500"  style="width:100%;"></label>' +
+                      ((['select','radio','checkbox'].indexOf(type) >= 0)
+                          ? '<label style="font-size: 11px; margin-top: 8px; display: block;">Opciones (una por línea)<br><textarea class="field-row-options form-input" rows="3"  style="width:100%; font-family: monospace; font-size: 12px;"></textarea></label>'
+                          : '')) +
+            '</div>';
+        return div;
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function(c){
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function refreshIcons() {
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    }
+
+    // Toast helper
+    function showToast(kind, msg) {
+        var toast = document.getElementById('save-toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.className = 'save-toast ' + kind + ' is-visible';
+        setTimeout(function() { toast.classList.remove('is-visible'); }, 3000);
+    }
+
+    // ── Dirty-tracking ──
+    var isDirty = false;       // Para campos del canvas
+    var isMetaDirty = false;   // Para formulario de cabecera (config)
+
+    var saveBtn = document.getElementById('save-fields-btn');
+    var unsavedBanner = document.getElementById('unsaved-banner');
+    var fieldCount = document.getElementById('field-count');
+
+    var metaForm = document.getElementById('meta-form');
+    var metaSaveBtn = document.getElementById('meta-save-btn');
+    var metaDirtyDot = document.getElementById('meta-dirty-dot');
+
+    function markDirty() {
+        if (isDirty) return;
+        isDirty = true;
+        saveBtn.classList.add('is-dirty');
+        if (unsavedBanner) unsavedBanner.classList.add('is-visible');
+    }
+    function clearDirty() {
+        isDirty = false;
+        saveBtn.classList.remove('is-dirty');
+        if (unsavedBanner) unsavedBanner.classList.remove('is-visible');
+    }
+    function refreshCount() {
+        if (fieldCount) fieldCount.textContent = canvas.querySelectorAll('.field-row').length;
+    }
+
+    function markMetaDirty() {
+        if (isMetaDirty) return;
+        isMetaDirty = true;
+        metaSaveBtn.classList.add('is-dirty');
+        if (metaDirtyDot) metaDirtyDot.classList.add('is-visible');
+    }
+    function clearMetaDirty() {
+        isMetaDirty = false;
+        metaSaveBtn.classList.remove('is-dirty');
+        if (metaDirtyDot) metaDirtyDot.classList.remove('is-visible');
+    }
+
+    // Escuchar cambios en canvas
+    canvas.addEventListener('input',  markDirty);
+    canvas.addEventListener('change', markDirty);
+
+    // Escuchar cambios en cabecera
+    if (metaForm) {
+        metaForm.addEventListener('input', markMetaDirty);
+        metaForm.addEventListener('change', markMetaDirty);
+    }
+
+    // Browser native prompt al salir si hay cambios sin guardar
+    window.addEventListener('beforeunload', function(e){
+        if (isDirty || isMetaDirty) {
+            e.preventDefault(); e.returnValue = ''; return '';
+        }
+    });
+
+    // ── Add field from palette ────────────────────────────────────────
+    document.querySelectorAll('[data-add-type]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            if (empty) empty.remove();
+            var t = btn.dataset.addType;
+            var labelGuess = (FIELD_TYPES[t] || {}).label || 'Campo';
+            var row = makeRow(t, labelGuess);
+            canvas.appendChild(row);
+            refreshIcons();
+            refreshCount();
+            markDirty();
+            var labelInput = row.querySelector('.field-row-label');
+            if (labelInput) labelInput.focus();
+        });
+    });
+
+    // ── Delete + toggle body ──────────────────────────────────────────
+    canvas.addEventListener('click', function(e){
+        var del = e.target.closest('.field-row-delete');
+        if (del) {
+            if (!confirm('¿Quitar este campo del formulario?')) return;
+            del.closest('.field-row').remove();
+            refreshCount();
+            markDirty();
+            return;
+        }
+        var tog = e.target.closest('.field-row-toggle');
+        if (tog) {
+            var body = tog.closest('.field-row').querySelector('.field-row-body');
+            if (body) {
+                body.hidden = !body.hidden;
+                tog.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+                var lbl = tog.querySelector('.toggle-label');
+                if (lbl) lbl.textContent = body.hidden ? 'Detalles' : 'Ocultar';
+            }
+        }
+    });
+
+    // Ctrl+S / Cmd+S → guardar campos
+    document.addEventListener('keydown', function(e){
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            saveBtn.click();
+        }
+    });
+
+    // ── Sortable wiring ───────────────────────────────────────────────
+    if (window.EoloSortable) {
+        EoloSortable.create(canvas, {
+            itemSelector: '.field-row',
+            handleSelector: '.drag-handle',
+            onSort: function(){
+                markDirty();
+            }
+        });
+    }
+
+    // ── Save fields ───────────────────────────────────────────────────
+    saveBtn.addEventListener('click', function(){
+        if (saveBtn.disabled) return;
+
+        var rows = Array.prototype.slice.call(canvas.querySelectorAll('.field-row'));
+        var payload = rows.map(function(row, i) {
+            var type = row.dataset.fieldType;
+            var optsEl = row.querySelector('.field-row-options');
+            var opts = null;
+            if (optsEl) {
+                opts = optsEl.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+            } else if (type === 'static_text') {
+                var colorInput = row.querySelector('.field-row-colorform');
+                var sizeInput  = row.querySelector('.field-row-sizeform');
+                opts = {
+                    color: colorInput ? colorInput.value : '#333333',
+                    font_size: sizeInput ? sizeInput.value : '16'
+                };
+            }
+            var reqEl = row.querySelector('.field-row-required');
+            return {
+                field_key: row.dataset.fieldKey || '',
+                field_type: type,
+                label:       row.querySelector('.field-row-label').value,
+                placeholder: (row.querySelector('.field-row-placeholder') || {}).value || '',
+                help_text:   (row.querySelector('.field-row-help') || {}).value || '',
+                is_required: (type !== 'static_text' && reqEl) ? reqEl.checked : false,
+                sort_order:  i,
+                options:     opts
+            };
+        });
+
+        var csrf = document.querySelector('input[name="csrf_token"]').value;
+        var fd = new FormData();
+        fd.append('csrf_token', csrf);
+        fd.append('fields', JSON.stringify(payload));
+
+        var originalHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.classList.add('is-saving');
+        saveBtn.innerHTML = '<i data-lucide="loader" style="width:13px; animation: spin 1s linear infinite;"></i> Guardando…';
+        refreshIcons();
+
+        fetch(URLROOT + '/admin/forms/fields/' + FORM_ID, {
+            method: 'POST', body: fd, credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('is-saving');
+            if (j.ok) {
+                saveBtn.innerHTML = '<i data-lucide="check" style="width:13px;"></i> Guardado';
+                refreshIcons();
+                clearDirty();
+                showToast('success', 'Campos del formulario guardados exitosamente.');
+                setTimeout(function(){ saveBtn.innerHTML = originalHtml; refreshIcons(); }, 1800);
+            } else {
+                saveBtn.innerHTML = originalHtml;
+                refreshIcons();
+                showToast('error', 'Error al guardar campos: ' + (j.error || 'desconocido'));
+            }
+        })
+        .catch(function(err){
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('is-saving');
+            saveBtn.innerHTML = originalHtml;
+            refreshIcons();
+            showToast('error', 'Error de red al guardar campos: ' + err.message);
+        });
+    });
+
+    // ── Save meta-configuration ───────────────────────────────────────
+    if (metaForm) {
+        metaForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (metaSaveBtn.disabled) return;
+
+            var fd = new FormData(metaForm);
+            var originalHtml = metaSaveBtn.innerHTML;
+            metaSaveBtn.disabled = true;
+            metaSaveBtn.innerHTML = '<i data-lucide="loader" style="width:13px; animation: spin 1s linear infinite;"></i> Guardando…';
+            refreshIcons();
+
+            fetch(metaForm.action, {
+                method: 'POST',
+                body: fd,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(j) {
+                metaSaveBtn.disabled = false;
+                metaSaveBtn.innerHTML = originalHtml;
+                refreshIcons();
+                if (j.ok) {
+                    clearMetaDirty();
+                    showToast('success', j.message || 'Configuración guardada.');
+                    
+                    // Actualizar dinámicamente títulos en la interfaz
+                    var newTitle = document.getElementById('f-title').value;
+                    var pageTitleMain = document.getElementById('page-title-main');
+                    var headerTitleDisplay = document.getElementById('header-title-display');
+                    if (pageTitleMain) pageTitleMain.textContent = newTitle;
+                    if (headerTitleDisplay) headerTitleDisplay.textContent = 'Configuración: ' + newTitle;
+
+                    // Actualizar el slug y enlaces públicos
+                    var slugInput = document.getElementById('f-slug');
+                    if (slugInput) {
+                        slugInput.value = j.slug;
+                        slugInput.readOnly = true;
+                        slugInput.style.background = 'transparent';
+                        
+                        var editSlugBtn = document.getElementById('edit-slug-btn');
+                        if (editSlugBtn) editSlugBtn.textContent = 'Editar';
+                        
+                        var slugWarning = document.getElementById('slug-warning');
+                        if (slugWarning) slugWarning.style.display = 'none';
+
+                        var newPublicUrl = URLROOT + '/form/' + j.slug;
+                        var copyBtn = document.getElementById('copy-public-url');
+                        if (copyBtn) copyBtn.dataset.url = newPublicUrl;
+                        var linkTop = document.getElementById('public-url-top');
+                        if (linkTop) linkTop.href = newPublicUrl;
+                        var linkMid = document.getElementById('public-url-link');
+                        if (linkMid) linkMid.href = newPublicUrl;
+                    }
+                } else {
+                    showToast('error', 'Error al guardar configuración: ' + (j.error || 'desconocido'));
+                }
+            })
+            .catch(function(err) {
+                metaSaveBtn.disabled = false;
+                metaSaveBtn.innerHTML = originalHtml;
+                refreshIcons();
+                showToast('error', 'Error de red al guardar configuración: ' + err.message);
+            });
+        });
+    }
+
+    // ── Slug edit toggle ──────────────────────────────────────────────
+    var editSlugBtn = document.getElementById('edit-slug-btn');
+    var slugInput = document.getElementById('f-slug');
+    var slugWarning = document.getElementById('slug-warning');
+    if (editSlugBtn && slugInput) {
+        editSlugBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (slugInput.readOnly) {
+                slugInput.readOnly = false;
+                slugInput.style.background = '#fff';
+                slugInput.focus();
+                editSlugBtn.textContent = 'Bloquear';
+                if (slugWarning) slugWarning.style.display = 'block';
+            } else {
+                slugInput.readOnly = true;
+                slugInput.style.background = 'transparent';
+                editSlugBtn.textContent = 'Editar';
+                if (slugWarning) slugWarning.style.display = 'none';
+            }
+        });
+    }
+
+    // ── Copy public URL to clipboard ──────────────────────────────────
+    var copyBtn = document.getElementById('copy-public-url');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            var url = copyBtn.dataset.url;
+            navigator.clipboard.writeText(url).then(function() {
+                showToast('success', 'URL pública copiada al portapapeles.');
+            }).catch(function(err) {
+                alert('No se pudo copiar la URL: ' + err);
+            });
+        });
+    }
+
+    // ── Cabecera Visual: Sincronización de color pickers y campos ──
+    function setupColorSync(pickerId, textId) {
+        var picker = document.getElementById(pickerId);
+        var text = document.getElementById(textId);
+        if (!picker || !text) return;
+        picker.addEventListener('input', function() {
+            text.value = picker.value.toUpperCase();
+        });
+        text.addEventListener('input', function() {
+            var val = text.value.trim();
+            if (val.match(/^#[0-9a-fA-F]{6}$/)) {
+                picker.value = val;
+            }
+        });
+    }
+    setupColorSync('theme-bg-color', 'theme-bg-color-hex');
+    setupColorSync('theme-text-color', 'theme-text-color-hex');
+    setupColorSync('theme-accent-color', 'theme-accent-color-hex');
+
+    var bgTypeSelect = document.getElementById('theme-bg-type');
+    function updateThemeBgFields() {
+        if (!bgTypeSelect) return;
+        var val = bgTypeSelect.value;
+        document.querySelectorAll('.theme-bg-field').forEach(function(el) {
+            el.style.display = 'none';
+        });
+        if (val === 'color') {
+            var el = document.querySelector('.theme-bg-color-field');
+            if (el) el.style.display = 'block';
+        } else if (val === 'image') {
+            var el = document.querySelector('.theme-bg-image-field');
+            if (el) el.style.display = 'block';
+        } else if (val === 'video') {
+            var el = document.querySelector('.theme-bg-video-field');
+            if (el) el.style.display = 'block';
+        }
+    }
+    if (bgTypeSelect) {
+        bgTypeSelect.addEventListener('change', updateThemeBgFields);
+        updateThemeBgFields();
+    }
+
+    document.querySelectorAll('select.media-picker').forEach(function(select) {
+        var targetId = select.dataset.target;
+        var target = document.getElementById(targetId);
+        function update() {
+            var opt = select.options[select.selectedIndex];
+            var url = opt ? opt.getAttribute('data-url') : null;
+            if (!target) return;
+            if (url) {
+                target.innerHTML = '<img src="' + URLROOT + url + '" style="width:100%;height:100%;object-fit:cover;">';
+            } else {
+                target.innerHTML = '<span style="color:var(--text-muted);font-size:11px;">Sin imagen</span>';
+            }
+        }
+        select.addEventListener('change', update);
+    });
+})();
+</script>
+<div id="save-toast" class="save-toast"></div>
+{% endblock %}

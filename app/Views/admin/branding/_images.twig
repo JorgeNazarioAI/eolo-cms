@@ -1,0 +1,60 @@
+{% if image_errors|default([]) %}<p role="alert">Revisa los campos indicados y vuelve a seleccionar los archivos que quieras guardar.</p>{% endif %}
+{% set height = menu_style.extended_logo_size|default(40) %}
+{% set extended = menu_style.header_layout|default('classic') == 'extended' %}
+{% set titles = {site_logo_dark:'Logo principal', site_logo_light:'Logo alternativo', favicon:'Favicon'} %}
+{% for field, title in titles %}
+    {% set icon = field == 'favicon' %}
+    {% set primary = field == 'site_logo_dark' %}
+    {% set rule = image_rules[field]|default({}) %}
+    {% set current = attribute(seo|default({}), field)|default('') %}
+    {% set original = current ? (current starts with 'http' ? current : asset(current)) : '' %}
+    <section class="brand-image" data-field="{{ field }}" data-original="{{ original }}" data-max="{{ rule.maxMB|default(0) }}" data-target-kb="{{ rule.targetKB|default(0) }}">
+        <h3><label for="file_{{ field }}">{{ title }}</label></h3>
+        <p class="brand-purpose" id="use_{{ field }}">{{ icon ? 'El icono que aparece en la pestaña del navegador y en favoritos.' : (primary ? 'Para la cabecera transparente sobre la imagen de portada.' : 'Para la cabecera de fondo sólido al desplazarse o entrar en páginas interiores, según el modo activo.') }}</p>
+        <dl class="brand-specs" id="guide_{{ field }}">
+            <div><dt>Formatos</dt><dd>{{ rule.extensions|default([])|filter(ext => ext != 'jpeg')|join(' · ')|upper }}</dd></div>
+            {% if icon %}<div><dt>Medida sugerida</dt><dd>32×32 o 48×48 px</dd></div>{% endif %}
+            <div><dt>Peso recomendado</dt><dd>Hasta {{ rule.targetKB|default('') }} KB</dd></div>
+            <div><dt>Peso máximo</dt><dd>{{ rule.maxMB|default('') }} MB</dd></div>
+        </dl>
+        <input type="hidden" name="{{ field }}" value="{{ current }}">
+        <input type="hidden" name="delete_{{ field }}" value="0">
+        <input type="file" id="file_{{ field }}" name="file_{{ field }}" accept="{% for ext in rule.extensions|default([]) %}.{{ ext }}{{ not loop.last ? ',' }}{% endfor %}" aria-describedby="use_{{ field }} guide_{{ field }} status_{{ field }} error_{{ field }}">
+        <details class="brand-guide">
+            <summary><span class="brand-help-icon" aria-hidden="true">?</span>{{ icon ? 'Cómo preparar el favicon' : (primary ? 'Cómo preparar el logo' : 'Cómo igualar ambos logos') }}</summary>
+            <ul>
+                {% if icon %}
+                    <li><strong>Diseño.</strong> Usa un símbolo sencillo en un lienzo cuadrado y comprueba la vista previa a 16 px.</li>
+                    <li><strong>Exportación.</strong> Prueba PNG o WebP para una imagen de tamaño fijo, ICO para incluir varias resoluciones o SVG con un área de dibujo cuadrada.</li>
+                {% else %}
+                    {% if not primary %}<li><strong>Al cambiar de logo.</strong> Usa el mismo lienzo y márgenes transparentes parecidos en ambas versiones para que la marca conserve su tamaño aparente.</li>{% endif %}
+                    <li><strong>Medida.</strong> La altura configurada es de {{ height }} px. Para PNG, WebP o JPG, exporta a unos {{ height * 2 }} px de alto. Por ejemplo, 320×80 px para un logo horizontal mostrado a 40 px.</li>
+                    <li><strong>Fondo y contraste.</strong> Usa PNG, WebP o SVG para conservar la transparencia. Reserva el JPG para un fondo opaco intencional. {{ primary ? 'Elige una versión que destaque sobre la portada.' : 'Comprueba que se lea sobre el color sólido de la cabecera.' }}</li>
+                {% endif %}
+                <li>Las imágenes de píxeles admiten hasta 16 megapíxeles.</li>
+            </ul>
+        </details>
+        <p id="status_{{ field }}" data-status role="status"></p>
+        <p data-tip role="status"></p>
+        <p id="error_{{ field }}" data-error role="alert">{{ image_errors[field]|default('') }}</p>
+        <div data-preview {{ original ? '' : 'hidden' }}>
+            {% set modes = icon ? ['16 px','32 px'] : (extended and not primary ? ['Escritorio · Página interior', 'Escritorio · Al desplazarse', 'Móvil'] : ['Escritorio','Móvil']) %}
+            {% for mode in modes %}
+                {% set mobile = mode == 'Móvil' %}
+                {% set scrolling = mode == 'Escritorio · Al desplazarse' %}
+                {% set compact = extended and (mobile or (scrolling and (menu_style.extended_transparent_hero|default(false) or menu_style.extended_scroll_behavior|default('sticky_navigation_only') == 'sticky_navigation_only'))) %}
+                {% set frame_height = compact ? 40 : (scrolling ? max(28, min(height * 0.7, 64)) : height) %}
+                <figure>
+                    <figcaption>{{ mode }}{{ icon ? '' : (primary ? ' · Sobre el hero de ejemplo' : ' · Fondo sólido') }}</figcaption>
+                    <div class="brand-sample {{ icon ? 'icon' : (primary ? 'hero' : 'solid') }} {{ mobile ? 'mobile' }}" style="--sample-height:{{ icon ? mode|split(' ')|first : frame_height }}px;--sample-bg:{{ palette.menu_bg|default('#fff') }};--sample-text:{{ palette.menu_link|default('#334155') }}">
+                        <img {% if original %}src="{{ original }}"{% endif %} alt="{{ title }} · {{ mode }}">
+                        {% if not icon %}<span aria-hidden="true">{{ mobile ? '☰' : 'Menú' }}</span>{% endif %}
+                    </div>
+                </figure>
+            {% endfor %}
+            {% if extended and primary %}<small>En móvil la cabecera extendida utiliza el logo alternativo.</small>{% endif %}
+        </div>
+        <button type="button" data-remove {{ original ? '' : 'hidden' }}>Quitar imagen</button>
+        <button type="button" data-restore hidden>Restablecer anterior</button>
+    </section>
+{% endfor %}

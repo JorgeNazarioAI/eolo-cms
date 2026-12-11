@@ -1,0 +1,47 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="u-mb-20">
+    <h1 style="display:flex; align-items:center; gap:10px; margin:0 0 4px;"><i data-lucide="unlink"></i> Errores 404</h1>
+    <p style="color:var(--text-muted); margin:0;">URLs rotas detectadas en el sitio público. Crea una redirección 301 para no perder ese tráfico.</p>
+</div>
+
+<div class="card" style="padding:0; overflow:hidden;">
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <thead>
+            <tr style="background:var(--bg-light); text-align:left;">
+                <th scope="col" style="padding:12px 16px;">URL rota</th>
+                <th scope="col" style="padding:12px 16px;">Hits</th>
+                <th scope="col" style="padding:12px 16px;">Última vez</th>
+                <th scope="col" style="padding:12px 16px;">Redirigir a (301)</th>
+                <th scope="col" style="padding:12px 16px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+                <tr style="border-top:1px solid var(--border-color);">
+                    <td style="padding:12px 16px; font-family:ui-monospace,monospace; word-break:break-all;">{{ log.path }}</td>
+                    <td style="padding:12px 16px;"><span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px; font-weight:700;">{{ log.hits }}</span></td>
+                    <td style="padding:12px 16px; color:var(--text-muted);">{{ log.last_seen }}</td>
+                    <td style="padding:12px 16px;">
+                        <form action="{{ url('admin/seo/404/redirect/' ~ log.id) }}" method="POST" style="display:flex; gap:6px;">
+                            {{ csrf_field() }}
+                            <input type="text" name="to_url" placeholder="/destino" required
+                                   style="padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; font-size:13px; min-width:160px;">
+                            <button type="submit" class="btn btn-primary" style="padding:6px 12px; font-size:13px;">Crear 301</button>
+                        </form>
+                    </td>
+                    <td style="padding:12px 16px; text-align:right;">
+                        <form action="{{ url('admin/seo/404/dismiss/' ~ log.id) }}" method="POST" data-confirm-submit="¿Descartar este 404?">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline" style="padding:6px 10px; font-size:13px;">Descartar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" style="padding:24px; text-align:center; color:var(--text-muted);">No hay errores 404 registrados. 🎉</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

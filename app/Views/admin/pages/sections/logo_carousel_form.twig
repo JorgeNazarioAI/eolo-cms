@@ -1,0 +1,29 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="form-row-2">
+        <div class="form-group">
+            <label for="gallery-title-{{ sid }}">Título de la sección <small class="u-muted">(Opcional)</small></label>
+            <input type="text" id="gallery-title-{{ sid }}" name="content[title]" value="{{ content.title|default('') }}" placeholder="Ej: Confían en nosotros">
+        </div>
+        <div class="form-group">
+            <label for="gallery-subtitle-{{ sid }}">Subtítulo <small class="u-muted">(Opcional)</small></label>
+            <input type="text" id="gallery-subtitle-{{ sid }}" name="content[subtitle]" value="{{ content.subtitle|default('') }}" placeholder="Ej: Marcas y clientes">
+        </div>
+    </div>
+
+    <div data-editor-group="design" class="form-group" style="max-width:280px;">
+        <label>Velocidad del desplazamiento (segundos)</label>
+        <input type="number" name="settings[speed]" value="{{ settings.speed|default(30) }}" min="5" max="120">
+        <p style="font-size:11px;color:#999;margin-top:4px;">Duración de un ciclo completo. Menor = más rápido (5–120s).</p>
+    </div>
+
+    {% include 'admin/pages/sections/_gallery_items.twig' with {
+        collection: 'logos', items: section.logos, title: 'Logos', limit: 10
+    } %}
+
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

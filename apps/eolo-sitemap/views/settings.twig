@@ -1,0 +1,209 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="map"></i> Sitemap Manager</h1>
+        <p>Estadísticas, URLs personalizadas y control de caché del sitemap XML.
+           Esta App genera <a href="{{ sitemap_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">/sitemap.xml</a>.</p>
+    </div>
+    <a href="{{ sitemap_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="external-link" style="width:15px;"></i> Ver sitemap.xml
+    </a>
+</div>
+
+{% if flash %}
+<div class="seo-glass-card" style="border-left:4px solid {{ flash.type == 'ok' ? '#20c997' : '#e05260' }}; margin-bottom:16px;">
+    <strong style="color:{{ flash.type == 'ok' ? '#20c997' : '#e05260' }};">
+        <i data-lucide="{{ flash.type == 'ok' ? 'check-circle' : 'alert-circle' }}" style="width:16px;vertical-align:-3px;"></i>
+        {{ flash.msg }}
+    </strong>
+</div>
+{% endif %}
+
+{# ── Dashboard ───────────────────────────────────────────────────────── #}
+<div class="seo-stat-grid">
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ stats.pages }}</div>
+        <div class="seo-stat__label">Páginas</div>
+        <div class="seo-stat__hint">Publicadas e indexables</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ stats.posts }}</div>
+        <div class="seo-stat__label">Entradas</div>
+        <div class="seo-stat__hint">Artículos del blog</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ stats.taxonomies }}</div>
+        <div class="seo-stat__label">Taxonomías</div>
+        <div class="seo-stat__hint">Categorías + etiquetas</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:var(--brand-orange);">{{ stats.custom }}</div>
+        <div class="seo-stat__label">Personalizadas</div>
+        <div class="seo-stat__hint">URLs manuales</div>
+    </div>
+</div>
+
+{# ── Caché ───────────────────────────────────────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="database"></i> Caché del sitemap</h3>
+    <p style="margin:0 0 14px; color:var(--text-muted); font-size:14px;">
+        Estado actual:
+        <strong style="color:{{ cache_warm ? '#20c997' : '#9aa3b2' }};">
+            {{ cache_warm ? 'Cacheado (servido desde disco)' : 'Vacío (se generará al vuelo)' }}
+        </strong>.
+        El caché se purga automáticamente al guardar páginas o entradas.
+    </p>
+    <button id="purge-cache-btn" type="button" class="btn btn-primary" style="padding:9px 18px;">
+        <i data-lucide="refresh-cw" style="width:15px;vertical-align:-3px;"></i>
+        <span class="label">Purgar caché ahora</span>
+    </button>
+    <span id="purge-feedback" style="margin-left:12px; font-size:13px; font-weight:600;"></span>
+</div>
+
+{# ── robots.txt ──────────────────────────────────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="bot"></i> robots.txt</h3>
+    <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
+        Contenido servido en <a href="{{ robots_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">{{ robots_url }}</a>.
+        Déjalo vacío para usar el valor por defecto (permite todo + enlace al sitemap).
+        Usa <code>{SITEMAP}</code> para insertar la URL del sitemap automáticamente.
+    </p>
+    <form method="POST" action="{{ url('admin/apps/eolo-sitemap/robots') }}">
+        {{ csrf_field() }}
+        <textarea name="robots_txt" rows="6" spellcheck="false" class="seo-input"
+                  style="font-family:ui-monospace,Menlo,monospace; font-size:13px;"
+                  placeholder="User-agent: *&#10;Allow: /&#10;&#10;Sitemap: {SITEMAP}">{{ robots_txt }}</textarea>
+        <div style="margin-top:10px;">
+            <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
+                <i data-lucide="save" style="width:15px;"></i> Guardar robots.txt
+            </button>
+        </div>
+    </form>
+</div>
+
+{# ── Añadir URL personalizada ────────────────────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="plus-circle"></i> Añadir URL personalizada</h3>
+    <form method="POST" action="{{ url('admin/apps/eolo-sitemap/custom') }}"
+          style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:14px; align-items:end;">
+        {{ csrf_field() }}
+        <div class="seo-field">
+            <label>URL completa</label>
+            <input type="url" name="loc" required placeholder="https://mi-dominio.com/landing-promo" class="seo-input">
+        </div>
+        <div class="seo-field">
+            <label>Frecuencia</label>
+            <select name="changefreq">
+                {% for f in ['always','hourly','daily','weekly','monthly','yearly','never'] %}
+                    <option value="{{ f }}" {{ f == 'monthly' ? 'selected' : '' }}>{{ f }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="seo-field">
+            <label>Prioridad</label>
+            <input type="number" name="priority" min="0" max="1" step="0.1" value="0.5" class="seo-input">
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
+            <i data-lucide="plus" style="width:15px;"></i> Añadir
+        </button>
+    </form>
+</div>
+
+{# ── Import masivo ───────────────────────────────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="upload"></i> Import masivo</h3>
+    <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">
+        Una URL por línea, o formato CSV <code>url,changefreq,priority</code>. Se ignoran duplicadas e inválidas.
+    </p>
+    <form method="POST" action="{{ url('admin/apps/eolo-sitemap/import') }}" enctype="multipart/form-data">
+        {{ csrf_field() }}
+        <textarea name="bulk" rows="5" class="seo-input" style="font-family:monospace; font-size:13px;"
+                  placeholder="https://mi-dominio.com/landing-1&#10;https://mi-dominio.com/landing-2,weekly,0.7"></textarea>
+        <div style="display:flex; align-items:center; gap:14px; margin-top:10px;">
+            <input type="file" name="bulk_file" accept=".txt,.csv">
+            <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
+                <i data-lucide="upload" style="width:15px;"></i> Importar
+            </button>
+        </div>
+    </form>
+</div>
+
+{# ── Tabla de URLs personalizadas ────────────────────────────────────── #}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="list"></i> URLs personalizadas ({{ custom_urls|length }})</h3>
+    {% if custom_urls is empty %}
+        <p style="color:var(--text-muted); font-size:14px; margin:0;">Aún no hay URLs personalizadas.</p>
+    {% else %}
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <thead>
+            <tr style="text-align:left; border-bottom:1px solid rgba(255,255,255,.1); color:var(--text-muted);">
+                <th style="padding:8px 6px;">URL</th>
+                <th style="padding:8px 6px; width:110px;">Frecuencia</th>
+                <th style="padding:8px 6px; width:90px;">Prioridad</th>
+                <th style="padding:8px 6px; width:70px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in custom_urls %}
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+                <td style="padding:8px 6px; word-break:break-all;">
+                    <a href="{{ u.loc }}" target="_blank" rel="noopener" style="color:var(--text-main);">{{ u.loc }}</a>
+                </td>
+                <td style="padding:8px 6px;">{{ u.changefreq }}</td>
+                <td style="padding:8px 6px;">{{ u.priority }}</td>
+                <td style="padding:8px 6px;">
+                    <form method="POST" action="{{ url('admin/apps/eolo-sitemap/custom/delete') }}"
+                          data-confirm-submit="¿Eliminar esta URL del sitemap?">
+                        {{ csrf_field() }}
+                        <input type="hidden" name="id" value="{{ u.id }}">
+                        <button type="submit" class="btn btn-outline" title="Eliminar"
+                                style="padding:5px 9px; color:#e05260; border-color:#e05260;">
+                            <i data-lucide="trash-2" style="width:14px;"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+    if (window.lucide) lucide.createIcons();
+
+    (function () {
+        var btn = document.getElementById('purge-cache-btn');
+        var fb  = document.getElementById('purge-feedback');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            btn.disabled = true;
+            fb.textContent = 'Purgando…';
+            fb.style.color = '#9aa3b2';
+            var body = new FormData();
+            body.append('csrf_token', '{{ csrf_token() }}');
+            fetch('{{ url('admin/apps/eolo-sitemap/clear-cache') }}', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: body
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                fb.textContent = d.message || 'Listo.';
+                fb.style.color = d.status === 'ok' ? '#20c997' : '#e05260';
+            })
+            .catch(function () {
+                fb.textContent = 'Error al purgar la caché.';
+                fb.style.color = '#e05260';
+            })
+            .finally(function () { btn.disabled = false; });
+        });
+    })();
+</script>
+{% endblock %}

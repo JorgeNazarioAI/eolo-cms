@@ -1,0 +1,31 @@
+{# Rendered inside admin/apps/settings.twig (already a glass card). The App
+   owns this form; it POSTs to save_url and the controller stores every field
+   as JSON in apps.settings. #}
+<h3 class="seo-section-title"><i data-lucide="sliders"></i> Ajustes de Hello World</h3>
+
+<form action="{{ save_url }}" method="POST">
+    {{ csrf_field() }}
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label class="seo-switch">
+            <input type="hidden" name="show_badge" value="0">
+            <input type="checkbox" name="show_badge" value="1"
+                   {{ not (settings and settings.show_badge is defined and not settings.show_badge) ? 'checked' }}>
+            <span class="seo-slider"><span class="seo-knob"></span></span>
+            <span class="seo-switch__text">Mostrar la insignia flotante en el footer del sitio público</span>
+        </label>
+    </div>
+
+    <div class="seo-field" style="margin-bottom:18px;">
+        <label for="hw_greeting">Mensaje de saludo</label>
+        <input type="text" id="hw_greeting" name="greeting" maxlength="120"
+               value="{{ settings.greeting|default('¡Hola desde la App Hello World!') }}">
+        <span class="seo-help">Se muestra en /hola y en la insignia del footer.</span>
+    </div>
+
+    <div class="seo-form-actions">
+        <button type="submit" class="btn btn-primary" style="padding:10px 24px;">
+            <i data-lucide="save" style="width:16px;"></i> Guardar ajustes
+        </button>
+    </div>
+</form>

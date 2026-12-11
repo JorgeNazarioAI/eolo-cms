@@ -1,0 +1,158 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1 style="margin:0;">
+                <i data-lucide="trash-2" style="width:22px; vertical-align: middle;"></i>
+                {{ title }}
+            </h1>
+            <p style="color: var(--text-muted); font-size: 14px;">Restaura archivos o elimínalos definitivamente del servidor.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url('admin/media') }}" class="btn btn-outline" style="border-color: var(--text-main); color: var(--text-main);">← Volver a la Biblioteca</a>
+            {% if files is not empty %}
+                <form id="emptyTrashForm" action="{{ url('admin/media/empty-trash') }}" method="POST" style="margin:0;">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn" style="background: var(--danger); color: #fff;">
+                        <i data-lucide="flame" style="width: 16px; vertical-align: middle;"></i> Vaciar Papelera
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card" style="background: var(--bg-light); border-left: 4px solid var(--warn); margin-bottom: 18px;">
+        <p style="font-size: 13px; margin: 0; color: var(--text-main);">
+            <strong>Restaurar</strong> devuelve el archivo a la biblioteca activa.
+            <strong>Eliminar permanentemente</strong> borra el archivo y su miniatura del disco sin posibilidad de recuperación.
+        </p>
+    </div>
+
+    {% if app.query.error == 'media_used' %}
+        <p role="alert" style="margin-bottom:16px;">
+            No se puede eliminar: el archivo sigue en uso en
+            {% if app.query.used_in %}<strong>{{ app.query.used_in }}</strong>{% else %}contenido actual o borradores{% endif %}.
+            Quita la referencia de ese contenido (o restaura el archivo y consulta sus referencias en la biblioteca).
+        </p>
+    {% elseif app.query.error in ['media_scan_failed', 'media_delete_failed'] %}
+        <p role="alert" style="margin-bottom:16px;">No se pudo completar la eliminación. Consulta el registro del sistema.</p>
+    {% endif %}
+
+    {% if files is empty %}
+        <div style="text-align: center; padding: 60px; background: var(--white); border: 2px dashed var(--border-color); border-radius: 8px;">
+            <i data-lucide="trash-2" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 15px;"></i>
+            <p style="color: var(--text-muted);">La papelera está vacía.</p>
+        </div>
+    {% else %}
+        <div class="media-grid">
+            {% for file in files %}
+                <div class="card media-item">
+                    <label class="media-select">
+                        <input type="checkbox" class="js-media-check" value="{{ file.id }}">
+                    </label>
+                    <div class="media-thumb">
+                        <div class="trash-overlay"></div>
+                        {% if file.is_image %}
+                            <img src="{{ URLROOT ~ file.preview_url }}" alt="{{ file.alt }}"{% if file.is_icon %} class="is-contain"{% endif %}>
+                        {% else %}
+                            <i data-lucide="file" style="width: 40px; color: var(--text-muted);"></i>
+                        {% endif %}
+                    </div>
+                    <div class="media-body">
+                        <h4 class="media-title">{{ file.title }}</h4>
+                        <p class="media-meta">Eliminado: {{ file.deleted_at_fmt }}</p>
+
+                        <div class="media-actions cols-2">
+                            <form action="{{ url('admin/media/restore/' ~ file.id) }}" method="POST">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline media-btn media-btn--success" data-tooltip="Restaurar" aria-label="Restaurar archivo">
+                                    <i data-lucide="rotate-ccw" style="width: 13px;"></i> Restaurar
+                                </button>
+                            </form>
+                            <form action="{{ url('admin/media/delete-permanent/' ~ file.id) }}" method="POST"
+                                  data-confirm-submit="¿Eliminar permanentemente &quot;{{ file.title }}&quot;? Esta acción NO se puede deshacer.">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline media-btn media-btn--danger" data-tooltip="Eliminar permanentemente" aria-label="Eliminar archivo permanentemente">
+                                    <i data-lucide="flame" style="width: 13px;"></i> Borrar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div id="bulkBar">
+        <span><strong id="bulkCount">0</strong> archivo(s) seleccionado(s)</span>
+        <button type="button" id="bulkSelectAll" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">Seleccionar todos</button>
+        <button type="button" id="bulkClear" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">Limpiar</button>
+        <form id="bulkRestoreForm" action="{{ url('admin/media/bulk-restore') }}" method="POST" style="margin: 0;">
+            {{ csrf_field() }}
+            <button type="submit" class="btn" style="background: var(--success); color: #fff; padding: 6px 14px; font-size: 13px;">
+                <i data-lucide="rotate-ccw" style="width: 14px; vertical-align: middle;"></i> Restaurar
+            </button>
+        </form>
+        <form id="bulkPurgeForm" action="{{ url('admin/media/bulk-delete-permanent') }}" method="POST" style="margin: 0;">
+            {{ csrf_field() }}
+            <button type="submit" class="btn" style="background: var(--danger); color: #fff; padding: 6px 14px; font-size: 13px;">
+                <i data-lucide="flame" style="width: 14px; vertical-align: middle;"></i> Eliminar permanentemente
+            </button>
+        </form>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            const checks    = Array.from(document.querySelectorAll('.js-media-check'));
+            const bulkBar   = document.getElementById('bulkBar');
+            const bulkCount = document.getElementById('bulkCount');
+
+            function selectedChecks() { return checks.filter(c => c.checked); }
+
+            function refreshBulk() {
+                const sel = selectedChecks();
+                bulkCount.textContent = sel.length;
+                bulkBar.classList.toggle('is-visible', sel.length > 0);
+                document.body.classList.toggle('has-media-selection', sel.length > 0);
+                checks.forEach(c => c.closest('.media-item').classList.toggle('is-selected', c.checked));
+            }
+
+            checks.forEach(c => c.addEventListener('change', refreshBulk));
+
+            document.getElementById('bulkSelectAll').addEventListener('click', () => {
+                const allOn = checks.every(c => c.checked);
+                checks.forEach(c => { c.checked = !allOn; });
+                refreshBulk();
+            });
+            document.getElementById('bulkClear').addEventListener('click', () => {
+                checks.forEach(c => { c.checked = false; });
+                refreshBulk();
+            });
+
+            function attachBulk(formId, confirmMsg) {
+                const form = document.getElementById(formId);
+                if (!form) return;
+                form.addEventListener('submit', (e) => {
+                    const sel = selectedChecks();
+                    if (sel.length === 0) { e.preventDefault(); return; }
+                    if (confirmMsg && !confirm(confirmMsg.replace('%n', sel.length))) { e.preventDefault(); return; }
+                    sel.forEach(c => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden'; input.name = 'ids[]'; input.value = c.value;
+                        form.appendChild(input);
+                    });
+                });
+            }
+
+            attachBulk('bulkRestoreForm', '¿Restaurar %n archivo(s)?');
+            attachBulk('bulkPurgeForm', '¿Eliminar PERMANENTEMENTE %n archivo(s)? Esta acción NO se puede deshacer.');
+
+            const emptyForm = document.getElementById('emptyTrashForm');
+            if (emptyForm) emptyForm.addEventListener('submit', (e) => {
+                if (!confirm('¿Vaciar toda la papelera? Se eliminarán definitivamente todos los archivos.')) { e.preventDefault(); return; }
+                if (!confirm('Esta acción es IRREVERSIBLE. ¿Confirmas vaciar la papelera?')) { e.preventDefault(); }
+            });
+        })();
+    </script>
+{% endblock %}

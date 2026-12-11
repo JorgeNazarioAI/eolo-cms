@@ -1,0 +1,7 @@
+{# Rich content (WYSIWYG output). Passes through HTMLPurifier via |sanitize_html. #}
+<section class="section {{ section.custom_class }}"
+         style="{{ section.style_attr }} {{ section.padding_style }}">
+    <div class="container" {{ section.anim_attr|raw }}>
+        {{ section.html|sanitize_html }}
+    </div>
+</section>

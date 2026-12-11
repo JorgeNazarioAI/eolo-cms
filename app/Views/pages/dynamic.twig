@@ -1,0 +1,51 @@
+{% extends "layout/base.twig" %}
+
+{% block content %}
+    {% if sections is empty %}
+        <section class="section">
+            <div class="container text-center">
+                <h2>Página en construcción</h2>
+                <p>Esta página aún no tiene secciones de contenido configuradas.</p>
+                <a href="{{ URLROOT }}" class="btn btn-primary">Volver al Inicio</a>
+            </div>
+        </section>
+    {% else %}
+        {#
+            Sections are rendered through an allow-list mapping so a tampered
+            `type` value cannot include arbitrary templates (LFI defense).
+        #}
+        {% set known = section_templates %}
+        {% set rendered_sections = 0 %}
+        {% set first_section_type = null %}
+        {% for section in sections %}
+            {% if known[section.type] is defined %}
+                {% set leading_section = rendered_sections == 0 %}
+                {% set priority_hero = leading_section or (rendered_sections == 1 and first_section_type != 'hero') %}
+                {# Wrap only when responsive overrides exist, so sections without
+                   them keep their exact original DOM (full backwards-compat). #}
+                {% if section.wrapper_classes is defined and section.wrapper_classes %}
+                    <div class="pb-section-wrap {{ section.wrapper_classes }}">{% include known[section.type] with { 'section': section, 'leading_section': leading_section, 'priority_hero': priority_hero } only %}</div>
+                {% else %}
+                    {% include known[section.type] with { 'section': section, 'leading_section': leading_section, 'priority_hero': priority_hero } only %}
+                {% endif %}
+                {% if leading_section %}{% set first_section_type = section.type %}{% endif %}
+                {% set rendered_sections = rendered_sections + 1 %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {# Categorías asignadas a esta página — enlazan a su listado público. #}
+    {% if categories is defined and categories|length > 0 %}
+        <section class="section">
+            <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:20px; padding-bottom:20px; border-top:1px solid #e2e8f0;">
+                <span style="font-size:13px; font-weight:600; color:#64748b;">Categorías:</span>
+                {% for c in categories %}
+                    <a href="{{ url('paginas/categoria/' ~ c.slug) }}"
+                       style="display:inline-block; padding:5px 12px; border-radius:999px; background:#f1f5f9; color:var(--brand-navy,#1c2234); font-size:13px; text-decoration:none;">
+                        {{ c.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

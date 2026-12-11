@@ -1,0 +1,104 @@
+Options -Indexes
+Options +FollowSymLinks
+
+# Deny HTTP access to administrative binaries that legitimately live at
+# project root (composer.phar) and to any stray .phar that might be dropped
+# in the future. These remain usable from the shell.
+<FilesMatch "\.phar$">
+    Require all denied
+</FilesMatch>
+
+# Never serve source, build metadata, test fixtures, reports or internal
+# tooling. The rewrite rules below do not see existing files, so this explicit
+# file rule is required in addition to the directory deny list.
+<FilesMatch "(?i)(^\.(?!well-known$)|^composer\.(json|lock|phar)$|^phpunit\.xml$|\.(md|log|sql|json|ya?ml|bak|dist|key|pem|zip|tar|gz|7z)$)">
+    Require all denied
+</FilesMatch>
+
+# Security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy,
+# Permissions-Policy, CSP, HSTS) are emitted only in PHP — see
+# app/Core/Security.php::sendHeaders(), called from index.php. Do not
+# duplicate them here.
+
+# Hide Apache version/signature from responses and error pages.
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # No RewriteBase: mod_rewrite infers it from the directory containing this
+    # .htaccess vs. DOCUMENT_ROOT, which works whether the app lives at the
+    # web root or in a subfolder. Only uncomment/set this if a specific
+    # hosting setup (symlinked docroot, aliased vhost) needs an explicit value.
+    # RewriteBase /
+
+    # 1. Protect system folders. `eolo-setup/` is blocked entirely except for
+    # index.php itself (needed so the wizard stays reachable) — this keeps
+    # installer.sql/checks.php from being downloaded directly while the
+    # folder still exists. index.php itself gates on config/install.enable
+    # and config/config.php, responding 404 when not active.
+    RewriteRule ^(?:app|bin|config|database|dist|docs|image-generation|migrations|reports|scratch|scripts|security|storage|tests|tools|vendor)(?:/|$) - [F,L,NC]
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+    RewriteRule ^eolo-setup/(?!(?:index\.php)?$) - [F,L,NC]
+    RewriteRule ^apps/.+\.(?:php[0-9]*|phtml|phar)(?:/|$) - [F,L,NC]
+
+    # 2. Allow real files and directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # 3. Route everything through index.php
+    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>
+
+# PHP Error handling (production safe)
+<IfModule mod_php8.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+
+# HTTP compression — falls back cleanly if mod_deflate/mod_brotli aren't
+# compiled in on a given host (each block is independently gated).
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml \
+        text/javascript application/javascript application/x-javascript \
+        application/json application/xml application/rss+xml \
+        image/svg+xml font/woff font/woff2
+</IfModule>
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml \
+            text/javascript application/javascript application/x-javascript \
+            application/json application/xml application/rss+xml \
+            image/svg+xml font/woff font/woff2
+    </IfModule>
+</IfModule>
+
+# Long-lived caching for versioned static assets (?v=... busts the cache on
+# deploy — see asset() helper). HTML is intentionally NOT cached here: pages
+# are dynamic and any page-level caching is handled at the PHP layer.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 1 year"
+    ExpiresByType application/javascript  "access plus 1 year"
+    ExpiresByType text/javascript         "access plus 1 year"
+    ExpiresByType image/svg+xml           "access plus 1 year"
+    ExpiresByType image/png               "access plus 1 year"
+    ExpiresByType image/jpeg              "access plus 1 year"
+    ExpiresByType image/webp              "access plus 1 year"
+    ExpiresByType image/x-icon            "access plus 1 year"
+    ExpiresByType font/woff               "access plus 1 year"
+    ExpiresByType font/woff2              "access plus 1 year"
+    ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|jpe?g|webp|ico|woff2?|eot|ttf)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

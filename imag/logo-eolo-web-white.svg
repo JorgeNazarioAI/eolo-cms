@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100">
+  <!-- Wind/Wave Abstract Icon -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 20 50 Q 40 20 60 50 T 100 50" />
+    <path d="M 15 65 Q 45 40 75 65 T 115 65" />
+    <path d="M 30 80 Q 55 60 80 80 T 105 80" />
+  </g>
+  <!-- EOLO WEB Text -->
+  <text x="135" y="66" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="46" fill="#FFFFFF" letter-spacing="2">EOLO WEB</text>
+</svg>

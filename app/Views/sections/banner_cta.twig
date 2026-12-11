@@ -1,0 +1,60 @@
+{#
+    Banner / Llamado a la Acción.
+    Pensado para cierres de página o anuncios potentes. Soporta:
+      - Eyebrow + título + cuerpo
+      - Hasta 2 CTAs con estilo independiente (solid | outline | arrow)
+      - Fondo sólido (bg_style) o imagen de la biblioteca (media_url)
+      - Alineación horizontal (left/center/right) heredada del $base
+      - Paddings preset (small/medium/large) vía padding_style
+#}
+<section class="section banner-cta-section {{ section.bg_class }} {{ section.custom_class }}"
+         style="position: relative;
+                {% if section.media_url %}background-image: url('{{ section.media_url }}'); background-size: cover; background-position: center;{% endif %}
+                {{ section.bg_style }}
+                {{ section.padding_style }}">
+    {% if section.media_url %}
+        <div class="banner-cta-overlay"
+             style="position: absolute; inset: 0; background: rgba(28,34,52,0.55); pointer-events: none;"></div>
+    {% endif %}
+    <div class="container" style="position: relative; z-index: 1; text-align: {{ section.alignment }};">
+        <div {{ section.anim_attr|raw }}
+             style="max-width: 760px;
+                    margin-left:  {{ section.alignment == 'left'  ? '0'    : 'auto' }};
+                    margin-right: {{ section.alignment == 'right' ? '0'    : 'auto' }};">
+            {% if section.eyebrow %}
+                <span class="eyebrow"
+                      style="display: inline-block; color: var(--brand-accent); font-weight: 700;
+                             letter-spacing: 0.14em; text-transform: uppercase; font-size: 13px;
+                             margin-bottom: 12px;">{{ section.eyebrow }}</span>
+            {% endif %}
+            {% if section.h2 %}
+                <h2 class="section-h2"
+                    style="color: {{ section.media_url ? '#ffffff' : 'inherit' }};
+                           margin-bottom: 18px;">{{ section.h2 }}</h2>
+            {% endif %}
+            {% if section.body %}
+                <p style="color: {{ section.media_url ? 'rgba(255,255,255,0.85)' : 'var(--text-muted, #5a6a82)' }};
+                          line-height: 1.6; margin-bottom: 30px;">{{ section.body|nl2br_safe }}</p>
+            {% endif %}
+
+            {% set ctas = [section.cta_primary, section.cta_secondary] %}
+            <div class="cta-group" style="display: inline-flex; gap: 14px; flex-wrap: wrap;
+                                          justify-content: {{ section.justify }};">
+                {% for cta in ctas %}
+                    {% if cta.text %}
+                        {% if cta.style == 'arrow' %}
+                            <a href="{{ cta.url ?: '#' }}" class="btn-arrow">
+                                {{ cta.text }} {{ icon('fa:solid:arrow-right') }}
+                            </a>
+                        {% else %}
+                            <a href="{{ cta.url ?: '#' }}"
+                               class="btn btn-{{ cta.style == 'outline' ? 'outline' : 'primary' }}">
+                                {{ cta.text }}
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>

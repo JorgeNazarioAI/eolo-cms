@@ -1,0 +1,113 @@
+{% extends "layout/base.twig" %}
+
+{% block content %}
+    <section id="inicio" class="hero" style="position: relative; overflow: hidden;">
+        <img class="hero-cover-image" src="{{ URLROOT }}/imag/placeholders/default-media.svg"
+             width="1200" height="800" fetchpriority="high" alt="">
+        <div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(rgba(28,34,52,.8),rgba(28,34,52,.4)),rgba(13,71,161,.7);"></div>
+        <div class="container">
+            <div data-aos="fade-up">
+                <h1>CENTRO MÉDICO EOLO</h1>
+                <p>Atención médica integral con los más altos estándares de calidad, enfocada en el bienestar y la salud preventiva de usted y su familia.</p>
+                <div class="cta-group">
+                    <a href="#empresa" class="btn btn-primary">Nuestra Clínica</a>
+                    <a href="#estrategia" class="btn btn-outline">Ver Especialidades</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="empresa" class="section">
+        <div class="container">
+            <div class="text-center" style="max-width: 800px; margin: 0 auto 60px;" data-aos="fade-up">
+                <span class="eyebrow">Institucional</span>
+                <h2 class="section-h2">Atención Médica de Excelencia</h2>
+                <p>En el Centro Médico Eolo, nuestra vocación es el bienestar de nuestros pacientes. Fomentamos un ambiente clínico comprometido con la calidad humana, buscando constantemente innovar en cada diagnóstico y tratamiento.</p>
+            </div>
+            <div class="split-image" data-aos="zoom-in">
+                <img src="{{ URLROOT }}/imag/placeholders/default-media.svg" alt="Instalaciones del Centro Médico" loading="lazy" width="1200" height="500"
+                    style="width: 100%; height: 500px; object-fit: cover; border-radius: var(--radius-md);">
+            </div>
+        </div>
+    </section>
+
+    <section id="estrategia" class="section bg-light">
+        <div class="container">
+            <div class="text-center" style="margin-bottom: 60px;" data-aos="fade-up">
+                <h2 class="section-h2">Nuestro Enfoque de Salud</h2>
+                <p>Definimos el futuro del cuidado médico a través de atención personalizada y servicios de vanguardia.</p>
+            </div>
+            <div class="grid-strategy">
+                {% for card in [
+                    { icon: 'fa:solid:stethoscope', title: 'Prevención',         text: 'Chequeos constantes y medicina preventiva para anticipar y cuidar su bienestar general.' },
+                    { icon: 'fa:solid:heart-pulse', title: 'Diagnóstico',        text: 'Equipamiento tecnológico de última generación para resultados rápidos y precisos.' },
+                    { icon: 'fa:solid:shield-heart', title: 'Seguridad Clínica', text: 'Estrictos protocolos de bioseguridad en todas nuestras instalaciones y procedimientos.' },
+                    { icon: 'fa:solid:heart',       title: 'Atención Humana',    text: 'Trato empático, cálido y personalizado por parte de todo nuestro personal.' }
+                ] %}
+                    <div class="strategy-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                        <div class="card-icon">{{ icon(card.icon) }}</div>
+                        <h4>{{ card.title }}</h4>
+                        <p>{{ card.text }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section id="talento" class="section">
+        <div class="container">
+            <div class="split-layout">
+                <div class="split-image" data-aos="fade-right">
+                    <img src="{{ URLROOT }}/imag/placeholders/default-media.svg" alt="Equipo Médico Profesional" loading="lazy" width="800" height="500">
+                </div>
+                <div class="split-text" data-aos="fade-left">
+                    <span class="eyebrow">Especialistas</span>
+                    <h2 class="section-h2">Nuestro Staff Médico</h2>
+                    <p>Contamos con profesionales altamente calificados y especialistas reconocidos que dedican su vida al cuidado de los demás. Nuestro equipo es la garantía de su tranquilidad.</p>
+                    <ul class="feature-list">
+                        <li>Especialistas Certificados</li>
+                        <li>Actualización Médica Continua</li>
+                        <li>Atención Multidisciplinaria</li>
+                        <li>Seguimiento de Pacientes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="noticias" class="section bg-light">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px;" data-aos="fade-up">
+                <div><h2 class="section-h2" style="margin-bottom: 0;">Salud y Bienestar</h2></div>
+                <a href="#" class="btn btn-outline" style="border-color: var(--link); color: var(--link);">Ver más artículos</a>
+            </div>
+
+            <div class="grid-news">
+                {% for item in [
+                    { img: URLROOT ~ '/imag/placeholders/default-media.svg', alt: 'Salud preventiva',     cat: 'Prevención',     date: 'Marzo 04, 2026',    title: 'Importancia de los chequeos médicos anuales' },
+                    { img: URLROOT ~ '/imag/placeholders/default-media.svg', alt: 'Cuidado en el hogar', cat: 'Estilo de Vida', date: 'Febrero 28, 2026',  title: 'Hábitos saludables para cuidar tu sistema inmune' },
+                    { img: URLROOT ~ '/imag/placeholders/default-media.svg', alt: 'Investigación médica', cat: 'Pediatría',      date: 'Febrero 15, 2026',  title: 'Calendario de vacunación: Lo que debes saber' }
+                ] %}
+                    <div class="news-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                        <div class="news-img">
+                            <img src="{{ item.img }}" alt="{{ item.alt }}" loading="lazy" width="800" height="500">
+                        </div>
+                        <div class="news-content">
+                            <span class="news-cat">{{ item.cat }}</span>
+                            <span class="news-date">{{ item.date }}</span>
+                            <h3>{{ item.title }}</h3>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section id="cita" class="section" style="background-color: var(--brand-primary); color: white;">
+        <div class="container text-center" data-aos="fade-up">
+            <h2 style="color: white; margin-bottom: 20px;">¿Necesita atención médica?</h2>
+            <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9;">Agende su cita hoy mismo con nuestros especialistas y reciba la mejor atención para su salud.</p>
+            <a href="#contacto" class="btn btn-primary" style="background-color: var(--brand-accent); color: white; border: none;">Agendar Cita Ahora</a>
+        </div>
+    </section>
+{% endblock %}

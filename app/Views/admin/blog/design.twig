@@ -1,0 +1,834 @@
+{% extends "admin/layout/base.twig" %}
+
+{# Blog design — two tabs: Layout (grid/list/masonry) + Cabecera (hero).
+   Live preview block to the right of the form re-renders on every input
+   change so the editor sees the result before saving. CRUD persists via
+   POST /admin/blog/design/save → BlogHeaderPresenter::sanitize. #}
+
+{% block head_extra %}
+    <style nonce="{{ csp_nonce() }}">
+        .bd-tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid var(--border-color); }
+        .bd-tab {
+            background: transparent; border: 0; padding: 12px 20px;
+            cursor: pointer; font-weight: 700; color: var(--text-muted); font-size: 14px;
+            border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s;
+        }
+        .bd-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
+        .bd-tab:hover { color: var(--text-main); }
+        .bd-panel { display: none; }
+        .bd-panel.active { display: block; }
+
+        .bd-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+        @media (max-width: 980px) { .bd-grid { grid-template-columns: 1fr; } }
+
+        .bd-section { background: var(--white); border-radius: 10px; padding: 22px; border: 1px solid var(--border-color); margin-bottom: 18px; }
+        .bd-section h4 { margin: 0 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-main); }
+
+        .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+        @media (max-width: 600px) { .bd-row { grid-template-columns: 1fr; } }
+
+        .bd-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
+        .bd-field input[type="text"],
+        .bd-field input[type="number"],
+        .bd-field select {
+            width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 6px;
+            font-size: 14px; background: var(--white); box-sizing: border-box;
+        }
+        .bd-field .color-pair { display: flex; gap: 8px; align-items: center; }
+        .bd-field input[type="color"] { width: 50px; height: 38px; padding: 2px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; background: var(--white); }
+        .bd-field input[type="range"] { width: 100%; }
+        .bd-field .range-val { font-size: 13px; font-weight: 700; color: var(--text-main); float: right; }
+
+        .bd-toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .bd-toggle-group label {
+            flex: 1; min-width: 100px; padding: 10px 14px; border: 2px solid var(--border-color);
+            border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s;
+            font-size: 13px; font-weight: 600; color: var(--text-muted);
+        }
+        .bd-toggle-group label.active { border-color: var(--brand-orange); color: var(--brand-orange); background: #fff7ed; }
+        .bd-toggle-group input { display: none; }
+
+        .bd-bgsub { display: none; padding-top: 12px; margin-top: 8px; border-top: 1px dashed var(--border-color); }
+        .bd-bgsub.active { display: block; }
+
+        /* ── Live preview ── */
+        .bd-preview-wrap { position: sticky; top: 20px; }
+        .bd-preview-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; }
+        .bd-preview-hero {
+            border-radius: 12px; overflow: hidden; min-height: 200px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 60px 20px; position: relative;
+            background: linear-gradient(135deg, #1e293b, #d4752f);
+            color: #fff; transition: all 0.2s ease;
+        }
+        .bd-preview-hero.align-left { align-items: flex-start; text-align: left; padding-left: 32px; }
+        .bd-preview-hero h2 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; }
+        .bd-preview-hero p { margin: 8px 0 0; opacity: 0.85; font-size: 14px; }
+        .bd-preview-hero .overlay {
+            display: none; position: absolute; inset: 0;
+            background: rgba(0,0,0,0.45); pointer-events: none;
+        }
+        .bd-preview-hero.has-overlay .overlay { display: block; }
+        .bd-preview-hero > h2, .bd-preview-hero > p { position: relative; z-index: 1; }
+
+        .bd-contrast-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+            border-radius: 14px; font-size: 12.5px; font-weight: 700; margin-top: 10px;
+        }
+        .bd-contrast-pill.ok   { background: #d1fae5; color: #065f46; }
+        .bd-contrast-pill.warn { background: #fef3c7; color: #92400e; }
+        .bd-contrast-pill.bad  { background: #fee2e2; color: #991b1b; }
+
+        /* Image picker: AJAX modal */
+        #imgPickerModal { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+        #imgPickerModal.open { display: flex; }
+        #imgPickerModal .ipw {
+            background: var(--white); border-radius: 12px; max-width: 900px; width: 100%;
+            max-height: 90vh; overflow-y: auto; padding: 22px;
+        }
+        #imgPickerModal .ipw-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+        #imgPickerModal .ipw-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+            max-height: 60vh; overflow-y: auto;
+        }
+        #imgPickerModal .ipw-tile {
+            cursor: pointer; border: 2px solid transparent; border-radius: 6px;
+            aspect-ratio: 1; overflow: hidden; background: var(--bg-light); position: relative;
+        }
+        #imgPickerModal .ipw-tile:hover { border-color: var(--brand-orange); }
+        #imgPickerModal .ipw-tile img { width: 100%; height: 100%; object-fit: cover; }
+        #imgPickerModal .ipw-upload {
+            border: 2px dashed var(--border-color); border-radius: 8px; padding: 18px;
+            text-align: center; margin-bottom: 14px;
+        }
+        #imgPickerModal .ipw-upload input { display: none; }
+        #imgPickerModal .ipw-upload label {
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+            background: var(--brand-navy); color: #fff; padding: 9px 16px; border-radius: 6px;
+            font-weight: 700; font-size: 13px;
+        }
+        #imgPickerModal .ipw-upload-status { display:block; margin-top:10px; font-size:13px; color:var(--text-muted); }
+
+        .featured-preview {
+            position: relative; background: var(--bg-light); border-radius: 8px; min-height: 120px;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px;
+        }
+        .featured-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .featured-preview .clear-btn {
+            position: absolute; top: 6px; right: 6px; background: rgba(15,23,42,.75); color: #fff;
+            border: 0; border-radius: 50%; width: 28px; height: 28px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header u-mb-20">
+        <h1>{{ title }}</h1>
+        <p style="color: var(--text-muted); margin-top: 5px;">Personaliza cómo se presenta el blog en el sitio público.</p>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <i data-lucide="check-circle" style="width: 18px; vertical-align: middle;"></i> Diseño actualizado correctamente.
+        </div>
+    {% endif %}
+
+    <div class="bd-tabs">
+        <button type="button" class="bd-tab active" data-tab="layout">Estructura</button>
+        <button type="button" class="bd-tab"        data-tab="header">Cabecera</button>
+        <button type="button" class="bd-tab"        data-tab="comments">Comentarios</button>
+    </div>
+
+    <form action="{{ url('admin/blog/design/save') }}" method="POST" id="blogDesignForm">
+        {{ csrf_field() }}
+
+        {# ─────── PANEL: LAYOUT ─────── #}
+        <div class="bd-panel active" id="panel-layout">
+            <div class="card" style="padding: 22px; border-top: 4px solid var(--brand-orange);">
+                <h3 style="margin-top: 0; margin-bottom: 18px;">Estructura del Blog</h3>
+
+                {# SVG mockups por layout — pintan la maquetación real (no un icono
+                   genérico) para que el editor vea visualmente qué elige. Cada
+                   mockup mide 120×84, fill orange/navy según el estado. #}
+                {% set mockups = {
+                    'grid':    '<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" style="width:120px; height:84px;">
+                                  <rect x="6"  y="6"  width="34" height="34" rx="4" fill="currentColor"/>
+                                  <rect x="44" y="6"  width="34" height="34" rx="4" fill="currentColor"/>
+                                  <rect x="82" y="6"  width="32" height="34" rx="4" fill="currentColor"/>
+                                  <rect x="6"  y="44" width="34" height="34" rx="4" fill="currentColor"/>
+                                  <rect x="44" y="44" width="34" height="34" rx="4" fill="currentColor"/>
+                                  <rect x="82" y="44" width="32" height="34" rx="4" fill="currentColor"/>
+                                </svg>',
+                    'list':    '<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" style="width:120px; height:84px;">
+                                  <rect x="6"  y="6"  width="36" height="22" rx="4" fill="currentColor"/>
+                                  <rect x="48" y="8"  width="64" height="4"  rx="2" fill="currentColor" opacity="0.5"/>
+                                  <rect x="48" y="16" width="50" height="4"  rx="2" fill="currentColor" opacity="0.3"/>
+                                  <rect x="48" y="24" width="44" height="4"  rx="2" fill="currentColor" opacity="0.3"/>
+                                  <rect x="6"  y="34" width="36" height="22" rx="4" fill="currentColor"/>
+                                  <rect x="48" y="36" width="64" height="4"  rx="2" fill="currentColor" opacity="0.5"/>
+                                  <rect x="48" y="44" width="50" height="4"  rx="2" fill="currentColor" opacity="0.3"/>
+                                  <rect x="48" y="52" width="44" height="4"  rx="2" fill="currentColor" opacity="0.3"/>
+                                  <rect x="6"  y="62" width="36" height="16" rx="4" fill="currentColor"/>
+                                  <rect x="48" y="64" width="64" height="4"  rx="2" fill="currentColor" opacity="0.5"/>
+                                  <rect x="48" y="72" width="50" height="4"  rx="2" fill="currentColor" opacity="0.3"/>
+                                </svg>',
+                    'masonry': '<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" style="width:120px; height:84px;">
+                                  <rect x="6"  y="6"  width="34" height="32" rx="4" fill="currentColor"/>
+                                  <rect x="44" y="6"  width="34" height="46" rx="4" fill="currentColor"/>
+                                  <rect x="82" y="6"  width="32" height="24" rx="4" fill="currentColor"/>
+                                  <rect x="6"  y="42" width="34" height="36" rx="4" fill="currentColor"/>
+                                  <rect x="44" y="56" width="34" height="22" rx="4" fill="currentColor"/>
+                                  <rect x="82" y="34" width="32" height="44" rx="4" fill="currentColor"/>
+                                </svg>'
+                } %}
+                {% set layouts = [
+                    {value: 'grid',    title: 'Grid Clásico',  desc: 'Cuadrícula de tarjetas. Ideal para cualquier blog.'},
+                    {value: 'list',    title: 'Lista Moderna', desc: 'Imagen a la izquierda, texto a la derecha.'},
+                    {value: 'masonry', title: 'Muro Masonry',  desc: 'Tarjetas encajadas dinámicamente.'}
+                ] %}
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                    {% for opt in layouts %}
+                        {% set checked = blog_settings.layout == opt.value %}
+                        <label style="cursor: pointer;">
+                            <input type="radio" name="layout" value="{{ opt.value }}" {{ checked ? 'checked' }} style="display: none;">
+                            <div class="layout-card" style="border: 2px solid {{ checked ? 'var(--brand-orange)' : 'var(--border-color)' }}; border-radius: 10px; padding: 20px; text-align: center; transition: all 0.2s; height: 100%;">
+                                <div class="layout-mockup" style="color: {{ checked ? 'var(--brand-orange)' : '#cbd5e1' }}; margin-bottom: 14px; transition: color 0.2s; display: flex; justify-content: center;">
+                                    {{ mockups[opt.value]|raw }}
+                                </div>
+                                <strong style="display: block; color: var(--text-main); font-size: 15px; margin-bottom: 4px;">{{ opt.title }}</strong>
+                                <span style="font-size: 12.5px; color: var(--text-muted); display:block;">{{ opt.desc }}</span>
+
+                                {# Helper warning: el orden de lectura en masonry va por columnas, no
+                                   cronológico. Mejor para portfolios que para feeds de noticias. #}
+                                {% if opt.value == 'masonry' %}
+                                    <div style="margin-top: 12px; padding: 8px 10px; background: #fef3c7; border-radius: 6px; font-size: 11px; color: #92400e; text-align: left; line-height: 1.4;">
+                                        <i data-lucide="info" style="width: 12px; vertical-align: -2px;"></i>
+                                        El orden de lectura va por columnas (no cronológico). Recomendado para portfolios visuales más que para feeds de noticias.
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# ─────── PANEL: CABECERA ─────── #}
+        <div class="bd-panel" id="panel-header">
+            <div class="bd-grid">
+                {# ── Form column ── #}
+                <div>
+                    <div class="bd-section">
+                        <h4>Textos</h4>
+                        <div class="bd-field" style="margin-bottom: 12px;">
+                            <label>Título</label>
+                            <input type="text" name="header[title]" id="hdrTitle" maxlength="120" value="{{ header.title }}">
+                        </div>
+                        <div class="bd-field">
+                            <label>Subtítulo</label>
+                            <input type="text" name="header[subtitle]" id="hdrSubtitle" maxlength="200" value="{{ header.subtitle }}">
+                        </div>
+                    </div>
+
+                    <div class="bd-section">
+                        <h4>Fondo</h4>
+                        <div class="bd-toggle-group" id="bgTypeGroup">
+                            {% for opt in [{v:'gradient',l:'Gradiente'},{v:'color',l:'Color sólido'},{v:'image',l:'Imagen'}] %}
+                                <label class="{{ header.bg_type == opt.v ? 'active' }}">
+                                    <input type="radio" name="header[bg_type]" value="{{ opt.v }}" {{ header.bg_type == opt.v ? 'checked' }} data-bg-type>
+                                    {{ opt.l }}
+                                </label>
+                            {% endfor %}
+                        </div>
+
+                        {# Gradient sub-panel #}
+                        <div class="bd-bgsub {{ header.bg_type == 'gradient' ? 'active' }}" data-bgsub="gradient">
+                            <div class="bd-row">
+                                <div class="bd-field">
+                                    <label>Color inicio</label>
+                                    <div class="color-pair">
+                                        <input type="color" id="gradStart" value="{{ header.gradient_start }}">
+                                        <input type="text" name="header[gradient_start]" id="gradStartHex" value="{{ header.gradient_start }}" maxlength="7">
+                                    </div>
+                                </div>
+                                <div class="bd-field">
+                                    <label>Color fin</label>
+                                    <div class="color-pair">
+                                        <input type="color" id="gradEnd" value="{{ header.gradient_end }}">
+                                        <input type="text" name="header[gradient_end]" id="gradEndHex" value="{{ header.gradient_end }}" maxlength="7">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bd-field">
+                                <label>Ángulo <span class="range-val" id="angleVal">{{ header.gradient_angle }}°</span></label>
+                                <input type="range" name="header[gradient_angle]" id="gradAngle" min="0" max="359" value="{{ header.gradient_angle }}">
+                            </div>
+                        </div>
+
+                        {# Color sub-panel #}
+                        <div class="bd-bgsub {{ header.bg_type == 'color' ? 'active' }}" data-bgsub="color">
+                            <div class="bd-field">
+                                <label>Color de fondo</label>
+                                <div class="color-pair">
+                                    <input type="color" id="bgColor" value="{{ header.bg_color }}">
+                                    <input type="text" name="header[bg_color]" id="bgColorHex" value="{{ header.bg_color }}" maxlength="7">
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Image sub-panel #}
+                        <div class="bd-bgsub {{ header.bg_type == 'image' ? 'active' }}" data-bgsub="image">
+                            <input type="hidden" name="header[image_media_id]" id="hdrImgId" value="{{ header.image_media_id|default('') }}">
+                            <div class="featured-preview" id="hdrImgPreview">
+                                {% if header_image and header_image.url %}
+                                    <img id="hdrImg" src="{{ URLROOT ~ header_image.url }}" alt="">
+                                    <button type="button" class="clear-btn" id="hdrImgClear" title="Quitar"><i data-lucide="x" class="u-icon-14"></i></button>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">
+                                        <i data-lucide="image" style="width:28px;"></i> Sin imagen
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <button type="button" id="hdrPickBtn" class="btn btn-outline-navy" style="width:100%;">
+                                <i data-lucide="image-up" class="u-icon-14"></i> Elegir o subir imagen
+                            </button>
+                            <div class="bd-field" style="margin-top: 14px;">
+                                <label>Oscurecer imagen <span class="range-val" id="overlayVal">{{ (header.overlay_opacity * 100)|round }}%</span></label>
+                                <input type="range" name="header[overlay_opacity]" id="hdrOverlay" min="0" max="80" step="5" value="{{ (header.overlay_opacity * 100)|round }}" data-overlay>
+                                <small style="color:var(--text-muted);">Mejora la legibilidad del texto sobre imágenes claras.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bd-section">
+                        <h4>Tipografía y espaciado</h4>
+                        <div class="bd-row">
+                            <div class="bd-field">
+                                <label>Color del texto</label>
+                                <select name="header[text_color]" id="hdrTextColorMode">
+                                    <option value="auto" {{ header.text_color == 'auto' ? 'selected' }}>Automático (recomendado)</option>
+                                    <option value="custom" {{ header.text_color != 'auto' ? 'selected' }}>Personalizado</option>
+                                </select>
+                                <div id="hdrTextColorCustom" style="margin-top:8px; {{ header.text_color == 'auto' ? 'display:none;' : '' }}">
+                                    <div class="color-pair">
+                                        <input type="color" id="hdrTextColor" value="{{ header.text_color != 'auto' ? header.text_color : '#ffffff' }}">
+                                        <input type="text" id="hdrTextColorHex" value="{{ header.text_color != 'auto' ? header.text_color : '#ffffff' }}" maxlength="7">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bd-field">
+                                <label>Alineación</label>
+                                <div class="bd-toggle-group" style="gap:6px;">
+                                    <label class="{{ header.align == 'left' ? 'active' }}" style="padding:8px 12px;">
+                                        <input type="radio" name="header[align]" value="left" {{ header.align == 'left' ? 'checked' }} data-align>
+                                        Izquierda
+                                    </label>
+                                    <label class="{{ header.align == 'center' ? 'active' }}" style="padding:8px 12px;">
+                                        <input type="radio" name="header[align]" value="center" {{ header.align == 'center' ? 'checked' }} data-align>
+                                        Centro
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bd-row">
+                            <div class="bd-field">
+                                <label>Altura (padding) <span class="range-val" id="padVal">{{ header.padding }}px</span></label>
+                                <input type="range" name="header[padding]" id="hdrPad" min="30" max="150" step="5" value="{{ header.padding }}">
+                            </div>
+                            <div class="bd-field">
+                                <label>Animación de entrada</label>
+                                <select name="header[animation]" id="hdrAnim">
+                                    <option value="none"    {{ header.animation == 'none' ? 'selected' }}>Sin animación</option>
+                                    <option value="fade"    {{ header.animation == 'fade' ? 'selected' }}>Aparecer (fade)</option>
+                                    <option value="slideUp" {{ header.animation == 'slideUp' ? 'selected' }}>Subir desde abajo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# ── Live preview column ── #}
+                <div class="bd-preview-wrap">
+                    <div class="bd-preview-label">Vista previa</div>
+                    <div class="bd-preview-hero{{ header.align == 'left' ? ' align-left' : '' }}" id="heroPreview">
+                        <div class="overlay"></div>
+                        <h2 id="prevTitle">{{ header.title }}</h2>
+                        <p id="prevSubtitle">{{ header.subtitle }}</p>
+                    </div>
+                    <div id="contrastInfo" style="margin-top: 8px;"></div>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:14px;">
+                        El título y subtítulo del banner se sobrescriben automáticamente en las páginas de categoría, etiqueta y búsqueda.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {# ─────── PANEL: COMENTARIOS ─────── #}
+        <div class="bd-panel" id="panel-comments">
+            {# Sentinel — confirma al backend que el panel se renderizó
+               efectivamente. Sin este hidden, los checkboxes desmarcados no
+               envían valor y el save() pisaba todo a falso. Ver
+               BlogController::saveDesign. #}
+            <input type="hidden" name="comments[present]" value="1">
+
+            <div class="bd-section">
+                <h4>Comentarios — Configuración global</h4>
+
+                <div class="bd-field" style="margin-bottom:14px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                        <input type="checkbox" name="comments[global_enabled]" value="1"
+                               {{ comments_settings.global_enabled ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Habilitar comentarios en todo el blog</span>
+                    </label>
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
+                        Al desactivar, el formulario no aparece en ningún artículo, sin importar el ajuste individual.
+                    </small>
+                </div>
+
+                <div class="bd-field" style="margin-bottom:14px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                        <input type="checkbox" name="comments[gravatar_enabled]" value="1"
+                               {{ comments_settings.gravatar_enabled ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Mostrar avatares de Gravatar</span>
+                    </label>
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
+                        Si está desactivado, se muestran iniciales SVG generadas localmente (no exfiltra emails a Gravatar).
+                    </small>
+                </div>
+
+                <div class="bd-field" style="margin-bottom:14px;">
+                    <label style="font-weight:600;">Cerrar comentarios después de
+                        <input type="number" name="comments[close_after_days]" min="0" max="3650"
+                               value="{{ comments_settings.close_after_days }}"
+                               style="width:80px; padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; font-size:14px;">
+                        días
+                    </label>
+                    <small style="color:var(--text-muted); display:block; margin-top:4px;">
+                        0 = nunca cerrar. Reduce spam en posts antiguos.
+                    </small>
+                </div>
+            </div>
+
+            <div class="bd-section">
+                <h4>Notificaciones</h4>
+                <div class="bd-field" style="margin-bottom:12px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" name="comments[notify_admin]" value="1"
+                               {{ comments_settings.notify_admin ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Notificar al admin cuando llegue un comentario pendiente</span>
+                    </label>
+                </div>
+                <div class="bd-field u-mb-0">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" name="comments[notify_commenter_on_approve]" value="1"
+                               {{ comments_settings.notify_commenter_on_approve ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Notificar al comentarista cuando su comentario sea aprobado</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bd-section">
+                <h4>Defensas anti-spam configurables</h4>
+
+                {# ── Max URLs ── #}
+                <div class="bd-field" style="margin-bottom:18px;">
+                    <label style="font-weight:600; display:block; margin-bottom:6px;">
+                        Enlaces permitidos en el comentario
+                    </label>
+                    {% set mu = comments_settings.max_urls %}
+                    <select name="comments[max_urls]" style="padding:8px 12px; border:1px solid var(--border-color); border-radius:6px; font-size:14px;">
+                        <option value="0"  {{ mu == 0  ? 'selected' }}>Sin enlaces (más estricto)</option>
+                        <option value="1"  {{ mu == 1  ? 'selected' }}>Hasta 1 enlace</option>
+                        <option value="2"  {{ mu == 2  ? 'selected' }}>Hasta 2 enlaces (recomendado)</option>
+                        <option value="5"  {{ mu == 5  ? 'selected' }}>Hasta 5 enlaces</option>
+                        <option value="-1" {{ mu == -1 ? 'selected' }}>Sin límite</option>
+                    </select>
+                    <small style="color:var(--text-muted); display:block; margin-top:4px;">
+                        Comentarios que excedan el límite se marcan automáticamente como <strong>spam</strong>.
+                    </small>
+                </div>
+
+                {# ── Auto-aprobar comentaristas establecidos ── #}
+                <div class="bd-field" style="margin-bottom:14px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                        <input type="checkbox" name="comments[auto_approve_established]" value="1"
+                               {{ comments_settings.auto_approve_established ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Auto-aprobar comentaristas con historial</span>
+                    </label>
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
+                        Si el correo del autor ya tuvo comentarios aprobados (y nunca marcado como spam), se aprueba sin pasar por moderación. Reduce drásticamente la carga del admin.
+                    </small>
+                </div>
+
+                {# ── Math Captcha ── #}
+                <div class="bd-field" style="margin-bottom:14px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                        <input type="checkbox" name="comments[math_captcha_enabled]" value="1"
+                               {{ comments_settings.math_captcha_enabled ? 'checked' }}
+                               style="width:16px; height:16px;">
+                        <span>Pregunta de verificación matemática</span>
+                    </label>
+                    <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
+                        Añade un cálculo simple (ej. <code>3 + 5</code>) al formulario. Bloquea bots que envían POSTs sin renderizar la página. No requiere reCAPTCHA ni servicios externos.
+                    </small>
+                </div>
+
+                {# ── Blacklist de palabras ── #}
+                <div class="bd-field" style="margin-bottom:6px;">
+                    <label style="font-weight:600; display:block; margin-bottom:6px;">
+                        Palabras bloqueadas (auto-spam)
+                    </label>
+                    <textarea name="comments[spam_keywords]" rows="4"
+                              placeholder="casino&#10;viagra&#10;crypto sale"
+                              style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px; font-size:14px; font-family:monospace; box-sizing:border-box;">{{ comments_settings.spam_keywords|join('
+') }}</textarea>
+                    <small style="color:var(--text-muted); display:block; margin-top:6px;">
+                        Una palabra por línea o separadas por comas. Coincidencia parcial, no sensible a mayúsculas.
+                    </small>
+                </div>
+
+                <p style="font-size:12px; color:var(--text-muted); margin:14px 0 0; padding-top:12px; border-top:1px solid var(--border-color);">
+                    <strong>Defensas siempre activas</strong> (no requieren configuración):
+                    honeypot, time-trap (≥ 3s), límite por IP (3/min, 30/hora), CSRF.
+                </p>
+            </div>
+        </div>
+
+        <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 15px;">
+                <i data-lucide="save" class="u-icon-18"></i> Guardar diseño
+            </button>
+        </div>
+    </form>
+
+    {# ─── Image picker modal (AJAX + upload inline) ─── #}
+    <div id="imgPickerModal" aria-hidden="true">
+        <div class="ipw">
+            <div class="ipw-head">
+                <h3 style="margin:0;">Elegir imagen de cabecera</h3>
+                <button type="button" id="ipwClose" class="btn">Cerrar</button>
+            </div>
+            <div class="ipw-upload">
+                <label>
+                    <i data-lucide="upload" class="u-icon-14"></i> Subir nueva imagen
+                    <input type="file" id="ipwFile" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <span class="ipw-upload-status" id="ipwStatus"></span>
+            </div>
+            <input type="text" id="ipwSearch" placeholder="Buscar por título…" style="width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:12px; font-size:14px;">
+            <div class="ipw-grid" id="ipwGrid">
+                {% for m in media_images %}
+                    <div class="ipw-tile" data-id="{{ m.id }}" data-url="{{ URLROOT ~ m.url }}" data-title="{{ m.title|default('') }}" title="{{ m.title|default('') }}">
+                        <img src="{{ URLROOT ~ (m.thumb_url ?: m.url) }}" alt="" loading="lazy">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        function refreshLucide() { if (window.lucide) window.lucide.createIcons(); }
+
+        /* ── Tabs ── */
+        document.querySelectorAll('.bd-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.bd-tab').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.bd-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+                refreshLucide();
+            });
+        });
+
+        /* ── Layout radio cards ── */
+        document.querySelectorAll('input[name="layout"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                document.querySelectorAll('.layout-card').forEach(c => {
+                    c.style.borderColor = 'var(--border-color)';
+                    const mk = c.querySelector('.layout-mockup');
+                    if (mk) mk.style.color = 'var(--text-muted)';
+                });
+                if (this.checked) {
+                    const card = this.nextElementSibling;
+                    card.style.borderColor = 'var(--brand-orange)';
+                    const mk = card.querySelector('.layout-mockup');
+                    if (mk) mk.style.color = 'var(--brand-orange)';
+                }
+            });
+        });
+
+        /* ── BG type toggle ── */
+        document.querySelectorAll('[data-bg-type]').forEach(inp => {
+            inp.addEventListener('change', () => {
+                document.querySelectorAll('#bgTypeGroup label').forEach(l => l.classList.remove('active'));
+                inp.closest('label').classList.add('active');
+                document.querySelectorAll('[data-bgsub]').forEach(s => s.classList.remove('active'));
+                const target = document.querySelector('[data-bgsub="' + inp.value + '"]');
+                if (target) target.classList.add('active');
+                updatePreview();
+            });
+        });
+
+        /* ── Align toggle ── */
+        document.querySelectorAll('[data-align]').forEach(inp => {
+            inp.addEventListener('change', () => {
+                document.querySelectorAll('[data-align]').forEach(x => x.closest('label').classList.remove('active'));
+                inp.closest('label').classList.add('active');
+                updatePreview();
+            });
+        });
+
+        /* ── Color picker ↔ hex input sync ── */
+        function pairColor(colorId, hexId) {
+            const c = document.getElementById(colorId);
+            const h = document.getElementById(hexId);
+            if (!c || !h) return;
+            c.addEventListener('input', () => { h.value = c.value; updatePreview(); });
+            h.addEventListener('input', () => {
+                if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h.value)) {
+                    c.value = h.value.length === 4
+                        ? '#' + h.value[1]+h.value[1]+h.value[2]+h.value[2]+h.value[3]+h.value[3]
+                        : h.value;
+                    updatePreview();
+                }
+            });
+        }
+        pairColor('gradStart', 'gradStartHex');
+        pairColor('gradEnd',   'gradEndHex');
+        pairColor('bgColor',   'bgColorHex');
+        pairColor('hdrTextColor', 'hdrTextColorHex');
+
+        /* ── Text color mode ── */
+        const tcMode = document.getElementById('hdrTextColorMode');
+        const tcCustom = document.getElementById('hdrTextColorCustom');
+        if (tcMode) {
+            tcMode.addEventListener('change', () => {
+                tcCustom.style.display = tcMode.value === 'custom' ? '' : 'none';
+                updatePreview();
+            });
+        }
+
+        /* ── Ranges ── */
+        function bindRange(id, valId) {
+            const r = document.getElementById(id);
+            const v = document.getElementById(valId);
+            if (!r) return;
+            r.addEventListener('input', () => {
+                if (v) {
+                    if (id === 'gradAngle')  v.textContent = r.value + '°';
+                    else if (id === 'hdrPad') v.textContent = r.value + 'px';
+                    else if (id === 'hdrOverlay') v.textContent = r.value + '%';
+                }
+                updatePreview();
+            });
+        }
+        bindRange('gradAngle',  'angleVal');
+        bindRange('hdrPad',     'padVal');
+        bindRange('hdrOverlay', 'overlayVal');
+
+        /* ── Live preview ── */
+        function hexToRgb(hex) {
+            hex = (hex || '').replace('#','');
+            if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+            if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
+            return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+        }
+        function rgbToHex(r,g,b) { return '#' + [r,g,b].map(c => c.toString(16).padStart(2,'0')).join(''); }
+        function luminance(hex) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return 0;
+            const f = c => { c/=255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+            return 0.2126*f(rgb[0]) + 0.7152*f(rgb[1]) + 0.0722*f(rgb[2]);
+        }
+        function contrast(bg, fg) {
+            const l1 = luminance(bg), l2 = luminance(fg);
+            const lo = Math.max(l1,l2), hi = Math.min(l1,l2);
+            return ((lo + 0.05) / (hi + 0.05));
+        }
+
+        function getBgType() { return (document.querySelector('[data-bg-type]:checked') || {}).value || 'gradient'; }
+        function getAlign()  { return (document.querySelector('[data-align]:checked')  || {}).value || 'center'; }
+        function getAngle()  { return parseInt(document.getElementById('gradAngle').value, 10) || 135; }
+        function getOverlay(){ return parseInt(document.getElementById('hdrOverlay').value, 10) || 0; }
+        function getTextColor() {
+            const mode = document.getElementById('hdrTextColorMode').value;
+            if (mode === 'custom') return document.getElementById('hdrTextColor').value;
+            const t = getBgType();
+            if (t === 'image') return '#ffffff';
+            if (t === 'color') {
+                const c = document.getElementById('bgColor').value;
+                return luminance(c) > 0.5 ? '#0f172a' : '#ffffff';
+            }
+            const a = hexToRgb(document.getElementById('gradStart').value);
+            const b = hexToRgb(document.getElementById('gradEnd').value);
+            if (!a || !b) return '#ffffff';
+            const mid = rgbToHex(Math.round((a[0]+b[0])/2), Math.round((a[1]+b[1])/2), Math.round((a[2]+b[2])/2));
+            return luminance(mid) > 0.5 ? '#0f172a' : '#ffffff';
+        }
+
+        const prevHero     = document.getElementById('heroPreview');
+        const prevTitle    = document.getElementById('prevTitle');
+        const prevSubtitle = document.getElementById('prevSubtitle');
+        const contrastInfo = document.getElementById('contrastInfo');
+
+        function updatePreview() {
+            const type = getBgType();
+            const text = getTextColor();
+            const align = getAlign();
+            const pad = parseInt(document.getElementById('hdrPad').value, 10) || 80;
+
+            let bgSample = '#1e293b';
+
+            if (type === 'color') {
+                const c = document.getElementById('bgColor').value;
+                prevHero.style.background = c;
+                bgSample = c;
+            } else if (type === 'image') {
+                const img = document.getElementById('hdrImg');
+                if (img && img.src) {
+                    prevHero.style.background = "url('" + img.src + "') center/cover no-repeat";
+                } else {
+                    prevHero.style.background = 'var(--bg-light)';
+                }
+                const ov = prevHero.querySelector('.overlay');
+                const opv = getOverlay();
+                prevHero.classList.toggle('has-overlay', opv > 0);
+                if (ov) ov.style.background = 'rgba(0,0,0,' + (opv / 100) + ')';
+            } else {
+                const a = document.getElementById('gradStart').value;
+                const b = document.getElementById('gradEnd').value;
+                prevHero.style.background = 'linear-gradient(' + getAngle() + 'deg, ' + a + ', ' + b + ')';
+                const rgbA = hexToRgb(a), rgbB = hexToRgb(b);
+                if (rgbA && rgbB) bgSample = rgbToHex(
+                    Math.round((rgbA[0]+rgbB[0])/2),
+                    Math.round((rgbA[1]+rgbB[1])/2),
+                    Math.round((rgbA[2]+rgbB[2])/2)
+                );
+            }
+            if (type !== 'image') prevHero.classList.remove('has-overlay');
+
+            prevHero.style.color = text;
+            prevHero.style.padding = pad + 'px 20px';
+            prevHero.classList.toggle('align-left', align === 'left');
+
+            prevTitle.textContent    = document.getElementById('hdrTitle').value || 'Nuestro Blog';
+            prevSubtitle.textContent = document.getElementById('hdrSubtitle').value || '';
+
+            const ratio = contrast(bgSample, text);
+            const badge = ratio >= 4.5 ? 'ok' : (ratio >= 3 ? 'warn' : 'bad');
+            const label = ratio >= 4.5 ? 'Contraste óptimo' : (ratio >= 3 ? 'Contraste mejorable' : 'Contraste insuficiente');
+            contrastInfo.innerHTML = '<span class="bd-contrast-pill ' + badge + '">' + label + ' · ' + ratio.toFixed(1) + ':1</span>';
+        }
+
+        document.getElementById('hdrTitle').addEventListener('input', updatePreview);
+        document.getElementById('hdrSubtitle').addEventListener('input', updatePreview);
+
+        /* ── Image picker modal ── */
+        const ipw = document.getElementById('imgPickerModal');
+        const ipwGrid = document.getElementById('ipwGrid');
+        const ipwSearch = document.getElementById('ipwSearch');
+        const ipwClose = document.getElementById('ipwClose');
+        const ipwFile = document.getElementById('ipwFile');
+        const ipwStatus = document.getElementById('ipwStatus');
+        const hdrPickBtn = document.getElementById('hdrPickBtn');
+        const hdrImgPreview = document.getElementById('hdrImgPreview');
+        const hdrImgId = document.getElementById('hdrImgId');
+
+        function openIpw() { ipw.classList.add('open'); ipwSearch.focus(); }
+        function closeIpw() { ipw.classList.remove('open'); ipwStatus.textContent = ''; ipwSearch.value=''; filterIpw(''); }
+        hdrPickBtn && hdrPickBtn.addEventListener('click', openIpw);
+        ipwClose.addEventListener('click', closeIpw);
+        ipw.addEventListener('click', e => { if (e.target === ipw) closeIpw(); });
+
+        function filterIpw(q) {
+            q = (q || '').toLowerCase();
+            ipwGrid.querySelectorAll('.ipw-tile').forEach(t => {
+                t.style.display = (!q || (t.dataset.title || '').toLowerCase().includes(q)) ? '' : 'none';
+            });
+        }
+        ipwSearch.addEventListener('input', () => filterIpw(ipwSearch.value));
+
+        function setHeaderImage(id, url) {
+            hdrImgId.value = id || '';
+            if (id && url) {
+                const img = document.createElement('img');
+                img.id = 'hdrImg';
+                img.src = url;
+                img.alt = '';
+                const clear = document.createElement('button');
+                clear.type = 'button';
+                clear.className = 'clear-btn';
+                clear.id = 'hdrImgClear';
+                clear.title = 'Quitar';
+                const icon = document.createElement('i');
+                icon.dataset.lucide = 'x';
+                icon.style.width = '14px';
+                clear.append(icon);
+                hdrImgPreview.replaceChildren(img, clear);
+                bindImgClear();
+            } else {
+                const empty = document.createElement('span');
+                empty.style.color = '#94a3b8';
+                const icon = document.createElement('i');
+                icon.dataset.lucide = 'image';
+                icon.style.width = '28px';
+                empty.append(icon, document.createTextNode(' Sin imagen'));
+                hdrImgPreview.replaceChildren(empty);
+            }
+            refreshLucide();
+            updatePreview();
+        }
+        function bindImgClear() {
+            const c = document.getElementById('hdrImgClear');
+            if (c) c.addEventListener('click', () => setHeaderImage('', ''));
+        }
+        bindImgClear();
+
+        ipwGrid.addEventListener('click', e => {
+            const tile = e.target.closest('.ipw-tile');
+            if (!tile) return;
+            setHeaderImage(tile.dataset.id, tile.dataset.url);
+            closeIpw();
+        });
+
+        // Inline upload — POSTs to MediaController::upload via /admin/media/upload.
+        // On 2xx/3xx we reload so the server-rendered grid picks the new item
+        // without needing a separate JSON endpoint.
+        ipwFile.addEventListener('change', () => {
+            const f = ipwFile.files && ipwFile.files[0];
+            if (!f) return;
+            ipwStatus.textContent = 'Subiendo…';
+
+            const fd = new FormData();
+            fd.append('file', f);
+            fd.append('title', f.name.replace(/\.[^.]+$/, ''));
+            fd.append('csrf_token', '{{ csrf_token() }}');
+
+            fetch('{{ url("admin/media/upload") }}', {
+                method: 'POST', body: fd, credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(r => {
+                if (r.ok || r.redirected || r.status === 302) {
+                    ipwStatus.textContent = 'Subida correcta. Recargando…';
+                    setTimeout(() => window.location.reload(), 600);
+                } else {
+                    ipwStatus.textContent = 'Error al subir.';
+                }
+            }).catch(() => { ipwStatus.textContent = 'Error de red.'; });
+            ipwFile.value = '';
+        });
+
+        /* Initial render */
+        updatePreview();
+        refreshLucide();
+    })();
+    </script>
+{% endblock %}

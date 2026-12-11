@@ -1,0 +1,695 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <style nonce="{{ csp_nonce() }}">
+        /* Card-based rows styling */
+        .page-row-card {
+            display: flex;
+            align-items: center;
+            background: var(--white);
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--brand-orange);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 15px;
+        }
+        .page-row-card:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            border-color: rgba(212, 117, 47, 0.2);
+        }
+        
+        /* Dragging states */
+        .page-row-card.is-dragging {
+            opacity: 0.45;
+            background-color: var(--bg-light) !important;
+            border: 1px dashed var(--brand-orange) !important;
+            border-left: 4px solid var(--brand-orange) !important;
+            box-shadow: none;
+            transform: scale(0.99);
+        }
+        .page-row-card.is-drag-over {
+            border-top: 2px solid var(--brand-orange) !important;
+        }
+
+        /* Drag and Order section: fixed width to align headers.
+           Must fit grip (~30px) + order-controls stepper (~90px) + gap so the
+           stepper never overflows onto the checkbox column. */
+        .drag-and-order-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 150px;
+            flex-shrink: 0;
+        }
+
+        /* Drag handle dots grip */
+        .drag-handle {
+            cursor: grab;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .drag-handle:hover {
+            color: var(--brand-orange);
+            background-color: rgba(212, 117, 47, 0.08);
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        /* Order selectors: Up / Number / Down */
+        .order-controls {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3px 8px;
+            gap: 8px;
+            user-select: none;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+        }
+        [data-theme="dark"] .order-controls {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .order-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .order-btn:hover:not(:disabled) {
+            color: var(--brand-orange);
+            background: rgba(212, 117, 47, 0.08);
+        }
+        .order-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Lightweight non-blocking reorder feedback toast */
+        .reorder-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--brand-navy);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .reorder-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reorder-toast .toast-icon { width: 16px; height: 16px; }
+        .reorder-toast.is-error { background: #ef4444; }
+        .order-number {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            min-width: 18px;
+            text-align: center;
+        }
+        [data-theme="dark"] .order-number {
+            color: #f1f5f9;
+        }
+
+        /* Checkbox wrapper with fixed width */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            flex-shrink: 0;
+        }
+        .pages-row-check {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--brand-orange);
+            cursor: pointer;
+        }
+
+        /* Title / label container: flex 1.5 to align with headers */
+        .title-container {
+            flex: 1.5;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .page-title-link {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            transition: color 0.2s;
+        }
+        [data-theme="dark"] .page-title-link {
+            color: #f1f5f9;
+        }
+        .page-title-link:hover {
+            color: var(--brand-orange);
+        }
+        .page-meta-sub {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .meta-icon {
+            width: 13px;
+            height: 13px;
+            color: var(--brand-orange);
+            opacity: 0.8;
+        }
+        .home-badge {
+            background: rgba(212, 117, 47, 0.1);
+            color: var(--brand-orange);
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 117, 47, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* URL / Slug Pill */
+        .slug-container {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+        }
+        .slug-pill {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--bg-light);
+            border: 1px dashed var(--border-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.2px;
+        }
+        [data-theme="dark"] .slug-pill {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        /* Status Badge Pill with fixed width */
+        .status-container {
+            width: 120px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.5px;
+            
+            /* CSS variables for states to avoid hardcoded hex in rules */
+            --status-pub-bg: rgba(16, 185, 129, 0.12);
+            --status-pub-text: #065f46;
+            --status-draft-bg: rgba(148, 163, 184, 0.12);
+            --status-draft-text: #475569;
+            --status-sched-bg: rgba(245, 158, 11, 0.12);
+            --status-sched-text: #92400e;
+            --status-exp-bg: rgba(239, 68, 68, 0.12);
+            --status-exp-text: #991b1b;
+        }
+        [data-theme="dark"] .status-pill {
+            --status-pub-bg: rgba(16, 185, 129, 0.15);
+            --status-pub-text: #34d399;
+            --status-draft-bg: rgba(148, 163, 184, 0.15);
+            --status-draft-text: #cbd5e1;
+            --status-sched-bg: rgba(245, 158, 11, 0.15);
+            --status-sched-text: #fbbf24;
+            --status-exp-bg: rgba(239, 68, 68, 0.15);
+            --status-exp-text: #f87171;
+        }
+        .status-pill.published {
+            background-color: var(--status-pub-bg);
+            color: var(--status-pub-text);
+        }
+        .status-pill.draft {
+            background-color: var(--status-draft-bg);
+            color: var(--status-draft-text);
+        }
+        .status-pill.scheduled {
+            background-color: var(--status-sched-bg);
+            color: var(--status-sched-text);
+        }
+        .status-pill.expired {
+            background-color: var(--status-exp-bg);
+            color: var(--status-exp-text);
+        }
+
+        /* Action Buttons with fixed width */
+        .actions-container {
+            width: 150px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .action-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0;
+        }
+        .action-icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        .action-icon-btn.view:hover {
+            color: var(--brand-orange);
+            background: rgba(212, 117, 47, 0.08);
+        }
+        .action-icon-btn.edit:hover {
+            color: var(--text-main);
+            background: var(--bg-light);
+        }
+        [data-theme="dark"] .action-icon-btn.edit:hover {
+            color: #f1f5f9;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .action-icon-btn.copy:hover {
+            color: #0284c7;
+            background: rgba(2, 132, 199, 0.08);
+        }
+        .action-icon-btn.delete:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        /* Bulk select count badge */
+        .sel-count-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.04);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: none;
+            align-items: center;
+        }
+        .sel-count-badge.active {
+            display: inline-flex;
+            background: rgba(212, 117, 47, 0.1);
+            color: var(--brand-orange);
+        }
+        [data-theme="dark"] .sel-count-badge {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Search input styling */
+        #pageSearch:focus {
+            border-color: var(--brand-orange) !important;
+            box-shadow: 0 0 0 3px rgba(212, 117, 47, 0.15) !important;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% if app.query.error == 'page_change_failed' %}
+        <p role="alert">Una o más páginas no pudieron modificarse. Revisa su estado antes de volver a intentarlo.</p>
+    {% endif %}
+    <div class="page-header" style="margin-bottom: 25px;">
+        <!-- Header Title with bullet dot and info tooltips matching the design reference -->
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></span>
+            <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: var(--text-main);">{{ t('pages_manager') }}</h1>
+            <i data-lucide="help-circle" style="width: 18px; height: 18px; color: var(--text-muted); cursor: pointer; margin-left: 2px;" data-tooltip="{{ t('pages_manager_tooltip') }}"></i>
+        </div>
+        
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{{ url('admin/pages/trash') }}" class="btn btn-outline" style="border: 1px solid var(--border-color); background: var(--white); color: var(--text-main); font-weight: 600; font-size: 14px; border-radius: 8px; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow);">
+                <i data-lucide="trash" style="width: 16px; height: 16px;"></i> {{ t('view_trash') }}
+            </a>
+            <a href="{{ url('admin/pages/create') }}" class="btn btn-primary" style="background: var(--brand-orange); color: white; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(212, 117, 47, 0.2);">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> {{ t('create_new') }}
+            </a>
+        </div>
+    </div>
+
+    <!-- Toolbar: Bulk Actions and Filter Search -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; flex-wrap: wrap;">
+        <!-- Bulk Actions Left -->
+        <form action="{{ url('admin/pages/bulk') }}" method="POST" id="pagesBulkForm" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0;">
+            {{ csrf_field() }}
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; user-select: none;">
+                <input type="checkbox" id="pagesSelectAll" style="width: 16px; height: 16px; accent-color: var(--brand-orange); cursor: pointer;">
+                <span>{{ t('select_all') }}</span>
+            </label>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <select name="action" id="pagesBulkAction" style="padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white); color: var(--text-main); font-weight: 500; cursor: pointer; outline: none; transition: border-color 0.2s;">
+                    <option value="">{{ t('bulk_actions') }}</option>
+                    <option value="trash">{{ t('move_to_trash') }}</option>
+                    <option value="duplicate">{{ t('duplicate_pages') }}</option>
+                </select>
+                <button type="submit" id="pagesBulkApply" disabled
+                        style="padding: 8px 16px; font-size: 13px; font-weight: 600; background: var(--brand-navy); color: #fff; border: 0; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; display: inline-flex; align-items: center; gap: 6px;">
+                    {{ t('apply') }}
+                </button>
+            </div>
+            <span id="pagesSelCount" class="sel-count-badge">{{ t('selected_many')|replace({'{count}': 0}) }}</span>
+        </form>
+
+        <!-- Search Right -->
+        <div class="search-container" style="position: relative; min-width: 300px;">
+            <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none;"></i>
+            <input type="text" id="pageSearch" placeholder="{{ t('search_by_title_slug') }}"
+                   style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white); color: var(--text-main); outline: none; transition: border-color 0.2s, box-shadow 0.2s;">
+        </div>
+    </div>
+
+    <!-- Headers matching columns width and exact card padding offset -->
+    <div style="display: flex; align-items: center; padding: 10px 21px 10px 24px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; gap: 15px;">
+        <div style="width: 150px; flex-shrink: 0;">{{ t('col_order') }}</div>
+        <div style="width: 24px; flex-shrink: 0; display: flex; justify-content: center;"></div>
+        <div style="flex: 1.5; min-width: 0;">{{ t('col_label') }}</div>
+        <div style="flex: 1; min-width: 0;">{{ t('col_url_slug') }}</div>
+        <div style="width: 120px; flex-shrink: 0; text-align: center;">{{ t('col_status') }}</div>
+        <div style="width: 150px; flex-shrink: 0; text-align: right;">{{ t('col_actions') }}</div>
+    </div>
+
+    <!-- Cards-based List Container -->
+    <div id="pagesListContainer">
+        {% for page in pages %}
+            <div class="page-row-card" data-sort-id="{{ page.id }}">
+                
+                <!-- Drag and Order controls -->
+                <div class="drag-and-order-section">
+                    <span class="drag-handle" data-tooltip="{{ t('drag_to_reorder') }}">
+                        <i data-lucide="grip-vertical" style="width: 18px; height: 18px;"></i>
+                    </span>
+                    
+                    <div class="order-controls">
+                        <button type="button" class="order-btn btn-up" data-tooltip="{{ t('move_up') }}"{% if loop.first %} disabled{% endif %}>
+                            <i data-lucide="chevron-up" style="width: 14px; height: 14px;"></i>
+                        </button>
+                        <span class="order-number">{{ loop.index }}</span>
+                        <button type="button" class="order-btn btn-down" data-tooltip="{{ t('move_down') }}"{% if loop.last %} disabled{% endif %}>
+                            <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Checkbox -->
+                <div class="checkbox-container" style="width: 24px;">
+                    <input type="checkbox" name="ids[]" value="{{ page.id }}"
+                           class="pages-row-check" form="pagesBulkForm">
+                </div>
+
+                <!-- Label / Title info -->
+                <div class="title-container">
+                    <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                        <a href="{{ url('admin/pages/edit/' ~ page.id) }}" class="page-title-link">
+                            {{ page.title|upper }}
+                        </a>
+                        {% if page.slug == 'inicio' %}
+                            <span class="home-badge" data-tooltip="{{ t('home_badge_tooltip') }}">{{ t('home_badge') }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="page-meta-sub">
+                        <i data-lucide="file-text" class="meta-icon"></i>
+                        <span>{{ t('template_label') }} {{ page.layout|default('default') }}</span>
+                        {% if page.created_at_fmt|default('') %}
+                            <span class="page-created-date">{{ page.created_at_fmt }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- URL / Slug -->
+                <div class="slug-container">
+                    <span class="slug-pill">{{ page.public_path|default('/' ~ page.slug) }}</span>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="status-container">
+                    {% if page.status == 'PUBLISHED' %}
+                        <span class="status-pill published" data-tooltip="{{ t('status_published_tooltip') }}">{{ t('status_published')|upper }}</span>
+                    {% elseif page.status == 'DRAFT' %}
+                        <span class="status-pill draft" data-tooltip="{{ t('status_draft_tooltip') }}">{{ t('status_draft')|upper }}</span>
+                    {% elseif page.status == 'SCHEDULED' %}
+                        <span class="status-pill scheduled" data-tooltip="{{ t('status_scheduled_tooltip') }}">{{ t('status_scheduled')|upper }}</span>
+                    {% else %}
+                        <span class="status-pill expired" data-tooltip="{{ t('status_expired_tooltip') }}">{{ t('status_expired')|upper }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="actions-container">
+                    <a href="{{ URLROOT ~ (page.public_path|default('/' ~ page.slug)) }}" target="_blank" rel="noopener noreferrer"
+                       class="action-icon-btn view" data-tooltip="{{ t('view_public_page') }}">
+                        <i data-lucide="external-link"></i>
+                    </a>
+                    <a href="{{ url('admin/pages/edit/' ~ page.id) }}" 
+                       class="action-icon-btn edit" data-tooltip="{{ t('edit_content_sections') }}">
+                        <i data-lucide="edit"></i>
+                    </a>
+                    <form method="POST" action="{{ url('admin/pages/duplicate/' ~ page.id) }}" style="display:inline; margin:0;">
+                        {{ csrf_field() }}
+                        <button type="submit" class="action-icon-btn copy" data-tooltip="{{ t('duplicate_page_tooltip') }}">
+                            <i data-lucide="copy"></i>
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url('admin/pages/delete/' ~ page.id) }}" style="display:inline; margin:0;"
+                          data-confirm-submit="{{ t('confirm_move_page_trash') }}">
+                        {{ csrf_field() }}
+                        <button type="submit" class="action-icon-btn delete" data-tooltip="{{ t('move_to_trash') }}">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        {% else %}
+            <div class="card" style="padding: 40px; text-align: center; color: var(--text-muted); border-radius: 12px;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                    <i data-lucide="file-text" style="width: 48px; height: 48px; opacity: 0.3;"></i>
+                    <span style="font-weight: 500; font-size: 15px;">{{ t('no_pages_found') }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Non-blocking feedback toast for reorder save -->
+    <div id="reorderToast" class="reorder-toast" role="status" aria-live="polite">
+        <i data-lucide="check-circle" class="toast-icon"></i>
+        <span class="toast-msg">{{ t('order_saved') }}</span>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script nonce="{{ csp_nonce() }}" src="{{ asset('js/admin-sortable.js') }}"></script>
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        // Bulk action UI logic
+        const checks  = document.querySelectorAll('.pages-row-check');
+        const all     = document.getElementById('pagesSelectAll');
+        const action  = document.getElementById('pagesBulkAction');
+        const apply   = document.getElementById('pagesBulkApply');
+        const counter = document.getElementById('pagesSelCount');
+        const form    = document.getElementById('pagesBulkForm');
+
+        function sync() {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            counter.textContent = (n === 1 ? '{{ t('selected_one')|e('js') }}' : '{{ t('selected_many')|e('js') }}').replace('{count}', n);
+            if (n > 0) {
+                counter.classList.add('active');
+            } else {
+                counter.classList.remove('active');
+            }
+            apply.disabled = (n === 0 || !action.value);
+        }
+
+        if (all) all.addEventListener('change', () => { checks.forEach(c => c.checked = all.checked); sync(); });
+        checks.forEach(c => c.addEventListener('change', sync));
+        action.addEventListener('change', sync);
+
+        form.addEventListener('submit', (e) => {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            const a = action.value;
+            let msg = '';
+            if (a === 'trash')     msg = '{{ t('confirm_move_pages_trash')|e('js') }}'.replace('{count}', n);
+            if (a === 'duplicate') msg = '{{ t('confirm_duplicate_pages')|e('js') }}'.replace('{count}', n);
+            if (msg && !confirm(msg)) e.preventDefault();
+        });
+
+        // Real-time client-side search filter
+        const searchInput = document.getElementById('pageSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const query = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('.page-row-card');
+                rows.forEach(row => {
+                    const title = row.querySelector('.page-title-link')?.textContent.toLowerCase() || '';
+                    const slug = row.querySelector('.slug-pill')?.textContent.toLowerCase() || '';
+                    
+                    if (title.includes(query) || slug.includes(query)) {
+                        row.style.display = 'flex';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Non-blocking toast feedback (success / error)
+        const toastEl = document.getElementById('reorderToast');
+        let toastTimer = null;
+        function showToast(msg, isError) {
+            if (!toastEl) return;
+            toastEl.querySelector('.toast-msg').textContent = msg;
+            toastEl.classList.toggle('is-error', !!isError);
+            const icon = toastEl.querySelector('.toast-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+                if (window.lucide) lucide.createIcons();
+            }
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        // Refresh visible order numbers (1-based) and up/down affordances
+        function refreshOrderUI() {
+            const cards = Array.from(document.querySelectorAll('.page-row-card'));
+            cards.forEach((card, idx) => {
+                const numEl = card.querySelector('.order-number');
+                if (numEl) numEl.textContent = idx + 1;
+                const up = card.querySelector('.btn-up');
+                const down = card.querySelector('.btn-down');
+                if (up) up.disabled = (idx === 0);
+                if (down) down.disabled = (idx === cards.length - 1);
+            });
+        }
+
+        // Save order to server helper
+        function saveOrderToServer(orderedIds) {
+            const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const formData = new FormData();
+            orderedIds.forEach(id => formData.append('order[]', id));
+            formData.append('csrf_token', token);
+
+            fetch('{{ url("admin/pages/reorder") }}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showToast('{{ t('order_saved')|e('js') }}');
+                } else {
+                    showToast(data.message || '{{ t('order_save_error')|e('js') }}', true);
+                    setTimeout(() => window.location.reload(), 1500);
+                }
+            })
+            .catch(err => {
+                console.error('Error al guardar orden:', err);
+                showToast('{{ t('order_save_network_error')|e('js') }}', true);
+                setTimeout(() => window.location.reload(), 1500);
+            });
+        }
+
+        // Initialize EoloSortable drag & drop
+        const listContainer = document.getElementById('pagesListContainer');
+        if (listContainer) {
+            EoloSortable.create(listContainer, {
+                itemSelector: '.page-row-card',
+                handleSelector: '.drag-handle',
+                onSort: function (orderedIds) {
+                    refreshOrderUI();
+                    saveOrderToServer(orderedIds);
+                }
+            });
+        }
+
+        // Up / Down buttons reordering event delegation
+        document.addEventListener('click', function(e) {
+            const btnUp = e.target.closest('.btn-up');
+            const btnDown = e.target.closest('.btn-down');
+            
+            if (btnUp) {
+                e.preventDefault();
+                const row = btnUp.closest('.page-row-card');
+                const prev = row.previousElementSibling;
+                if (prev && prev.classList.contains('page-row-card')) {
+                    row.parentNode.insertBefore(row, prev);
+                    triggerSortUpdate();
+                }
+            }
+            
+            if (btnDown) {
+                e.preventDefault();
+                const row = btnDown.closest('.page-row-card');
+                const next = row.nextElementSibling;
+                if (next && next.classList.contains('page-row-card')) {
+                    row.parentNode.insertBefore(next, row);
+                    triggerSortUpdate();
+                }
+            }
+        });
+
+        function triggerSortUpdate() {
+            const orderedIds = Array.from(document.querySelectorAll('.page-row-card'))
+                .map(card => card.getAttribute('data-sort-id')).filter(Boolean);
+            refreshOrderUI();
+            saveOrderToServer(orderedIds);
+        }
+
+        sync();
+        refreshOrderUI();
+    })();
+    </script>
+{% endblock %}

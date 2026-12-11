@@ -1,0 +1,132 @@
+{# Structural wireframe previews for the "Add section" modal (Fase 4).
+   Each macro returns a lightweight inline SVG (viewBox 0 0 120 72) that mirrors
+   the real layout of the section, so non-technical editors recognise the block
+   before inserting it. Colors use the brand tokens via currentColor / fills.
+
+   Usage:  {% import 'admin/pages/sections/_wireframes.twig' as wires %}
+           {{ wires.wire(opt.value) }}
+   Unknown types return '' so the caller can fall back to the Lucide icon. #}
+
+{% macro wire(type) %}
+{%- set bar = '#cbd5e1' -%}
+{%- set accent = '#d4752f' -%}
+{%- set soft = '#e2e8f0' -%}
+{%- apply spaceless %}
+{% if type == 'header' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="6" y="10" width="20" height="8" rx="2" fill="{{ accent }}"/>
+        <rect x="60" y="11" width="14" height="6" rx="3" fill="{{ bar }}"/>
+        <rect x="80" y="11" width="14" height="6" rx="3" fill="{{ bar }}"/>
+        <rect x="100" y="11" width="14" height="6" rx="3" fill="{{ bar }}"/>
+        <line x1="6" y1="28" x2="114" y2="28" stroke="{{ soft }}" stroke-width="2"/>
+    </svg>
+{% elseif type == 'hero' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="6" y="6" width="108" height="60" rx="4" fill="{{ soft }}"/>
+        <rect x="34" y="22" width="52" height="8" rx="2" fill="{{ bar }}"/>
+        <rect x="42" y="36" width="36" height="5" rx="2" fill="{{ bar }}"/>
+        <rect x="48" y="48" width="24" height="9" rx="4" fill="{{ accent }}"/>
+    </svg>
+{% elseif type == 'two_column' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="6" y="14" width="50" height="8" rx="2" fill="{{ bar }}"/>
+        <rect x="6" y="28" width="50" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="6" y="36" width="42" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="6" y="44" width="46" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="64" y="12" width="50" height="48" rx="4" fill="{{ accent }}" opacity="0.35"/>
+    </svg>
+{% elseif type == 'cards_grid' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for x in [6, 44, 82] %}
+        <rect x="{{ x }}" y="14" width="32" height="44" rx="4" fill="{{ soft }}"/>
+        <circle cx="{{ x + 16 }}" cy="26" r="5" fill="{{ accent }}"/>
+        <rect x="{{ x + 6 }}" y="36" width="20" height="4" rx="2" fill="{{ bar }}"/>
+        <rect x="{{ x + 8 }}" y="44" width="16" height="3" rx="1" fill="{{ bar }}"/>
+        {% endfor %}
+    </svg>
+{% elseif type == 'people_two_column' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <circle cx="30" cy="30" r="16" fill="{{ accent }}" opacity="0.35"/>
+        <circle cx="30" cy="25" r="6" fill="{{ bar }}"/>
+        <path d="M18 40 a12 12 0 0 1 24 0" fill="{{ bar }}"/>
+        <rect x="64" y="18" width="48" height="7" rx="2" fill="{{ bar }}"/>
+        <rect x="64" y="32" width="44" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="64" y="40" width="40" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="64" y="48" width="44" height="4" rx="2" fill="{{ soft }}"/>
+    </svg>
+{% elseif type == 'news_grid' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for x in [6, 64] %}
+        <rect x="{{ x }}" y="10" width="50" height="22" rx="3" fill="{{ accent }}" opacity="0.3"/>
+        <rect x="{{ x }}" y="38" width="36" height="5" rx="2" fill="{{ bar }}"/>
+        <rect x="{{ x }}" y="48" width="44" height="3" rx="1" fill="{{ soft }}"/>
+        <rect x="{{ x }}" y="55" width="40" height="3" rx="1" fill="{{ soft }}"/>
+        {% endfor %}
+    </svg>
+{% elseif type == 'logo_carousel' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for x in [8, 38, 68, 98] %}
+        <rect x="{{ x }}" y="28" width="20" height="16" rx="3" fill="{{ soft }}"/>
+        <circle cx="{{ x + 10 }}" cy="36" r="4" fill="{{ bar }}"/>
+        {% endfor %}
+    </svg>
+{% elseif type == 'image_gallery' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for y in [8, 40] %}{% for x in [6, 44, 82] %}
+        <rect x="{{ x }}" y="{{ y }}" width="32" height="24" rx="3" fill="{{ accent }}" opacity="0.3"/>
+        {% endfor %}{% endfor %}
+    </svg>
+{% elseif type == 'product_gallery' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for x in [6, 44, 82] %}
+        <rect x="{{ x }}" y="8" width="32" height="56" rx="3" fill="none" stroke="{{ soft }}" stroke-width="1.5"/>
+        <rect x="{{ x + 2 }}" y="10" width="28" height="22" rx="2" fill="{{ accent }}" opacity="0.3"/>
+        <rect x="{{ x + 20 }}" y="12" width="10" height="6" rx="2" fill="{{ accent }}"/>
+        <rect x="{{ x + 4 }}" y="38" width="18" height="4" rx="1" fill="{{ bar }}"/>
+        <rect x="{{ x + 4 }}" y="47" width="24" height="2.5" rx="1" fill="{{ soft }}"/>
+        <rect x="{{ x + 4 }}" y="53" width="20" height="2.5" rx="1" fill="{{ soft }}"/>
+        {% endfor %}
+    </svg>
+{% elseif type == 'rich_content' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="14" y="14" width="92" height="44" rx="4" fill="none" stroke="{{ bar }}" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="60" y="42" text-anchor="middle" font-size="16" fill="{{ accent }}" font-family="monospace">&lt;/&gt;</text>
+    </svg>
+{% elseif type == 'banner_cta' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="6" y="18" width="108" height="36" rx="6" fill="{{ accent }}" opacity="0.18"/>
+        <rect x="18" y="30" width="46" height="7" rx="2" fill="{{ bar }}"/>
+        <rect x="18" y="42" width="30" height="4" rx="2" fill="{{ soft }}"/>
+        <rect x="78" y="32" width="26" height="11" rx="5" fill="{{ accent }}"/>
+    </svg>
+{% elseif type == 'cinematic_hero' or type == 'hero_animated' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="6" y="6" width="108" height="60" rx="4" fill="{{ soft }}"/>
+        <rect x="6" y="6" width="108" height="60" rx="4" fill="{{ accent }}" opacity="0.12"/>
+        <rect x="28" y="22" width="64" height="10" rx="2" fill="{{ accent }}"/>
+        <rect x="40" y="38" width="40" height="5" rx="2" fill="{{ bar }}"/>
+        <rect x="46" y="50" width="28" height="10" rx="5" fill="{{ accent }}"/>
+        <path d="M14 18 l3 3 l-3 3" stroke="{{ bar }}" stroke-width="2" fill="none"/>
+        <path d="M106 18 l-3 3 l3 3" stroke="{{ bar }}" stroke-width="2" fill="none"/>
+    </svg>
+{% elseif type == 'accordion' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        {% for y in [8, 30, 52] %}
+        <rect x="6" y="{{ y }}" width="70" height="14" rx="3" fill="{{ soft }}"/>
+        <rect x="14" y="{{ y + 5 }}" width="40" height="4" rx="2" fill="{{ bar }}"/>
+        <line x1="66" y1="{{ y + 4 }}" x2="66" y2="{{ y + 10 }}" stroke="{{ accent }}" stroke-width="2"/>
+        <line x1="63" y1="{{ y + 7 }}" x2="69" y2="{{ y + 7 }}" stroke="{{ accent }}" stroke-width="2"/>
+        {% endfor %}
+        <rect x="84" y="12" width="30" height="48" rx="4" fill="{{ accent }}" opacity="0.3"/>
+    </svg>
+{% elseif type == 'contact_form' or type == 'custom_form' %}
+    <svg viewBox="0 0 120 72" class="sm-wire" aria-hidden="true">
+        <rect x="22" y="8" width="40" height="6" rx="2" fill="{{ bar }}"/>
+        {% for y in [20, 34, 48] %}
+        <rect x="22" y="{{ y }}" width="76" height="9" rx="3" fill="none" stroke="{{ soft }}" stroke-width="2"/>
+        {% endfor %}
+        <rect x="22" y="60" width="30" height="9" rx="4" fill="{{ accent }}"/>
+    </svg>
+{% endif %}
+{% endapply %}
+{% endmacro %}

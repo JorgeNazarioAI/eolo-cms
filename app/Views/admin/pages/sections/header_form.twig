@@ -1,0 +1,74 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+{% set menu_links = content.menu_links is defined and content.menu_links is iterable ? content.menu_links : [] %}
+
+<div class="section-form-block">
+    <div class="media-picker-row">
+        <div class="media-preview-wrap">
+            <div class="media-preview-box media-preview-logo" id="hdr-preview-{{ sid }}" data-preview="hdr" data-sid="{{ sid }}">
+                {% if section.logo_url %}
+                    <img src="{{ URLROOT ~ section.logo_url }}" alt="Logo" style="object-fit:contain;">
+                {% else %}
+                    <span class="no-img-label"><i data-lucide="image" style="width:28px;opacity:.3;"></i><br>Sin logo</span>
+                {% endif %}
+            </div>
+            <div class="media-picker-controls">
+                <div class="form-group u-mb-0">
+                    <label>Logo del Header</label>
+                    <select name="content[logo_media_id]" class="media-picker"
+                            data-target="hdr-preview-{{ sid }}" data-kind="logo">
+                        <option value="">— Sin logo —</option>
+                        {% for item in media|filter(item => item.kind|default('image') != 'video') %}
+                            <option value="{{ item.id }}" data-url="{{ item.url }}"
+                                    {{ content.logo_media_id|default('') == item.id ? 'selected' }}>
+                                {{ item.title|default(item.url|split('/')|last) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div data-editor-group="design" class="form-group" style="margin-bottom:0;margin-top:12px;">
+                    <label>Estilo del Header</label>
+                    {% set style = settings.style|default('') %}
+                    <select name="settings[style]" class="input">
+                        <option value="transparent" {{ style == 'transparent' ? 'selected' }}>Transparente (sobre Hero)</option>
+                        <option value="solid"       {{ style == 'solid'       ? 'selected' }}>Sólido (Default)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
+        <strong style="color:var(--text-main);">Menú de Navegación</strong>
+        <p style="font-size:12px;color:var(--text-muted);margin:6px 0 15px;">Añade los enlaces del menú principal. Deja vacío para omitir.</p>
+
+        {% for i in 0..7 %}
+            {% set link = menu_links[i]|default({}) %}
+            <div class="form-row-2" style="background:var(--white);border:1px solid var(--border-color);padding:10px;border-radius:6px;margin-bottom:8px;">
+                <div class="form-group u-mb-0">
+                    <label style="font-size:11px;">Etiqueta #{{ i + 1 }}</label>
+                    <input type="text" name="content[menu_links][{{ i }}][label]" value="{{ link.label|default('') }}" placeholder="Ej: Nosotros">
+                </div>
+                <div class="form-group u-mb-0">
+                    <label style="font-size:11px;">URL / Slug</label>
+                    <input type="text" name="content[menu_links][{{ i }}][url]" value="{{ link.url|default('') }}" placeholder="Ej: /nosotros">
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:20px;">
+        <strong style="color:var(--text-main);">Botón de Acción (CTA)</strong>
+        <div class="form-row-2" style="margin-top:12px;">
+            <div class="form-group">
+                <label>Texto del Botón</label>
+                <input type="text" name="content[cta][text]" value="{{ content.cta.text|default('') }}" placeholder="Ej: Contáctanos">
+            </div>
+            <div class="form-group">
+                <label>URL del Botón</label>
+                <input type="text" name="content[cta][url]" value="{{ content.cta.url|default('') }}" placeholder="Ej: /contacto">
+            </div>
+        </div>
+    </div>
+</div>

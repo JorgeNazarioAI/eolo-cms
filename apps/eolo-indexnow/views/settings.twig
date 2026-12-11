@@ -1,0 +1,339 @@
+</div> {# Close parent .seo-glass-card wrapper #}
+
+<!-- KPI Cards Grid -->
+<div class="seo-stat-grid" style="margin-top: 10px;">
+    <div class="seo-glass-card seo-stat">
+        <div class="seo-stat__value" id="stat-total-pings">-</div>
+        <div class="seo-stat__label">Total de Pings</div>
+        <div class="seo-stat__hint">Solicitudes enviadas</div>
+    </div>
+    <div class="seo-glass-card seo-stat">
+        <div class="seo-stat__value" id="stat-success-rate">-</div>
+        <div class="seo-stat__label">Tasa de Éxito</div>
+        <div class="seo-stat__hint">Envíos correctos (200/202)</div>
+    </div>
+    <div class="seo-glass-card seo-stat">
+        <div class="seo-stat__value" style="color:#10b981;">
+            <i data-lucide="check-circle" style="width: 26px; height: 26px; display: inline-block; vertical-align: middle;"></i>
+            <span style="font-size: 20px; font-weight: 800; vertical-align: middle; margin-left: 4px;">Activo</span>
+        </div>
+        <div class="seo-stat__label">Verificación IndexNow</div>
+        <div class="seo-stat__hint">Clave pública activa</div>
+    </div>
+</div>
+
+<!-- Main Layout Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 22px; align-items: start;">
+    
+    <!-- Left Column: Settings and Manual Ping -->
+    <div style="display: flex; flex-direction: column; gap: 22px;">
+        
+        <!-- Indexing Settings Card -->
+        <div class="seo-glass-card" style="margin-bottom:0;">
+            <h3 class="seo-section-title"><i data-lucide="sliders"></i> Ajustes de Indexación</h3>
+            
+            <form action="{{ save_url }}" method="POST">
+                {{ csrf_field() }}
+                
+                <div class="seo-field" style="margin-bottom:18px;">
+                    <label class="seo-switch">
+                        <input type="hidden" name="auto_pages" value="0">
+                        <input type="checkbox" name="auto_pages" value="1"
+                               {{ settings.auto_pages ? 'checked' }}>
+                        <span class="seo-slider"><span class="seo-knob"></span></span>
+                        <span class="seo-switch__text">Indexar Páginas al guardar</span>
+                    </label>
+                    <span class="seo-help" style="margin-left: 58px;">Envía automáticamente las páginas de CMS publicadas.</span>
+                </div>
+
+                <div class="seo-field" style="margin-bottom:18px;">
+                    <label class="seo-switch">
+                        <input type="hidden" name="auto_posts" value="0">
+                        <input type="checkbox" name="auto_posts" value="1"
+                               {{ settings.auto_posts ? 'checked' }}>
+                        <span class="seo-slider"><span class="seo-knob"></span></span>
+                        <span class="seo-switch__text">Indexar Entradas al guardar</span>
+                    </label>
+                    <span class="seo-help" style="margin-left: 58px;">Envía las entradas de blog publicadas.</span>
+                </div>
+
+                <div class="seo-field" style="margin-bottom:22px;">
+                    <label class="seo-switch">
+                        <input type="hidden" name="exclude_noindex" value="0">
+                        <input type="checkbox" name="exclude_noindex" value="1"
+                               {{ settings.exclude_noindex ? 'checked' }}>
+                        <span class="seo-slider"><span class="seo-knob"></span></span>
+                        <span class="seo-switch__text">Excluir páginas 'noindex'</span>
+                    </label>
+                    <span class="seo-help" style="margin-left: 58px;">Evita indexar URLs marcadas con robots_index = 0.</span>
+                </div>
+
+                <div class="seo-form-actions" style="margin-top: 15px; padding-top: 15px; text-align: left;">
+                    <button type="submit" class="btn btn-primary" style="padding:8px 20px; font-size: 13px; font-weight: 600;">
+                        <i data-lucide="save" style="width:15px; margin-right: 5px;"></i> Guardar Ajustes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Verification Key Card -->
+        <div class="seo-glass-card" style="margin-bottom:0;">
+            <h3 class="seo-section-title"><i data-lucide="key-round"></i> Clave de Verificación</h3>
+            
+            <div class="seo-field" style="margin-bottom:14px;">
+                <label>Clave Pública</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" class="seo-input" readonly value="{{ settings.key }}" style="font-family: monospace; font-size:12px; background: rgba(0,0,0,0.03);">
+                    <button type="button" data-copy-indexnow-key="{{ settings.key }}" class="btn btn-outline" style="padding: 0 10px;" title="Copiar Clave">
+                        <i data-lucide="copy" style="width:16px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="seo-field">
+                <label>URL del Archivo de Verificación</label>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: var(--seo-input-bg); border: 1px solid var(--seo-border); border-radius: 8px; padding: 8px 12px; font-size: 12px;">
+                    <span style="font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;">
+                        {{ url(settings.key ~ '.txt') }}
+                    </span>
+                    <a href="{{ url(settings.key ~ '.txt') }}" target="_blank" class="seo-cell-muted" style="display: flex; align-items: center;" title="Ver archivo">
+                        <i data-lucide="external-link" style="width:14px; height:14px; margin-left: 6px; color: var(--brand-orange);"></i>
+                    </a>
+                </div>
+                <span class="seo-help">Los motores de búsqueda consultarán este archivo TXT en la raíz para verificar la propiedad del dominio.</span>
+            </div>
+        </div>
+
+        <!-- Manual Submission Card -->
+        <div class="seo-glass-card" style="margin-bottom:0;">
+            <h3 class="seo-section-title"><i data-lucide="send"></i> Indexar URL Manualmente</h3>
+            <div class="seo-field" style="margin-bottom:14px;">
+                <label for="manual-url">Dirección URL</label>
+                <input type="url" id="manual-url" placeholder="https://ejemplo.com/mi-pagina" class="seo-input" style="font-size:13px;">
+                <span class="seo-help">Debe ser una URL absoluta y pertenecer a este dominio.</span>
+            </div>
+            <button id="btn-manual-submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 13px; font-weight: 600; padding: 9px;">
+                <i data-lucide="zap" style="width:15px; margin-right: 5px;"></i> Enviar a IndexNow
+            </button>
+            <div id="manual-submit-feedback" style="margin-top: 10px; font-size: 12px; display: none; padding: 8px 12px; border-radius: 6px;"></div>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Audit Logs Table -->
+    <div class="seo-table-card" style="margin-bottom:0; min-height: 480px; display: flex; flex-direction: column;">
+        <div style="padding: 20px 22px; border-bottom: 1px solid var(--seo-border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="history" style="color: var(--brand-orange); width: 16px; height: 16px;"></i> Historial de Envíos (Últimos 100)
+            </h3>
+            <button id="btn-refresh-logs" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">
+                <i data-lucide="refresh-cw" style="width:13px; margin-right: 4px;" id="refresh-icon"></i> Actualizar
+            </button>
+        </div>
+
+        <div class="seo-table-scroll" style="flex: 1;">
+            <table class="seo-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th style="width: 90px;">Origen</th>
+                        <th>URL Enviada</th>
+                        <th style="width: 120px; text-align: center;">Código HTTP</th>
+                        <th style="width: 140px;">Fecha</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-tbody">
+                    <!-- Loaded dynamically via AJAX -->
+                    <tr>
+                        <td colspan="5" class="seo-empty">
+                            <i data-lucide="loader-2" class="animate-spin" style="width: 24px; height: 24px;"></i>
+                            <p>Cargando registros...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styles for spinner/misc -->
+<style nonce="{{ csp_nonce() }}">
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+</style>
+
+<!-- JavaScript to load logs, handle manual submit, and update stats -->
+<script nonce="{{ csp_nonce() }}">
+document.addEventListener('DOMContentLoaded', function() {
+    const copyKey = document.querySelector('[data-copy-indexnow-key]');
+    copyKey?.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(copyKey.dataset.copyIndexnowKey);
+            alert('Clave copiada al portapapeles.');
+        } catch {
+            alert('No se pudo copiar la clave. Selecciónala y cópiala manualmente.');
+        }
+    });
+    const logsTbody = document.getElementById('logs-tbody');
+    const refreshBtn = document.getElementById('btn-refresh-logs');
+    const refreshIcon = document.getElementById('refresh-icon');
+    
+    const statTotal = document.getElementById('stat-total-pings');
+    const statRate = document.getElementById('stat-success-rate');
+    
+    const manualUrlInput = document.getElementById('manual-url');
+    const manualSubmitBtn = document.getElementById('btn-manual-submit');
+    const manualFeedback = document.getElementById('manual-submit-feedback');
+
+    function loadLogs() {
+        if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        if (refreshBtn) refreshBtn.disabled = true;
+
+        fetch('{{ url("admin/apps/eolo-indexnow/logs") }}')
+            .then(res => res.json())
+            .then(data => {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (refreshBtn) refreshBtn.disabled = false;
+
+                if (data.status === 'success') {
+                    // Update stats
+                    statTotal.textContent = data.stats.total;
+                    statRate.textContent = data.stats.rate + '%';
+
+                    // Update Table
+                    if (data.logs.length === 0) {
+                        logsTbody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="seo-empty">
+                                    <i data-lucide="inbox"></i>
+                                    <p>No se han registrado solicitudes de indexación aún.</p>
+                                </td>
+                            </tr>
+                        `;
+                        if (window.lucide) lucide.createIcons();
+                        return;
+                    }
+
+                    let html = '';
+                    data.logs.forEach(log => {
+                        const isSuccess = log.response_code === 200 || log.response_code === 202;
+                        const pillClass = isSuccess ? 'background:#d1fae5; color:#065f46;' : 'background:#fee2e2; color:#b91c1c;';
+                        const badgeText = isSuccess ? 'Éxito' : 'Fallo';
+                        
+                        const date = new Date(log.created_at);
+                        const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                        let sourceBadge = '';
+                        if (log.entity_type === 'page') {
+                            sourceBadge = '<span class="seo-pill" style="background: rgba(245, 158, 11, 0.12); color: var(--brand-orange);">Página</span>';
+                        } else if (log.entity_type === 'post') {
+                            sourceBadge = '<span class="seo-pill" style="background: rgba(59, 130, 246, 0.12); color: #3b82f6;">Entrada</span>';
+                        } else {
+                            sourceBadge = '<span class="seo-pill" style="background: rgba(107, 114, 128, 0.12); color: #6b7280;">Manual</span>';
+                        }
+
+                        html += `
+                            <tr>
+                                <td class="seo-cell-mono">#\${log.id}</td>
+                                <td>\${sourceBadge}</td>
+                                <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <a href="\${log.url}" target="_blank" class="seo-cell-muted" style="text-decoration: underline;">\${log.url}</a>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="seo-pill" style="\${pillClass} font-family: monospace; font-size: 11px;">
+                                        \${log.response_code} (\${badgeText})
+                                    </span>
+                                    \${log.response_body && !isSuccess ? `<div style="font-size: 10px; color: #ef4444; margin-top:4px;" title="\${log.response_body}">\${log.response_body}</div>` : ''}
+                                </td>
+                                <td class="seo-cell-muted" style="font-size:12px;">\${formattedDate}</td>
+                            </tr>
+                        `;
+                    });
+                    logsTbody.innerHTML = html;
+                    if (window.lucide) lucide.createIcons();
+                }
+            })
+            .catch(err => {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (refreshBtn) refreshBtn.disabled = false;
+                logsTbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="seo-empty">
+                            <i data-lucide="alert-triangle" style="color: #ef4444;"></i>
+                            <p style="color: #ef4444;">Error al cargar registros desde la API.</p>
+                        </td>
+                    </tr>
+                `;
+                if (window.lucide) lucide.createIcons();
+            });
+    }
+
+    // Load logs on page open
+    loadLogs();
+
+    // Refresh button click
+    if (refreshBtn) refreshBtn.addEventListener('click', loadLogs);
+
+    // Manual ping submit
+    if (manualSubmitBtn) {
+        manualSubmitBtn.addEventListener('click', function() {
+            const urlValue = manualUrlInput.value.trim();
+            if (urlValue === '') {
+                showFeedback('Por favor, ingresa una URL válida.', 'error');
+                return;
+            }
+
+            manualSubmitBtn.disabled = true;
+            manualFeedback.style.display = 'none';
+
+            fetch('{{ url("admin/apps/eolo-indexnow/ping") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'url=' + encodeURIComponent(urlValue) + '&csrf_token=' + encodeURIComponent('{{ csrf_token() }}')
+            })
+            .then(res => res.json())
+            .then(data => {
+                manualSubmitBtn.disabled = false;
+                if (data.status === 'success') {
+                    showFeedback(data.message, 'success');
+                    manualUrlInput.value = '';
+                    // Reload logs
+                    loadLogs();
+                } else {
+                    showFeedback(data.message || 'Error al enviar la URL.', 'error');
+                }
+            })
+            .catch(err => {
+                manualSubmitBtn.disabled = false;
+                showFeedback('Error en la comunicación con el servidor.', 'error');
+            });
+        });
+    }
+
+    function showFeedback(msg, type) {
+        if (!manualFeedback) return;
+        manualFeedback.textContent = msg;
+        manualFeedback.style.display = 'block';
+        if (type === 'success') {
+            manualFeedback.style.background = 'rgba(16, 185, 129, 0.12)';
+            manualFeedback.style.color = 'var(--feedback-success-text)';
+            manualFeedback.style.border = '1px solid rgba(16, 185, 129, 0.2)';
+        } else {
+            manualFeedback.style.background = 'rgba(239, 68, 68, 0.12)';
+            manualFeedback.style.color = 'var(--feedback-danger-text)';
+            manualFeedback.style.border = '1px solid rgba(239, 68, 68, 0.2)';
+        }
+    }
+});
+</script>
+
+<div style="display:none;"> {# Dummy card block for parent wrapper to close #}

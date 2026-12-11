@@ -1,0 +1,234 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+{% endblock %}
+
+{% macro seo_switch(name, checked, text) %}
+<label class="seo-switch">
+    <input type="checkbox" name="{{ name }}" {{ checked ? 'checked' }}>
+    <span class="seo-slider"><span class="seo-knob"></span></span>
+    <span class="seo-switch__text">{{ text }}</span>
+</label>
+{% endmacro %}
+
+{% block content %}
+{% import _self as ui %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="message-circle"></i> Botón WhatsApp</h1>
+        <p>Botón flotante con saludo, pre-chat, horario de atención, reglas de visibilidad y analítica de clics.</p>
+    </div>
+    <a href="{{ preview_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="external-link" style="width:15px;"></i> Ver sitio
+    </a>
+</div>
+
+{% if flash %}
+<div class="seo-glass-card" style="border-left:4px solid {{ flash.type == 'ok' ? '#20c997' : '#e05260' }}; margin-bottom:16px;">
+    <strong style="color:{{ flash.type == 'ok' ? '#20c997' : '#e05260' }};">
+        <i data-lucide="check-circle" style="width:16px;vertical-align:-3px;"></i> {{ flash.msg }}
+    </strong>
+</div>
+{% endif %}
+
+{# ── Analítica ───────────────────────────────────────────────────────── #}
+<div class="seo-stat-grid">
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:#25d366;">{{ stats.total }}</div>
+        <div class="seo-stat__label">Clics totales</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ stats.d7 }}</div>
+        <div class="seo-stat__label">Últimos 7 días</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ stats.d30 }}</div>
+        <div class="seo-stat__label">Últimos 30 días</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ cfg.enabled ? 'ON' : 'OFF' }}</div>
+        <div class="seo-stat__label">Estado del botón</div>
+    </div>
+</div>
+
+{% if stats.top is not empty %}
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="bar-chart-2"></i> Páginas con más clics</h3>
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <thead><tr style="text-align:left; color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,.1);">
+            <th style="padding:6px;">Página</th><th style="padding:6px; width:90px;">Clics</th></tr></thead>
+        <tbody>
+        {% for r in stats.top %}
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+                <td style="padding:6px;">{{ r.path }}</td><td style="padding:6px;">{{ r.n }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url('admin/apps/eolo-whatsapp/save') }}">
+    {{ csrf_field() }}
+
+    {# ── General ─────────────────────────────────────────────────────── #}
+    <div class="seo-glass-card">
+        <h3 class="seo-section-title"><i data-lucide="settings"></i> General</h3>
+        <div style="margin-bottom:18px;">{{ ui.seo_switch('enabled', cfg.enabled, 'Activar el botón flotante') }}</div>
+        <div class="seo-form-grid">
+            <div class="seo-field">
+                <label>Número de WhatsApp (con código de país)</label>
+                <input type="text" name="number" value="{{ cfg.number }}" placeholder="584120000000" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Texto junto al botón (opcional)</label>
+                <input type="text" name="button_text" value="{{ cfg.button_text }}" placeholder="¡Chatea con nosotros!" class="seo-input">
+            </div>
+            <div class="seo-field seo-col-full">
+                <label>Mensaje predeterminado</label>
+                <textarea name="message" rows="2" class="seo-input">{{ cfg.message }}</textarea>
+            </div>
+            <div class="seo-field">
+                <label>Retraso de aparición (seg)</label>
+                <input type="number" name="appearance_delay" min="0" max="60" value="{{ cfg.appearance_delay }}" class="seo-input">
+            </div>
+        </div>
+    </div>
+
+    {# ── Apariencia ──────────────────────────────────────────────────── #}
+    <div class="seo-glass-card">
+        <h3 class="seo-section-title"><i data-lucide="palette"></i> Apariencia</h3>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+            <div class="seo-field">
+                <label>Posición</label>
+                <select name="position">
+                    {% for p in ['left','center','right'] %}
+                        <option value="{{ p }}" {{ cfg.position == p ? 'selected' }}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="seo-field">
+                <label>Color</label>
+                <input type="color" name="color" value="{{ cfg.color }}" class="seo-input" style="height:42px; padding:4px;">
+            </div>
+            <div class="seo-field">
+                <label>Tamaño icono (px)</label>
+                <input type="number" name="icon_size" min="40" max="100" value="{{ cfg.icon_size }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Margen inferior (px)</label>
+                <input type="number" name="offset_bottom" min="0" max="200" value="{{ cfg.offset_bottom }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Margen lateral (px)</label>
+                <input type="number" name="offset_side" min="0" max="200" value="{{ cfg.offset_side }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Avatar (URL, opcional)</label>
+                <input type="text" name="avatar_url" value="{{ cfg.avatar_url }}" placeholder="/imag/agente.png" class="seo-input">
+            </div>
+        </div>
+        <div style="margin-top:18px;">{{ ui.seo_switch('pulse', cfg.pulse, 'Animación de pulso') }}</div>
+    </div>
+
+    {# ── Saludo & Pre-chat ───────────────────────────────────────────── #}
+    <div class="seo-glass-card">
+        <h3 class="seo-section-title"><i data-lucide="message-square"></i> Saludo y pre-chat</h3>
+        <div style="margin-bottom:16px;">{{ ui.seo_switch('greeting_enabled', cfg.greeting_enabled, 'Mostrar burbuja de saludo') }}</div>
+        <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+            <div class="seo-field">
+                <label>Texto del saludo</label>
+                <input type="text" name="greeting_text" value="{{ cfg.greeting_text }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Retraso saludo (seg)</label>
+                <input type="number" name="greeting_delay" min="0" max="120" value="{{ cfg.greeting_delay }}" class="seo-input">
+            </div>
+        </div>
+        <div style="margin:18px 0 16px;">{{ ui.seo_switch('prechat_enabled', cfg.prechat_enabled, 'Mostrar tarjeta pre-chat al pulsar') }}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+            <div class="seo-field">
+                <label>Nombre del agente</label>
+                <input type="text" name="agent_name" value="{{ cfg.agent_name }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Subtítulo / estado</label>
+                <input type="text" name="agent_role" value="{{ cfg.agent_role }}" class="seo-input">
+            </div>
+            <div class="seo-field">
+                <label>Avatar agente (URL)</label>
+                <input type="text" name="agent_avatar" value="{{ cfg.agent_avatar }}" class="seo-input">
+            </div>
+        </div>
+    </div>
+
+    {# ── Horario ─────────────────────────────────────────────────────── #}
+    <div class="seo-glass-card">
+        <h3 class="seo-section-title"><i data-lucide="clock"></i> Horario de atención</h3>
+        <div style="margin-bottom:16px;">{{ ui.seo_switch('schedule_enabled', cfg.schedule_enabled, 'Activar horario') }}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:end; margin-bottom:16px;">
+            <div class="seo-field">
+                <label>Zona horaria</label>
+                <select name="timezone">
+                    {% for tz in timezones %}
+                        <option value="{{ tz }}" {{ cfg.timezone == tz ? 'selected' }}>{{ tz }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="padding-bottom:10px;">
+                {{ ui.seo_switch('offline_hide', cfg.offline_hide, 'Ocultar fuera de horario (si no, muestra mensaje)') }}
+            </div>
+        </div>
+        <div class="seo-field">
+            <label>Mensaje fuera de horario</label>
+            <input type="text" name="offline_message" value="{{ cfg.offline_message }}" class="seo-input">
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin:16px 0 8px;">
+            Rangos por día (formato <code>HH:MM-HH:MM</code>, uno por línea; vacío = cerrado):
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:10px;">
+            {% set day_labels = {'mon':'Lun','tue':'Mar','wed':'Mié','thu':'Jue','fri':'Vie','sat':'Sáb','sun':'Dom'} %}
+            {% for day in days %}
+                <div class="seo-field">
+                    <label style="text-align:center;">{{ day_labels[day] }}</label>
+                    <textarea name="hours[{{ day }}]" rows="2" class="seo-input"
+                              style="font-size:12px; font-family:monospace;"
+                              placeholder="09:00-18:00">{{ cfg.hours[day]|join('\n') }}</textarea>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# ── Visibilidad ─────────────────────────────────────────────────── #}
+    <div class="seo-glass-card">
+        <h3 class="seo-section-title"><i data-lucide="eye"></i> Reglas de visibilidad</h3>
+        <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px;">
+            <div class="seo-field">
+                <label>Mostrar en</label>
+                <select name="show_mode">
+                    <option value="all"     {{ cfg.show_mode == 'all' ? 'selected' }}>Todas las páginas</option>
+                    <option value="include" {{ cfg.show_mode == 'include' ? 'selected' }}>Solo estas rutas</option>
+                    <option value="exclude" {{ cfg.show_mode == 'exclude' ? 'selected' }}>Todas excepto estas rutas</option>
+                </select>
+            </div>
+            <div class="seo-field">
+                <label>Rutas (una por línea, sin dominio. Ej: <code>contacto</code>, <code>blog</code>)</label>
+                <textarea name="paths" rows="3" class="seo-input" style="font-family:monospace; font-size:13px;">{{ cfg.paths|join('\n') }}</textarea>
+            </div>
+        </div>
+        <div style="display:flex; gap:32px; margin-top:18px; flex-wrap:wrap;">
+            {{ ui.seo_switch('show_desktop', cfg.show_desktop, 'Visible en escritorio') }}
+            {{ ui.seo_switch('show_mobile', cfg.show_mobile, 'Visible en móvil') }}
+        </div>
+    </div>
+
+    <div class="seo-form-actions">
+        <button type="submit" class="btn btn-primary" style="padding:11px 26px;">
+            <i data-lucide="save" style="width:16px;"></i> Guardar configuración
+        </button>
+    </div>
+</form>
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

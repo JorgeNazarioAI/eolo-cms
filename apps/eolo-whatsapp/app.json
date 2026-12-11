@@ -1,0 +1,12 @@
+{
+    "slug": "eolo-whatsapp",
+    "name": "Botón WhatsApp",
+    "version": "1.0.0",
+    "description": "Botón flotante de WhatsApp con burbuja de saludo y tarjeta pre-chat, horario de atención por zona horaria, reglas de visibilidad por página y dispositivo, personalización visual y analítica de clics. Sustituye al botón básico del core.",
+    "author": "Eolo",
+    "icon": "message-circle",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloWhatsApp\\WhatsAppApp",
+    "capabilities": ["admin", "frontend", "hooks", "tables"],
+    "tables": ["app_whatsapp_clicks"]
+}

@@ -1,0 +1,58 @@
+{#
+    Card reutilizable del listado del blog. Recibe:
+      - post   : objeto con title, slug, excerpt_short, thumbnail_url,
+                 published_label, gradient_hue, categories, tags, reading_minutes
+      - layout : 'grid' | 'list' | 'masonry'
+
+    En 'list' se exponen tags + reading time en una fila extra porque hay
+    real estate horizontal. En 'grid' y 'masonry' se mantiene el meta clásico.
+#}
+{% set primaryCat = post.categories|first|default(null) %}
+<article class="blog-card" data-animation="slideUp" data-animation-duration="500">
+    <a href="{{ url('blog/' ~ post.slug) }}" style="display:block; color:inherit; text-decoration:none;">
+        {% if post.thumbnail_url %}
+            <div class="thumb">
+                <img src="{{ URLROOT ~ post.thumbnail_url }}" alt="{{ post.title }}" loading="lazy" decoding="async">
+                {% if primaryCat %}
+                    <span class="cat-chip">{{ primaryCat.name }}</span>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="thumb placeholder"
+                 style="background: linear-gradient({{ post.gradient_hue }}deg,
+                        hsl({{ post.gradient_hue }}, 55%, 30%),
+                        hsl({{ (post.gradient_hue + 60) % 360 }}, 60%, 50%));">
+                <span class="placeholder-initials">{{ post.title|slice(0, 2)|upper }}</span>
+                {% if primaryCat %}
+                    <span class="cat-chip">{{ primaryCat.name }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </a>
+    <div class="body">
+        <h2>
+            <a href="{{ url('blog/' ~ post.slug) }}">{{ post.title }}</a>
+        </h2>
+        <p class="excerpt">{{ post.excerpt_short }}</p>
+
+        {# Extra metadata solo en 'list' — body tiene espacio horizontal #}
+        {% if layout == 'list' and (post.tags|length > 0 or post.reading_minutes) %}
+            <div class="card-meta-extra">
+                {% for t in post.tags|slice(0, 3) %}
+                    <a href="{{ url('blog/etiqueta/' ~ t.slug) }}" class="tag-chip-sm">#{{ t.name }}</a>
+                {% endfor %}
+                {% if post.reading_minutes %}
+                    <span class="reading-time">
+                        {{ icon('fa:regular:clock', {style: 'width:11px;'}) }}
+                        {{ post.reading_minutes }} min
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="meta">
+            <span>{{ post.published_label }}</span>
+            <a href="{{ url('blog/' ~ post.slug) }}" class="read-more">{{ t('blog_read_more') }} →</a>
+        </div>
+    </div>
+</article>

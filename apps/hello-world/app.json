@@ -1,0 +1,16 @@
+{
+    "slug": "hello-world",
+    "name": "Hello World",
+    "version": "1.0.0",
+    "description": "App de ejemplo y plantilla de referencia. Demuestra los cuatro puntos de extensión: página de admin con entrada en el sidebar, ruta pública (/hola), un hook en el footer del frontend y una tabla propia creada al instalar.",
+    "author": "Eolo",
+    "icon": "hand",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\HelloWorld\\HelloWorldApp",
+    "capabilities": ["admin", "frontend", "hooks", "tables"],
+    "tables": ["app_hello_world_log"],
+    "settings": {
+        "show_badge": { "type": "boolean" },
+        "greeting": { "type": "string", "max": 120 }
+    }
+}

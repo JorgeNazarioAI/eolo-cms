@@ -1,0 +1,2117 @@
+{% extends "admin/layout/base.twig" %}
+
+{# ── Fila de color reutilizable ──────────────────────────────────────────────
+   Los macros de Twig están aislados del contexto, así que el valor ya resuelto
+   (palette[key]|default(defaults[key])) se pasa SIEMPRE como parámetro. Debe
+   conservar class="color-row", los inputs js-color-hex / js-color-swatch con
+   data-token y el badge js-contrast: de ellos dependen el bloqueo por
+   auto-distribución y la actualización de contraste (ver JS más abajo).
+
+   pair       → token contra el que medir contraste (badge js-contrast).
+   pair_best  → solo pestaña Marca: mejor contraste alcanzable como fondo. #}
+{% macro color_row(key, label, value, pair, help, pair_best) %}
+    <div class="color-row">
+        <label class="label" for="color_{{ key }}"{% if help %} data-tooltip="{{ help }}"{% endif %}>
+            {{ label }}
+        </label>
+        <input type="color"
+               class="swatch js-color-swatch"
+               data-token="{{ key }}"
+               value="{{ value }}"
+               aria-label="{{ label }} — selector de color">
+        <input type="text"
+               id="color_{{ key }}"
+               name="colors[{{ key }}]"
+               class="hex-input js-color-hex"
+               data-token="{{ key }}"
+               value="{{ value }}"
+               pattern="^#[0-9a-fA-F]{6}$"
+               maxlength="7"
+               required
+               aria-label="{{ label }} — código hexadecimal">
+        {% if pair %}
+            <span class="contrast-badge js-contrast"
+                  data-token="{{ key }}"
+                  data-pair="{{ pair }}"
+                  aria-live="polite">—</span>
+        {% elseif pair_best %}
+            <span class="contrast-badge js-contrast"
+                  data-token="{{ key }}"
+                  data-pair-best="{{ pair_best }}"
+                  data-tooltip="Mejor contraste alcanzable como fondo (texto blanco u oscuro auto)"
+                  aria-live="polite">—</span>
+        {% else %}
+            <span class="contrast-badge contrast-na">—</span>
+        {% endif %}
+        {% if help %}
+            <p class="color-row-help">{{ help }}</p>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('css/branding-images.css') }}">
+<script defer src="{{ asset('js/admin/branding-images.js') }}"></script>
+<style nonce="{{ csp_nonce() }}">
+    /* ─── Layout ────────────────────────────────────────────────────────────
+       Two columns by default: tabs + form. The preview is no longer a third
+       column — it lives in a drawer (.branding-preview) that slides in from
+       the right when the user opens it. */
+    .branding-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 900px) {
+        .branding-layout { grid-template-columns: 1fr; }
+        .branding-tabs {
+            flex-direction: row !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px; gap: 6px;
+        }
+        .branding-tab { white-space: nowrap; }
+    }
+
+    .branding-tabs { display: flex; flex-direction: column; gap: 4px; }
+    .branding-tab {
+        background: transparent; border: 1px solid transparent; padding: 12px 14px; border-radius: 8px;
+        text-align: left; font-weight: 600; color: var(--text-muted); cursor: pointer;
+        display: flex; align-items: center; gap: 10px; font-size: 14px; transition: 0.2s;
+    }
+    .branding-tab:hover  { background: var(--bg-light); color: var(--text-main); }
+    .branding-tab.active { background: var(--white); box-shadow: var(--shadow); color: var(--brand-orange); border-color: var(--border-color); }
+    .branding-tab i { width: 18px; flex-shrink: 0; }
+
+    .branding-panel { display: none; }
+    .branding-panel.active { display: block; }
+
+    /* ─── Header actions (preview + help toggle) ───────────────────────────── */
+    .branding-page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .branding-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .branding-help-toggle {
+        display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+        background: var(--white); border: 1px solid var(--border-color); border-radius: 8px;
+        font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; user-select: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .branding-help-toggle:hover {
+        background: var(--bg-light);
+        border-color: var(--border-color);
+    }
+    .branding-help-toggle input { margin: 0; cursor: pointer; }
+
+    /* Estado activo — armoniza con los banners azules del sistema. */
+    body.branding-help-on .branding-help-toggle {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1e40af;
+        font-weight: 700;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+    }
+    body.branding-help-on .branding-help-toggle:hover {
+        background: #dbeafe;
+        border-color: #2563eb;
+    }
+    .branding-preview-btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px;
+        background: var(--brand-navy); color: #fff; border: 0; border-radius: 8px;
+        font-size: 13px; font-weight: 700; cursor: pointer; transition: var(--transition);
+    }
+    .branding-preview-btn:hover { background: var(--brand-orange); transform: translateY(-1px); }
+    .branding-preview-btn i { width: 16px; }
+
+    /* ─── Intro banner (dismissible) ───────────────────────────────────────── */
+    .branding-intro {
+        background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e3a8a;
+        padding: 14px 18px; border-radius: 10px; margin-bottom: 18px;
+        display: flex; gap: 12px; align-items: flex-start;
+    }
+    .branding-intro[hidden] { display: none; }
+    .branding-intro i.lead { width: 20px; flex-shrink: 0; margin-top: 2px; }
+    .branding-intro p { margin: 0; font-size: 13px; line-height: 1.55; flex: 1; }
+    .branding-intro-close {
+        background: transparent; border: 0; cursor: pointer; color: #1e40af;
+        padding: 4px; line-height: 0; border-radius: 4px;
+    }
+    .branding-intro-close:hover { background: rgba(30,64,175,.12); }
+
+    /* ─── Contextual help boxes (per group + per token) ────────────────────── */
+    .branding-section-help, .color-row-help { display: none; }
+    body.branding-help-on .branding-section-help,
+    body.branding-help-on .color-row-help { display: block; }
+    .branding-section-help {
+        background: var(--bg-light); border-left: 3px solid var(--text-muted);
+        padding: 10px 14px; border-radius: 6px; margin-bottom: 18px;
+        font-size: 13px; color: var(--text-main); line-height: 1.55;
+    }
+    .color-row-help {
+        grid-column: 1 / -1; margin: -4px 0 0; padding: 0;
+        font-size: 12px; color: var(--text-muted); line-height: 1.45;
+    }
+
+    /* ─── Color rows ───────────────────────────────────────────────────────── */
+    .color-row {
+        display: grid; grid-template-columns: 1fr 60px 130px 120px; gap: 12px 12px; align-items: center;
+        padding: 14px 0; border-bottom: 1px solid var(--border-color);
+    }
+    .color-row:last-child { border-bottom: 0; }
+    .color-row label.label { font-weight: 600; font-size: 14px; color: var(--text-main); margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+    .color-row .swatch {
+        width: 60px; height: 40px; border-radius: 8px; padding: 0; border: 1px solid var(--border-color); cursor: pointer;
+    }
+    .color-row .hex-input {
+        font-family: monospace; padding: 9px 10px; border: 1px solid var(--border-color); border-radius: 6px;
+        font-size: 13px; text-transform: lowercase;
+    }
+    .color-row .hex-input:invalid { border-color: #ef4444; background: #fef2f2; }
+
+    /* Aviso de auto-distribución activa (edición manual bloqueada) */
+    .autodist-warning-banner {
+        display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        background: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #d97706;
+        padding: 14px 16px; border-radius: 8px; margin-bottom: 20px;
+    }
+    .autodist-warning-banner.is-visible { display: flex; }
+    .autodist-warning-banner .awb-msg { display: flex; gap: 10px; align-items: flex-start; }
+    .autodist-warning-banner .awb-icon { width: 18px; color: #d97706; flex-shrink: 0; margin-top: 2px; }
+    .autodist-warning-banner .awb-text { font-size: 13px; color: #92400e; line-height: 1.5; }
+    .autodist-warning-banner .awb-btn {
+        background: var(--white); border: 1px solid var(--border-color); font-size: 12px; font-weight: 600;
+        padding: 6px 12px; cursor: pointer; color: var(--text-main); border-radius: 6px; white-space: nowrap;
+    }
+
+    .contrast-badge {
+        font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px;
+        display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .contrast-pass { background: #dcfce7; color: #166534; }
+    .contrast-warn { background: #fef3c7; color: #92400e; }
+    .contrast-fail { background: #fee2e2; color: #991b1b; }
+    .contrast-na   { background: transparent; color: transparent; }
+
+    /* ─── Menú: grid comparativo trans vs. scrolled + tarjeta móvil ─────────── */
+    .menu-comparison-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    .menu-state-column { display: flex; flex-direction: column; gap: 12px; }
+    .menu-state-title {
+        font-size: 14px; font-weight: 700; color: var(--text-main);
+        display: flex; align-items: center; gap: 8px; margin: 0;
+    }
+    .menu-state-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin: 0 0 4px 0; }
+    .menu-state-note { font-style: italic; }
+    .menu-state-card {
+        background: var(--white); border: 1px solid var(--border-color);
+        border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .menu-mobile-section { border-top: 1px dashed var(--border-color); padding-top: 24px; }
+
+    /* ─── Preview drawer (slides in from the right) ────────────────────────── */
+    .branding-preview {
+        position: fixed; top: 0; right: 0; height: 100vh; width: 480px;
+        max-width: 100vw;
+        transform: translateX(100%); transition: transform 0.3s ease;
+        background: var(--white);
+        border-left: 1px solid var(--border-color);
+        box-shadow: -10px 0 30px rgba(15,23,42,0.18);
+        z-index: 1500; display: flex; flex-direction: column;
+    }
+    body.branding-preview-open .branding-preview { transform: translateX(0); }
+    body.branding-preview-open .branding-preview-btn {
+        background: var(--brand-orange);
+    }
+
+    /* On wide screens the drawer PUSHES the content instead of covering it,
+       so the color/menu controls stay visible and editable while the preview
+       updates live. The fixed drawer sits inside the reserved gutter. Below
+       the breakpoint it falls back to the overlay behavior (controls would be
+       too cramped next to a 480px panel). */
+    @media (min-width: 1200px) {
+        .main-content { transition: padding-right 0.3s ease, margin-left 0.3s ease; }
+        body.branding-preview-open .main-content { padding-right: 500px; }
+    }
+    @media (max-width: 720px) {
+        .branding-preview { width: 100%; box-shadow: none; }
+    }
+
+    .branding-preview-header {
+        padding: 12px 16px; background: var(--white);
+        border-bottom: 1px solid var(--border-color);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        flex-wrap: wrap;
+    }
+    .bpv-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+    .bpv-title i { width: 14px; }
+    .branding-preview-close {
+        background: transparent; border: 1px solid var(--border-color); border-radius: 6px;
+        padding: 6px; cursor: pointer; color: var(--text-muted); line-height: 0; transition: 0.15s;
+    }
+    .branding-preview-close:hover { color: #ef4444; border-color: #ef4444; }
+    .branding-preview-close i { width: 16px; height: 16px; }
+
+    /* Device selector */
+    .bpv-devices { display: flex; gap: 2px; background: var(--bg-light); border-radius: 7px; padding: 3px; }
+    .bpv-device-btn {
+        background: transparent; border: 0; cursor: pointer; border-radius: 5px;
+        padding: 4px 7px; color: var(--text-muted); display: flex; align-items: center; transition: 0.15s;
+    }
+    .bpv-device-btn.active { background: var(--white); color: var(--brand-orange); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .bpv-device-btn i { width: 13px; height: 13px; }
+
+    /* Browser chrome — scrollable when content overflows */
+    .bpv-chrome { padding: 14px; background: #eef2f6; overflow-y: auto; flex: 1; }
+    .bpv-window {
+        margin: 0 auto; background: var(--white); border-radius: 9px; overflow: hidden;
+        box-shadow: 0 8px 26px rgba(15,23,42,.16);
+        transition: max-width 0.3s ease;
+    }
+    .bpv-window.device-desktop { max-width: 100%; }
+    .bpv-window.device-tablet  { max-width: 360px; }
+    .bpv-window.device-mobile  { max-width: 260px; }
+
+    .bpv-toolbar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 10px; background: var(--bg-light); border-bottom: 1px solid var(--border-color);
+    }
+    .bpv-dots { display: flex; gap: 5px; flex-shrink: 0; }
+    .bpv-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .bpv-dot.r { background: #ff5f57; }
+    .bpv-dot.y { background: #febc2e; }
+    .bpv-dot.g { background: #28c840; }
+    .bpv-urlbar {
+        flex: 1; min-width: 0; background: var(--white); border-radius: 5px; padding: 4px 9px;
+        font-size: 10px; color: var(--text-muted); font-family: monospace;
+        display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap;
+    }
+    .bpv-urlbar i { width: 10px; height: 10px; flex-shrink: 0; color: var(--text-muted); }
+
+    /* Menu-state segmented control */
+    .bpv-menu-toggle { display: flex; padding: 8px 10px 0; }
+    .bpv-seg {
+        flex: 1; background: var(--bg-light); border: 1px solid var(--border-color);
+        font-size: 10px; font-weight: 700; padding: 5px 4px; cursor: pointer; color: var(--text-muted);
+        transition: 0.15s;
+    }
+    .bpv-seg:first-child { border-radius: 6px 0 0 6px; }
+    .bpv-seg:last-child  { border-radius: 0 6px 6px 0; border-left: 0; }
+    .bpv-seg.active { background: var(--brand-orange); color: #fff; border-color: var(--brand-orange); }
+
+    /* ── Mockup viewport — bound to --bp-* tokens ──────────────────────────── */
+    .bpv-viewport {
+        background: var(--bp-bg-body);
+        font-family: var(--bp-font-body, 'Inter', sans-serif);
+        font-size: var(--bp-size-body, 16px);
+        font-weight: var(--bp-weight-body, 400);
+    }
+    .bp-hero-h, .bp-section-h, .bp-card-h, .bp-footer-title {
+        font-family: var(--bp-font-heading, 'Inter', sans-serif);
+        font-weight: var(--bp-weight-heading, 700);
+    }
+    .bp-hero-h {
+        font-size: calc(var(--bp-size-heading-scale, 1.0) * 16px);
+    }
+    .bp-section-h {
+        font-size: calc(var(--bp-size-heading-scale, 1.0) * 13px);
+    }
+    .bp-card-h {
+        font-size: calc(var(--bp-size-heading-scale, 1.0) * 11px);
+    }
+
+    /* Navbar */
+    .bp-nav {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding: 10px 12px; transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Extended (Davana-style) preview bars — hidden unless .is-extended. */
+    .bp-ext-top, .bp-ext-middle { display: none; }
+    .is-extended .bp-ext-top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding: 4px 12px; font-size: 8px;
+        background: var(--bp-menu-bg); color: #fff;
+    }
+    .is-extended .bp-ext-top-item { display: inline-flex; align-items: center; gap: 4px; opacity: .92; }
+    .is-extended .bp-ext-top-social { display: inline-flex; gap: 6px; }
+    .is-extended .bp-ext-top-social i { width: 9px; height: 9px; }
+    .is-extended .bp-ext-middle {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; padding: 8px 12px; background: var(--white);
+    }
+    .is-extended .bp-ext-logo { font-weight: 800; font-size: 13px; font-style: italic; color: var(--bp-menu-link); white-space: nowrap; }
+    .is-extended .bp-ext-cards { display: flex; gap: 12px; }
+    .is-extended .bp-ext-card { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; color: var(--bp-menu-link); }
+    .is-extended .bp-ext-card i { width: 12px; height: 12px; color: var(--bp-menu-btn-bg, #20c997); }
+    /* In extended mode the bottom bar (.bp-nav) is always the light, sticky row. */
+    .is-extended .bpv-viewport .bp-nav { background: var(--bp-menu-bg); border-bottom: 1px solid var(--bp-border); }
+    .bpv-viewport.menu-scrolled    .bp-nav { background: var(--bp-menu-bg);   border-bottom: 1px solid var(--bp-border); }
+    .bpv-viewport.menu-transparent .bp-nav { background: var(--bp-menu-bg-trans, var(--bp-secondary)); border-bottom: 1px solid transparent; }
+    .bp-nav-logo { font-weight: 800; font-size: 11px; font-style: italic; white-space: nowrap; }
+    .bpv-viewport.menu-scrolled    .bp-nav-logo { color: var(--bp-menu-link); }
+    .bpv-viewport.menu-transparent .bp-nav-logo { color: var(--bp-menu-link-trans); }
+    .bp-nav-links { display: flex; gap: var(--bp-menu-item-spacing, 9px); align-items: center; }
+    .bp-nav-link {
+        font-size: var(--bp-menu-font-size, 10px);
+        font-weight: var(--bp-menu-font-weight, 600);
+        text-transform: var(--bp-menu-text-transform, none);
+        letter-spacing: var(--bp-menu-letter-spacing, normal);
+        text-decoration: var(--bp-menu-text-decoration-static, none);
+        cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+        /* Button vars — defaults keep plain-text appearance (text mode). */
+        padding: var(--bp-menu-link-py, 2px) var(--bp-menu-link-px, 0px);
+        border-radius: var(--bp-menu-link-radius, 0px);
+        border: var(--bp-menu-link-bw, 0px) solid transparent;
+        border-bottom: var(--bp-menu-link-bw, 2px) solid transparent;
+    }
+    .bp-nav-link:hover { text-decoration: var(--bp-menu-text-decoration-hover, none); }
+    .bpv-viewport.menu-scrolled    .bp-nav-link.active,
+    .bpv-viewport.menu-transparent .bp-nav-link.active { border-bottom-width: var(--bp-menu-indicator-border, 2px); }
+    .bpv-viewport.menu-scrolled    .bp-nav-link        { color: var(--bp-menu-link-text-scrolled, var(--bp-menu-link)); background-color: var(--bp-menu-link-bg-scrolled, transparent); border-color: var(--bp-menu-link-border-scrolled, transparent); }
+    .bpv-viewport.menu-scrolled    .bp-nav-link:hover  { color: var(--bp-menu-link-text-scrolled-hover, var(--bp-menu-link-hover)); background-color: var(--bp-menu-link-bg-scrolled-hover, transparent); border-color: var(--bp-menu-link-border-scrolled-hover, transparent); }
+    .bpv-viewport.menu-scrolled    .bp-nav-link.active { color: var(--bp-menu-link-text-scrolled-hover, var(--bp-menu-link-hover)); border-bottom-color: var(--bp-menu-link-hover); }
+    .bpv-viewport.menu-transparent .bp-nav-link        { color: var(--bp-menu-link-text-trans, var(--bp-menu-link-trans)); background-color: var(--bp-menu-link-bg-trans, transparent); border-color: var(--bp-menu-link-border-trans, transparent); }
+    .bpv-viewport.menu-transparent .bp-nav-link:hover  { color: var(--bp-menu-link-text-trans-hover, var(--bp-menu-link-trans-hover)); background-color: var(--bp-menu-link-bg-trans-hover, transparent); border-color: var(--bp-menu-link-border-trans-hover, transparent); }
+    .bpv-viewport.menu-transparent .bp-nav-link.active { color: var(--bp-menu-link-text-trans-hover, var(--bp-menu-link-trans-hover)); border-bottom-color: var(--bp-menu-link-trans-hover); }
+    .bp-nav-cta {
+        background: var(--bp-menu-btn-trans-bg); color: var(--bp-menu-btn-trans-text);
+        border: 0; padding: 6px 11px; border-radius: 5px; font-size: 9px; font-weight: 700;
+        cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s;
+    }
+    .bp-nav-cta:hover { background: var(--bp-menu-btn-trans-hover-bg); }
+    .bpv-viewport.menu-scrolled    .bp-nav-cta       { background: var(--bp-menu-btn-bg); color: var(--bp-menu-btn-text); }
+    .bpv-viewport.menu-scrolled    .bp-nav-cta:hover { background: var(--bp-menu-btn-hover-bg); }
+    /* Outline + radius driven live from the header modal. */
+    .bp-nav-cta { border-radius: var(--bp-cta-border-radius, 5px); border: var(--bp-cta-border-width, 0px) solid transparent; }
+    .bp-nav-cta.is-outline { background: transparent; color: var(--bp-menu-btn-trans-bg); border-color: var(--bp-menu-btn-trans-bg); border-width: var(--bp-cta-border-width, 1px); }
+    .bpv-viewport.menu-scrolled .bp-nav-cta.is-outline { background: transparent; color: var(--bp-menu-btn-bg); border-color: var(--bp-menu-btn-bg); }
+    .bp-nav-phone, .bp-mobile-phone {
+        display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 700;
+        color: var(--bp-menu-link-text-scrolled, var(--bp-menu-link)); white-space: nowrap;
+    }
+    .bp-nav-phone i, .bp-mobile-phone i { width: 11px; height: 11px; }
+    .bp-nav-social, .bp-mobile-social { display: inline-flex; align-items: center; gap: 8px; color: var(--bp-menu-link-text-scrolled, var(--bp-menu-link)); }
+    .bp-nav-social i, .bp-mobile-social i { width: 13px; height: 13px; }
+    .bpv-viewport.menu-transparent .bp-nav-phone,
+    .bpv-viewport.menu-transparent .bp-nav-social { color: var(--bp-menu-link-trans); }
+
+    /* Hero */
+    .bp-hero { background: var(--bp-secondary); padding: 22px 16px; text-align: center; }
+    .bp-eyebrow {
+        color: var(--bp-accent); font-size: 9px; font-weight: 800;
+        letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .bp-hero-h { color: #ffffff; font-size: 16px; font-weight: 800; line-height: 1.3; margin: 7px 0 6px; }
+    .bp-hero-p { color: rgba(255,255,255,.78); font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+    .bp-hero-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .bp-btn-primary {
+        background: var(--bp-btn-primary-bg); color: var(--bp-btn-primary-text);
+        border: 0; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 10px;
+        cursor: pointer; transition: background 0.2s;
+    }
+    .bp-btn-primary:hover { background: var(--bp-btn-primary-hover-bg); }
+    .bp-btn-secondary {
+        background: var(--bp-btn-secondary-bg); color: var(--bp-btn-secondary-text);
+        border: 1px solid var(--bp-btn-secondary-text); padding: 8px 14px; border-radius: 6px;
+        font-weight: 700; font-size: 10px; cursor: pointer; transition: background 0.2s;
+    }
+    .bp-btn-secondary:hover { background: var(--bp-btn-secondary-hover-bg); }
+
+    /* Content / services section */
+    .bp-section {
+        background: var(--bp-bg-section); margin: 8px; border-radius: 8px;
+        border: 1px solid var(--bp-border); padding: 16px;
+    }
+    .bp-section-h {
+        color: var(--bp-text-heading); font-size: 13px; font-weight: 800;
+        display: inline-block; padding-bottom: 4px; margin-bottom: 8px;
+        border-bottom: 2px solid var(--bp-accent);
+    }
+    .bp-section-p { color: var(--bp-text-body); font-size: 11px; line-height: 1.55; margin-bottom: 12px; }
+    .bp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .bp-card {
+        background: var(--bp-bg-card); border: 1px solid var(--bp-border);
+        border-radius: 7px; padding: 11px;
+    }
+    .bp-card-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 6px; margin-bottom: 7px;
+        background: var(--bp-primary); color: #ffffff;
+    }
+    .bp-card-icon i { width: 13px; height: 13px; }
+    .bp-card-h { display: block; color: var(--bp-text-heading); font-size: 11px; font-weight: 800; margin-bottom: 3px; }
+    .bp-card-d { color: var(--bp-text-muted); font-size: 10px; line-height: 1.45; }
+    .bp-a {
+        color: var(--bp-link); text-decoration: underline; font-size: 11px;
+        font-weight: 600; cursor: pointer; transition: color 0.15s;
+    }
+    .bp-a:hover { color: var(--bp-link-hover); }
+
+    /* Footer */
+    .bp-footer { background: var(--bp-footer-bg); padding: 16px; text-align: center; }
+    .bp-footer-title { display: block; color: var(--bp-footer-text); font-size: 12px; font-weight: 800; }
+    .bp-footer-text  { color: var(--bp-footer-text); opacity: 0.82; font-size: 10px; margin: 5px 0 10px; }
+    .bp-footer-btn {
+        background: var(--bp-footer-btn-bg); color: var(--bp-footer-text);
+        border: 0; padding: 7px 14px; border-radius: 6px; font-weight: 700; font-size: 10px;
+        cursor: pointer; transition: background 0.2s;
+    }
+    .bp-footer-btn:hover { background: var(--bp-footer-btn-hover); }
+
+    /* ── Mobile / burger preview ──────────────────────────────────────────────
+       Only appears when the user selects the "Mobile" device. Clicking the
+       burger toggles a panel (anchored inside .bpv-viewport) that paints with
+       --bp-mobile-* tokens, so admins see burger colors in context. */
+    .bpv-viewport { position: relative; }
+    .bp-burger {
+        display: none; background: transparent; border: 0; padding: 4px;
+        cursor: pointer; line-height: 0; transition: color 0.2s;
+    }
+    .bp-burger i { width: 14px; height: 14px; }
+    .bpv-window.device-mobile .bp-nav-links,
+    .bpv-window.device-mobile .bp-nav-cta,
+    .bpv-window.device-mobile .bp-nav-phone,
+    .bpv-window.device-mobile .bp-nav-social { display: none !important; }
+    .bpv-window.device-mobile .bp-burger  { display: inline-flex; }
+    .bpv-viewport.menu-scrolled    .bp-burger { color: var(--bp-burger-color-scrolled); }
+    .bpv-viewport.menu-transparent .bp-burger { color: var(--bp-burger-color); }
+
+    .bp-mobile-panel {
+        display: none; position: absolute; inset: 0; z-index: 5;
+        background: var(--bp-mobile-menu-bg);
+        padding: 30px 18px 22px; text-align: center;
+        flex-direction: column; gap: 8px; overflow-y: auto;
+    }
+    .bpv-viewport.burger-open .bp-mobile-panel { display: flex; }
+    .bp-mobile-close {
+        position: absolute; top: 8px; right: 8px;
+        background: transparent; border: 0; padding: 4px; cursor: pointer;
+        color: var(--bp-mobile-menu-link); line-height: 0;
+    }
+    .bp-mobile-close i { width: 14px; height: 14px; }
+    .bp-mobile-link {
+        color: var(--bp-mobile-menu-link); font-weight: 800; font-size: 12px;
+        padding: 6px 10px; border-radius: 6px; cursor: pointer;
+        text-transform: uppercase; letter-spacing: 0.06em; transition: color 0.15s;
+    }
+    .bp-mobile-link:hover,
+    .bp-mobile-link.active { color: var(--bp-mobile-menu-link-hover); }
+    .bp-mobile-submenu {
+        background: var(--bp-mobile-submenu-bg); border-radius: 6px;
+        padding: 4px; margin: 2px 0;
+    }
+    .bp-mobile-submenu .bp-mobile-link { font-size: 10px; padding: 5px; }
+    .bp-mobile-cta {
+        margin-top: 10px; align-self: center;
+        background: var(--bp-menu-btn-bg); color: var(--bp-menu-btn-text);
+        border: 0; padding: 7px 16px; border-radius: 5px;
+        font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+        cursor: pointer; transition: background 0.2s;
+    }
+    .bp-mobile-cta:hover { background: var(--bp-menu-btn-hover-bg); }
+
+    .branding-actions { position: sticky; bottom: 0; background: var(--white); padding: 16px 0; border-top: 1px solid var(--border-color); margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+    {% from _self import color_row %}
+    <div class="page-header branding-page-header">
+        <div>
+            <h1 style="display: flex; align-items: center; gap: 12px;">
+                <i data-lucide="palette" style="width: 24px;"></i> Identidad Visual
+            </h1>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
+                Edita la paleta global del sitio público — header, enlaces, botones y footer. Los cambios se aplican al guardar.
+            </p>
+        </div>
+        <div class="branding-header-actions">
+            <label class="branding-help-toggle" data-tooltip="Muestra textos explicativos en cada sección y campo">
+                <input type="checkbox" id="brandingHelpToggle"> Mostrar ayuda
+            </label>
+            <button type="button" class="branding-preview-btn" id="brandingPreviewBtn"
+                    aria-controls="brandingPreview" aria-expanded="false"
+                    data-tooltip="Abre la simulación del sitio público con tus colores">
+                <i data-lucide="eye"></i> <span class="js-preview-btn-label">Ver vista previa</span>
+            </button>
+        </div>
+    </div>
+
+    {# Intro banner — dismissible. Hidden by default if the user has already dismissed it. #}
+    <div class="branding-intro" id="brandingIntro">
+        <i data-lucide="info" class="lead"></i>
+        <p>
+            Configura aquí la <strong>identidad visual global</strong> de tu sitio. Los cambios afectan
+            colores, textos, enlaces, botones, menú, footer, fondos y elementos en la web pública.
+            Activa <strong>Mostrar ayuda</strong> para ver explicaciones campo por campo, y usa
+            <strong>Ver vista previa</strong> cuando quieras revisar el resultado antes de guardar.
+        </p>
+        <button type="button" class="branding-intro-close" id="brandingIntroClose" aria-label="Cerrar introducción">
+            <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+    </div>
+
+    {% if branding_saved %}
+        <div style="background: #d1fae5; color: #065f46; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="check-circle" class="u-icon-18"></i> Identidad visual guardada correctamente.
+        </div>
+    {% endif %}
+    {% if app.query.reset is defined %}
+        <div style="background: #fef3c7; color: #92400e; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="rotate-ccw" class="u-icon-18"></i> Paleta restaurada a los valores por defecto.
+        </div>
+    {% endif %}
+
+
+    <form action="{{ url('admin/branding/update') }}" method="POST" id="brandingForm" enctype="multipart/form-data">
+        {{ csrf_field() }}
+        <div class="branding-layout">
+            <div class="branding-tabs">
+                {% for g in groups %}
+                    <button type="button" class="branding-tab js-branding-tab {{ loop.first ? 'active' }}" data-tab="{{ g.key }}">
+                        <i data-lucide="{{ g.icon }}"></i> {{ g.label }}
+                    </button>
+                {% endfor %}
+            </div>
+
+            <div class="branding-content">
+                {% for g in groups %}
+                    <div class="card branding-panel {{ loop.first ? 'active' }}" id="panel-{{ g.key }}" style="padding: 24px;">
+                        <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="{{ g.icon }}" class="u-icon-18"></i> {{ g.label }}
+                        </h3>
+
+                        {# Per-section help, only visible when "Mostrar ayuda" is on #}
+                        {% if g.description is defined %}
+                            <div class="branding-section-help">
+                                {{ g.description }}
+                            </div>
+                        {% endif %}
+
+                        {# Auto-distribution control — only on the Marca tab.
+                           When active, saving recomputes every other tab from
+                           these three brand colors. #}
+                        {% if g.key == 'brand' %}
+                            <div class="brand-autodist" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px;">
+                                <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-main);">
+                                    <input type="hidden" name="distribution[auto]" value="0">
+                                    <input type="checkbox" id="autoDistribute" name="distribution[auto]" value="1"
+                                           {{ distribution.auto == '1' ? 'checked' }}
+                                           style="width: 18px; height: 18px; margin-top: 1px; accent-color: var(--brand-orange);">
+                                    <span style="display: flex; align-items: center; gap: 8px;">
+                                        <i data-lucide="wand-2" class="u-icon-16"></i>
+                                        Auto-distribución armónica al guardar
+                                    </span>
+                                </label>
+                                <p style="margin: 8px 0 0 28px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+                                    Al guardar, el resto de pestañas (Textos, Enlaces, Botones, Menú, Footer…) se
+                                    recalculan automáticamente a partir de estos tres colores, con contraste WCAG.
+                                    Para personalizar un color a mano, desmarca esta opción y guarda.
+                                </p>
+                                <div id="autoDistributeModeWrap" style="margin: 12px 0 0 28px; {{ distribution.auto == '1' ? '' : 'display: none;' }}">
+                                    <label for="autoDistributeMode" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Estilo de la paleta generada</label>
+                                    <select id="autoDistributeMode" name="distribution[mode]"
+                                            style="padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; min-width: 240px;">
+                                        <option value="light" {{ distribution.mode == 'light' ? 'selected' }}>Estilo Claro (Corporativo)</option>
+                                        <option value="dark"  {{ distribution.mode == 'dark'  ? 'selected' }}>Estilo Oscuro (Moderno)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if g.key == 'text' %}
+                            <div class="brand-typography-card" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+                                <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
+                                    <i data-lucide="type" style="width: 16px; height: 16px;"></i>
+                                    Fuentes y Tamaños de Letra (Tipografía)
+                                </h4>
+                                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
+                                    Personaliza los tipos de letra y tamaños que se utilizarán en el sitio público.
+                                </p>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                    <div>
+                                        <label for="font_heading" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Fuente de Títulos</label>
+                                        <select id="font_heading" name="typography[font_heading]" class="js-typo-select" data-prop="font-heading"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for font in allowed_fonts|merge(custom_fonts|keys) %}
+                                                <option value="{{ font }}" {{ (typography.font_heading|default('Inter') == font) ? 'selected' }}>{{ font }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="font_body" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Fuente del Cuerpo</label>
+                                        <select id="font_body" name="typography[font_body]" class="js-typo-select" data-prop="font-body"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for font in allowed_fonts|merge(custom_fonts|keys) %}
+                                                <option value="{{ font }}" {{ (typography.font_body|default('Inter') == font) ? 'selected' }}>{{ font }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="size_body" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Tamaño de Cuerpo (Base)</label>
+                                        <select id="size_body" name="typography[size_body]" class="js-typo-select" data-prop="size-body"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for size in ['14px', '15px', '16px', '17px', '18px'] %}
+                                                <option value="{{ size }}" {{ (typography.size_body|default('16px') == size) ? 'selected' }}>{{ size }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="size_heading" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Escala de Títulos</label>
+                                        <select id="size_heading" name="typography[size_heading]" class="js-typo-select" data-prop="size-heading-scale"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            <option value="0.85" {{ (typography.size_heading|default('1.0') == '0.85') ? 'selected' }}>Compacto (85%)</option>
+                                            <option value="1.0" {{ (typography.size_heading|default('1.0') == '1.0') ? 'selected' }}>Normal (100%)</option>
+                                            <option value="1.15" {{ (typography.size_heading|default('1.0') == '1.15') ? 'selected' }}>Destacado (115%)</option>
+                                            <option value="1.3" {{ (typography.size_heading|default('1.0') == '1.3') ? 'selected' }}>Grande (130%)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="weight_heading" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Grosor de Títulos</label>
+                                        <select id="weight_heading" name="typography[weight_heading]" class="js-typo-select" data-prop="weight-heading"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for w in [['300','Ligero (300)'],['400','Regular (400)'],['500','Medio (500)'],['600','Semibold (600)'],['700','Negrita (700)'],['800','Extra (800)']] %}
+                                                <option value="{{ w[0] }}" {{ (typography.weight_heading|default('700') == w[0]) ? 'selected' }}>{{ w[1] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="weight_body" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Grosor del Cuerpo</label>
+                                        <select id="weight_body" name="typography[weight_body]" class="js-typo-select" data-prop="weight-body"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for w in [['300','Ligero (300)'],['400','Regular (400)'],['500','Medio (500)'],['600','Semibold (600)'],['700','Negrita (700)'],['800','Extra (800)']] %}
+                                                <option value="{{ w[0] }}" {{ (typography.weight_body|default('400') == w[0]) ? 'selected' }}>{{ w[1] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="brand-custom-fonts-card" style="background: var(--white); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-top: 24px;">
+                                <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
+                                    <i data-lucide="upload-cloud" style="width: 16px; height: 16px;"></i>
+                                    Fuentes Personalizadas (.woff2)
+                                </h4>
+                                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
+                                    Sube tus propios archivos de fuentes web en formato <strong>.woff2</strong> para utilizarlos en los selectores del CMS.
+                                </p>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; background: var(--bg-light); padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px dashed var(--border-color);">
+                                    <div>
+                                        <label for="new_font_name" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Nombre de la Fuente</label>
+                                        <input type="text" id="new_font_name" placeholder="Ej. Mi Fuente Corporativa"
+                                               style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                    </div>
+                                    <div>
+                                        <label for="new_font_file" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Archivo de Fuente (.woff2)</label>
+                                        <input type="file" id="new_font_file" accept=".woff2"
+                                               style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white);">
+                                    </div>
+                                    <div>
+                                        <button type="button" id="btnUploadFont" class="btn btn-primary" style="background: var(--brand-navy); font-size: 13px; padding: 9px 16px;">
+                                            <i data-lucide="upload" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Subir
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="custom-fonts-list">
+                                    <h5 style="font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 10px;">Fuentes Cargadas</h5>
+                                    {% if custom_fonts is empty %}
+                                        <p style="font-size: 12px; color: var(--text-muted); font-style: italic;">No hay fuentes personalizadas cargadas aún.</p>
+                                    {% else %}
+                                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                                            {% for name, path in custom_fonts %}
+                                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px;">
+                                                    <span style="font-size: 13px; font-weight: 600; font-family: '{{ name }}', sans-serif;">{{ name }}</span>
+                                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                                        <span style="font-size: 11px; font-family: monospace; color: var(--text-muted);">{{ path }}</span>
+                                                        <button type="button" class="btn-delete-font" data-name="{{ name }}"
+                                                                style="background: transparent; border: 0; color: #ef4444; cursor: pointer; display: flex; align-items: center;"
+                                                                title="Eliminar fuente">
+                                                            <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# Menu tab #}
+                        {% if g.key == 'menu' %}
+                            <div style="background: #eff6ff; border-left: 3px solid #3b82f6; padding: 12px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 13px; color: #1e3a8a; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                    <i data-lucide="info" style="width: 16px; flex-shrink: 0; margin-top: 2px;"></i>
+                                    <div>
+                                        Usa el conmutador <strong>Menú fijo / transparente</strong> dentro de la vista previa para ver ambos estados. La opacidad/gradiente de fondo, la transición y el botón CTA se configuran en <strong>Ajustes del Header</strong>.
+                                    </div>
+                                </div>
+                                <button type="button" id="openHeaderSettingsBtn"
+                                        style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--brand-navy); color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+                                    <i data-lucide="sliders" class="u-icon-16"></i> Ajustes del Header
+                                </button>
+                            </div>
+
+                            {# Premium menu styling — stored under brand_menu_styles, injected as
+                               --menu-* CSS vars. Two-way bound to the --bp-menu-* mockup vars below. #}
+                            <div class="brand-menu-styles-card" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+                                <h4 style="margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main);">
+                                    <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+                                    Configuración Premium del Menú
+                                </h4>
+                                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
+                                    Ajusta la tipografía, el subrayado, el espaciado de los enlaces y el redondeo de los submenús del menú principal.
+                                </p>
+                                {% set ms = menu_styles %}
+
+                                {# Toggle: paint a background color BEFORE scroll. Off by default so the
+                                   header stays transparent over the hero. The color itself is the
+                                   "Fondo del header (antes del scroll)" swatch below in the color list. #}
+                                <div style="background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+                                    <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-main);">
+                                        <input type="hidden" name="menu_styles[bg_trans_enabled]" value="0">
+                                        <input type="checkbox" id="menu_bg_trans_enabled" name="menu_styles[bg_trans_enabled]" value="1"
+                                               {{ ms.bg_trans_enabled == '1' ? 'checked' }}
+                                               style="width: 17px; height: 17px; margin-top: 1px; accent-color: var(--brand-orange);">
+                                        <span style="display: flex; align-items: center; gap: 7px;">
+                                            <i data-lucide="paint-bucket" style="width: 15px;"></i>
+                                            Usar color de fondo antes del scroll
+                                        </span>
+                                    </label>
+                                    <p style="margin: 7px 0 0 27px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+                                        Si lo desactivas, el header permanece transparente sobre el hero (comportamiento por defecto).
+                                        El color se elige en <strong>«Fondo del header (antes del scroll)»</strong> más abajo.
+                                    </p>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                    <div>
+                                        <label for="menu_text_transform" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Mayúsculas / Minúsculas</label>
+                                        <select id="menu_text_transform" name="menu_styles[text_transform]" class="js-menu-style" data-mkey="text_transform"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            <option value="none"       {{ ms.text_transform == 'none'       ? 'selected' }}>Normal (como se escribió)</option>
+                                            <option value="uppercase"  {{ ms.text_transform == 'uppercase'  ? 'selected' }}>MAYÚSCULAS</option>
+                                            <option value="lowercase"  {{ ms.text_transform == 'lowercase'  ? 'selected' }}>minúsculas</option>
+                                            <option value="capitalize" {{ ms.text_transform == 'capitalize' ? 'selected' }}>Capitalizado</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="menu_text_decoration" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Estilo de Subrayado</label>
+                                        <select id="menu_text_decoration" name="menu_styles[text_decoration]" class="js-menu-style" data-mkey="text_decoration"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            <option value="animated"     {{ ms.text_decoration == 'animated'     ? 'selected' }}>Animado (línea inferior)</option>
+                                            <option value="none"         {{ ms.text_decoration == 'none'         ? 'selected' }}>Sin subrayado</option>
+                                            <option value="static"       {{ ms.text_decoration == 'static'       ? 'selected' }}>Subrayado clásico (siempre)</option>
+                                            <option value="static-hover" {{ ms.text_decoration == 'static-hover' ? 'selected' }}>Subrayado clásico (al pasar)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="menu_font_weight" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Grosor de Letra</label>
+                                        <select id="menu_font_weight" name="menu_styles[font_weight]" class="js-menu-style" data-mkey="font_weight"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            <option value="400" {{ ms.font_weight == '400' ? 'selected' }}>Normal (400)</option>
+                                            <option value="500" {{ ms.font_weight == '500' ? 'selected' }}>Medio (500)</option>
+                                            <option value="600" {{ ms.font_weight == '600' ? 'selected' }}>Semi-negrita (600)</option>
+                                            <option value="700" {{ ms.font_weight == '700' ? 'selected' }}>Negrita (700)</option>
+                                            <option value="800" {{ ms.font_weight == '800' ? 'selected' }}>Extra-negrita (800)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="menu_letter_spacing" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Espaciado entre Letras</label>
+                                        <select id="menu_letter_spacing" name="menu_styles[letter_spacing]" class="js-menu-style" data-mkey="letter_spacing"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for ls in ['0px', '0.5px', '1px', '1.5px', '2px'] %}
+                                                <option value="{{ ls }}" {{ ms.letter_spacing == ls ? 'selected' }}>{{ ls == '0px' ? 'Normal' : ls }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="menu_dropdown_radius" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Redondeo de Submenús</label>
+                                        <select id="menu_dropdown_radius" name="menu_styles[dropdown_radius]" class="js-menu-style" data-mkey="dropdown_radius"
+                                                style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                            {% for r in ['0px', '4px', '8px', '12px', '16px'] %}
+                                                <option value="{{ r }}" {{ ms.dropdown_radius == r ? 'selected' }}>{{ r == '0px' ? 'Recto (0px)' : r }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="menu_font_size" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">
+                                            Tamaño de Letra: <strong id="menu_font_size_out">{{ ms.font_size }}</strong>
+                                        </label>
+                                        <input type="hidden" name="menu_styles[font_size]" id="menu_font_size_hidden" value="{{ ms.font_size }}">
+                                        <input type="range" id="menu_font_size" class="js-menu-style-range" data-mkey="font_size" data-hidden="menu_font_size_hidden"
+                                               min="12" max="22" step="1" value="{{ ms.font_size|replace({'px': ''}) }}"
+                                               style="width: 100%; accent-color: var(--brand-orange);">
+                                    </div>
+                                    <div>
+                                        <label for="menu_item_spacing" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">
+                                            Separación entre Ítems: <strong id="menu_item_spacing_out">{{ ms.item_spacing }}</strong>
+                                        </label>
+                                        <input type="hidden" name="menu_styles[item_spacing]" id="menu_item_spacing_hidden" value="{{ ms.item_spacing }}">
+                                        <input type="range" id="menu_item_spacing" class="js-menu-style-range" data-mkey="item_spacing" data-hidden="menu_item_spacing_hidden"
+                                               min="10" max="40" step="2" value="{{ ms.item_spacing|replace({'px': ''}) }}"
+                                               style="width: 100%; accent-color: var(--brand-orange);">
+                                    </div>
+                                </div>
+
+                                {# ── Link / button style ──────────────────────────────
+                                   link_style switches the whole menu between plain text,
+                                   outlined buttons and solid (filled) buttons. The button
+                                   sub-options below only show for outline/solid. #}
+                                <div style="margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--border-color);">
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                        <div>
+                                            <label for="menu_link_style" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Estilo de Enlace</label>
+                                            <select id="menu_link_style" name="menu_styles[link_style]" class="js-menu-style" data-mkey="link_style"
+                                                    style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                                <option value="text"    {{ ms.link_style == 'text'    ? 'selected' }}>Texto simple</option>
+                                                <option value="outline" {{ ms.link_style == 'outline' ? 'selected' }}>Botón con borde (Outline)</option>
+                                                <option value="solid"   {{ ms.link_style == 'solid'   ? 'selected' }}>Botón con fondo (Sólido)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {# Button-only options — toggled by JS based on link_style. #}
+                                    <div id="menuLinkButtonOptions" style="margin-top: 16px; overflow: hidden; transition: max-height 0.3s ease, opacity 0.3s ease;">
+                                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                            <div>
+                                                <label for="menu_link_border_width" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Grosor del Borde</label>
+                                                <select id="menu_link_border_width" name="menu_styles[link_border_width]" class="js-menu-style" data-mkey="link_border_width"
+                                                        style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                                    {% for bw in ['1px', '2px', '3px'] %}
+                                                        <option value="{{ bw }}" {{ ms.link_border_width == bw ? 'selected' }}>{{ bw }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="menu_link_border_radius" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Esquinas del Botón</label>
+                                                <select id="menu_link_border_radius" name="menu_styles[link_border_radius]" class="js-menu-style" data-mkey="link_border_radius"
+                                                        style="width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px;">
+                                                    <option value="0px"  {{ ms.link_border_radius == '0px'  ? 'selected' }}>Recto (0px)</option>
+                                                    <option value="4px"  {{ ms.link_border_radius == '4px'  ? 'selected' }}>4px</option>
+                                                    <option value="6px"  {{ ms.link_border_radius == '6px'  ? 'selected' }}>6px</option>
+                                                    <option value="8px"  {{ ms.link_border_radius == '8px'  ? 'selected' }}>8px</option>
+                                                    <option value="12px" {{ ms.link_border_radius == '12px' ? 'selected' }}>12px</option>
+                                                    <option value="30px" {{ ms.link_border_radius == '30px' ? 'selected' }}>Cápsula (redondo)</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="menu_link_padding_y" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">
+                                                    Padding Vertical: <strong id="menu_link_padding_y_out">{{ ms.link_padding_y }}</strong>
+                                                </label>
+                                                <input type="hidden" name="menu_styles[link_padding_y]" id="menu_link_padding_y_hidden" value="{{ ms.link_padding_y }}">
+                                                <input type="range" id="menu_link_padding_y" class="js-menu-style-range" data-mkey="link_padding_y" data-hidden="menu_link_padding_y_hidden"
+                                                       min="4" max="16" step="1" value="{{ ms.link_padding_y|replace({'px': ''}) }}"
+                                                       style="width: 100%; accent-color: var(--brand-orange);">
+                                            </div>
+                                            <div>
+                                                <label for="menu_link_padding_x" style="display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">
+                                                    Padding Horizontal: <strong id="menu_link_padding_x_out">{{ ms.link_padding_x }}</strong>
+                                                </label>
+                                                <input type="hidden" name="menu_styles[link_padding_x]" id="menu_link_padding_x_hidden" value="{{ ms.link_padding_x }}">
+                                                <input type="range" id="menu_link_padding_x" class="js-menu-style-range" data-mkey="link_padding_x" data-hidden="menu_link_padding_x_hidden"
+                                                       min="8" max="28" step="1" value="{{ ms.link_padding_x|replace({'px': ''}) }}"
+                                                       style="width: 100%; accent-color: var(--brand-orange);">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# Brand icons panel — non-form CRUD via AJAX (CustomIconController). #}
+                        {% if g.key == 'brand_icons' %}
+                            {% include 'admin/icons/_custom_panel.twig' with {
+                                items:    brand_icons_items,
+                                count:    brand_icons_count,
+                                cap_hard: brand_icons_cap_hard,
+                                cap_warn: brand_icons_cap_warn
+                            } only %}
+                        {% endif %}
+
+                        {# Logos panel — image-picker fields stored under the `seo` settings key. #}
+                        {% if g.key == 'logos' %}
+                            {% include 'admin/branding/_images.twig' %}
+                        {% endif %}
+
+                        {# Aviso de bloqueo por auto-distribución — solo en pestañas con colores
+                           que se recalculan a partir de la Marca (no brand/logos/brand_icons). #}
+                        {% if g.key != 'brand' and g.key != 'logos' and g.key != 'brand_icons' %}
+                            <div class="autodist-warning-banner js-autodist-warning-banner" role="status">
+                                <div class="awb-msg">
+                                    <i data-lucide="lock" class="awb-icon"></i>
+                                    <div class="awb-text">
+                                        <strong>Edición manual desactivada:</strong> Los colores de esta pestaña se
+                                        autogeneran a partir de la paleta de <strong>Marca</strong> para garantizar
+                                        contraste accesible. Tras desactivarla, recuerda <strong>Guardar</strong> para
+                                        conservar tus cambios manuales.
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm awb-btn js-btn-unlock-manual">
+                                    Desactivar y editar a mano
+                                </button>
+                            </div>
+                        {% endif %}
+
+                        {% if g.key == 'menu' %}
+                            {# Layout segmentado: dos columnas comparativas (estado
+                               transparente vs. fijo) + tarjeta a ancho completo para
+                               el panel móvil. Se filtra por subgroup; cada columna
+                               comparte el mismo orden de filas para alinear visualmente. #}
+                            <div class="menu-comparison-grid">
+                                <div class="menu-state-column">
+                                    <h4 class="menu-state-title">🌅 Header Inicial — Transparente</h4>
+                                    <p class="menu-state-desc">Colores aplicados mientras el menú flota sobre el hero, antes del scroll.</p>
+                                    <p class="menu-state-desc menu-state-note">El contraste mostrado asume el fondo transparente activado; sobre una imagen de hero el resultado real puede variar.</p>
+                                    <div class="menu-state-card">
+                                        {% for t in g.tokens|filter(t => t.subgroup == 'trans') %}
+                                            {{ color_row(t.key, t.label, palette[t.key]|default(defaults[t.key]), t.pair|default(null), t.help|default(null), null) }}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="menu-state-column">
+                                    <h4 class="menu-state-title">📌 Header Fijo — Después del Scroll</h4>
+                                    <p class="menu-state-desc">Colores del header opaco una vez el usuario hace scroll.</p>
+                                    <div class="menu-state-card">
+                                        {% for t in g.tokens|filter(t => t.subgroup == 'scrolled') %}
+                                            {{ color_row(t.key, t.label, palette[t.key]|default(defaults[t.key]), t.pair|default(null), t.help|default(null), null) }}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="menu-mobile-section">
+                                <h4 class="menu-state-title">📱 Panel del Menú Móvil (Desplegado)</h4>
+                                <p class="menu-state-desc">Colores del cajón lateral que se abre al tocar el burger. El botón CTA móvil hereda automáticamente el «Botón CTA — fondo (scrolled)».</p>
+                                <div class="menu-state-card">
+                                    {% for t in g.tokens|filter(t => t.subgroup == 'mobile') %}
+                                        {{ color_row(t.key, t.label, palette[t.key]|default(defaults[t.key]), t.pair|default(null), t.help|default(null), null) }}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% else %}
+                            {% for t in g.tokens %}
+                                {{ color_row(t.key, t.label, palette[t.key]|default(defaults[t.key]), t.pair|default(null), t.help|default(null), (g.key == 'brand' ? '#ffffff,#1a202c' : null)) }}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="branding-actions">
+                    <button type="button" class="btn btn-outline" id="resetBrandingBtn">
+                        <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar valores por defecto
+                    </button>
+                    <button type="button" class="btn btn-outline" data-reload-page>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">
+                        <i data-lucide="save" class="u-icon-14"></i> Guardar cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {# Preview drawer — hidden by default. Lives outside .branding-layout so
+           it can be a fixed/position overlay without disturbing the grid. #}
+        <aside class="branding-preview" id="brandingPreview" aria-hidden="true">
+            <div class="branding-preview-header">
+                <span class="bpv-title"><i data-lucide="eye"></i> Vista previa</span>
+                <div class="bpv-devices" role="group" aria-label="Tamaño de pantalla">
+                    <button type="button" class="bpv-device-btn active js-device-btn" data-device="desktop" aria-label="Vista escritorio" data-tooltip="Escritorio">
+                        <i data-lucide="monitor"></i>
+                    </button>
+                    <button type="button" class="bpv-device-btn js-device-btn" data-device="tablet" aria-label="Vista tablet" data-tooltip="Tablet">
+                        <i data-lucide="tablet"></i>
+                    </button>
+                    <button type="button" class="bpv-device-btn js-device-btn" data-device="mobile" aria-label="Vista móvil" data-tooltip="Móvil">
+                        <i data-lucide="smartphone"></i>
+                    </button>
+                </div>
+                <button type="button" class="branding-preview-close" id="brandingPreviewClose" aria-label="Cerrar vista previa" data-tooltip="Cerrar (Esc)">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="bpv-chrome">
+                <div class="bpv-window device-desktop" id="bpvWindow">
+                    <div class="bpv-toolbar">
+                        <div class="bpv-dots">
+                            <span class="bpv-dot r"></span>
+                            <span class="bpv-dot y"></span>
+                            <span class="bpv-dot g"></span>
+                        </div>
+                        <div class="bpv-urlbar"><i data-lucide="lock"></i> www.tusitio.com</div>
+                    </div>
+
+                    <div class="bpv-menu-toggle" role="group" aria-label="Estado del menú">
+                        <button type="button" class="bpv-seg active js-menu-seg" data-menu="scrolled">Menú fijo</button>
+                        <button type="button" class="bpv-seg js-menu-seg" data-menu="transparent">Menú transparente</button>
+                    </div>
+
+                    <div class="bpv-viewport menu-scrolled" id="bpvViewport">
+                        {# Extended (Davana-style) extra bars — shown only when the
+                           preview has .is-extended (toggled by the layout selector). #}
+                        <div class="bp-ext-top">
+                            <span class="bp-ext-top-item" id="bpExtSchedule">Lun–Vie 9:00–18:00</span>
+                            <span class="bp-ext-top-item" id="bpExtLink">Perfil corporativo</span>
+                            <span class="bp-ext-top-social"><i data-lucide="facebook"></i><i data-lucide="instagram"></i><i data-lucide="linkedin"></i></span>
+                        </div>
+                        <div class="bp-ext-middle">
+                            <span class="bp-ext-logo">Tu Marca</span>
+                            <div class="bp-ext-cards">
+                                <span class="bp-ext-card" id="bpExtCard1"><i data-lucide="mail"></i><span id="bpExtCard1Text">info@empresa.com</span></span>
+                                <span class="bp-ext-card" id="bpExtCard2"><i data-lucide="phone"></i><span id="bpExtCard2Text">+34 600 000 000</span></span>
+                            </div>
+                            <button type="button" class="bp-nav-cta">Cotizar</button>
+                        </div>
+                        <nav class="bp-nav">
+                            <span class="bp-nav-logo">Tu Marca</span>
+                            <div class="bp-nav-links">
+                                <span class="bp-nav-link active">Inicio</span>
+                                <span class="bp-nav-link">Servicios</span>
+                                <span class="bp-nav-link">Contacto</span>
+                            </div>
+                            <button type="button" class="bp-nav-cta" id="bpNavCta">Cotizar</button>
+                            <a class="bp-nav-phone" id="bpNavPhone" style="display:none;"><i data-lucide="phone"></i><span id="bpNavPhoneText">+34 600 000 000</span></a>
+                            <div class="bp-nav-social" id="bpNavSocial" style="display:none;">
+                                <i data-lucide="facebook"></i><i data-lucide="instagram"></i><i data-lucide="linkedin"></i>
+                            </div>
+                            {# Burger button — shown only in "Mobile" device mode #}
+                            <button type="button" class="bp-burger js-bp-burger" aria-label="Abrir menú móvil">
+                                <i data-lucide="menu"></i>
+                            </button>
+                        </nav>
+
+                        {# Mobile drawer mockup — visible when bpv-viewport has .burger-open #}
+                        <div class="bp-mobile-panel" aria-hidden="true">
+                            <button type="button" class="bp-mobile-close js-bp-burger-close" aria-label="Cerrar menú móvil">
+                                <i data-lucide="x"></i>
+                            </button>
+                            <span class="bp-mobile-link active">Inicio</span>
+                            <span class="bp-mobile-link">Servicios</span>
+                            <div class="bp-mobile-submenu">
+                                <span class="bp-mobile-link">Diseño</span>
+                                <span class="bp-mobile-link">Desarrollo</span>
+                            </div>
+                            <span class="bp-mobile-link">Contacto</span>
+                            <button type="button" class="bp-mobile-cta" id="bpMobileCta">Cotizar</button>
+                            <a class="bp-mobile-phone" id="bpMobilePhone" style="display:none;"><i data-lucide="phone"></i><span id="bpMobilePhoneText">+34 600 000 000</span></a>
+                            <div class="bp-mobile-social" id="bpMobileSocial" style="display:none;">
+                                <i data-lucide="facebook"></i><i data-lucide="instagram"></i><i data-lucide="linkedin"></i>
+                            </div>
+                        </div>
+
+                        <section class="bp-hero">
+                            <span class="bp-eyebrow">Bienvenido</span>
+                            <h3 class="bp-hero-h">Tu marca, en su mejor versión</h3>
+                            <p class="bp-hero-p">Así se verá tu paleta de colores aplicada al sitio público real.</p>
+                            <div class="bp-hero-btns">
+                                <button type="button" class="bp-btn-primary">Empezar ahora</button>
+                                <button type="button" class="bp-btn-secondary">Saber más</button>
+                            </div>
+                        </section>
+
+                        <section class="bp-section">
+                            <span class="bp-section-h">Nuestros servicios</span>
+                            <p class="bp-section-p">Texto introductorio que utiliza el color de cuerpo del sitio.</p>
+                            <div class="bp-cards">
+                                <div class="bp-card">
+                                    <span class="bp-card-icon"><i data-lucide="zap"></i></span>
+                                    <strong class="bp-card-h">Rápido</strong>
+                                    <p class="bp-card-d">Descripción breve con color de texto secundario.</p>
+                                </div>
+                                <div class="bp-card">
+                                    <span class="bp-card-icon"><i data-lucide="shield"></i></span>
+                                    <strong class="bp-card-h">Seguro</strong>
+                                    <p class="bp-card-d">Descripción breve con color de texto secundario.</p>
+                                </div>
+                            </div>
+                            <span class="bp-a">Ver todos los servicios →</span>
+                        </section>
+
+                        <footer class="bp-footer">
+                            <strong class="bp-footer-title">Tu Marca</strong>
+                            <p class="bp-footer-text">Pie de página con textos y enlaces del sitio.</p>
+                            <button type="button" class="bp-footer-btn">Contáctanos</button>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </form>
+
+    {# ── Ajustes del Header (movido desde Gestor de Menú) ──────────────────────
+       Edita la clave de settings `menu_style` (opacidad/gradiente, transición y
+       CTA). Vive FUERA de #brandingForm para no anidar formularios y postea a su
+       propio endpoint admin/menu/settings; `redirect_to=branding` devuelve aquí. #}
+    {% set hs = menu_style %}
+    <div id="headerSettingsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: var(--white); width: 90%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; display:flex; align-items:center; gap:8px;"><i data-lucide="sliders"></i> Ajustes del Header</h3>
+                <button type="button" id="closeHeaderSettingsBtn" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
+            </div>
+            <form method="POST" action="{{ url('admin/menu/settings') }}" style="padding: 20px; max-height: 70vh; overflow-y: auto;">
+                {{ csrf_field() }}
+                <input type="hidden" name="redirect_to" value="branding">
+
+                {# Layout selector: classic (single row) vs extended (Davana-style
+                   three-row header). Extended-only sections below toggle with it. #}
+                {% set headerLayout = hs.header_layout|default('classic') %}
+                <div class="form-group u-mb-20">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Diseño del Header</label>
+                    <select name="header_layout" id="headerLayoutSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <option value="classic"  {{ headerLayout == 'classic'  ? 'selected' }}>Clásico (una fila)</option>
+                        <option value="extended" {{ headerLayout == 'extended' ? 'selected' }}>Extendido (multicapa)</option>
+                    </select>
+                    <small style="color: #888;">El diseño extendido apila barra superior, intermedia e inferior (estilo Davana).</small>
+                </div>
+
+                {# Tamaño del logo: aplica tanto al header clásico como al extendido. #}
+                <div class="form-group u-mb-20">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">
+                        Alto del Logo: <span id="logoSizeLabel" style="font-weight: bold; color: var(--brand-orange);">{{ hs.extended_logo_size|default(40) }}px</span>
+                    </label>
+                    <input type="range" name="extended_logo_size" min="40" max="150" value="{{ hs.extended_logo_size|default(40) }}" id="logoSizeRange" style="width: 100%; margin-top: 6px;">
+                    <small style="color: #888;">Ajusta la altura del logotipo entre 40px y 150px.</small>
+                </div>
+
+                <h4 style="margin-top: 0; margin-bottom: 15px; color: var(--text-main);">Comportamiento del Header</h4>
+
+                {# Fondo del header tras hacer scroll: color sólido (una sola
+                   opacidad) o gradiente de transparencia vertical (arriba→abajo). #}
+                {% set bgStyle = hs.bg_style|default('solid') %}
+                <div class="form-group u-mb-15">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Estilo de fondo (al hacer scroll)</label>
+                    <select name="bg_style" id="bgStyleSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <option value="solid"    {{ bgStyle == 'solid'    ? 'selected' }}>Color sólido</option>
+                        <option value="gradient" {{ bgStyle == 'gradient' ? 'selected' }}>Gradiente de transparencia</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">
+                            <span id="bgOpacityTopLabelText">{{ bgStyle == 'gradient' ? 'Opacidad (arriba)' : 'Transparencia de Fondo' }}</span> (%)
+                        </label>
+                        <input type="range" name="bg_opacity" min="0" max="100" value="{{ hs.bg_opacity|default(98) }}" id="bgOpacityRange" style="width: 100%; margin-top: 10px;">
+                        <span id="bgOpacityLabel" style="font-size: 12px; font-weight: bold; color: var(--text-main);">{{ hs.bg_opacity|default(98) }}%</span>
+                    </div>
+                    <div class="form-group" id="bgOpacityBottomWrap" style="{{ bgStyle == 'gradient' ? '' : 'display: none;' }}">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Opacidad (abajo) (%)</label>
+                        <input type="range" name="bg_opacity_bottom" min="0" max="100" value="{{ hs.bg_opacity_bottom|default(0) }}" id="bgOpacityBottomRange" style="width: 100%; margin-top: 10px;">
+                        <span id="bgOpacityBottomLabel" style="font-size: 12px; font-weight: bold; color: var(--text-main);">{{ hs.bg_opacity_bottom|default(0) }}%</span>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Velocidad Transición</label>
+                        {% set speed = hs.transition_speed|default('0.3s') %}
+                        <select name="transition_speed" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <option value="0.2s" {{ speed == '0.2s' ? 'selected' }}>Rápida (0.2s)</option>
+                            <option value="0.3s" {{ speed == '0.3s' ? 'selected' }}>Normal (0.3s)</option>
+                            <option value="0.5s" {{ speed == '0.5s' ? 'selected' }}>Lenta (0.5s)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Elemento Superior Derecho</h4>
+
+                {# Back-compat: legacy DBs only have cta_enabled. Map it to the
+                   new selector default the same way the backend does. #}
+                {% set rightType = hs.right_element_type|default((hs.cta_enabled is not defined or hs.cta_enabled) ? 'button' : 'none') %}
+                <div class="form-group u-mb-15">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Elemento del lado derecho</label>
+                    <select name="right_element_type" id="rightElementType" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <option value="button" {{ rightType == 'button' ? 'selected' }}>Botón CTA</option>
+                        <option value="phone"  {{ rightType == 'phone'  ? 'selected' }}>Número de teléfono</option>
+                        <option value="social" {{ rightType == 'social' ? 'selected' }}>Iconos de redes sociales</option>
+                        <option value="none"   {{ rightType == 'none'   ? 'selected' }}>No mostrar nada</option>
+                    </select>
+                </div>
+
+                {# --- Panel: Botón CTA --- #}
+                <div class="right-panel" data-panel="button" style="{{ rightType == 'button' ? '' : 'display:none;' }}">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto del Botón</label>
+                            <input type="text" name="cta_text" value="{{ hs.cta_text|default('Contacto') }}" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Enlace</label>
+                            <input type="text" name="cta_url" value="{{ hs.cta_url|default('/solicitar-informacion') }}" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        {% set ctaStyle = hs.cta_style|default('solid') %}
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Estilo de Botón</label>
+                            <select name="cta_style" id="ctaStyleSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <option value="solid"   {{ ctaStyle == 'solid'   ? 'selected' }}>Relleno sólido</option>
+                                <option value="outline" {{ ctaStyle == 'outline' ? 'selected' }}>Contorno (borde)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Esquinas del Botón</label>
+                            {% set ctaRadius = hs.cta_border_radius|default('4px') %}
+                            <select name="cta_border_radius" id="ctaRadiusSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <option value="0px"  {{ ctaRadius == '0px'  ? 'selected' }}>Recto (0px)</option>
+                                <option value="4px"  {{ ctaRadius == '4px'  ? 'selected' }}>Suave (4px)</option>
+                                <option value="8px"  {{ ctaRadius == '8px'  ? 'selected' }}>Estándar (8px)</option>
+                                <option value="12px" {{ ctaRadius == '12px' ? 'selected' }}>Pronunciado (12px)</option>
+                                <option value="30px" {{ ctaRadius == '30px' ? 'selected' }}>Cápsula (30px)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="ctaBorderWidthWrap" style="{{ ctaStyle == 'outline' ? '' : 'display:none;' }}">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Grosor del Borde</label>
+                            {% set ctaBw = hs.cta_border_width|default('1px') %}
+                            <select name="cta_border_width" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                                <option value="1px" {{ ctaBw == '1px' ? 'selected' }}>1px</option>
+                                <option value="2px" {{ ctaBw == '2px' ? 'selected' }}>2px</option>
+                                <option value="3px" {{ ctaBw == '3px' ? 'selected' }}>3px</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Panel: Teléfono --- #}
+                <div class="right-panel" data-panel="phone" style="{{ rightType == 'phone' ? '' : 'display:none;' }}; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Número de teléfono a mostrar</label>
+                        <input type="text" name="header_phone" id="headerPhoneInput" value="{{ hs.header_phone|default('') }}" placeholder="+34 600 000 000" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <small style="color: #888;">El enlace <code>tel:</code> usará solo los dígitos.</small>
+                    </div>
+                </div>
+
+                {# --- Panel: Redes sociales --- #}
+                <div class="right-panel" data-panel="social" style="{{ rightType == 'social' ? '' : 'display:none;' }}; margin-bottom: 20px;">
+                    <p style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 14px; font-size: 13px; color: var(--text-muted); margin: 0;">
+                        <i data-lucide="info" style="width:14px;height:14px;vertical-align:middle;"></i>
+                        Se usarán los perfiles configurados en los <strong>Ajustes del Footer</strong>. Edítalos allí para añadir o quitar redes.
+                    </p>
+                </div>
+
+                {# ── Extended (multicapa) layout sections — shown only when
+                     header_layout == 'extended'. Toggled live via JS. ── #}
+                <div id="extendedHeaderSections" style="{{ headerLayout == 'extended' ? '' : 'display:none;' }}">
+
+                    {# --- Barra Superior --- #}
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Superior</h4>
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-weight: 600; cursor: pointer;">
+                        <input type="checkbox" name="top_bar_enabled" value="1" {{ hs.top_bar_enabled|default(0) ? 'checked' }}>
+                        Mostrar barra superior
+                    </label>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto de horario</label>
+                            <input type="text" name="top_bar_schedule_text" value="{{ hs.top_bar_schedule_text|default('') }}" placeholder="Lun–Vie 9:00–18:00" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
+                            {% include 'admin/components/icon-picker.twig' with { name: 'top_bar_schedule_icon', value: hs.top_bar_schedule_icon|default(''), id: 'topBarScheduleIcon' } only %}
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto del enlace</label>
+                            <input type="text" name="top_bar_link_text" value="{{ hs.top_bar_link_text|default('') }}" placeholder="Perfil corporativo" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL del enlace</label>
+                            <input type="text" name="top_bar_link_url" value="{{ hs.top_bar_link_url|default('') }}" placeholder="/nosotros" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
+                            {% include 'admin/components/icon-picker.twig' with { name: 'top_bar_link_icon', value: hs.top_bar_link_icon|default(''), id: 'topBarLinkIcon' } only %}
+                        </div>
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; cursor: pointer;">
+                        <input type="checkbox" name="top_bar_social" value="1" {{ hs.top_bar_social|default(1) ? 'checked' }}>
+                        Mostrar redes sociales (se sincronizan con los Ajustes del Footer)
+                    </label>
+
+                    {# --- Barra Intermedia: tarjetas de contacto --- #}
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Intermedia — Tarjetas de contacto</h4>
+                    <p style="font-size:13px;color:#888;margin:-5px 0 15px;">El logo grande y el botón CTA (configurado arriba) se muestran automáticamente.</p>
+                    {% for n in [1, 2] %}
+                        <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" name="contact_card{{ n }}_enabled" value="1" {{ attribute(hs, 'contact_card' ~ n ~ '_enabled')|default(0) ? 'checked' }}>
+                            Tarjeta de contacto {{ n }}
+                        </label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 18px;">
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Título</label>
+                                <input type="text" name="contact_card{{ n }}_title" value="{{ attribute(hs, 'contact_card' ~ n ~ '_title')|default('') }}" placeholder="Email" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            </div>
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto</label>
+                                <input type="text" name="contact_card{{ n }}_text" value="{{ attribute(hs, 'contact_card' ~ n ~ '_text')|default('') }}" placeholder="info@empresa.com" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            </div>
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
+                                {% include 'admin/components/icon-picker.twig' with { name: 'contact_card' ~ n ~ '_icon', value: attribute(hs, 'contact_card' ~ n ~ '_icon')|default(''), id: 'contactCard' ~ n ~ 'Icon' } only %}
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {# --- Alineación del logo (solo aplica al diseño apilado) --- #}
+                    <div class="form-group" style="margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Alineación del Logotipo</label>
+                        {% set logoAlign = hs.extended_logo_alignment|default('left') %}
+                        <select name="extended_logo_alignment" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <option value="left" {{ logoAlign == 'left' ? 'selected' }}>Izquierda (Estándar)</option>
+                            <option value="center" {{ logoAlign == 'center' ? 'selected' }}>Centrado (misma fila)</option>
+                        </select>
+                        <small style="color: #888;">Logo en el centro, tarjetas de contacto a la izquierda y botón a la derecha.</small>
+                    </div>
+
+                    {# --- Barra Inferior --- #}
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Barra Inferior</h4>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Texto extra (dirección / ubicación)</label>
+                            <input type="text" name="bottom_bar_extra_text" value="{{ hs.bottom_bar_extra_text|default('') }}" placeholder="Av. Principal 123" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono</label>
+                            {% include 'admin/components/icon-picker.twig' with { name: 'bottom_bar_extra_icon', value: hs.bottom_bar_extra_icon|default(''), id: 'bottomBarExtraIcon' } only %}
+                        </div>
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; cursor: pointer;">
+                        <input type="checkbox" name="bottom_bar_search_enabled" value="1" {{ hs.bottom_bar_search_enabled|default(0) ? 'checked' }}>
+                        Mostrar botón de búsqueda
+                    </label>
+
+                    {# --- Transparencia sobre el hero --- #}
+                    <div style="background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin: 10px 0 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600;">
+                            <input type="checkbox" name="extended_transparent_hero" value="1" {{ hs.extended_transparent_hero|default(0) ? 'checked' }} style="width: 17px; height: 17px; margin-top: 1px; accent-color: var(--brand-orange);">
+                            <span>Flotar transparente sobre el hero</span>
+                        </label>
+                        <p style="margin: 7px 0 0 27px; font-size: 12px; color: #888; line-height: 1.5;">
+                            El cabezal se superpone al hero sin fondo y se vuelve sólido al hacer scroll. Recomendado con un logo claro. Aplica en páginas con hero (inicio). En este modo el comportamiento de scroll se gestiona automáticamente.
+                        </p>
+                    </div>
+
+                    {# --- Comportamiento al hacer scroll --- #}
+                    <h4 style="margin-top: 10px; margin-bottom: 15px; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 15px;">Comportamiento al hacer scroll</h4>
+                    {% set scrollBehavior = hs.extended_scroll_behavior|default('sticky_navigation_only') %}
+                    <div class="form-group u-mb-15">
+                        <select name="extended_scroll_behavior" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <option value="sticky_navigation_only" {{ scrollBehavior == 'sticky_navigation_only' ? 'selected' }}>Solo barra de navegación (Compacto)</option>
+                            <option value="sticky_all" {{ scrollBehavior == 'sticky_all' ? 'selected' }}>Todo el cabezal fijo (Completo)</option>
+                            <option value="sticky_middle_navigation" {{ scrollBehavior == 'sticky_middle_navigation' ? 'selected' }}>Barra intermedia y de navegación</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <button type="button" id="cancelHeaderSettings" class="btn" style="margin-right: 10px;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Configuración</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        const range = document.getElementById('logoSizeRange');
+        const label = document.getElementById('logoSizeLabel');
+        if (range && label) {
+            range.addEventListener('input', function () {
+                label.textContent = range.value + 'px';
+            });
+        }
+    })();
+    </script>
+
+    <form action="{{ url('admin/branding/reset') }}" method="POST" id="resetBrandingForm"
+          data-confirm-submit="¿Restaurar la paleta a los valores por defecto? Esto sobrescribirá tu configuración actual."
+          style="display:none;">
+        {{ csrf_field() }}
+    </form>
+
+    <form action="{{ url('admin/branding/uploadFont') }}" method="POST" enctype="multipart/form-data" id="uploadFontForm" style="display:none;">
+        {{ csrf_field() }}
+        <input type="text" name="font_name" id="hiddenFontName">
+        <input type="file" name="font_file" id="hiddenFontFile">
+    </form>
+
+    <form action="{{ url('admin/branding/deleteFont') }}" method="POST" id="deleteFontForm" style="display:none;">
+        {{ csrf_field() }}
+        <input type="hidden" name="font_name" id="deleteFontName">
+    </form>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        const HEX_RE   = /^#[0-9a-fA-F]{6}$/;
+        const DEFAULTS = {{ defaults|json_encode|raw }};
+
+        const preview = document.getElementById('brandingPreview');
+
+        // Token → preview CSS variable name. Derived (underscore → hyphen) so
+        // any token from BrandingPresenter::DEFAULTS auto-wires without a map.
+        function applyPreview(token, value) {
+            if (!HEX_RE.test(value)) return;
+            // The transparent-state header bg is gated by a toggle; delegate so
+            // the swatch only paints the mockup when the toggle is on.
+            if (token === 'menu_bg_trans') { applyTransBg(); return; }
+            preview.style.setProperty('--bp-' + token.replace(/_/g, '-'), value);
+            // Button styles (outline/solid) derive border/bg/contrast from the
+            // menu link colors — recompute when any of them changes.
+            if (['menu_link', 'menu_link_hover', 'menu_link_trans', 'menu_link_trans_hover'].includes(token)) {
+                applyLinkStylePreview();
+            }
+        }
+
+        // Paint --bp-menu-bg-trans only when the toggle is on; otherwise clear it
+        // so the mockup falls back to the secondary (transparent-over-hero look).
+        function applyTransBg() {
+            const cb  = document.getElementById('menu_bg_trans_enabled');
+            const hex = document.querySelector('.js-color-hex[data-token="menu_bg_trans"]');
+            if (cb && cb.checked && hex && HEX_RE.test(hex.value)) {
+                preview.style.setProperty('--bp-menu-bg-trans', hex.value);
+            } else {
+                preview.style.removeProperty('--bp-menu-bg-trans');
+            }
+        }
+
+        // ─── Dynamic Font Loader ─────────────────────────────────────
+        const customFontsList = {{ custom_fonts|keys|json_encode|raw }};
+        const loadedFonts = new Set(['Inter']); // Inter is already loaded by base admin
+        function loadGoogleFont(fontName) {
+            if (!fontName || loadedFonts.has(fontName) || customFontsList.includes(fontName)) return;
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fontName) + ':wght@400;600;700;800&display=swap';
+            document.head.appendChild(link);
+            loadedFonts.add(fontName);
+        }
+
+        function applyTypographyPreview(prop, value) {
+            let cssValue = value;
+            if (prop === 'font-heading' || prop === 'font-body') {
+                loadGoogleFont(value);
+                const serifs = ['Playfair Display', 'Lora', 'Merriweather', 'PT Serif', 'Cinzel', 'Cormorant Garamond'];
+                const fallback = serifs.includes(value) ? 'serif' : 'sans-serif';
+                cssValue = "'" + value + "', " + fallback;
+            }
+            preview.style.setProperty('--bp-' + prop, cssValue);
+        }
+
+        // ─── WCAG contrast ─────────────────────────────────────────────
+        function lum(hex) {
+            const c = [hex.substr(1,2), hex.substr(3,2), hex.substr(5,2)].map(h => {
+                const v = parseInt(h, 16) / 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        function contrast(h1, h2) {
+            const a = lum(h1), b = lum(h2);
+            const [hi, lo] = a > b ? [a, b] : [b, a];
+            return (hi + 0.05) / (lo + 0.05);
+        }
+        function currentValue(token) {
+            const input = document.querySelector(`.js-color-hex[data-token="${token}"]`);
+            return input && HEX_RE.test(input.value) ? input.value : (DEFAULTS[token] || '#000000');
+        }
+        function refreshContrastBadge(badge) {
+            const a = currentValue(badge.dataset.token);
+
+            // Three pairing modes:
+            //   data-pair       → another token (fixed fg/bg pair)
+            //   data-pair-best  → comma-separated literal hexes; report the best
+            //                     contrast, mirroring the engine's getContrastText
+            //                     auto text pick (brand tab, §5.2)
+            let r;
+            if (badge.dataset.pairBest) {
+                if (!HEX_RE.test(a)) return;
+                const candidates = badge.dataset.pairBest.split(',')
+                    .map(s => s.trim()).filter(s => HEX_RE.test(s));
+                if (!candidates.length) return;
+                r = Math.max.apply(null, candidates.map(c => contrast(a, c)));
+            } else {
+                const b = currentValue(badge.dataset.pair);
+                if (!HEX_RE.test(a) || !HEX_RE.test(b)) return;
+                r = contrast(a, b);
+            }
+
+            const label = r.toFixed(2) + ':1';
+            badge.classList.remove('contrast-pass', 'contrast-warn', 'contrast-fail', 'contrast-na');
+            badge.removeAttribute('title');
+            if (r >= 4.5)      { badge.classList.add('contrast-pass'); badge.textContent = '✓ ' + label; badge.setAttribute('data-tooltip', 'WCAG AA texto normal'); }
+            else if (r >= 3.0) { badge.classList.add('contrast-warn'); badge.textContent = '⚠ ' + label; badge.setAttribute('data-tooltip', 'Pasa AA solo para texto grande/UI'); }
+            else               { badge.classList.add('contrast-fail'); badge.textContent = '✕ ' + label; badge.setAttribute('data-tooltip', 'Contraste insuficiente'); }
+        }
+        function refreshAllContrast() {
+            document.querySelectorAll('.js-contrast').forEach(refreshContrastBadge);
+        }
+
+        // ─── Two-way binding swatch ⇄ hex input ───────────────────────
+        document.querySelectorAll('.js-color-swatch').forEach(swatch => {
+            const token = swatch.dataset.token;
+            const hex   = document.querySelector(`.js-color-hex[data-token="${token}"]`);
+            swatch.addEventListener('input', () => {
+                hex.value = swatch.value.toUpperCase();
+                applyPreview(token, swatch.value);
+                refreshAllContrast();
+            });
+        });
+        document.querySelectorAll('.js-color-hex').forEach(input => {
+            const token = input.dataset.token;
+            const swatch = document.querySelector(`.js-color-swatch[data-token="${token}"]`);
+
+            input.addEventListener('focus', () => input.select());
+
+            input.addEventListener('blur', () => {
+                let v = input.value.trim();
+                if (v && !v.startsWith('#')) v = '#' + v;
+                input.value = v.toUpperCase();
+                if (HEX_RE.test(v)) {
+                    swatch.value = v;
+                    applyPreview(token, v);
+                    refreshAllContrast();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                let v = input.value.trim();
+                if (v && !v.startsWith('#') && v.length >= 6) v = '#' + v;
+                if (HEX_RE.test(v)) {
+                    swatch.value = v.toUpperCase();
+                    applyPreview(token, v);
+                    refreshAllContrast();
+                }
+            });
+        });
+
+        // ─── Initial paint ────────────────────────────────────────────
+        // Walk every real input once so the preview starts fully painted —
+        // even if the drawer is still closed, the colors are ready.
+        document.querySelectorAll('.js-color-hex').forEach(input => {
+            applyPreview(input.dataset.token, input.value);
+        });
+        document.querySelectorAll('.js-typo-select').forEach(select => {
+            applyTypographyPreview(select.dataset.prop, select.value);
+            select.addEventListener('change', () => {
+                applyTypographyPreview(select.dataset.prop, select.value);
+            });
+        });
+
+        // ─── Premium menu styles ⇄ mockup ─────────────────────────────
+        // Mirrors the PHP rootBlock() mapping for text_decoration, and scales
+        // px sizes down to the small mockup viewport so the preview stays sane.
+        const MENU_STYLE_DEFAULTS = {{ menu_style_defaults|json_encode|raw }};
+
+        function applyMenuStylesPreview(key, rawValue) {
+            const value = rawValue || MENU_STYLE_DEFAULTS[key];
+            switch (key) {
+                case 'text_transform':
+                    preview.style.setProperty('--bp-menu-text-transform', value);
+                    break;
+                case 'font_weight':
+                    preview.style.setProperty('--bp-menu-font-weight', value);
+                    break;
+                case 'letter_spacing':
+                    preview.style.setProperty('--bp-menu-letter-spacing', value === '0px' ? 'normal' : value);
+                    break;
+                case 'dropdown_radius':
+                    preview.style.setProperty('--bp-menu-dropdown-radius', value);
+                    break;
+                case 'font_size': {
+                    // Real 12–22px → mockup ~8–14px (×0.65).
+                    const px = parseInt(value, 10) || 15;
+                    preview.style.setProperty('--bp-menu-font-size', (px * 0.65).toFixed(1) + 'px');
+                    break;
+                }
+                case 'item_spacing': {
+                    // Real 10–40px → mockup ~5–18px (×0.45).
+                    const px = parseInt(value, 10) || 20;
+                    preview.style.setProperty('--bp-menu-item-spacing', (px * 0.45).toFixed(1) + 'px');
+                    break;
+                }
+                case 'text_decoration': {
+                    let staticDec = 'none', hoverDec = 'none', indicator = '0px';
+                    if (value === 'animated')         { indicator = '2px'; }
+                    else if (value === 'static')      { staticDec = 'underline'; hoverDec = 'underline'; }
+                    else if (value === 'static-hover'){ hoverDec = 'underline'; }
+                    preview.style.setProperty('--bp-menu-text-decoration-static', staticDec);
+                    preview.style.setProperty('--bp-menu-text-decoration-hover', hoverDec);
+                    preview.style.setProperty('--bp-menu-indicator-border', indicator);
+                    break;
+                }
+                case 'link_style':
+                    syncLinkStyleUI(value);
+                    applyLinkStylePreview();
+                    break;
+                case 'link_border_width':
+                case 'link_border_radius':
+                case 'link_padding_y':
+                case 'link_padding_x':
+                    applyLinkStylePreview();
+                    break;
+            }
+        }
+
+        // WCAG luminance → legible label color, mirroring
+        // BrandingPresenter::getContrastText() so the mockup matches the site.
+        function bpLuminance(hex) {
+            const ch = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+            return 0.2126 * ch(parseInt(hex.substr(1, 2), 16))
+                 + 0.7152 * ch(parseInt(hex.substr(3, 2), 16))
+                 + 0.0722 * ch(parseInt(hex.substr(5, 2), 16));
+        }
+        function bpContrastText(hex) {
+            if (!HEX_RE.test(hex)) return '#ffffff';
+            const lum   = bpLuminance(hex);
+            const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            const cWhite = ratio(lum, bpLuminance('#ffffff'));
+            const cDark  = ratio(lum, bpLuminance('#1a202c'));
+            return cWhite >= cDark ? '#ffffff' : '#1a202c';
+        }
+
+        // Recompute all the button-related --bp-menu-link-* vars from the current
+        // link_style + button controls + menu link color swatches. In 'text' mode
+        // every override is cleared so the mockup keeps its plain-link look.
+        function applyLinkStylePreview() {
+            const styleSel = document.getElementById('menu_link_style');
+            const style = styleSel ? styleSel.value : 'text';
+            const P = preview.style;
+            const buttonVars = [
+                '--bp-menu-link-py', '--bp-menu-link-px', '--bp-menu-link-radius', '--bp-menu-link-bw',
+                '--bp-menu-link-bg-scrolled', '--bp-menu-link-bg-scrolled-hover',
+                '--bp-menu-link-bg-trans', '--bp-menu-link-bg-trans-hover',
+                '--bp-menu-link-text-scrolled', '--bp-menu-link-text-scrolled-hover',
+                '--bp-menu-link-text-trans', '--bp-menu-link-text-trans-hover',
+                '--bp-menu-link-border-scrolled', '--bp-menu-link-border-scrolled-hover',
+                '--bp-menu-link-border-trans', '--bp-menu-link-border-trans-hover'
+            ];
+            buttonVars.forEach(v => P.removeProperty(v));
+
+            if (style === 'text') return;
+
+            const swatch = t => {
+                const el = document.querySelector('.js-color-hex[data-token="' + t + '"]');
+                return el && HEX_RE.test(el.value) ? el.value : null;
+            };
+            // Mockup uses the menu_link* tokens for link colors (see --bp-menu-link*).
+            const sLink  = swatch('menu_link')             || '#1c2234';
+            const sHover = swatch('menu_link_hover')        || '#20c997';
+            const tLink  = swatch('menu_link_trans')        || '#ffffff';
+            const tHover = swatch('menu_link_trans_hover')  || '#20c997';
+
+            const radius = (document.getElementById('menu_link_border_radius') || {}).value || '6px';
+            const bw     = (document.getElementById('menu_link_border_width')  || {}).value || '1px';
+            const py     = (document.getElementById('menu_link_padding_y_hidden') || {}).value || '8px';
+            const px     = (document.getElementById('menu_link_padding_x_hidden') || {}).value || '16px';
+
+            // Scale real px down to the mockup (×0.5, like font/spacing scaling).
+            const scale = v => (parseInt(v, 10) * 0.5).toFixed(1) + 'px';
+            P.setProperty('--bp-menu-link-radius', radius === '30px' ? '999px' : radius);
+            P.setProperty('--bp-menu-link-py', scale(py));
+            P.setProperty('--bp-menu-link-px', scale(px));
+
+            if (style === 'outline') {
+                P.setProperty('--bp-menu-link-bw', bw);
+                P.setProperty('--bp-menu-link-border-scrolled', sLink);
+                P.setProperty('--bp-menu-link-border-scrolled-hover', sHover);
+                P.setProperty('--bp-menu-link-border-trans', tLink);
+                P.setProperty('--bp-menu-link-border-trans-hover', tHover);
+                P.setProperty('--bp-menu-link-bg-scrolled-hover', 'rgba(0,0,0,0.03)');
+                P.setProperty('--bp-menu-link-bg-trans-hover', 'rgba(255,255,255,0.1)');
+            } else if (style === 'solid') {
+                P.setProperty('--bp-menu-link-bw', '0px');
+                P.setProperty('--bp-menu-link-bg-scrolled', sLink);
+                P.setProperty('--bp-menu-link-bg-scrolled-hover', sHover);
+                P.setProperty('--bp-menu-link-bg-trans', tLink);
+                P.setProperty('--bp-menu-link-bg-trans-hover', tHover);
+                P.setProperty('--bp-menu-link-text-scrolled', bpContrastText(sLink));
+                P.setProperty('--bp-menu-link-text-scrolled-hover', bpContrastText(sHover));
+                P.setProperty('--bp-menu-link-text-trans', bpContrastText(tLink));
+                P.setProperty('--bp-menu-link-text-trans-hover', bpContrastText(tHover));
+            }
+        }
+
+        // Show/hide the button-only options and the (now irrelevant) underline
+        // selector depending on the chosen link style.
+        function syncLinkStyleUI(style) {
+            const box = document.getElementById('menuLinkButtonOptions');
+            if (box) {
+                const isButton = style !== 'text';
+                box.style.maxHeight = isButton ? '400px' : '0px';
+                box.style.opacity   = isButton ? '1' : '0';
+                box.style.marginTop = isButton ? '16px' : '0px';
+                box.style.pointerEvents = isButton ? 'auto' : 'none';
+            }
+            const decWrap = document.getElementById('menu_text_decoration');
+            if (decWrap && decWrap.parentElement) {
+                decWrap.parentElement.style.display = (style === 'text') ? '' : 'none';
+            }
+        }
+
+        document.querySelectorAll('.js-menu-style').forEach(select => {
+            applyMenuStylesPreview(select.dataset.mkey, select.value);
+            select.addEventListener('change', () => {
+                applyMenuStylesPreview(select.dataset.mkey, select.value);
+            });
+        });
+        document.querySelectorAll('.js-menu-style-range').forEach(range => {
+            const out    = document.getElementById(range.id + '_out');
+            const hidden = document.getElementById(range.dataset.hidden);
+            const sync = () => {
+                const withUnit = range.value + 'px';
+                if (out)    out.textContent = withUnit;
+                if (hidden) hidden.value = withUnit;   // hidden carries the px value to POST
+                applyMenuStylesPreview(range.dataset.mkey, withUnit);
+            };
+            sync();
+            range.addEventListener('input', sync);
+        });
+
+        // Transparent-state bg toggle ⇄ preview.
+        const bgTransToggle = document.getElementById('menu_bg_trans_enabled');
+        if (bgTransToggle) {
+            bgTransToggle.addEventListener('change', applyTransBg);
+        }
+        applyTransBg();
+
+        refreshAllContrast();
+
+        // ─── Tab switching ────────────────────────────────────────────
+        function activateTab(key) {
+            var target = document.querySelector('.js-branding-tab[data-tab="' + key + '"]');
+            var panel  = document.getElementById('panel-' + key);
+            if (!target || !panel) return false;
+            document.querySelectorAll('.branding-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.branding-panel').forEach(p => p.classList.remove('active'));
+            target.classList.add('active');
+            panel.classList.add('active');
+            return true;
+        }
+        document.querySelectorAll('.js-branding-tab').forEach(btn => {
+            btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+        });
+
+        // Deep-link: /admin/branding?tab=brand_icons opens that tab on load.
+        // Used by the redirect from the deprecated /admin/icons/custom URL.
+        {% if active_tab %}
+            activateTab({{ active_tab|json_encode|raw }});
+        {% endif %}
+
+        // ─── Auto-distribution: show the mode selector only when enabled ──
+        const autoDistribute = document.getElementById('autoDistribute');
+        const autoDistModeWrap = document.getElementById('autoDistributeModeWrap');
+
+        // §5.1 — When auto-distribution is on, every tab other than "Marca" is
+        // recomputed on save (distributeColors), so manual edits there would be
+        // silently overwritten. Lock those inputs (disabled + dimmed) to make
+        // that obvious instead of letting the user lose work.
+        const brandPanel = document.getElementById('panel-brand');
+        function setManualEditingLocked(locked) {
+            document.querySelectorAll('.js-color-hex, .js-color-swatch').forEach(el => {
+                // Brand inputs stay editable — they are the source of the palette.
+                if (brandPanel && brandPanel.contains(el)) return;
+                el.disabled = locked;
+                const row = el.closest('.color-row');
+                if (row) {
+                    row.style.opacity = locked ? '0.5' : '';
+                    row.style.pointerEvents = locked ? 'none' : '';
+                }
+            });
+            // Banner de aviso: visible solo mientras la edición está bloqueada.
+            document.querySelectorAll('.js-autodist-warning-banner').forEach(banner => {
+                banner.classList.toggle('is-visible', locked);
+            });
+        }
+
+        if (autoDistribute && autoDistModeWrap) {
+            function syncAutoDistribute() {
+                const on = autoDistribute.checked;
+                autoDistModeWrap.style.display = on ? '' : 'none';
+                setManualEditingLocked(on);
+            }
+            autoDistribute.addEventListener('change', syncAutoDistribute);
+
+            // Botón "Desactivar y editar a mano" desde cualquier pestaña bloqueada:
+            // desmarca el checkbox de Marca y reusa syncAutoDistribute para desbloquear.
+            document.querySelectorAll('.js-btn-unlock-manual').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    autoDistribute.checked = false;
+                    autoDistribute.dispatchEvent(new Event('change'));
+                    // Feedback: enfoca el primer campo ya editable de esta pestaña.
+                    const panel = btn.closest('.branding-panel');
+                    const first = panel && panel.querySelector('.js-color-hex');
+                    if (first) first.focus();
+                });
+            });
+
+            syncAutoDistribute(); // reflect the persisted state on load
+        }
+
+        // ─── Preview drawer: open / close ──────────────────────────────
+        const previewBtn   = document.getElementById('brandingPreviewBtn');
+        const previewClose = document.getElementById('brandingPreviewClose');
+        const previewLabel = previewBtn.querySelector('.js-preview-btn-label');
+
+        function setPreviewOpen(open) {
+            document.body.classList.toggle('branding-preview-open', open);
+            preview.setAttribute('aria-hidden', open ? 'false' : 'true');
+            previewBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (previewLabel) previewLabel.textContent = open ? 'Ocultar vista previa' : 'Ver vista previa';
+        }
+        previewBtn.addEventListener('click', () => {
+            setPreviewOpen(!document.body.classList.contains('branding-preview-open'));
+        });
+        previewClose.addEventListener('click', () => setPreviewOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.body.classList.contains('branding-preview-open')) {
+                setPreviewOpen(false);
+                previewBtn.focus();
+            }
+        });
+
+        // ─── Preview: menu-state toggle (scrolled ⇄ transparent) ───────
+        const viewport = document.getElementById('bpvViewport');
+        document.querySelectorAll('.js-menu-seg').forEach(seg => {
+            seg.addEventListener('click', () => {
+                document.querySelectorAll('.js-menu-seg').forEach(s => s.classList.remove('active'));
+                seg.classList.add('active');
+                viewport.classList.remove('menu-scrolled', 'menu-transparent');
+                viewport.classList.add('menu-' + seg.dataset.menu);
+            });
+        });
+
+        // ─── Preview: device-size selector ─────────────────────────────
+        const bpvWindow = document.getElementById('bpvWindow');
+        document.querySelectorAll('.js-device-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.js-device-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                bpvWindow.classList.remove('device-desktop', 'device-tablet', 'device-mobile');
+                bpvWindow.classList.add('device-' + btn.dataset.device);
+                // Leaving "Mobile" → close the burger panel; the burger button
+                // only exists in mobile mode, so an open panel would otherwise
+                // get stranded.
+                if (btn.dataset.device !== 'mobile') viewport.classList.remove('burger-open');
+            });
+        });
+
+        // ─── Preview: mobile burger open / close ───────────────────────
+        const bpBurger      = document.querySelector('.js-bp-burger');
+        const bpBurgerClose = document.querySelector('.js-bp-burger-close');
+        if (bpBurger)      bpBurger.addEventListener('click',      () => viewport.classList.add('burger-open'));
+        if (bpBurgerClose) bpBurgerClose.addEventListener('click', () => viewport.classList.remove('burger-open'));
+
+        // ─── "Mostrar ayuda" toggle — persisted in localStorage ────────
+        const helpToggle = document.getElementById('brandingHelpToggle');
+        const HELP_KEY   = 'brandingHelpOn';
+        function setHelp(on) {
+            document.body.classList.toggle('branding-help-on', on);
+            helpToggle.checked = on;
+            try { localStorage.setItem(HELP_KEY, on ? '1' : '0'); } catch (_) {}
+        }
+        setHelp(localStorage.getItem(HELP_KEY) === '1');
+        helpToggle.addEventListener('change', () => setHelp(helpToggle.checked));
+
+        // ─── Intro banner — dismissible, persisted ─────────────────────
+        const intro      = document.getElementById('brandingIntro');
+        const introClose = document.getElementById('brandingIntroClose');
+        const INTRO_KEY  = 'brandingIntroDismissed';
+        if (localStorage.getItem(INTRO_KEY) === '1') intro.hidden = true;
+        introClose.addEventListener('click', () => {
+            intro.hidden = true;
+            try { localStorage.setItem(INTRO_KEY, '1'); } catch (_) {}
+        });
+
+        // ─── Reset button → submit the dedicated reset form ──────────
+        document.getElementById('resetBrandingBtn').addEventListener('click', () => {
+            document.getElementById('resetBrandingForm').requestSubmit();
+        });
+
+        // ─── Client-side validation safety net before submit ─────────
+        document.getElementById('brandingForm').addEventListener('submit', (e) => {
+            const invalid = Array.from(document.querySelectorAll('.js-color-hex'))
+                .filter(i => !HEX_RE.test(i.value));
+            if (invalid.length) {
+                e.preventDefault();
+                alert('Hay ' + invalid.length + ' campos con formato inválido. Revísalos antes de guardar.');
+                invalid[0].focus();
+            }
+        });
+
+        // ─── Custom Fonts Management ──────────────────────────────────
+        const uploadFontForm = document.getElementById('uploadFontForm');
+        if (uploadFontForm) {
+            uploadFontForm.addEventListener('submit', (e) => {
+                const nameInput = document.getElementById('new_font_name');
+                const fileInput = document.getElementById('new_font_file');
+                
+                const fontName = nameInput.value.replace(/[^a-zA-Z0-9\s_\-]/g, '').trim();
+                nameInput.value = fontName;
+
+                if (!fontName) {
+                    e.preventDefault();
+                    alert('Por favor, ingresa un nombre válido para la fuente.');
+                    nameInput.focus();
+                    return;
+                }
+
+                if (!fileInput.files || !fileInput.files[0]) {
+                    e.preventDefault();
+                    alert('Por favor, selecciona un archivo de fuente.');
+                    return;
+                }
+
+                const file = fileInput.files[0];
+                if (!file.name.toLowerCase().endsWith('.woff2')) {
+                    e.preventDefault();
+                    alert('Solo se permiten archivos en formato .woff2.');
+                    return;
+                }
+            });
+        }
+
+        document.querySelectorAll('.btn-delete-font').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const fontName = btn.dataset.name;
+                if (confirm(`¿Estás seguro de que deseas eliminar la fuente "${fontName}"? Las páginas que la utilicen volverán a la tipografía por defecto.`)) {
+                    document.getElementById('deleteFontName').value = fontName;
+                    document.getElementById('deleteFontForm').submit();
+                }
+            });
+        });
+
+        // ── Ajustes del Header modal (moved from the menu manager) ───────────
+        const headerSettingsModal = document.getElementById('headerSettingsModal');
+        if (headerSettingsModal) {
+            const openHS   = document.getElementById('openHeaderSettingsBtn');
+            const closeHS  = document.getElementById('closeHeaderSettingsBtn');
+            const cancelHS = document.getElementById('cancelHeaderSettings');
+            const show = () => { headerSettingsModal.style.display = 'flex'; };
+            const hide = () => { headerSettingsModal.style.display = 'none'; };
+            if (openHS)   openHS.addEventListener('click', show);
+            if (closeHS)  closeHS.addEventListener('click', hide);
+            if (cancelHS) cancelHS.addEventListener('click', hide);
+            // Close when clicking the dimmed backdrop (but not the dialog itself).
+            headerSettingsModal.addEventListener('click', (e) => { if (e.target === headerSettingsModal) hide(); });
+
+            // Live opacity labels.
+            const opRange = document.getElementById('bgOpacityRange');
+            const opLabel = document.getElementById('bgOpacityLabel');
+            if (opRange && opLabel) opRange.addEventListener('input', () => { opLabel.textContent = opRange.value + '%'; });
+            const opBottomRange = document.getElementById('bgOpacityBottomRange');
+            const opBottomLabel = document.getElementById('bgOpacityBottomLabel');
+            if (opBottomRange && opBottomLabel) opBottomRange.addEventListener('input', () => { opBottomLabel.textContent = opBottomRange.value + '%'; });
+
+            // Bg style selector — toggles bottom-opacity field and relabels the top slider.
+            const bgStyleSelect = document.getElementById('bgStyleSelect');
+            const bgBottomWrap   = document.getElementById('bgOpacityBottomWrap');
+            const bgTopLabelText = document.getElementById('bgOpacityTopLabelText');
+            if (bgStyleSelect) {
+                const syncBgStyle = () => {
+                    const isGradient = bgStyleSelect.value === 'gradient';
+                    if (bgBottomWrap)   bgBottomWrap.style.display = isGradient ? '' : 'none';
+                    if (bgTopLabelText) bgTopLabelText.textContent = isGradient ? 'Opacidad (arriba)' : 'Transparencia de Fondo';
+                };
+                bgStyleSelect.addEventListener('change', syncBgStyle);
+                syncBgStyle();
+            }
+
+            // ── Header layout: classic vs extended ──────────────────────────
+            // Toggle the extended-only field sections, and mirror the choice on
+            // the live mockup via an .is-extended class on the preview.
+            const layoutSel  = document.getElementById('headerLayoutSelect');
+            const extSections = document.getElementById('extendedHeaderSections');
+            if (layoutSel) {
+                // Live-bind a modal input to a mockup element. `mode` controls
+                // whether we update text content or toggle visibility.
+                const bindLive = (inputName, render) => {
+                    const input = headerSettingsModal.querySelector('[name="' + inputName + '"]');
+                    if (!input) return;
+                    const evt = input.type === 'checkbox' ? 'change' : 'input';
+                    const run = () => render(input.type === 'checkbox' ? input.checked : input.value);
+                    input.addEventListener(evt, run);
+                    run();
+                };
+                const $ = (id) => document.getElementById(id);
+                const setText = (el, v, fb) => { if (el) el.textContent = (v && v.trim()) ? v : fb; };
+                const show = (el, on) => { if (el) el.style.display = on ? '' : 'none'; };
+
+                const syncLayout = () => {
+                    const isExt = layoutSel.value === 'extended';
+                    if (extSections) extSections.style.display = isExt ? '' : 'none';
+                    if (preview) preview.classList.toggle('is-extended', isExt);
+                };
+                layoutSel.addEventListener('change', syncLayout);
+                syncLayout();
+
+                // Top bar
+                bindLive('top_bar_enabled',       (on) => show(document.querySelector('.bp-ext-top'), on));
+                bindLive('top_bar_schedule_text', (v)  => setText($('bpExtSchedule'), v, 'Lun–Vie 9:00–18:00'));
+                bindLive('top_bar_link_text',     (v)  => setText($('bpExtLink'), v, 'Perfil corporativo'));
+                bindLive('top_bar_social',        (on) => show(document.querySelector('.bp-ext-top-social'), on));
+                // Middle bar contact cards
+                bindLive('contact_card1_enabled', (on) => show($('bpExtCard1'), on));
+                bindLive('contact_card1_text',    (v)  => setText($('bpExtCard1Text'), v, 'info@empresa.com'));
+                bindLive('contact_card2_enabled', (on) => show($('bpExtCard2'), on));
+                bindLive('contact_card2_text',    (v)  => setText($('bpExtCard2Text'), v, '+34 600 000 000'));
+            }
+
+            // ── Right-side element: modal panels + live mockup ──────────────
+            const rightSel    = document.getElementById('rightElementType');
+            const ctaStyleSel = document.getElementById('ctaStyleSelect');
+            const ctaRadiusSel= document.getElementById('ctaRadiusSelect');
+            const bwWrap      = document.getElementById('ctaBorderWidthWrap');
+            const phoneInput  = document.getElementById('headerPhoneInput');
+
+            const mNavCta    = document.getElementById('bpNavCta');
+            const mNavPhone  = document.getElementById('bpNavPhone');
+            const mNavSocial = document.getElementById('bpNavSocial');
+            const mMobCta    = document.getElementById('bpMobileCta');
+            const mMobPhone  = document.getElementById('bpMobilePhone');
+            const mMobSocial = document.getElementById('bpMobileSocial');
+            const mNavPhoneTxt = document.getElementById('bpNavPhoneText');
+            const mMobPhoneTxt = document.getElementById('bpMobilePhoneText');
+
+            // Toggle which modal sub-panel is visible.
+            const syncPanels = () => {
+                const t = rightSel ? rightSel.value : 'button';
+                document.querySelectorAll('#headerSettingsModal .right-panel').forEach(p => {
+                    p.style.display = (p.dataset.panel === t) ? '' : 'none';
+                });
+            };
+            // Toggle which element shows in the mockup (desktop + mobile drawer).
+            const syncMockup = () => {
+                const t = rightSel ? rightSel.value : 'button';
+                const set = (el, mode) => { if (el) el.style.display = mode; };
+                set(mNavCta,    t === 'button' ? 'inline-flex' : 'none');
+                set(mNavPhone,  t === 'phone'  ? 'inline-flex' : 'none');
+                set(mNavSocial, t === 'social' ? 'inline-flex' : 'none');
+                set(mMobCta,    t === 'button' ? 'inline-flex' : 'none');
+                set(mMobPhone,  t === 'phone'  ? 'inline-flex' : 'none');
+                set(mMobSocial, t === 'social' ? 'inline-flex' : 'none');
+            };
+            const syncCtaStyle = () => {
+                const outline = ctaStyleSel && ctaStyleSel.value === 'outline';
+                if (bwWrap) bwWrap.style.display = outline ? '' : 'none';
+                if (mNavCta) mNavCta.classList.toggle('is-outline', outline);
+                if (mMobCta) mMobCta.classList.toggle('is-outline', outline);
+            };
+            const syncRadius = () => {
+                if (ctaRadiusSel && preview) preview.style.setProperty('--bp-cta-border-radius', ctaRadiusSel.value);
+            };
+            const syncPhone = () => {
+                const v = phoneInput ? phoneInput.value.trim() : '';
+                const text = v || '+34 600 000 000';
+                if (mNavPhoneTxt) mNavPhoneTxt.textContent = text;
+                if (mMobPhoneTxt) mMobPhoneTxt.textContent = text;
+            };
+
+            if (rightSel)     rightSel.addEventListener('change', () => { syncPanels(); syncMockup(); });
+            if (ctaStyleSel)  ctaStyleSel.addEventListener('change', syncCtaStyle);
+            if (ctaRadiusSel) ctaRadiusSel.addEventListener('change', syncRadius);
+            if (phoneInput)   phoneInput.addEventListener('input', syncPhone);
+
+            // Initial sync so the mockup matches saved values on first open.
+            syncPanels(); syncMockup(); syncCtaStyle(); syncRadius(); syncPhone();
+        }
+
+        if (window.lucide) lucide.createIcons();
+    })();
+    </script>
+{% endblock %}

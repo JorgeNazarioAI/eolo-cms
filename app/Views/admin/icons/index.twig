@@ -1,0 +1,42 @@
+{% extends "admin/layout/base.twig" %}
+
+{# Iconografía — banco de iconos. La búsqueda/render la maneja js/icon-picker.js
+   (cargado globalmente en el layout admin); aquí sólo va el andamiaje. #}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1 style="display: flex; align-items: center; gap: 12px;">
+                <i data-lucide="shapes" style="width: 24px;"></i> Iconografía
+            </h1>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
+                Banco de iconos disponible para menús, tarjetas, botones y bloques del sitio.
+                Haz clic en cualquier icono para copiar su valor y pegarlo donde lo necesites.
+                {% if icon_count %}
+                    <strong>{{ icon_count }}</strong> iconos · Font Awesome {{ icon_version }}.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 24px;" id="iconBank" data-catalog-url="{{ url('admin/icons/catalog') }}">
+        <div class="icn-toolbar">
+            <div class="icn-tabs" role="group" aria-label="Librería de iconos">
+                <button type="button" class="icn-tab active" data-lib="fa">Font Awesome</button>
+                <button type="button" class="icn-tab" data-lib="lucide">Lucide</button>
+            </div>
+            <div class="icn-search">
+                <i data-lucide="search" class="icn-search-ico"></i>
+                <input type="text" placeholder="Buscar icono por nombre o palabra clave…"
+                       data-icn-search aria-label="Buscar icono">
+            </div>
+            <select class="icn-filter" data-icn-filter aria-label="Filtrar por categoría">
+                <option value="">Todas las categorías</option>
+            </select>
+            <span class="icn-count" data-icn-count aria-live="polite"></span>
+        </div>
+
+        <div class="icn-grid" data-icn-grid></div>
+        <div class="icn-empty" data-icn-empty hidden>Cargando catálogo…</div>
+    </div>
+{% endblock %}

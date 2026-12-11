@@ -1,0 +1,703 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+<style nonce="{{ csp_nonce() }}">
+    .eolo-editor-container { border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: var(--white); display: flex; flex-direction: column; }
+    .eolo-editor-toolbar { display: flex; gap: 4px; padding: 10px; background: var(--bg-light); border-bottom: 1px solid var(--border-color); flex-wrap: wrap; align-items: center; }
+    .eolo-editor-group { display: flex; gap: 2px; align-items: center; }
+    .eolo-editor-divider { width: 1px; background: var(--border-color); height: 24px; margin: 0 6px; }
+    .eolo-editor-toolbar button, .eolo-editor-toolbar label {
+        background: transparent; border: none; padding: 6px; cursor: pointer; border-radius: 4px; color: var(--text-muted);
+        display: flex; align-items: center; justify-content: center; transition: all 0.2s; position: relative;
+    }
+    .eolo-editor-toolbar button:hover, .eolo-editor-toolbar label:hover { background: var(--border-color); color: var(--text-main); }
+    .eolo-editor-toolbar button.active { background: var(--brand-navy); color: white; }
+    .eolo-editor-toolbar input[type="color"] { display: none; }
+    .eolo-editor-area {
+        min-height: 500px; padding: 25px; background: var(--white); font-family: 'Inter', sans-serif;
+        font-size: 16px; outline: none; line-height: 1.6; flex: 1; overflow-y: auto;
+    }
+    .eolo-editor-area:empty:before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; display: block; }
+    .eolo-editor-source {
+        display: none; width: 100%; min-height: 500px; padding: 20px; font-family: monospace; font-size: 14px;
+        background: #1e293b; color: #f8fafc; border: none; outline: none; resize: vertical; line-height: 1.5;
+    }
+    .eolo-editor-select {
+        border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px; font-size: 12px;
+        color: var(--text-muted); background: var(--white); cursor: pointer; outline: none; height: 28px;
+    }
+    .eolo-editor-select:focus { border-color: var(--text-main); }
+    .eolo-btn-tooltip { position: relative; }
+    .eolo-btn-tooltip::after {
+        content: attr(data-title); position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+        background: #1e293b; color: white; font-size: 11px; padding: 4px 8px; border-radius: 4px;
+        white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        margin-top: 5px; z-index: 10; font-family: 'Inter', sans-serif; font-weight: normal;
+    }
+    .eolo-btn-tooltip:hover::after { opacity: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <a href="{{ url('admin/blog') }}" style="color: var(--text-muted); font-size: 14px; text-decoration: none; margin-bottom: 5px; display: inline-block;">&larr; Volver a Artículos</a>
+            <h1 style="margin: 0;">{{ title }}</h1>
+        </div>
+    </div>
+
+    <form action="{{ url('admin/blog/save') }}" method="POST" id="blogForm">
+        {{ csrf_field() }}
+        {% if post %}
+            <input type="hidden" name="id" value="{{ post.id }}">
+        {% endif %}
+
+        <div class="blog-form-grid">
+            <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                <div class="card" style="padding: 20px;">
+                    <div class="form-group u-mb-20">
+                        <label style="font-weight: bold; margin-bottom: 8px; display: block;">Título del Artículo *</label>
+                        <input type="text" name="title" required value="{{ post.title|default('') }}"
+                               style="width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border-color); border-radius: 6px;">
+                    </div>
+
+                    <div class="form-group u-mb-20">
+                        <label style="font-weight: bold; margin-bottom: 8px; display: block;">Slug (URL amigable)</label>
+                        <input type="text" name="slug" value="{{ post.slug|default('') }}"
+                               placeholder="Dejar en blanco para generar automáticamente"
+                               data-slug-check
+                               data-slug-endpoint="{{ url('admin/ajax/verify-slug') }}"
+                               data-slug-type="post"
+                               data-slug-id="{{ post.id|default('') }}"
+                               style="width: 100%; padding: 10px; font-size: 14px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light);">
+                        <small style="color: var(--text-muted); margin-top: 5px; display: block;">Ej: mi-primer-articulo</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="font-weight: bold; margin-bottom: 8px; display: block;">Contenido del Artículo</label>
+
+                        <div class="eolo-editor-container">
+                            <div class="eolo-editor-toolbar" id="toolbar">
+                                <div class="eolo-editor-group">
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_undo') }}" data-cmd="undo"><i data-lucide="undo" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_redo') }}" data-cmd="redo"><i data-lucide="redo" class="u-icon-16"></i></button>
+                                </div>
+
+                                <div class="eolo-editor-divider"></div>
+
+                                <div class="eolo-editor-group">
+                                    <select class="eolo-editor-select" data-cmd-select="fontName" title="{{ t('editor_font_family') }}">
+                                        <option value="">Fuente...</option>
+                                        <option value="Inter">Inter</option>
+                                        <option value="Arial">Arial</option>
+                                        <option value="Verdana">Verdana</option>
+                                        <option value="Georgia">Georgia</option>
+                                        <option value="Times New Roman">Times New Roman</option>
+                                        <option value="Courier New">Courier New</option>
+                                        <option value="Impact">Impact</option>
+                                        <option value="Comic Sans MS">Comic Sans</option>
+                                    </select>
+
+                                    <select class="eolo-editor-select" data-cmd-select="fontSize" title="{{ t('editor_font_size') }}">
+                                        <option value="">Tamaño...</option>
+                                        <option value="1">Muy Pequeño</option>
+                                        <option value="2">Pequeño</option>
+                                        <option value="3">Normal</option>
+                                        <option value="4">Mediano</option>
+                                        <option value="5">Grande</option>
+                                        <option value="6">Muy Grande</option>
+                                        <option value="7">Enorme</option>
+                                    </select>
+
+                                    <div class="eolo-editor-divider" style="margin: 0 2px;"></div>
+
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="bold"          data-title="{{ t('editor_bold') }}"><i data-lucide="bold" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="italic"        data-title="{{ t('editor_italic') }}"><i data-lucide="italic" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="underline"     data-title="{{ t('editor_underline') }}"><i data-lucide="underline" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="strikeThrough" data-title="{{ t('editor_strike') }}"><i data-lucide="strikethrough" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="subscript"     data-title="{{ t('editor_subscript') }}"><i data-lucide="subscript" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="superscript"   data-title="{{ t('editor_superscript') }}"><i data-lucide="superscript" class="u-icon-16"></i></button>
+                                </div>
+
+                                <div class="eolo-editor-divider"></div>
+
+                                <div class="eolo-editor-group">
+                                    <label class="eolo-btn-tooltip" data-title="{{ t('editor_color_text') }}">
+                                        <i data-lucide="palette" style="width: 16px; color: var(--brand-orange);"></i>
+                                        <input type="color" data-cmd-color="foreColor">
+                                    </label>
+                                    <label class="eolo-btn-tooltip" data-title="{{ t('editor_color_bg') }}">
+                                        <i data-lucide="highlighter" style="width: 16px; color: #fbbf24;"></i>
+                                        <input type="color" data-cmd-color="hiliteColor">
+                                    </label>
+                                </div>
+
+                                <div class="eolo-editor-divider"></div>
+
+                                <div class="eolo-editor-group">
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyLeft"   data-title="{{ t('editor_align_left') }}"><i data-lucide="align-left" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyCenter" data-title="{{ t('editor_align_center') }}"><i data-lucide="align-center" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyRight"  data-title="{{ t('editor_align_right') }}"><i data-lucide="align-right" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="justifyFull"   data-title="{{ t('editor_align_justify') }}"><i data-lucide="align-justify" class="u-icon-16"></i></button>
+                                </div>
+
+                                <div class="eolo-editor-divider"></div>
+
+                                <div class="eolo-editor-group">
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h1') }}" data-cmd="formatBlock" data-value="H1"><i data-lucide="heading-1" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h2') }}" data-cmd="formatBlock" data-value="H2"><i data-lucide="heading-2" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_h3') }}" data-cmd="formatBlock" data-value="H3"><i data-lucide="heading-3" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_p') }}"  data-cmd="formatBlock" data-value="P"><i data-lucide="type" class="u-icon-16"></i></button>
+
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertUnorderedList" data-title="{{ t('editor_list_ul') }}"><i data-lucide="list" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip format-btn" data-cmd="insertOrderedList"   data-title="{{ t('editor_list_ol') }}"><i data-lucide="list-ordered" class="u-icon-16"></i></button>
+                                </div>
+
+                                <div class="eolo-editor-divider"></div>
+
+                                <div class="eolo-editor-group">
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_link') }}"   data-cmd-custom="addLink"><i data-lucide="link" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_unlink') }}" data-cmd="unlink"><i data-lucide="unlink" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_image') }}"  data-cmd-custom="addImage"><i data-lucide="image" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_video') }}"  data-cmd-custom="addVideo"><i data-lucide="video" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_hr') }}"     data-cmd="insertHorizontalRule"><i data-lucide="minus" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_quote') }}"  data-cmd="formatBlock" data-value="BLOCKQUOTE"><i data-lucide="text-quote" class="u-icon-16"></i></button>
+                                </div>
+
+                                <div style="flex-grow: 1;"></div>
+
+                                <div class="eolo-editor-group">
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_clear') }}"  data-cmd="removeFormat"><i data-lucide="eraser" class="u-icon-16"></i></button>
+                                    <button type="button" class="eolo-btn-tooltip" data-title="{{ t('editor_source') }}" id="btnSource"><i data-lucide="code" class="u-icon-16"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="eolo-editor-area" contenteditable="true" id="eoloEditor" data-placeholder="{{ t('editor_placeholder') }}">{{ post ? post.content|sanitize_html : '' }}</div>
+                            <textarea class="eolo-editor-source" id="eoloSource" placeholder="<h1>Código HTML aquí...</h1>"></textarea>
+
+                            <input type="hidden" name="content" id="hidden_content">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 20px;">
+                    <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 16px;">Extracto / Resumen</h3>
+                    <textarea name="excerpt" rows="3" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" placeholder="Breve resumen para mostrar en el listado del blog...">{{ post.excerpt|default('') }}</textarea>
+                </div>
+            </div>
+
+            <div class="blog-form-side">
+                {# ── Publish state + scheduled date + show_author ───────── #}
+                <div class="card" style="padding: 20px;">
+                    <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 16px;">Publicación</h3>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight:600;">Estado</label>
+                        <select name="status" id="postStatus" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <option value="draft"     {{ post.status == 'draft'     ? 'selected' }}>Borrador</option>
+                            <option value="published" {{ post.status == 'published' ? 'selected' }}>Publicado ahora</option>
+                            <option value="scheduled" {{ post.status == 'scheduled' ? 'selected' }}>Programar para más tarde</option>
+                        </select>
+                    </div>
+
+                    {# Visible solo cuando status=scheduled. JS lo togglea. #}
+                    <div class="form-group" id="scheduledWrap" style="margin-bottom: 16px; {{ post.status == 'scheduled' ? '' : 'display:none;' }}">
+                        <label style="display:block; margin-bottom:8px; font-weight:600;">Fecha y hora de publicación</label>
+                        <input type="datetime-local" name="published_at"
+                               value="{{ post.published_at ? post.published_at|slice(0, 16)|replace({' ': 'T'}) : '' }}"
+                               style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;">
+                        <small style="color:var(--text-muted);">Debe ser futura. Se publica automáticamente al llegar la hora.</small>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 18px;">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor:pointer;">
+                            <input type="checkbox" name="show_author" value="1" {{ post.show_author ? 'checked' : '' }}
+                                   style="width:16px; height:16px;">
+                            <span style="font-weight:600;">Mostrar autor en el artículo</span>
+                        </label>
+                        <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">Al desmarcar, se oculta el nombre del autor en la vista pública.</small>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 18px;">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor:pointer;">
+                            <input type="checkbox" name="allow_comments" value="1"
+                                   {{ (post.allow_comments is not defined or post.allow_comments) ? 'checked' : '' }}
+                                   style="width:16px; height:16px;">
+                            <span style="font-weight:600;">Permitir comentarios en este artículo</span>
+                        </label>
+                        <small style="color:var(--text-muted); margin-left:26px; display:block; margin-top:4px;">
+                            Override individual. La configuración global se aplica sobre este toggle.
+                        </small>
+
+                        {# Aviso amarillo: cuando el toggle global está apagado, marcar este
+                           checkbox no produce comentarios visibles en el sitio público. #}
+                        {% if comments_global_enabled is defined and not comments_global_enabled %}
+                            <div style="margin-top:10px; background:#fef3c7; color:#92400e;
+                                        padding:10px 14px; border-radius:8px; font-size:12.5px;
+                                        display:flex; gap:8px; align-items:flex-start; line-height:1.5;">
+                                <i data-lucide="alert-triangle" style="width:14px; flex-shrink:0; margin-top:2px;"></i>
+                                <span>
+                                    Los comentarios están <strong>desactivados globalmente</strong>.
+                                    Aunque marques este toggle, no aparecerán en el sitio.
+                                    <a href="{{ url('admin/blog/design') }}?tab=comments"
+                                       style="color:inherit; text-decoration:underline; font-weight:700;">Activarlos</a>.
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+                        <i data-lucide="save" class="u-icon-18"></i> Guardar Artículo
+                    </button>
+                </div>
+
+                {# ── Imagen destacada (media picker visual) ─────────────── #}
+                <div class="card" style="padding: 20px;">
+                    <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">Imagen Destacada</h3>
+                    <input type="hidden" name="featured_image_id" id="featuredImageId" value="{{ post.featured_image_id|default('') }}">
+
+                    <div id="featuredPreview" class="featured-preview" style="position:relative; background:var(--bg-light); border-radius:8px; min-height:160px; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:12px;">
+                        {% if featured_media and featured_media.url %}
+                            <img id="featuredImg" src="{{ URLROOT ~ featured_media.url }}" alt="" style="width:100%; height:100%; object-fit:cover;">
+                            <button type="button" id="featuredClear" title="Quitar imagen"
+                                    style="position:absolute; top:6px; right:6px; background:rgba(15,23,42,.75); color:#fff; border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="x" class="u-icon-14"></i>
+                            </button>
+                        {% else %}
+                            <span style="color:var(--text-muted); display:flex; flex-direction:column; align-items:center; gap:8px;">
+                                <i data-lucide="image" style="width:32px;"></i>
+                                <small>Sin imagen</small>
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <button type="button" id="featuredPick" class="btn btn-outline-navy" style="width:100%; justify-content:center;">
+                        <i data-lucide="image-up" class="u-icon-14"></i> Elegir imagen
+                    </button>
+                </div>
+
+                {# ── Categorías (árbol con indentación) ──────────────────── #}
+                <div class="card" style="padding: 20px;">
+                    <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">Categorías</h3>
+
+                    {% if categories_tree|length == 0 %}
+                        <p style="font-size:13px; color:var(--text-muted); margin:0;">
+                            No hay categorías aún.
+                            <a href="{{ url('admin/blog/categories') }}">Crea la primera →</a>
+                        </p>
+                    {% else %}
+                        <div class="cat-tree" style="max-height:280px; overflow-y:auto;">
+                            {% macro cat_node(node, depth, selected_ids) %}
+                                <label style="display:flex; align-items:center; gap:8px; padding:6px 0; padding-left:{{ depth * 20 }}px; cursor:pointer;">
+                                    <input type="checkbox" name="categories[]" value="{{ node.id }}"
+                                           {{ node.id in selected_ids ? 'checked' : '' }}
+                                           style="width:15px; height:15px;">
+                                    <span>{{ node.name }}</span>
+                                    {% if node.post_count is defined and node.post_count > 0 %}
+                                        <small style="color:var(--text-muted);">({{ node.post_count }})</small>
+                                    {% endif %}
+                                </label>
+                                {% for child in node.children %}
+                                    {{ _self.cat_node(child, depth + 1, selected_ids) }}
+                                {% endfor %}
+                            {% endmacro %}
+                            {% import _self as ui %}
+                            {% for node in categories_tree %}
+                                {{ ui.cat_node(node, 0, post_category_ids) }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# ── Etiquetas (chips con autocomplete) ──────────────────── #}
+                <div class="card" style="padding: 20px;">
+                    <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 16px;">Etiquetas</h3>
+                    <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">
+                        Máximo 10 por artículo. Pulsa <kbd>Enter</kbd> o <kbd>,</kbd> para añadir.
+                    </p>
+
+                    <div id="tagChips" class="tag-chips" style="display:flex; flex-wrap:wrap; gap:6px; padding:8px; border:1px solid var(--border-color); border-radius:6px; background:var(--white); min-height:42px; cursor:text;">
+                        <input type="text" id="tagInput" autocomplete="off"
+                               placeholder="Añadir etiqueta…"
+                               style="border:0; outline:0; flex:1; min-width:120px; padding:4px; font-size:14px;">
+                    </div>
+                    <input type="hidden" name="tags" id="tagsCsv" value="{{ post_tags_csv }}">
+                    <div id="tagSuggestions" style="position:relative;"></div>
+                </div>
+
+                {# ── SEO avanzado ─────────────────────────────────────────── #}
+                <div class="card" style="padding: 20px;">
+                    {% include 'admin/_seo_panel.twig' with { seo: seo, show_basic: true } only %}
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <style nonce="{{ csp_nonce() }}">
+        .tag-chips .chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--brand-orange, #d4752f); color: #fff;
+            padding: 4px 10px; border-radius: 16px; font-size: 13px; font-weight: 600;
+        }
+        .tag-chips .chip button {
+            background: transparent; border: 0; color: #fff; cursor: pointer; padding: 0; line-height: 1;
+        }
+        #tagSuggestions .sg-list {
+            position: absolute; top: 4px; left: 0; right: 0; background: var(--white);
+            border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            max-height: 200px; overflow-y: auto; z-index: 100;
+        }
+        #tagSuggestions .sg-item {
+            display: block; padding: 8px 12px; cursor: pointer; font-size: 14px;
+        }
+        #tagSuggestions .sg-item:hover, #tagSuggestions .sg-item.active { background: var(--bg-light); }
+
+        /* Media picker modal */
+        #mediaPickerModal {
+            position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 9999;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        #mediaPickerModal.open { display: flex; }
+        #mediaPickerModal .mp-box {
+            background: var(--white); border-radius: 10px; max-width: 900px; width: 100%;
+            max-height: 90vh; overflow-y: auto; padding: 24px;
+        }
+        #mediaPickerModal .mp-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+        }
+        #mediaPickerModal .mp-tile {
+            cursor: pointer; border: 2px solid transparent; border-radius: 6px;
+            overflow: hidden; aspect-ratio: 1; background: var(--bg-light); position: relative;
+        }
+        #mediaPickerModal .mp-tile:hover { border-color: var(--brand-orange); transform: scale(1.02); }
+        #mediaPickerModal .mp-tile img { width: 100%; height: 100%; object-fit: cover; }
+        #mediaPickerModal .mp-search {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;
+            margin-bottom: 14px; font-size: 14px;
+        }
+
+        /* Two-column editor: main content + sticky publish sidebar. The
+           minmax(0, …) keeps long inputs/selects from blowing the tracks out. */
+        .blog-form-grid { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+        .blog-form-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        @media (max-width: 1100px) {
+            .blog-form-grid { grid-template-columns: 1fr; }
+        }
+        @media (min-width: 1101px) {
+            .blog-form-side { position: sticky; top: 20px; }
+        }
+    </style>
+
+    {# ── Media picker modal (reuses /admin/media/ajax) ───────────────── #}
+    <div id="mediaPickerModal" aria-hidden="true">
+        <div class="mp-box">
+            <h3 style="margin-top:0;">Elegir imagen destacada</h3>
+            <input type="text" class="mp-search" id="mpSearch" placeholder="Buscar por título o nombre de archivo…">
+            <div class="mp-grid" id="mpGrid">
+                {% for m in mediaImages %}
+                    <div class="mp-tile" data-id="{{ m.id }}" data-url="{{ URLROOT ~ m.url }}"
+                         data-title="{{ m.title|default('') }}" title="{{ m.title|default('') }}">
+                        <img src="{{ URLROOT ~ (m.thumb_url ?: m.url) }}" alt="{{ m.title|default('') }}" loading="lazy">
+                    </div>
+                {% endfor %}
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="btn" id="mpClose">Cancelar</button>
+            </div>
+        </div>
+    </div>
+        </div>
+    </form>
+
+    <script nonce="{{ csp_nonce() }}">
+        (function () {
+            const editor        = document.getElementById('eoloEditor');
+            const source        = document.getElementById('eoloSource');
+            const hiddenContent = document.getElementById('hidden_content');
+            let isSourceMode = false;
+
+            function formatDoc(cmd, value = null) {
+                if (isSourceMode) return;
+                document.execCommand(cmd, false, value);
+                editor.focus();
+                checkActiveStates();
+            }
+
+            function addLink() {
+                if (isSourceMode) return;
+                const url = prompt('Inserta la URL del enlace (ej: https://google.com):');
+                if (url) formatDoc('createLink', url);
+            }
+
+            function addImage() {
+                if (isSourceMode) return;
+                const url = prompt('Ingresa la URL de la imagen:');
+                if (url) formatDoc('insertImage', url);
+            }
+
+            function addVideo() {
+                if (isSourceMode) return;
+                let url = prompt('Ingresa la URL del video (YouTube/Vimeo) o el código Iframe:');
+                if (!url) return;
+                if (url.includes('youtube.com/watch?v=')) {
+                    let id = url.split('v=')[1];
+                    const amp = id.indexOf('&');
+                    if (amp !== -1) id = id.substring(0, amp);
+                    url = `https://www.youtube.com/embed/${id}`;
+                }
+                const iframeHTML = url.includes('<iframe') ? url : `<iframe width="100%" height="400" src="${url}" frameborder="0" allowfullscreen></iframe>`;
+                formatDoc('insertHTML', iframeHTML + '<br>');
+            }
+
+            function toggleSource() {
+                isSourceMode = !isSourceMode;
+                const toolbar = document.getElementById('toolbar');
+                const btnSource = document.getElementById('btnSource');
+                if (isSourceMode) {
+                    source.value = editor.innerHTML;
+                    editor.style.display = 'none';
+                    source.style.display = 'block';
+                    toolbar.style.opacity = '0.5';
+                    toolbar.style.pointerEvents = 'none';
+                    btnSource.style.pointerEvents = 'auto';
+                    btnSource.parentElement.style.pointerEvents = 'auto';
+                    btnSource.classList.add('active');
+                } else {
+                    editor.innerHTML = source.value;
+                    source.style.display = 'none';
+                    editor.style.display = 'block';
+                    toolbar.style.opacity = '1';
+                    toolbar.style.pointerEvents = 'auto';
+                    btnSource.classList.remove('active');
+                }
+            }
+
+            function checkActiveStates() {
+                if (isSourceMode) return;
+                document.querySelectorAll('.format-btn').forEach(btn => {
+                    const cmd = btn.dataset.cmd;
+                    btn.classList.toggle('active', cmd && document.queryCommandState(cmd));
+                });
+            }
+
+            // Delegate toolbar buttons with data-cmd / data-cmd-custom.
+            document.getElementById('toolbar').addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                if (btn.id === 'btnSource') { toggleSource(); return; }
+                if (btn.dataset.cmdCustom === 'addLink')  { addLink();  return; }
+                if (btn.dataset.cmdCustom === 'addImage') { addImage(); return; }
+                if (btn.dataset.cmdCustom === 'addVideo') { addVideo(); return; }
+                if (btn.dataset.cmd) {
+                    formatDoc(btn.dataset.cmd, btn.dataset.value || null);
+                }
+            });
+
+            // Selects with data-cmd-select
+            document.querySelectorAll('[data-cmd-select]').forEach(sel => {
+                sel.addEventListener('change', function () {
+                    if (this.value) formatDoc(this.dataset.cmdSelect, this.value);
+                    this.selectedIndex = 0;
+                });
+            });
+
+            // Color inputs with data-cmd-color
+            document.querySelectorAll('[data-cmd-color]').forEach(inp => {
+                inp.addEventListener('input', function () { formatDoc(this.dataset.cmdColor, this.value); });
+            });
+
+            editor.addEventListener('keyup',   checkActiveStates);
+            editor.addEventListener('mouseup', checkActiveStates);
+            editor.addEventListener('click',   checkActiveStates);
+
+            document.getElementById('blogForm').addEventListener('submit', function () {
+                let html = isSourceMode ? source.value : editor.innerHTML;
+                if (html === '<br>') html = '';
+                hiddenContent.value = html;
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            /* ────────────────────────────────────────────────────────────
+               Sidebar — status toggle, media picker, tag chips
+               ──────────────────────────────────────────────────────────── */
+            const TAG_SUGGEST_URL = '{{ url('admin/blog/tags/suggest') }}';
+            const MAX_TAGS = 10;
+
+            // ── Status → scheduled date toggle ──
+            const statusSel = document.getElementById('postStatus');
+            const schedWrap = document.getElementById('scheduledWrap');
+            if (statusSel && schedWrap) {
+                statusSel.addEventListener('change', function () {
+                    schedWrap.style.display = (this.value === 'scheduled') ? '' : 'none';
+                });
+            }
+
+            // ── Media picker ──
+            const mpModal   = document.getElementById('mediaPickerModal');
+            const mpGrid    = document.getElementById('mpGrid');
+            const mpSearch  = document.getElementById('mpSearch');
+            const mpClose   = document.getElementById('mpClose');
+            const pickBtn   = document.getElementById('featuredPick');
+            const previewEl = document.getElementById('featuredPreview');
+            const hidImgId  = document.getElementById('featuredImageId');
+
+            function openMp() { mpModal.classList.add('open'); mpSearch.focus(); }
+            function closeMp() { mpModal.classList.remove('open'); mpSearch.value = ''; filterMp(''); }
+            if (pickBtn) pickBtn.addEventListener('click', openMp);
+            if (mpClose) mpClose.addEventListener('click', closeMp);
+            mpModal && mpModal.addEventListener('click', (e) => { if (e.target === mpModal) closeMp(); });
+
+            function setFeatured(id, url) {
+                hidImgId.value = id || '';
+                if (id && url) {
+                    const img = document.createElement('img');
+                    img.id = 'featuredImg';
+                    img.src = url;
+                    img.alt = '';
+                    img.style.cssText = 'width:100%; height:100%; object-fit:cover;';
+                    const clear = document.createElement('button');
+                    clear.type = 'button';
+                    clear.id = 'featuredClear';
+                    clear.title = 'Quitar imagen';
+                    clear.style.cssText = 'position:absolute; top:6px; right:6px; background:rgba(15,23,42,.75); color:#fff; border:0; border-radius:50%; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center;';
+                    const icon = document.createElement('i');
+                    icon.dataset.lucide = 'x';
+                    icon.style.width = '14px';
+                    clear.append(icon);
+                    previewEl.replaceChildren(img, clear);
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                    bindClear();
+                } else {
+                    const empty = document.createElement('span');
+                    empty.style.cssText = 'color:var(--text-muted); display:flex; flex-direction:column; align-items:center; gap:8px;';
+                    const icon = document.createElement('i');
+                    icon.dataset.lucide = 'image';
+                    icon.style.width = '32px';
+                    const label = document.createElement('small');
+                    label.textContent = 'Sin imagen';
+                    empty.append(icon, label);
+                    previewEl.replaceChildren(empty);
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                }
+            }
+            function bindClear() {
+                const c = document.getElementById('featuredClear');
+                if (c) c.addEventListener('click', () => setFeatured('', ''));
+            }
+            bindClear();
+
+            mpGrid && mpGrid.addEventListener('click', (e) => {
+                const tile = e.target.closest('.mp-tile');
+                if (!tile) return;
+                setFeatured(tile.dataset.id, tile.dataset.url);
+                closeMp();
+            });
+
+            function filterMp(q) {
+                q = (q || '').toLowerCase();
+                mpGrid.querySelectorAll('.mp-tile').forEach(tile => {
+                    const t = (tile.dataset.title || '').toLowerCase();
+                    tile.style.display = (!q || t.includes(q)) ? '' : 'none';
+                });
+            }
+            if (mpSearch) mpSearch.addEventListener('input', () => filterMp(mpSearch.value));
+
+            // ── Tag chips ──
+            const tagBox    = document.getElementById('tagChips');
+            const tagInput  = document.getElementById('tagInput');
+            const tagsHid   = document.getElementById('tagsCsv');
+            const sgWrap    = document.getElementById('tagSuggestions');
+            let tags = [];
+
+            // Seed from initial CSV
+            const initialCsv = tagsHid.value || '';
+            initialCsv.split(',').forEach(t => {
+                const v = t.trim();
+                if (v) tags.push(v);
+            });
+            renderChips();
+
+            function renderChips() {
+                // Strip existing chip children, keep input
+                Array.from(tagBox.querySelectorAll('.chip')).forEach(c => c.remove());
+                tags.forEach((t, idx) => {
+                    const span = document.createElement('span');
+                    span.className = 'chip';
+                    span.innerHTML = `${escapeHtml(t)} <button type="button" data-idx="${idx}" aria-label="Quitar">×</button>`;
+                    tagBox.insertBefore(span, tagInput);
+                });
+                tagsHid.value = tags.join(', ');
+            }
+
+            function escapeHtml(s) {
+                return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            }
+
+            function addTag(name) {
+                name = name.trim();
+                if (!name) return;
+                if (tags.length >= MAX_TAGS) return;
+                const exists = tags.some(t => t.toLowerCase() === name.toLowerCase());
+                if (exists) return;
+                tags.push(name);
+                renderChips();
+            }
+
+            tagBox.addEventListener('click', (e) => {
+                const btn = e.target.closest('.chip button');
+                if (btn) {
+                    tags.splice(parseInt(btn.dataset.idx, 10), 1);
+                    renderChips();
+                    return;
+                }
+                if (e.target === tagBox) tagInput.focus();
+            });
+
+            tagInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    addTag(tagInput.value);
+                    tagInput.value = '';
+                    sgWrap.innerHTML = '';
+                } else if (e.key === 'Backspace' && !tagInput.value && tags.length) {
+                    tags.pop();
+                    renderChips();
+                }
+            });
+
+            // Autocomplete (debounced)
+            let sgTimer;
+            tagInput.addEventListener('input', () => {
+                clearTimeout(sgTimer);
+                const q = tagInput.value.trim();
+                if (q.length < 2) { sgWrap.innerHTML = ''; return; }
+                sgTimer = setTimeout(() => {
+                    fetch(TAG_SUGGEST_URL + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+                        .then(r => r.json())
+                        .then(data => {
+                            const items = (data.items || []).filter(it => !tags.some(t => t.toLowerCase() === it.name.toLowerCase()));
+                            if (!items.length) { sgWrap.innerHTML = ''; return; }
+                            sgWrap.innerHTML = '<div class="sg-list">' +
+                                items.map(it => `<div class="sg-item" data-name="${escapeHtml(it.name)}">${escapeHtml(it.name)}</div>`).join('') +
+                                '</div>';
+                        }).catch(() => { sgWrap.innerHTML = ''; });
+                }, 180);
+            });
+
+            sgWrap.addEventListener('click', (e) => {
+                const it = e.target.closest('.sg-item');
+                if (!it) return;
+                addTag(it.dataset.name);
+                tagInput.value = '';
+                sgWrap.innerHTML = '';
+                tagInput.focus();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!sgWrap.contains(e.target) && e.target !== tagInput) sgWrap.innerHTML = '';
+            });
+        })();
+    </script>
+    <script src="{{ asset('js/admin/slug-check.js') }}"></script>
+{% endblock %}

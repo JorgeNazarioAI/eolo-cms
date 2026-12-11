@@ -1,0 +1,90 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="media-picker-row">
+        <div class="media-preview-wrap">
+            <div class="media-preview-box" id="ptc-preview-{{ sid }}" data-preview="ptc" data-sid="{{ sid }}">
+                {% if section.preview_url %}
+                    <img src="{{ URLROOT ~ section.preview_url }}" alt="Preview">
+                {% else %}
+                    <span class="no-img-label"><i data-lucide="image" style="width:28px;opacity:.3;"></i><br>Sin imagen</span>
+                {% endif %}
+            </div>
+            <div class="media-picker-controls">
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label>Imagen Izquierda <small class="u-muted">(Rec: 600×600px cuadrada)</small></label>
+                    <select name="content[left_media_id]" class="media-picker"
+                            data-target="ptc-preview-{{ sid }}" data-kind="cover">
+                        <option value="">— Sin imagen —</option>
+                        {% for item in media|filter(item => item.kind|default('image') != 'video') %}
+                            <option value="{{ item.id }}" data-url="{{ item.url }}"
+                                    {{ content.left_media_id|default('') == item.id ? 'selected' }}>
+                                {{ item.title|default(item.url|split('/')|last) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group u-mb-0">
+                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                    <input type="text" name="content[video_url]" value="{{ content.video_url|default('') }}" placeholder="Ej: https://www.youtube.com/watch?v=...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-editor-group="design" class="form-row-3">
+        <div class="form-group">
+            <label>Invertir Orden</label>
+            {% set rev = settings.reverse|default(false) %}
+            <select name="settings[reverse]" class="input">
+                <option value="0" {{ not rev ? 'selected' }}>Imagen Izq / Texto Der (Default)</option>
+                <option value="1" {{ rev ? 'selected' }}>Texto Izq / Imagen Der</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Alto Mínimo de Sección</label>
+            <input type="text" name="settings[min_height]" value="{{ settings.min_height|default('') }}" placeholder="Ej: 100vh, 600px">
+        </div>
+    </div>
+
+    <div class="form-row-2">
+        <div class="form-group">
+            <label>Título Pequeño (Label)</label>
+            <input type="text" name="content[right_small_title]" value="{{ content.right_small_title|default('') }}" placeholder="Ej: CAPITAL HUMANO">
+        </div>
+        <div class="form-group">
+            <label>Subtítulo Principal (H2)</label>
+            <input type="text" name="content[right_h2]" value="{{ content.right_h2|default('') }}" placeholder="Ej: Nuestro Equipo">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Texto Lead (Resumen destacado)</label>
+        <textarea name="content[right_lead]" style="height:70px;font-weight:600;">{{ content.right_lead|default('') }}</textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Cuerpo / Descripción Detalle</label>
+        <textarea name="content[right_body]" style="height:120px;">{{ content.right_body|default('') }}</textarea>
+    </div>
+
+    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-top:8px;">
+        <h5 style="margin-bottom:12px;color:var(--text-main);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
+            <i data-lucide="list" class="u-icon-14"></i> Bullets / Puntos clave
+        </h5>
+        <div class="form-row-2">
+            <div class="form-group u-mb-0">
+                <label>Bullets Columna Izquierda <small class="u-muted">(uno por línea)</small></label>
+                <textarea name="content[bullets_left_raw]" style="height:90px;">{{ section.bullets_left|join("\n") }}</textarea>
+            </div>
+            <div class="form-group u-mb-0">
+                <label>Bullets Columna Derecha <small class="u-muted">(uno por línea)</small></label>
+                <textarea name="content[bullets_right_raw]" style="height:90px;">{{ section.bullets_right|join("\n") }}</textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

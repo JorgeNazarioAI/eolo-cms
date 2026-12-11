@@ -1,0 +1,42 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ asset('css/seo-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="hand"></i> Hello World</h1>
+        <p>Página de administración de la App de ejemplo. Demuestra ruta admin + entrada en el sidebar.</p>
+    </div>
+    <a href="{{ url('admin/apps/settings/hello-world') }}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="settings" style="width:15px;"></i> Ajustes
+    </a>
+</div>
+
+<div class="seo-stat-grid">
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value" style="color:var(--brand-orange);">{{ visits }}</div>
+        <div class="seo-stat__label">Visitas a /hola</div>
+        <div class="seo-stat__hint">Registradas en su tabla propia</div>
+    </div>
+    <div class="seo-glass-card is-interactive seo-stat">
+        <div class="seo-stat__value">{{ settings and settings.show_badge is defined and not settings.show_badge ? 'OFF' : 'ON' }}</div>
+        <div class="seo-stat__label">Badge en el footer</div>
+        <div class="seo-stat__hint">Hook footer.html del frontend</div>
+    </div>
+</div>
+
+<div class="seo-glass-card">
+    <h3 class="seo-section-title"><i data-lucide="info"></i> Qué demuestra esta App</h3>
+    <ul style="margin:0; padding-left:18px; line-height:1.9; color:var(--text-main); font-size:14px;">
+        <li><strong>Admin:</strong> esta misma página y su entrada en el sidebar (sección «Apps»).</li>
+        <li><strong>Frontend:</strong> página pública en <a href="{{ url('hola') }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">/hola</a>.</li>
+        <li><strong>Hook:</strong> una insignia flotante inyectada en el footer de todo el sitio público.</li>
+        <li><strong>Tabla propia:</strong> <code>app_hello_world_log</code>, creada al instalar y escrita en cada visita.</li>
+    </ul>
+</div>
+
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

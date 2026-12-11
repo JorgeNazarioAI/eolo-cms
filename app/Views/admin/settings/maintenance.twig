@@ -1,0 +1,125 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Mantenimiento del Sitio</h1>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            Configuración guardada correctamente.
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <form action="{{ url('admin/settings/maintenance/update') }}" method="POST">
+            {{ csrf_field() }}
+            <div style="margin-bottom: 30px; padding: 20px; background: #fff7ed; border-radius: 8px; border: 1px solid #ffedd5;">
+                <label style="display: flex; align-items: center; gap: 15px; cursor: pointer;">
+                    <input type="checkbox" name="enabled" style="width: 20px; height: 20px;"
+                           {{ (maintenance and maintenance.enabled) ? 'checked' : '' }}>
+                    <div>
+                        <strong style="display: block; font-size: 16px; color: #9a3412;">Activar Modo Mantenimiento</strong>
+                        <span style="font-size: 13px; color: #c2410c;">
+                            Cuando está activo, solo los administradores pueden ver el sitio público.
+                        </span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 600;">Mensaje para los Visitantes</label>
+                <textarea name="message" rows="4"
+                          style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">{{ maintenance.message|default('') }}</textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Usuario de Acceso Especial</label>
+                    <input type="text" name="bypass_user" value="{{ maintenance.bypass_user|default('') }}"
+                           style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <small style="color: var(--text-muted);">Permite ver el sitio sin ser admin con estas credenciales.</small>
+                </div>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Contraseña de Acceso Especial</label>
+                    <input type="password" name="bypass_pass" value="{{ maintenance.bypass_pass|default('') }}"
+                           autocomplete="new-password"
+                           style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <small style="color: #b91c1c;">⚠ Esta contraseña se almacena en texto plano. Considera no usarla en producción crítica.</small>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--border-color);">
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 5px;">Apariencia de la Página</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+                    Personaliza los colores de la página pública de mantenimiento. El logotipo se hereda
+                    automáticamente del <strong>Logo Principal</strong> configurado en Identidad Visual.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    {# Color picker + hex text input, kept in sync both ways by the script below. #}
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">Color de Fondo</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="color" data-color-sync="bg_color"
+                                   value="{{ maintenance.bg_color|default('#1c2234') }}"
+                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                            <input type="text" name="bg_color" data-color-text="bg_color"
+                                   value="{{ maintenance.bg_color|default('#1c2234') }}"
+                                   maxlength="7" pattern="#[0-9a-fA-F]{6}"
+                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">Color del Título</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="color" data-color-sync="title_color"
+                                   value="{{ maintenance.title_color|default('#d4752f') }}"
+                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                            <input type="text" name="title_color" data-color-text="title_color"
+                                   value="{{ maintenance.title_color|default('#d4752f') }}"
+                                   maxlength="7" pattern="#[0-9a-fA-F]{6}"
+                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">Color del Texto</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="color" data-color-sync="text_color"
+                                   value="{{ maintenance.text_color|default('#ffffff') }}"
+                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                            <input type="text" name="text_color" data-color-text="text_color"
+                                   value="{{ maintenance.text_color|default('#ffffff') }}"
+                                   maxlength="7" pattern="#[0-9a-fA-F]{6}"
+                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">
+                    Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        // Two-way sync between each <input type="color"> picker and its hex
+        // text box. The text box is the field actually submitted (name=...);
+        // the picker is presentation only. Server-side validation re-checks
+        // the hex regardless of what the client sends.
+        document.querySelectorAll('[data-color-sync]').forEach(function (picker) {
+            var key  = picker.getAttribute('data-color-sync');
+            var text = document.querySelector('[data-color-text="' + key + '"]');
+            if (!text) return;
+            picker.addEventListener('input', function () { text.value = picker.value; });
+            text.addEventListener('input', function () {
+                if (/^#[0-9a-fA-F]{6}$/.test(text.value)) picker.value = text.value;
+            });
+        });
+    </script>
+{% endblock %}

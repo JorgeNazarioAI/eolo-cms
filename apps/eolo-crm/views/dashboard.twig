@@ -1,0 +1,160 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ url('apps/eolo-crm/assets/crm.css') }}">
+{% endblock %}
+
+{% block content %}
+{% import '@app_eolo_crm/_money.twig' as money %}
+{# Build chart datasets from the funnel columns + stats. #}
+{% set chartLabels = [] %}{% set chartColors = [] %}{% set chartCounts = [] %}{% set chartValues = [] %}
+{% for col in columns %}
+    {% set chartLabels = chartLabels|merge([col.label]) %}
+    {% set chartColors = chartColors|merge([col.color]) %}
+    {% set chartCounts = chartCounts|merge([stats.by_status[col.key].count]) %}
+    {% set chartValues = chartValues|merge([stats.by_status[col.key].value]) %}
+{% endfor %}
+{% set tlLabels = [] %}{% set tlCounts = [] %}
+{% for t in stats.timeline %}{% set tlLabels = tlLabels|merge([t.label]) %}{% set tlCounts = tlCounts|merge([t.count]) %}{% endfor %}
+
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="bar-chart-3"></i> Leads (CRM) — Panel</h1>
+        <p>Métricas y visualización de tu embudo de ventas.</p>
+    </div>
+</div>
+
+<div class="crm-toolbar">
+    {# Vista: Kanban / Panel #}
+    <div class="crm-viewtabs">
+        <a href="{{ url('admin/apps/eolo-crm') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab">
+            <i data-lucide="kanban-square" style="width:15px;"></i> Kanban
+        </a>
+        <a href="{{ url('admin/apps/eolo-crm/dashboard') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab is-active">
+            <i data-lucide="bar-chart-3" style="width:15px;"></i> Panel
+        </a>
+        <a href="{{ url('admin/apps/eolo-crm/table') }}{% if form_id %}?form_id={{ form_id }}{% endif %}" class="crm-viewtab">
+            <i data-lucide="table-2" style="width:15px;"></i> Tabla
+        </a>
+        <a href="{{ url('admin/apps/eolo-crm/fields') }}" class="crm-viewtab"><i data-lucide="sliders-horizontal" style="width:15px;"></i> Campos</a>
+        <a href="{{ url('admin/apps/eolo-crm/settings') }}" class="crm-viewtab"><i data-lucide="settings" style="width:15px;"></i> Configuración</a>
+    </div>
+    {% if forms is not empty %}
+        <form method="get" class="crm-toolbar__filter">
+            <label for="crmFormFilter"><i data-lucide="filter" style="width:14px;"></i> Formulario:</label>
+            <select name="form_id" id="crmFormFilter" data-submit-on-change>
+                <option value="">Todos los formularios</option>
+                {% for f in forms %}
+                    <option value="{{ f.id }}" {{ form_id == f.id ? 'selected' : '' }}>{{ f.title }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    {% endif %}
+    <div class="crm-toolbar__spacer"></div>
+    <a href="{{ url('admin/apps/eolo-crm/export') }}{% if form_id %}?form_id={{ form_id }}{% endif %}"
+       class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="download" style="width:15px;"></i> Exportar CSV
+    </a>
+    <a href="{{ url('admin/apps/eolo-crm/import') }}" class="btn btn-outline" style="padding:8px 16px;">
+        <i data-lucide="upload" style="width:15px;"></i> Importar
+    </a>
+</div>
+
+{# ── KPI cards ─────────────────────────────────────────────────────────── #}
+<div class="crm-kpis">
+    <div class="crm-kpi">
+        <span class="crm-kpi__icon" style="--c:#3b82f6;"><i data-lucide="users"></i></span>
+        <div><span class="crm-kpi__num">{{ stats.total }}</span><span class="crm-kpi__lbl">Leads totales</span></div>
+    </div>
+    <div class="crm-kpi">
+        <span class="crm-kpi__icon" style="--c:#f59e0b;"><i data-lucide="trending-up"></i></span>
+        <div><span class="crm-kpi__num">{{ money.m(stats.open_value, cur) }}</span><span class="crm-kpi__lbl">Pipeline abierto</span></div>
+    </div>
+    <div class="crm-kpi">
+        <span class="crm-kpi__icon" style="--c:#10b981;"><i data-lucide="check-circle-2"></i></span>
+        <div><span class="crm-kpi__num">{{ money.m(stats.won_value, cur) }}</span><span class="crm-kpi__lbl">Ganado ({{ stats.won }})</span></div>
+    </div>
+    <div class="crm-kpi">
+        <span class="crm-kpi__icon" style="--c:#8b5cf6;"><i data-lucide="percent"></i></span>
+        <div><span class="crm-kpi__num">{{ stats.conversion }}%</span><span class="crm-kpi__lbl">Conversión</span></div>
+    </div>
+    <div class="crm-kpi">
+        <span class="crm-kpi__icon" style="--c:#0891b2;"><i data-lucide="clock"></i></span>
+        <div><span class="crm-kpi__num">{{ stats.avg_days }}</span><span class="crm-kpi__lbl">Días medios a cierre</span></div>
+    </div>
+</div>
+
+{% if stats.total == 0 %}
+    <div class="seo-glass-card">
+        <div class="crm-empty-state">
+            <i data-lucide="bar-chart-3"></i>
+            <h3>Sin datos todavía</h3>
+            <p>Cuando entren leads verás aquí la distribución del embudo, el valor por etapa y la evolución en el tiempo.</p>
+        </div>
+    </div>
+{% else %}
+<div class="crm-charts">
+    <div class="seo-glass-card crm-chart">
+        <h3><i data-lucide="pie-chart" style="width:16px;"></i> Distribución del embudo</h3>
+        <div class="crm-chart__canvas"><canvas id="chartDist"></canvas></div>
+    </div>
+    <div class="seo-glass-card crm-chart">
+        <h3><i data-lucide="bar-chart-3" style="width:16px;"></i> Valor por etapa ({{ cur.symbol }})</h3>
+        <div class="crm-chart__canvas"><canvas id="chartValue"></canvas></div>
+    </div>
+    <div class="seo-glass-card crm-chart crm-chart--wide">
+        <h3><i data-lucide="line-chart" style="width:16px;"></i> Leads por mes</h3>
+        <div class="crm-chart__canvas"><canvas id="chartTimeline"></canvas></div>
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script nonce="{{ csp_nonce() }}">
+    (function () {
+        if (window.lucide) lucide.createIcons();
+        if (typeof Chart === 'undefined') return;
+
+        const D = {
+            labels:   {{ chartLabels|json_encode|raw }},
+            colors:   {{ chartColors|json_encode|raw }},
+            counts:   {{ chartCounts|json_encode|raw }},
+            values:   {{ chartValues|json_encode|raw }},
+            tlLabels: {{ tlLabels|json_encode|raw }},
+            tlCounts: {{ tlCounts|json_encode|raw }}
+        };
+        const CUR = {{ cur|json_encode|raw }};
+        function fmtMoney(v) {
+            var d = CUR.decimals || 0;
+            var n = Number(v || 0).toLocaleString(CUR.code === 'EUR' ? 'es-ES' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+            return CUR.position === 'before' ? (CUR.symbol + (CUR.symbol === 'S/' ? ' ' : '') + n) : (n + ' ' + CUR.symbol);
+        }
+
+        const dist = document.getElementById('chartDist');
+        if (dist) new Chart(dist, {
+            type: 'doughnut',
+            data: { labels: D.labels, datasets: [{ data: D.counts, backgroundColor: D.colors, borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        const val = document.getElementById('chartValue');
+        if (val) new Chart(val, {
+            type: 'bar',
+            data: { labels: D.labels, datasets: [{ data: D.values, backgroundColor: D.colors, borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                       plugins: { legend: { display: false },
+                                  tooltip: { callbacks: { label: function (c) { return fmtMoney(c.parsed.y); } } } },
+                       scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return fmtMoney(v); } } } } }
+        });
+
+        const tl = document.getElementById('chartTimeline');
+        if (tl) new Chart(tl, {
+            type: 'line',
+            data: { labels: D.tlLabels, datasets: [{ data: D.tlCounts, label: 'Leads', borderColor: '#d4752f',
+                     backgroundColor: 'rgba(212,117,47,.15)', fill: true, tension: .3, pointRadius: 4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    })();
+</script>
+{% endblock %}

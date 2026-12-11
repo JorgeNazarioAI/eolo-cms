@@ -1,0 +1,54 @@
+{# Cards grid (Marco Estratégico).
+   Soporta section.alignment + section.padding_style del $base. #}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}"
+         style="{{ section.bg_style }} {{ section.padding_style }}">
+    <div class="container">
+        <div style="margin-bottom: 60px; text-align: {{ section.alignment }};" {{ section.anim_attr|raw }}>
+            <h2 class="section-h2">{{ section.content.title|default('Título Sección') }}</h2>
+            {% if section.content.subtitle|default('') %}
+                <p>{{ section.content.subtitle }}</p>
+            {% endif %}
+        </div>
+
+        <div class="grid-strategy">
+            {% for card in section.cards %}
+                <div class="strategy-card"
+                     {{ card.anim_attr|raw }}
+                     style="border-bottom-color: {{ card.accent }};">
+                    <div class="card-icon" style="background-color: {{ card.accent_bg }}; color: {{ card.accent }}; display: flex; align-items: center; justify-content: center;">
+                        {% if card.media_url %}
+                            {# Custom icon/image picked from the media library. #}
+                            <img src="{{ card.media_url }}" alt="{{ card.title }}" width="28" height="28"
+                                 {% if not leading_section|default(false) or loop.index > 3 %}loading="lazy"{% endif %} style="width: 28px; height: 28px; object-fit: contain;">
+                        {% elseif card.icon_is_svg %}
+                            {# Inline SVG from admin-only field. Editor role required; uploads strip SVG. #}
+                            {{ card.icon|raw }}
+                        {% else %}
+                            {# Library-agnostic: bare name = Lucide, "fa:…" = Font Awesome. #}
+                            {{ icon(card.icon|default('box')) }}
+                        {% endif %}
+                    </div>
+                    <h4 style="color: {{ card.accent }};">{{ card.title }}</h4>
+                    <div style="font-size: 15px; margin-top: 12px; color: var(--text-muted, var(--brand-gray));">
+                        {{ card.text|nl2br_safe }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if section.content.cta_text|default('') %}
+            <div style="margin-top: 50px; display: flex; justify-content: {{ section.justify }};" {{ section.anim_attr|raw }}>
+                {% if section.button_style == 'arrow' %}
+                    <a href="{{ section.content.cta_url|default('#') }}" class="btn-arrow">
+                        {{ section.content.cta_text }} {{ icon('fa:solid:arrow-right') }}
+                    </a>
+                {% else %}
+                    <a href="{{ section.content.cta_url|default('#') }}"
+                       class="btn btn-{{ section.button_style == 'outline' ? 'outline' : 'primary' }}">
+                        {{ section.content.cta_text }}
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>

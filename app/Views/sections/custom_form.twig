@@ -1,0 +1,74 @@
+{# custom_form section — embeds a saved form inside a page.
+
+   Thin shell: the visual concerns (header, card, fields, submit) all live
+   in forms/_theme_header.twig + forms/_form.twig. We just pass the right
+   context so the embedded render looks identical to /form/:slug.
+
+   Theme accent color gets a scoped <style> block so this section's inputs
+   pick up the form's brand color even when the surrounding page uses a
+   different palette.
+#}
+{% set theme        = section.theme %}
+{% set has_header   = theme and (
+    theme.background_type != 'color'
+    or theme.background_color != '#f8fafc'
+    or theme.custom_title
+    or theme.custom_subtitle
+    or theme.background_media_id
+    or theme.video_url
+) %}
+
+{# All scoped <style> blocks MUST go before any markup that uses them —
+   otherwise the browser renders the section first, then re-applies styles,
+   causing a visible Flash Of Unstyled Content (FOUC). Particularly the
+   .eolo-form-embedded padding caused the heading to flash near the page
+   logo before the section was pushed down by the late-arriving padding. #}
+<style nonce="{{ csp_nonce() }}">
+{% if theme and theme.accent_color %}
+:root {
+    --form-accent: {{ theme.accent_color }};
+    --form-accent-soft: {{ theme.accent_color }}26;
+}
+{% endif %}
+.eolo-form-embedded { padding: 60px 0; background: var(--bg-section, #f8fafc); }
+</style>
+
+{% if section.form %}
+    <section class="eolo-form-embedded {{ section.bg_class }} {{ section.custom_class }}"
+             style="{{ section.style_attr }} {{ section.padding_style }}">
+
+        {% include 'forms/_theme_header.twig' with { form: section.form, theme: theme } only %}
+
+        {# Heading + subheading rules:
+            - If editor filled section.title / section.subtitle → ALWAYS show
+              them (independent of theme settings). The editor's intent wins.
+            - Else if the theme already shows the form's title in the visual
+              header → suppress the fallback to form.title (would duplicate).
+            - Else → fall back to form.title / form.description as before. #}
+        {% set fallback_to_form = has_header and (theme.show_title ?? 1) %}
+        {% set heading_value    = section.title    ?: (fallback_to_form ? false : null) %}
+        {% set subheading_value = section.subtitle ?: (fallback_to_form ? false : null) %}
+
+        {% include 'forms/_form.twig' with {
+            form:             section.form,
+            fields:           section.fields,
+            csrf:             section.csrf,
+            form_t:           section.form_t,
+            has_header:       has_header,
+            section_title:    heading_value,
+            section_subtitle: subheading_value,
+            heading_size:     section.heading_size,
+            subheading_size:  section.subtitle_size,
+            heading_color:    section.heading_color,
+            subheading_color: section.subtitle_color
+        } %}
+    </section>
+{% else %}
+    <section class="section" style="{{ section.padding_style }}">
+        <div class="container" style="max-width: 720px;">
+            <div style="background: #fef3c7; color: #92400e; padding: 14px 18px; border-radius: 8px;">
+                Esta sección referencia un formulario que ya no está disponible.
+            </div>
+        </div>
+    </section>
+{% endif %}

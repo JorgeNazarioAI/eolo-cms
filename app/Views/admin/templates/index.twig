@@ -1,0 +1,859 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 style="margin:0;">Plantillas de diseño</h1>
+        <p style="color: var(--text-muted); margin: 4px 0 0; font-size: 13px;">
+            Guarda el diseño actual del sitio como una plantilla portable. Súbela a
+            otra instalación de Eolo Web para clonar páginas, secciones, identidad
+            visual e iconografía. Las publicaciones del blog y los comentarios no
+            se exportan.
+        </p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="button" class="btn btn-outline" data-open-modal="upload"
+                style="font-size: 13px;">
+            <i data-lucide="upload" class="u-icon-14"></i> Subir plantilla
+        </button>
+        <button type="button" class="btn btn-primary" data-open-modal="save-current"
+                style="background: var(--brand-orange); font-size: 13px;">
+            <i data-lucide="download" class="u-icon-14"></i> Guardar diseño actual
+        </button>
+    </div>
+</div>
+
+{# ── Banner de ayuda (dismissable) ─────────────────────────────────────── #}
+<div id="tpl-help-banner" class="tpl-help-banner" hidden>
+    <div style="display:flex; gap: 14px; align-items: flex-start;">
+        <div style="color: var(--brand-orange, #d4752f); flex-shrink: 0; margin-top: 2px;">
+            <i data-lucide="info" style="width:22px; height: 22px;"></i>
+        </div>
+        <div style="flex: 1;">
+            <strong style="font-size: 14px; color: var(--text-main);">¿Qué es una plantilla de diseño?</strong>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">
+                Un ZIP con un manifiesto (<code>template.json</code>) y los datos del diseño
+                (<code>database.json</code>): páginas, secciones, identidad visual, iconos y menús.
+                <strong>No incluye</strong> publicaciones del blog, comentarios, usuarios ni credenciales.
+                Puedes guardar el diseño actual o crear el ZIP a mano.
+            </p>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn btn-outline btn-contrast" data-open-modal="help"
+                    style="font-size: 12px; padding: 6px 12px; white-space: nowrap;">
+                Ver guía completa
+            </button>
+            <button type="button" id="tpl-help-dismiss"
+                    style="background:none; border:none; color: var(--text-muted); cursor: pointer; padding: 4px;"
+                    title="No volver a mostrar">
+                <i data-lucide="x" style="width:16px;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if flash %}
+    {% set flash_bg = flash.kind == 'success' ? '#d1fae5'
+                    : (flash.kind == 'error' ? '#fee2e2' : '#fef3c7') %}
+    {% set flash_fg = flash.kind == 'success' ? '#065f46'
+                    : (flash.kind == 'error' ? '#991b1b' : '#92400e') %}
+    <div style="background: {{ flash_bg }}; color: {{ flash_fg }};
+                padding: 14px 16px; border-radius: 8px; margin-bottom: 20px;
+                display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <span>{{ flash.msg }}</span>
+        {% if flash.backup %}
+            <form method="POST"
+                  action="{{ url('admin/templates/restore-pre-install/' ~ flash.backup) }}"
+                  data-confirm-submit="¿Restaurar el estado anterior a la última instalación? Se perderán los cambios actuales que no estuvieran en ese momento." class="u-inline">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-outline"
+                        style="border-color: #92400e; color: #92400e; padding: 6px 12px; font-size: 12px;">
+                    Deshacer instalación
+                </button>
+            </form>
+        {% endif %}
+    </div>
+{% endif %}
+
+{# Storage budget warning #}
+{% if near_count_cap or near_size_cap %}
+    <div style="background: #fef3c7; color: #92400e; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px;">
+        {% if near_count_cap %}
+            Has alcanzado el límite de {{ max_templates }} plantillas. Elimina alguna antes de crear otra.
+        {% endif %}
+        {% if near_size_cap %}
+            El uso de almacenamiento ({{ total_size_mb }} MB) supera {{ storage_warn_mb }} MB. Considera eliminar plantillas antiguas.
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="card">
+    {% if templates is empty %}
+        <div style="padding: 50px 20px; text-align: center; color: var(--text-muted);">
+            <i data-lucide="package" style="width:36px; height:36px; opacity: 0.4;"></i>
+            <p style="margin: 12px 0 0;">No hay plantillas todavía.</p>
+            <p style="font-size: 13px;">Empieza guardando el diseño actual o subiendo una plantilla externa.</p>
+        </div>
+    {% else %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {% for t in templates %}
+            <div class="card" style="margin:0; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                {# Thumbnail — opens the visual preview lightbox when present. #}
+                {% if t.screenshot %}
+                    <button type="button" class="tpl-thumb" data-action="preview-image"
+                            data-img="{{ url('admin/templates/screenshot/' ~ t.slug) }}"
+                            data-tpl-name="{{ t.name }}"
+                            title="Ver vista previa">
+                        <img src="{{ url('admin/templates/screenshot/' ~ t.slug) }}" alt="Vista previa de {{ t.name }}" loading="lazy">
+                        <span class="tpl-thumb-zoom"><i data-lucide="maximize-2" class="u-icon-14"></i></span>
+                    </button>
+                {% else %}
+                    <div class="tpl-thumb tpl-thumb-empty">
+                        <i data-lucide="image" style="width:26px; height:26px; opacity:.4;"></i>
+                    </div>
+                {% endif %}
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <strong style="font-size: 15px;">{{ t.name }}</strong>
+                    <span class="tag" style="font-size: 11px; background: #eef2ff; color: #3730a3;">v{{ t.version }}</span>
+                </div>
+                <code style="font-size: 11px; color: var(--text-muted);">{{ t.slug }}</code>
+                {% if t.description %}
+                    <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">{{ t.description }}</p>
+                {% endif %}
+                <div style="display: flex; gap: 8px; font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                    <span>{{ t.size_mb }} MB</span>
+                    {% if t.last_installed_at %}
+                        <span>•</span>
+                        <span>Aplicada: {{ t.last_installed_at|slice(0, 10) }}</span>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
+                    <a href="{{ url('admin/templates/download/' ~ t.slug) }}"
+                       class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;"
+                       data-tooltip="Descargar el ZIP">
+                        <i data-lucide="download" style="width:13px;"></i>
+                    </a>
+                    {% if user_role == 'SUPER_ADMIN' %}
+                    <button type="button"
+                            class="btn btn-primary"
+                            style="background: var(--brand-orange); padding: 6px 10px; font-size: 12px;"
+                            data-action="preview-install"
+                            data-tpl-slug="{{ t.slug }}"
+                            data-tpl-name="{{ t.name }}">
+                        <i data-lucide="play" style="width:13px;"></i> Aplicar
+                    </button>
+                    {% endif %}
+                    <form method="POST" action="{{ url('admin/templates/delete/' ~ t.slug) }}"
+                          data-confirm-submit="¿Eliminar esta plantilla? El sitio actual no se modifica." class="u-inline">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-outline"
+                                style="border-color: #ef4444; color: #ef4444; padding: 6px 10px; font-size: 12px;"
+                                data-tooltip="Eliminar plantilla">
+                            <i data-lucide="trash-2" style="width:13px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+{# ── Modal: Guardar diseño actual ──────────────────────────────────────── #}
+<div id="modal-save-current" class="tpl-modal" hidden>
+    <div class="tpl-modal-backdrop" data-close-modal></div>
+    <div class="tpl-modal-card">
+        <h2 style="margin: 0 0 6px; font-size: 18px;">Guardar el diseño actual</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 14px;">
+            Empaqueta el estado visual del sitio en una plantilla portable. No se incluyen publicaciones del blog ni comentarios.
+        </p>
+        <form method="POST" action="{{ url('admin/templates/save-current') }}" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <label style="display:block; font-size: 12px; margin-bottom: 4px;">Nombre</label>
+            <input type="text" name="name" required maxlength="150"
+                   placeholder="Ej. Eolo Medics Premium" class="form-input" style="width:100%;">
+            <label style="display:block; font-size: 12px; margin: 12px 0 4px;">Slug (opcional)</label>
+            <input type="text" name="slug" maxlength="100" pattern="[a-z0-9][a-z0-9-]*"
+                   placeholder="se-genera-del-nombre" class="form-input" style="width:100%;">
+            <label style="display:block; font-size: 12px; margin: 12px 0 4px;">Descripción</label>
+            <textarea name="description" rows="2" class="form-input" style="width:100%;"></textarea>
+            <label style="display:block; font-size: 12px; margin: 12px 0 4px;">Versión</label>
+            <input type="text" name="version" value="1.0.0" maxlength="20" class="form-input" style="width:100%;">
+            <label style="display:block; font-size: 12px; margin: 12px 0 4px;">Miniatura / vista previa (opcional)</label>
+            <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp"
+                   class="form-input" style="width:100%;">
+            <p style="font-size: 11px; color: var(--text-muted); margin: 4px 0 0;">
+                Imagen de portada para la tarjeta y la vista previa. PNG/JPG/WebP, máx. 5 MB. Recomendado 1200×675.
+            </p>
+
+            <fieldset style="margin-top: 18px; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
+                <legend style="font-size: 12px; padding: 0 6px;">Contenido a incluir</legend>
+                <label style="display:block; font-size:13px;"><input type="checkbox" name="scope_branding" checked> Identidad visual (paleta)</label>
+                <label style="display:block; font-size:13px;"><input type="checkbox" name="scope_custom_icons" checked> Iconos personalizados</label>
+                <label style="display:block; font-size:13px;"><input type="checkbox" name="scope_nav_menus" checked> Menús de navegación</label>
+                <label style="display:block; font-size:13px;"><input type="checkbox" name="scope_blog_settings" checked> Diseño del blog (sin posts)</label>
+                <label style="display:block; font-size:13px;"><input type="checkbox" name="scope_settings_other" checked> Otros ajustes (footer, SEO, WhatsApp, menú visual)</label>
+                <p style="font-size: 11px; color: var(--text-muted); margin: 8px 0 0;">
+                    Páginas + secciones se incluyen siempre.
+                </p>
+            </fieldset>
+
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px;">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">Guardar plantilla</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Modal: Subir plantilla ────────────────────────────────────────────── #}
+<div id="modal-upload" class="tpl-modal" hidden>
+    <div class="tpl-modal-backdrop" data-close-modal></div>
+    <div class="tpl-modal-card">
+        <h2 style="margin: 0 0 6px; font-size: 18px;">Subir una plantilla</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 14px;">
+            Selecciona un ZIP exportado desde otra instalación. Será validado antes de quedar disponible para aplicar.
+        </p>
+        <form method="POST" action="{{ url('admin/templates/upload') }}" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <input type="file" name="template_zip" accept=".zip,application/zip" required
+                   style="display:block; width:100%; padding: 30px 12px; border: 2px dashed var(--border-color); border-radius: 8px; text-align: center;">
+            <p style="font-size: 11px; color: var(--text-muted); margin: 10px 0 0;">
+                Si el sitio ya tiene una plantilla con el mismo slug, se añade un sufijo numérico — nunca se sobrescribe.
+            </p>
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px;">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">Subir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Modal: Preview de instalación (poblado por JS) ─────────────────────── #}
+<div id="modal-preview" class="tpl-modal" hidden>
+    <div class="tpl-modal-backdrop" data-close-modal></div>
+    <div class="tpl-modal-card" style="width: min(580px, 92vw);">
+        <h2 id="preview-title" style="margin: 0 0 6px; font-size: 18px;">Aplicar plantilla</h2>
+        <p id="preview-subtitle" style="color: var(--text-muted); font-size: 13px; margin: 0 0 16px;">
+            Analizando el contenido de la plantilla…
+        </p>
+
+        <div id="preview-loading" style="text-align:center; padding: 30px 10px; color: var(--text-muted);">
+            <i data-lucide="loader" style="width:24px; animation: spin 1s linear infinite;"></i>
+            <p style="font-size: 13px; margin: 12px 0 0;">Analizando…</p>
+        </div>
+
+        <div id="preview-body" hidden>
+            <p style="font-size: 13px; margin: 0 0 10px;">Esta plantilla creará en tu sitio:</p>
+            <ul id="preview-counts" style="list-style: none; padding: 0; margin: 0 0 14px;
+                                            background: var(--bg-light); border-radius: 8px; padding: 10px 14px;"></ul>
+            <div id="preview-warnings" hidden style="background: #fef3c7; color: #92400e;
+                                                     padding: 10px 14px; border-radius: 8px;
+                                                     font-size: 13px; margin-bottom: 10px;"></div>
+            <div id="preview-errors" hidden style="background: #fee2e2; color: #991b1b;
+                                                   padding: 10px 14px; border-radius: 8px;
+                                                   font-size: 13px; margin-bottom: 10px;"></div>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 14px 0 0;">
+                <i data-lucide="shield-check" style="width: 13px; vertical-align: middle;"></i>
+                Se hará un backup automático antes de aplicar — podrás deshacer luego desde esta misma página.
+            </p>
+        </div>
+
+        <form id="preview-install-form" method="POST" action="">
+            {{ csrf_field() }}
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px;">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" id="preview-install-btn" class="btn btn-primary"
+                        style="background: var(--brand-orange); opacity: 0.5; cursor: not-allowed;"
+                        disabled>
+                    Aplicar plantilla
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Modal: Vista previa de imagen (lightbox) ──────────────────────────── #}
+<div id="modal-image-preview" class="tpl-modal" hidden>
+    <div class="tpl-modal-backdrop" data-close-modal></div>
+    <div class="tpl-modal-card" style="width: min(960px, 96vw); max-height: 94vh; padding: 14px;">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h2 id="image-preview-title" style="margin: 0; font-size: 16px;">Vista previa</h2>
+            <button type="button" data-close-modal
+                    style="background:none; border:none; cursor:pointer; color: var(--text-muted);">
+                <i data-lucide="x" style="width:18px;"></i>
+            </button>
+        </div>
+        <img id="image-preview-img" src="" alt=""
+             style="display:block; width:100%; height:auto; max-height:80vh; object-fit:contain; border-radius:8px; background:#0f172a;">
+    </div>
+</div>
+
+{# ── Modal: Guía completa ──────────────────────────────────────────────── #}
+<div id="modal-help" class="tpl-modal" hidden>
+    <div class="tpl-modal-backdrop" data-close-modal></div>
+    <div class="tpl-modal-card" style="width: min(820px, 95vw); max-height: 92vh;">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 18px;">Guía de plantillas</h2>
+            <button type="button" data-close-modal
+                    style="background:none; border:none; cursor:pointer; color: var(--text-muted);">
+                <i data-lucide="x" style="width:18px;"></i>
+            </button>
+        </div>
+
+        <div class="tpl-help-tabs" role="tablist">
+            <button type="button" class="tpl-tab active" data-tab="structure">Estructura</button>
+            <button type="button" class="tpl-tab"        data-tab="manifest">template.json</button>
+            <button type="button" class="tpl-tab"        data-tab="database">database.json</button>
+            <button type="button" class="tpl-tab"        data-tab="errors">Errores comunes</button>
+            <button type="button" class="tpl-tab"        data-tab="tools">Herramientas</button>
+        </div>
+
+        {# ── Tab 1: Estructura del ZIP ────────────────────────────────────── #}
+        <div class="tpl-tab-panel" data-panel="structure">
+            <p>Una plantilla es un archivo <code>.zip</code> con la siguiente estructura:</p>
+            <pre class="tpl-code">mi-plantilla.zip
+├── template.json     ← manifiesto (obligatorio)
+├── database.json     ← datos exportados (obligatorio)
+├── screenshot.png    ← captura del diseño (opcional)
+├── uploads/          ← imágenes referenciadas por páginas/secciones
+│   ├── logo.png
+│   ├── hero-bg.jpg
+│   └── ...
+└── icons/            ← SVG raw de iconos personalizados
+    └── star.svg</pre>
+
+            <h3>Notas</h3>
+            <ul>
+                <li><strong>uploads/</strong>: solo <code>image/jpeg</code>, <code>image/png</code>, <code>image/gif</code>, <code>image/webp</code>, <code>image/svg+xml</code>. Cualquier otro MIME es rechazado.</li>
+                <li><strong>icons/</strong>: SVG <em>originales</em>, no sanitizados. El instalador los re-sanitiza con el <code>SvgSanitizer</code> local en cada install.</li>
+                <li><strong>screenshot.png</strong>: opcional. Si está, debe referenciarse en <code>template.json</code> con el campo <code>"screenshot": "screenshot.png"</code>.</li>
+                <li><strong>Sin rutas relativas</strong>: ninguna entrada del ZIP puede usar <code>../</code>. El validador lo bloquea antes de extraer.</li>
+            </ul>
+        </div>
+
+        {# ── Tab 2: template.json ─────────────────────────────────────────── #}
+        <div class="tpl-tab-panel" data-panel="manifest" hidden>
+            <p>Manifiesto del paquete. Es lo primero que lee el instalador.</p>
+
+            <table class="tpl-table">
+                <thead><tr><th scope="col">Campo</th><th scope="col">Req</th><th scope="col">Tipo</th><th scope="col">Descripción</th></tr></thead>
+                <tbody>
+                    <tr><td><code>name</code></td><td>✓</td><td>string</td><td>Nombre visible (máx 150 caracteres)</td></tr>
+                    <tr><td><code>slug</code></td><td>✓</td><td>string</td><td>Identificador único <code>[a-z0-9][a-z0-9-]{0,99}</code></td></tr>
+                    <tr><td><code>version</code></td><td>✓</td><td>string</td><td>Versión del template (ej. <code>"1.0.0"</code>)</td></tr>
+                    <tr><td><code>description</code></td><td>—</td><td>string</td><td>Texto libre</td></tr>
+                    <tr><td><code>author</code></td><td>—</td><td>string</td><td>Quién la creó</td></tr>
+                    <tr><td><code>min_cms_version</code></td><td>—</td><td>string</td><td>Versión mínima de Eolo Web compatible</td></tr>
+                    <tr><td><code>schema_version</code></td><td>—</td><td>string</td><td>Versión del esquema de datos (actual: <code>20260604.0</code>)</td></tr>
+                    <tr><td><code>section_types</code></td><td>—</td><td>array</td><td>Tipos de sección usados. El install <strong>falla antes de empezar</strong> si alguno no existe en el CMS destino.</td></tr>
+                    <tr><td><code>scope</code></td><td>—</td><td>object</td><td>Qué partes del diseño incluye (ver tab database.json)</td></tr>
+                    <tr><td><code>database_sha256</code></td><td>—</td><td>string</td><td>Hash SHA-256 hex de los bytes raw de <code>database.json</code>. Anti-corrupción.</td></tr>
+                    <tr><td><code>screenshot</code></td><td>—</td><td>string</td><td><code>"screenshot.png"</code> si se incluye captura</td></tr>
+                    <tr><td><code>created_at</code></td><td>—</td><td>string</td><td>ISO-8601</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Tipos de sección soportados en esta instalación</h3>
+            <p>Tu plantilla solo puede usar valores de esta lista en <code>section_types</code>:</p>
+            <div class="tpl-chip-list">
+                {% for t in known_section_types %}
+                    <code class="tpl-chip">{{ t }}</code>
+                {% endfor %}
+            </div>
+
+            <h3>Ejemplo completo</h3>
+            <pre class="tpl-code">{
+  "name": "Eolo Medics Premium",
+  "slug": "eolo-medics-premium",
+  "version": "1.0.0",
+  "description": "Diseño para clínicas y centros médicos.",
+  "author": "Eolo Web",
+  "min_cms_version": "1.0.0",
+  "schema_version": "20260604.0",
+  "section_types": ["hero", "cards_grid", "banner_cta"],
+  "scope": {
+    "pages": true,
+    "sections": true,
+    "branding": true,
+    "custom_icons": true,
+    "nav_menus": true,
+    "blog_settings": true,
+    "settings_other": true
+  },
+  "database_sha256": "abc123...64 hex chars total",
+  "screenshot": "screenshot.png",
+  "created_at": "2026-06-04T08:45:00Z"
+}</pre>
+        </div>
+
+        {# ── Tab 3: database.json ─────────────────────────────────────────── #}
+        <div class="tpl-tab-panel" data-panel="database" hidden>
+            <p>Datos serializados que el instalador inserta en la BD. Cada entidad se procesa con su propia lógica:</p>
+
+            <table class="tpl-table">
+                <thead><tr><th scope="col">Entidad</th><th scope="col">Acción al instalar</th></tr></thead>
+                <tbody>
+                    <tr><td><code>pages</code></td><td>Inserta como <strong>DRAFT</strong>. Slug deduplicado con sufijo <code>-2</code>, <code>-3</code>… Nunca sobrescribe.</td></tr>
+                    <tr><td><code>sections</code></td><td>Inserta. Remapea <code>page_id</code> al nuevo id. Reescribe <code>media_id</code>, <code>image_id</code>, <code>bg_image_id</code>, <code>thumbnail_id</code>, <code>featured_image_id</code> dentro de <code>content_json</code> y <code>settings_json</code>.</td></tr>
+                    <tr><td><code>media</code></td><td>Copia archivo a <code>public/uploads/</code>. Dedupe por SHA-256: si ya existe el mismo contenido se reutiliza el <code>media_id</code> existente.</td></tr>
+                    <tr><td><code>custom_icons</code></td><td>Re-sanitiza el SVG con el sanitizer local. Slug deduplicado.</td></tr>
+                    <tr><td><code>nav_menus</code></td><td>Inserta. Remapea <code>page_id</code> al nuevo id.</td></tr>
+                    <tr><td><code>settings</code></td><td><code>REPLACE INTO</code> en las keys de diseño permitidas.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Keys de <code>settings</code> permitidas</h3>
+            <p>El instalador solo escribe estas keys. Si la plantilla trae otras (ej. <code>smtp</code>, <code>maintenance</code>), se ignoran:</p>
+            <div class="tpl-chip-list">
+                {% for k in design_settings_keys %}
+                    <code class="tpl-chip">{{ k }}</code>
+                {% endfor %}
+            </div>
+
+            <h3>Estructura mínima</h3>
+            <pre class="tpl-code">{
+  "pages": [
+    {
+      "id": 1,
+      "title": "Inicio",
+      "slug": "inicio",
+      "status": "PUBLISHED",
+      "layout": "default",
+      "meta_title": "...",
+      "meta_desc": "...",
+      "publish_at": null,
+      "unpublish_at": null,
+      "created_at": "2026-06-04 08:45:00"
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "page_id": 1,
+      "title": "Hero principal",
+      "type": "hero",
+      "sort_order": 0,
+      "is_enabled": 1,
+      "settings_json": "{}",
+      "content_json": "{\"title\":\"Hola\"}"
+    }
+  ],
+  "media": [],
+  "custom_icons": [],
+  "nav_menus": [],
+  "settings": {
+    "brand_colors": "{\"primary\":\"#1e293b\"}"
+  }
+}</pre>
+
+            <h3>Tipos de status para <code>pages</code></h3>
+            <p><code>PUBLISHED</code>, <code>DRAFT</code>, <code>SCHEDULED</code> — pero el instalador <strong>siempre fuerza a DRAFT</strong> para evitar publicaciones inesperadas.</p>
+        </div>
+
+        {# ── Tab 4: Errores comunes ───────────────────────────────────────── #}
+        <div class="tpl-tab-panel" data-panel="errors" hidden>
+            <p>Si el upload o la instalación fallan, verás un mensaje. Equivalencias:</p>
+
+            <table class="tpl-table">
+                <thead><tr><th scope="col">Mensaje</th><th scope="col">Causa</th><th scope="col">Cómo arreglar</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td><code>Manifest inválido: missing_required:name</code></td>
+                        <td>Falta un campo obligatorio en <code>template.json</code></td>
+                        <td>Asegúrate de que <code>name</code>, <code>slug</code> y <code>version</code> existen y son strings no vacíos</td>
+                    </tr>
+                    <tr>
+                        <td><code>invalid_slug</code></td>
+                        <td>El slug tiene mayúsculas, puntos, espacios o empieza con guión</td>
+                        <td>Usa <code>[a-z0-9][a-z0-9-]{0,99}</code> — ej. <code>eolo-medics</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>unsupported_section_type:X</code></td>
+                        <td>La plantilla usa un tipo de sección que el CMS destino no conoce</td>
+                        <td>Actualiza el CMS, o elimina ese tipo de <code>database.json</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>database_sha256_malformed</code></td>
+                        <td>El hash no es un string hex de 64 caracteres</td>
+                        <td>Recalcula: <code>hash('sha256', file_get_contents('database.json'))</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Checksum de database.json no coincide</code></td>
+                        <td>El JSON cambió tras calcular el hash, o el ZIP se corrompió en la subida</td>
+                        <td>Re-genera <code>database_sha256</code> sobre los bytes finales</td>
+                    </tr>
+                    <tr>
+                        <td><code>ZIP rechazado: zip_slip:...</code></td>
+                        <td>Una entrada del ZIP intenta escribir fuera del directorio de extracción (<code>../foo</code>)</td>
+                        <td>Re-empaqueta sin paths relativos. <code>zip -r mi.zip mi-carpeta/</code> es seguro.</td>
+                    </tr>
+                    <tr>
+                        <td><code>absolute_entry</code></td>
+                        <td>Una entrada del ZIP empieza con <code>/</code></td>
+                        <td>Empaqueta desde dentro de la carpeta, no desde root</td>
+                    </tr>
+                    <tr>
+                        <td><code>El archivo no es un ZIP válido</code></td>
+                        <td>El archivo subido no tiene firma de ZIP</td>
+                        <td>Verifica que el archivo abre correctamente con <code>unzip -l</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Otra instalación de plantilla está en curso</code></td>
+                        <td>Hay un lock activo (otra sesión está instalando)</td>
+                        <td>Espera 30 segundos y reintenta. Solo se permite una instalación simultánea.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Has alcanzado el máximo de {{ max_templates }} plantillas</code></td>
+                        <td>Cap de retención</td>
+                        <td>Elimina una plantilla existente desde esta misma vista</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Qué NO se incluye nunca</h3>
+            <ul>
+                <li><strong>Blog</strong>: posts, categorías, tags, comentarios (es contenido, no diseño)</li>
+                <li><strong>SMTP</strong> y <strong>mantenimiento</strong> (contienen secretos cifrados con la key del sitio origen)</li>
+                <li><strong>Usuarios</strong>, roles, sesiones</li>
+                <li><strong>Audit logs</strong>, backups, configuración general del sitio</li>
+            </ul>
+        </div>
+
+        {# ── Tab 5: Herramientas ──────────────────────────────────────────── #}
+        <div class="tpl-tab-panel" data-panel="tools" hidden>
+            <h3>Descargar plantilla de ejemplo</h3>
+            <p>Un ZIP mínimo (1 página + 1 sección hero + paleta) que sirve como punto de partida para crear la tuya a mano:</p>
+            <a href="{{ url('admin/templates/example-zip') }}" class="btn btn-primary"
+               style="background: var(--brand-orange); display: inline-block; font-size: 13px;">
+                <i data-lucide="download" style="width:14px; vertical-align: middle;"></i>
+                Descargar eolo-template-ejemplo.zip
+            </a>
+
+            <h3 style="margin-top: 24px;">Calculadora SHA-256</h3>
+            <p>Arrastra tu <code>database.json</code> aquí para obtener el hash que debes poner en <code>template.json → database_sha256</code>:</p>
+            <label for="sha-file" id="sha-drop"
+                   style="display:block; padding: 24px; border: 2px dashed var(--border-color); border-radius: 8px; text-align: center; cursor: pointer; transition: border-color .2s;">
+                <i data-lucide="file-text" style="width:20px;"></i>
+                <span style="display:block; font-size: 13px; color: var(--text-muted); margin-top: 6px;">
+                    Suelta o haz clic para seleccionar database.json
+                </span>
+                <input type="file" id="sha-file" accept=".json,application/json" hidden>
+            </label>
+            <div id="sha-output" hidden style="margin-top: 12px;">
+                <label style="display:block; font-size: 12px; margin-bottom: 4px;">SHA-256:</label>
+                <div style="display: flex; gap: 6px;">
+                    <input type="text" id="sha-result" readonly class="form-input"
+                           style="flex: 1; font-family: monospace; font-size: 12px;">
+                    <button type="button" id="sha-copy" class="btn btn-outline" style="font-size: 12px;">Copiar</button>
+                </div>
+            </div>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+                El cálculo se hace 100% en tu navegador con WebCrypto. El archivo nunca sale de tu equipo.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style nonce="{{ csp_nonce() }}">
+.tpl-help-banner { background: rgba(59,130,246,.12); border-left: 4px solid var(--brand-orange, #d4752f); padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
+.tpl-help-banner[hidden] { display: none !important; }
+.tpl-help-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; overflow-x: auto; }
+.tpl-tab { background: none; border: none; padding: 10px 14px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tpl-tab.active { color: var(--brand-orange, #d4752f); border-bottom-color: var(--brand-orange, #d4752f); font-weight: 600; }
+.tpl-tab-panel { font-size: 13px; line-height: 1.55; }
+.tpl-tab-panel[hidden] { display: none !important; }
+.tpl-tab-panel h3 { font-size: 14px; margin: 18px 0 8px; }
+.tpl-tab-panel p { margin: 0 0 10px; color: var(--text-muted); }
+.tpl-tab-panel ul { padding-left: 20px; margin: 0 0 12px; color: var(--text-muted); }
+.tpl-tab-panel li { margin-bottom: 4px; }
+.tpl-tab-panel code { background: var(--bg-light); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+.tpl-code { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre; }
+.tpl-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+.tpl-table th, .tpl-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+.tpl-table th { background: var(--bg-light); font-weight: 600; }
+.tpl-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.tpl-chip { background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+#sha-drop.dragover { border-color: var(--brand-orange, #d4752f); background: #fff7ed; }
+.tpl-modal { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; }
+.tpl-modal[hidden] { display: none !important; }
+.tpl-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
+.tpl-modal-card { position: relative; background: var(--white); padding: 22px; border-radius: 10px; width: min(520px, 92vw); max-height: 88vh; overflow:auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.form-input { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; box-sizing: border-box; }
+#preview-counts li { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+#preview-counts li strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+#preview-install-btn:not([disabled]) { opacity: 1 !important; cursor: pointer !important; }
+.tpl-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; padding: 0; cursor: pointer; background: #0f172a; }
+.tpl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
+.tpl-thumb:hover img { transform: scale(1.04); }
+.tpl-thumb-zoom { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: rgba(15, 23, 42, 0.7); color: #fff; }
+.tpl-thumb-empty { display: flex; align-items: center; justify-content: center; cursor: default; background: var(--bg-light); color: var(--text-muted); }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+
+<script nonce="{{ csp_nonce() }}">
+(function(){
+    var URLROOT = {{ url('')|json_encode|raw }};
+
+    // ── Generic modal open/close ───────────────────────────────────────────
+    document.querySelectorAll('[data-open-modal]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var id = 'modal-' + btn.dataset.openModal;
+            var m = document.getElementById(id);
+            if (m) m.hidden = false;
+        });
+    });
+    document.querySelectorAll('[data-close-modal]').forEach(function(el){
+        el.addEventListener('click', function(){
+            var m = el.closest('.tpl-modal');
+            if (m) m.hidden = true;
+        });
+    });
+    document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') document.querySelectorAll('.tpl-modal').forEach(function(m){ m.hidden = true; });
+    });
+
+    // ── Visual preview lightbox (thumbnail click) ───────────────────────────
+    document.querySelectorAll('[data-action="preview-image"]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var modal = document.getElementById('modal-image-preview');
+            var img   = document.getElementById('image-preview-img');
+            var title = document.getElementById('image-preview-title');
+            if (!modal || !img) return;
+            img.src = btn.dataset.img || '';
+            img.alt = 'Vista previa de ' + (btn.dataset.tplName || '');
+            if (title) title.textContent = 'Vista previa — ' + (btn.dataset.tplName || '');
+            modal.hidden = false;
+        });
+    });
+
+    // ── Preview-then-install flow ──────────────────────────────────────────
+    //
+    // Click on "Aplicar" → POST /admin/templates/preview/:slug (dry-run, no
+    // writes) → render counts/warnings/errors in the modal → user confirms
+    // and the install form (already armed with CSRF) submits to
+    // /admin/templates/install/:slug.
+    //
+    // If preview surfaces unsupported section types or any hard error, the
+    // install button stays disabled — we never let the user proceed into a
+    // failing install.
+
+    var COUNT_LABELS = {
+        pages:        'páginas',
+        sections:     'secciones',
+        media:        'archivos multimedia',
+        custom_icons: 'iconos personalizados',
+        nav_menus:    'entradas de menú',
+        settings:     'ajustes de diseño'
+    };
+
+    function escapeHtml(s){
+        return String(s).replace(/[&<>"']/g, function(c){
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function renderCounts(counts){
+        var ul = document.getElementById('preview-counts');
+        ul.innerHTML = '';
+        Object.keys(COUNT_LABELS).forEach(function(k){
+            var n = counts[k] || 0;
+            var li = document.createElement('li');
+            li.innerHTML = '<span>' + COUNT_LABELS[k] + '</span><strong>' + n + '</strong>';
+            ul.appendChild(li);
+        });
+    }
+
+    function renderWarnings(warnings){
+        var box = document.getElementById('preview-warnings');
+        if (!warnings || !warnings.length) { box.hidden = true; return; }
+        var messages = warnings.map(function(w){
+            // page_slug_clash:N → friendly text
+            var m = /^page_slug_clash:(\d+)$/.exec(w);
+            if (m) return m[1] + ' página(s) tienen el mismo slug que páginas existentes — se renombrarán con sufijo (-2, -3…).';
+            return escapeHtml(w);
+        });
+        box.innerHTML = '<strong>Avisos:</strong><br>' + messages.join('<br>');
+        box.hidden = false;
+    }
+
+    function renderErrors(errors){
+        var box = document.getElementById('preview-errors');
+        if (!errors || !errors.length) { box.hidden = true; return; }
+        var messages = errors.map(function(e){
+            var m = /^unsupported_section_type:(.+)$/.exec(e);
+            if (m) return 'Tipo de sección no soportado en esta versión del CMS: <code>' + escapeHtml(m[1]) + '</code>';
+            return escapeHtml(e);
+        });
+        box.innerHTML = '<strong>Errores — instalación bloqueada:</strong><br>' + messages.join('<br>');
+        box.hidden = false;
+    }
+
+    function openPreview(slug, name){
+        var modal   = document.getElementById('modal-preview');
+        var title   = document.getElementById('preview-title');
+        var sub     = document.getElementById('preview-subtitle');
+        var loading = document.getElementById('preview-loading');
+        var body    = document.getElementById('preview-body');
+        var form    = document.getElementById('preview-install-form');
+        var btn     = document.getElementById('preview-install-btn');
+
+        title.textContent = 'Aplicar plantilla "' + name + '"';
+        sub.textContent   = 'Analizando el contenido de la plantilla…';
+        loading.hidden = false;
+        body.hidden    = true;
+        btn.disabled   = true;
+        form.action    = URLROOT + '/admin/templates/install/' + encodeURIComponent(slug);
+        modal.hidden   = false;
+
+        // CSRF token is rendered server-side inside this form, so we reuse it.
+        var csrfInput = form.querySelector('input[name="csrf_token"]');
+        var fd = new FormData();
+        if (csrfInput) fd.append('csrf_token', csrfInput.value);
+
+        fetch(URLROOT + '/admin/templates/preview/' + encodeURIComponent(slug), {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function(r){ return r.json().then(function(j){ return {status: r.status, json: j}; }); })
+        .then(function(res){
+            loading.hidden = true;
+            body.hidden    = false;
+
+            if (res.status >= 400 || !res.json) {
+                renderErrors([res.json && res.json.error ? res.json.error : 'No se pudo analizar la plantilla.']);
+                renderCounts({});
+                renderWarnings([]);
+                return;
+            }
+            var data = res.json;
+            renderCounts(data.counts || {});
+            renderWarnings(data.warnings || []);
+            renderErrors(data.errors || []);
+
+            var hasErrors = data.errors && data.errors.length > 0;
+            btn.disabled = hasErrors;
+
+            sub.textContent = hasErrors
+                ? 'Esta plantilla no se puede aplicar en la versión actual del CMS.'
+                : 'Esta plantilla creará en tu sitio:';
+        })
+        .catch(function(err){
+            loading.hidden = true;
+            body.hidden    = false;
+            renderErrors(['Error de red al analizar la plantilla: ' + (err && err.message ? err.message : err)]);
+        });
+    }
+
+    document.querySelectorAll('[data-action="preview-install"]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            openPreview(btn.dataset.tplSlug, btn.dataset.tplName);
+        });
+    });
+
+    // ── Help banner: dismiss + restore (localStorage) ──────────────────────
+    var DISMISS_KEY = 'eolo_tpl_help_dismissed';
+    var banner = document.getElementById('tpl-help-banner');
+    var dismissBtn = document.getElementById('tpl-help-dismiss');
+    if (banner) {
+        try {
+            // Show banner unless the user previously dismissed it.
+            if (localStorage.getItem(DISMISS_KEY) !== '1') {
+                banner.hidden = false;
+            }
+        } catch (e) {
+            // Private mode / disabled storage — always show.
+            banner.hidden = false;
+        }
+    }
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', function(){
+            banner.hidden = true;
+            try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) { /* noop */ }
+        });
+    }
+
+    // ── Help modal: tabs ───────────────────────────────────────────────────
+    function activateTab(name){
+        document.querySelectorAll('.tpl-tab').forEach(function(t){
+            t.classList.toggle('active', t.dataset.tab === name);
+        });
+        document.querySelectorAll('.tpl-tab-panel').forEach(function(p){
+            p.hidden = p.dataset.panel !== name;
+        });
+    }
+    document.querySelectorAll('.tpl-tab').forEach(function(tab){
+        tab.addEventListener('click', function(){ activateTab(tab.dataset.tab); });
+    });
+
+    // ── SHA-256 calculator (WebCrypto, 100% in-browser) ────────────────────
+    //
+    // The file is read with FileReader → arrayBuffer → crypto.subtle.digest.
+    // Nothing is uploaded. Used to recalculate database_sha256 when the user
+    // edits database.json by hand and needs the new hash for template.json.
+    var shaDrop   = document.getElementById('sha-drop');
+    var shaFile   = document.getElementById('sha-file');
+    var shaOutput = document.getElementById('sha-output');
+    var shaResult = document.getElementById('sha-result');
+    var shaCopy   = document.getElementById('sha-copy');
+
+    function bufferToHex(buf){
+        return Array.prototype.map.call(new Uint8Array(buf), function(b){
+            return ('00' + b.toString(16)).slice(-2);
+        }).join('');
+    }
+    function handleShaFile(file){
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+            if (!window.crypto || !window.crypto.subtle) {
+                shaResult.value = 'WebCrypto no disponible en este navegador.';
+                shaOutput.hidden = false;
+                return;
+            }
+            window.crypto.subtle.digest('SHA-256', reader.result).then(function(hashBuf){
+                shaResult.value = bufferToHex(hashBuf);
+                shaOutput.hidden = false;
+            }).catch(function(err){
+                shaResult.value = 'Error: ' + (err && err.message ? err.message : err);
+                shaOutput.hidden = false;
+            });
+        };
+        reader.readAsArrayBuffer(file);
+    }
+    if (shaFile) {
+        shaFile.addEventListener('change', function(){
+            handleShaFile(shaFile.files && shaFile.files[0]);
+        });
+    }
+    if (shaDrop) {
+        // Drag styling + drop handler — works alongside the native label/click
+        // input fallback for keyboard / picker users.
+        ['dragenter','dragover'].forEach(function(ev){
+            shaDrop.addEventListener(ev, function(e){
+                e.preventDefault(); shaDrop.classList.add('dragover');
+            });
+        });
+        ['dragleave','drop'].forEach(function(ev){
+            shaDrop.addEventListener(ev, function(e){
+                e.preventDefault(); shaDrop.classList.remove('dragover');
+            });
+        });
+        shaDrop.addEventListener('drop', function(e){
+            var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) handleShaFile(f);
+        });
+    }
+    if (shaCopy) {
+        shaCopy.addEventListener('click', function(){
+            shaResult.select();
+            try { document.execCommand('copy'); } catch (e) { /* noop */ }
+            shaCopy.textContent = 'Copiado';
+            setTimeout(function(){ shaCopy.textContent = 'Copiar'; }, 1500);
+        });
+    }
+})();
+</script>
+{% endblock %}

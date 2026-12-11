@@ -1,0 +1,240 @@
+{% extends "@app_eolo_seo/layout.twig" %}
+
+{% block seo_content %}
+<div class="seo-page-head" style="margin-top:0;">
+    <div>
+        <h1><i data-lucide="map-pin"></i> SEO Local</h1>
+        <p>Ficha del negocio para datos estructurados <code>LocalBusiness</code> y posicionamiento por ciudad o distrito.</p>
+    </div>
+</div>
+
+<form action="{{ url('admin/seo/local/update') }}" method="POST">
+    {{ csrf_field() }}
+
+    <div class="seo-glass-card" style="max-width:920px;">
+
+        {# Active Switch Slider #}
+        <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--seo-border);">
+            <label class="seo-switch">
+                <input type="hidden" name="local[enabled]" value="0">
+                <input type="checkbox" name="local[enabled]" value="1" {{ local.enabled == '1' ? 'checked' }}>
+                <span class="seo-slider"><span class="seo-knob"></span></span>
+                <span class="seo-switch__text">Activar ficha local (emite código estructurado JSON-LD en todo el sitio)</span>
+            </label>
+        </div>
+
+        {# ── Sección 1: Información General ── #}
+        <div style="margin-bottom: 24px;">
+            <h4 class="seo-section-title"><i data-lucide="info"></i> Información General</h4>
+            <div class="seo-form-grid">
+                <div class="seo-field seo-col-full">
+                    <label for="l_name">Nombre del negocio *</label>
+                    <input type="text" id="l_name" name="local[name]" value="{{ local.name }}" maxlength="200" required>
+                </div>
+                <div class="seo-field">
+                    <label for="l_type">Tipo de negocio (Schema.org)</label>
+                    <select id="l_type" name="local[business_type]">
+                        {% for t in business_types %}
+                            <option value="{{ t }}" {{ local.business_type == t ? 'selected' }}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="seo-field">
+                    <label for="l_price">Rango de precios</label>
+                    <input type="text" id="l_price" name="local[price_range]" value="{{ local.price_range }}" placeholder="Ej: $$, $$$" maxlength="200">
+                </div>
+                <div class="seo-field seo-col-full">
+                    <label for="l_hours">Horario de atención (Formato Schema.org)</label>
+                    <input type="text" id="l_hours" name="local[opening_hours]" value="{{ local.opening_hours }}" placeholder="Ej: Mo-Fr 09:00-18:00, Sa 09:00-13:00" maxlength="200">
+                </div>
+            </div>
+        </div>
+
+        {# ── Sección 2: Contacto ── #}
+        <div style="margin-bottom: 24px;">
+            <h4 class="seo-section-title"><i data-lucide="phone"></i> Contacto</h4>
+            <div class="seo-form-grid">
+                <div class="seo-field">
+                    <label for="l_phone">Teléfono</label>
+                    <input type="text" id="l_phone" name="local[phone]" value="{{ local.phone }}" maxlength="200">
+                </div>
+                <div class="seo-field">
+                    <label for="l_whatsapp">WhatsApp</label>
+                    <input type="text" id="l_whatsapp" name="local[whatsapp]" value="{{ local.whatsapp }}" maxlength="200">
+                </div>
+                <div class="seo-field seo-col-full">
+                    <label for="l_email">Correo electrónico de contacto</label>
+                    <input type="email" id="l_email" name="local[email]" value="{{ local.email }}" maxlength="200">
+                </div>
+            </div>
+        </div>
+
+        {# ── Sección 3: Dirección y Ubicación ── #}
+        <div style="margin-bottom: 24px;">
+            <h4 class="seo-section-title"><i data-lucide="map"></i> Dirección y Ubicación</h4>
+            <div class="seo-form-grid">
+                <div class="seo-field seo-col-full">
+                    <label for="l_street">Dirección física</label>
+                    <input type="text" id="l_street" name="local[street]" value="{{ local.street }}" placeholder="Calle, Avenida, Oficina" maxlength="200">
+                </div>
+                <div class="seo-field">
+                    <label for="l_city">Ciudad / Distrito</label>
+                    <input type="text" id="l_city" name="local[city]" value="{{ local.city }}" maxlength="200">
+                </div>
+                <div class="seo-field">
+                    <label for="l_region">Región / Departamento</label>
+                    <input type="text" id="l_region" name="local[region]" value="{{ local.region }}" maxlength="200">
+                </div>
+                <div class="seo-field">
+                    <label for="l_postal">Código postal</label>
+                    <input type="text" id="l_postal" name="local[postal_code]" value="{{ local.postal_code }}" maxlength="200">
+                </div>
+                <div class="seo-field">
+                    <label for="l_country">País (Código ISO de 2 letras)</label>
+                    <input type="text" id="l_country" name="local[country]" value="{{ local.country }}" placeholder="PE" maxlength="2" style="text-transform: uppercase;">
+                </div>
+                <div class="seo-field">
+                    <label for="l_lat">Latitud</label>
+                    <input type="text" id="l_lat" name="local[lat]" value="{{ local.lat }}" placeholder="Ej: -12.0464">
+                </div>
+                <div class="seo-field">
+                    <label for="l_lng">Longitud</label>
+                    <input type="text" id="l_lng" name="local[lng]" value="{{ local.lng }}" placeholder="Ej: -77.0428">
+                </div>
+            </div>
+        </div>
+
+        {# ── Sección 4: Canales e Imagen ── #}
+        <div style="margin-bottom: 8px;">
+            <h4 class="seo-section-title"><i data-lucide="share-2"></i> Canales e Imagen</h4>
+            <div class="seo-form-grid">
+                <div class="seo-field seo-col-full">
+                    <label for="l_maps">Enlace de Google Maps</label>
+                    <input type="url" id="l_maps" name="local[maps_url]" value="{{ local.maps_url }}" placeholder="https://maps.google.com/?cid=..." maxlength="300">
+                </div>
+                <div class="seo-field seo-col-full">
+                    <label for="l_gbp">Enlace de Google Business Profile (Ficha de Google)</label>
+                    <input type="url" id="l_gbp" name="local[gbp_url]" value="{{ local.gbp_url }}" placeholder="https://business.google.com/..." maxlength="300">
+                </div>
+
+                {# Image local selector #}
+                <div class="seo-field seo-col-full" style="border-top: 1px solid var(--seo-border); padding-top: 16px; margin-top: 8px;">
+                    <label style="font-weight:700;">Imagen de la sede del negocio</label>
+                    <input type="hidden" name="local[image]" id="l_image" value="{{ local.image }}">
+
+                    <div id="js-local-img-preview" style="margin:8px 0;">
+                        {% if local.image %}
+                            <div class="js-local-has-image" style="display:flex; align-items:center; gap:8px;">
+                                <img src="{{ URLROOT ~ local.image }}" style="max-height:110px; border-radius:8px; border:1px solid var(--seo-border); box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                                <button type="button" class="js-local-img-clear"
+                                        style="background:#fee2e2; color:#b91c1c; border:none; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; vertical-align:top;">
+                                    ✕ Quitar imagen
+                                </button>
+                            </div>
+                        {% else %}
+                            <span class="seo-help">Sin imagen asignada. Se usará el logotipo del sitio.</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <button type="button" id="js-local-img-pick" class="btn btn-outline" style="font-size:13px; padding:8px 16px; font-weight:600;">
+                            <i data-lucide="image" style="width:14px;"></i> Elegir de la biblioteca
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Action Buttons #}
+        <div class="seo-form-actions">
+            <button type="submit" class="btn btn-primary" style="padding:12px 28px;">
+                <i data-lucide="save" style="width:18px;"></i> Guardar Configuración
+            </button>
+        </div>
+    </div>
+</form>
+
+{# ── Media picker modal ── #}
+<div id="js-local-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--white); border-radius:12px; width:90%; max-width:780px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2), 0 10px 10px -5px rgba(0,0,0,0.1);">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--seo-border); display:flex; justify-content:space-between; align-items:center; background:var(--seo-th-bg);">
+            <strong style="color:var(--text-main); font-size:15px; font-weight:700;">Seleccionar imagen de biblioteca</strong>
+            <button type="button" id="js-local-modal-close" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-muted);">✕</button>
+        </div>
+        <div id="js-local-modal-grid" style="padding:18px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px;">
+            <div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px;">Cargando catálogo…</div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(function(){
+    if (window.lucide) lucide.createIcons();
+
+    var baseUrl = '{{ URLROOT }}'.replace(/\/+$/, '');
+    var input   = document.getElementById('l_image');
+    var preview = document.getElementById('js-local-img-preview');
+    var pickBtn = document.getElementById('js-local-img-pick');
+    var modal   = document.getElementById('js-local-modal');
+    var grid    = document.getElementById('js-local-modal-grid');
+    var close   = document.getElementById('js-local-modal-close');
+    var loaded  = false;
+
+    function updatePreview(path) {
+        if (path) {
+            preview.innerHTML = '<div class="js-local-has-image" style="display:flex; align-items:center; gap:8px;">'
+                + '<img src="' + baseUrl + path + '" style="max-height:110px; border-radius:8px; border:1px solid var(--seo-border); box-shadow:0 2px 4px rgba(0,0,0,0.05);">'
+                + ' <button type="button" class="js-local-img-clear" style="background:#fee2e2; color:#b91c1c; border:none; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; vertical-align:top;">✕ Quitar imagen</button>'
+                + '</div>';
+        } else {
+            preview.innerHTML = '<span class="seo-help">Sin imagen asignada. Se usará el logotipo del sitio.</span>';
+        }
+    }
+
+    preview.addEventListener('click', function(e){
+        if (e.target.classList.contains('js-local-img-clear')) {
+            input.value = '';
+            updatePreview('');
+        }
+    });
+
+    pickBtn.addEventListener('click', function(){
+        modal.style.display = 'block';
+        if (!loaded) {
+            loaded = true;
+            fetch(baseUrl + '/admin/media/ajax', { credentials: 'same-origin' })
+                .then(function(r){ return r.json(); })
+                .then(function(files){
+                    var images = (files || []).filter(function(f){
+                        return f.type === 'image' || /\.(jpe?g|png|webp|gif|svg)$/i.test(f.filename || f.original_name || '');
+                    });
+                    if (!images.length) {
+                        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px;">No hay imágenes en la biblioteca.</div>';
+                        return;
+                    }
+                    grid.innerHTML = '';
+                    images.forEach(function(img){
+                        var path = img.filepath || img.path || ('/uploads/' + img.filename);
+                        var thumb = document.createElement('div');
+                        thumb.style.cssText = 'cursor:pointer; border:2px solid transparent; border-radius:8px; overflow:hidden; transition:border-color .2s;';
+                        thumb.innerHTML = '<img src="' + baseUrl + path + '" style="width:100%; height:100px; object-fit:cover; display:block;" loading="lazy">'
+                            + '<div style="font-size:11px; padding:4px 6px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (img.original_name || img.filename || '') + '</div>';
+                        thumb.addEventListener('mouseenter', function(){ this.style.borderColor = 'var(--brand-orange)'; });
+                        thumb.addEventListener('mouseleave', function(){ this.style.borderColor = 'transparent'; });
+                        thumb.addEventListener('click', function(){
+                            input.value = path;
+                            updatePreview(path);
+                            modal.style.display = 'none';
+                        });
+                        grid.appendChild(thumb);
+                    });
+                })
+                .catch(function(){ grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#ef4444; padding:40px;">Error al cargar biblioteca de medios.</div>'; });
+        }
+    });
+
+    close.addEventListener('click', function(){ modal.style.display = 'none'; });
+    modal.addEventListener('click', function(e){ if (e.target === modal) modal.style.display = 'none'; });
+})();
+</script>
+{% endblock %}

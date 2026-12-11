@@ -1,0 +1,50 @@
+CONTRATO DE LICENCIA DE USO DE SOFTWARE EOLO WEB
+------------------------------------------------
+Copyright (c) 2026 Eolo Hosting. Todos los derechos reservados.
+
+El CMS Eolo Web es un software de propiedad exclusiva de Eolo Hosting (en
+adelante "El Licenciante"). El uso de este software está sujeto a los
+términos de esta Licencia Comercial.
+
+1. CONCESIÓN DE LA LICENCIA: El Licenciante otorga al usuario una licencia
+   no exclusiva, no transferible y limitada para instalar y utilizar una (1)
+   instancia de Eolo Web por cada Clave de Licencia válida adquirida,
+   vinculada a un único nombre de dominio de internet autorizado.
+
+2. RESTRICCIONES:
+   - No podrá copiar, duplicar, alquilar, arrendar, revender ni
+     redistribuir el software a terceros.
+   - No podrá eliminar, ocultar ni alterar las marcas de agua, nombres de
+     autor, logotipos ni avisos de derechos de autor de Eolo Hosting en el
+     panel de administración.
+   - No podrá descifrar, descompilar ni realizar ingeniería inversa sobre
+     los archivos ofuscados o firmados criptográficamente del núcleo,
+     salvo en los supuestos de interoperabilidad que, conforme a la
+     legislación aplicable en la jurisdicción del Licenciatario, no puedan
+     ser objeto de renuncia contractual.
+
+3. DETECCIÓN DE USO NO AUTORIZADO: El software incluye mecanismos técnicos
+   de validación de dominio e integridad del código. El uso en un dominio
+   no autorizado deshabilitará las funciones administrativas de edición
+   del CMS de manera temporal hasta su regularización, sin dañar ni
+   eliminar los datos almacenados.
+
+4. LIMITACIÓN DE RESPONSABILIDAD: El software se proporciona "tal cual",
+   sin garantías de ningún tipo, expresas o implícitas. Esta cláusula y
+   las anteriores están pendientes de revisión por un abogado
+   especializado en Tecnologías de la Información antes de su uso como
+   EULA definitivo (ver el plan de arquitectura de seguridad y
+   licenciamiento, sección 2).
+
+Este archivo LICENSE cubre la totalidad del código fuente propietario de
+Eolo Web (incluyendo `app/Core`, `app/Controllers`, `app/Models`,
+`app/Services`, `app/Views` y `database/`), tenga o no cada archivo
+individual una cabecera de copyright propia — la ausencia de cabecera en
+un archivo concreto no implica renuncia a los derechos de autor sobre él.
+Las plantillas de `app/Views/` (PHP y Twig) son intencionalmente la zona
+personalizable por el cliente (ver sección 7 del plan de arquitectura) y,
+por ello, no llevan cabecera individual insertada mecánicamente; siguen
+protegidas por este LICENSE igualmente.
+
+Las dependencias de terceros incluidas en `vendor/` se rigen por sus
+propias licencias — ver el archivo NOTICE.

@@ -1,0 +1,66 @@
+{# Single page-builder section card. Rendered in a loop by edit.twig and
+   standalone by PagesController::duplicateSection for AJAX injection.
+   Expects: section, media, available_forms. #}
+<div class="card section-item" data-section-id="{{ section.id }}" style="padding: 0; margin-bottom: 20px;">
+    <input type="hidden" class="section-id-data" value="{{ section.id }}">
+    <div class="section-card-header {{ section.is_enabled ? '' : 'is-disabled' }}">
+        <div class="section-card-summary">
+            <span class="sort-handle" title="Arrastra para reordenar" aria-label="Arrastrar sección"><i data-lucide="grip-vertical" class="u-icon-18"></i></span>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <button type="button" data-move="up" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_first ? 'disabled' }} title="Subir" aria-label="Subir sección"><i data-lucide="chevron-up" class="u-icon-16"></i></button>
+                <button type="button" data-move="down" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_last ? 'disabled' }} title="Bajar" aria-label="Bajar sección"><i data-lucide="chevron-down" class="u-icon-16"></i></button>
+            </div>
+            <div>
+                <span class="js-section-num" style="font-size: 11px; font-weight: 800; color: var(--brand-orange); letter-spacing: 1px; display: block; margin-bottom: 2px;">SECCIÓN # {{ section.index + 1 }}</span>
+                <h4 class="section-card-title">
+                    <i data-lucide="{{ section.icon }}" style="width: 16px; opacity: 0.6;"></i>
+                    <span class="js-section-label">{{ section.display_label }}</span>
+                    {% if section.reusable_id %}
+                        <span class="pb-global-badge" title="Bloque global: al editar puedes elegir el alcance">
+                            <i data-lucide="globe" style="width:12px;"></i> {{ section.reusable_name|default('Global') }}
+                        </span>
+                    {% endif %}
+                </h4>
+            </div>
+        </div>
+        <div class="section-card-actions">
+            <button type="button" data-action-url="{{ url('admin/pages/sections/toggle/' ~ section.id) }}"
+                    class="js-action js-toggle action-icon {{ section.is_enabled ? 'enabled' : 'disabled' }}"
+                    aria-label="{{ section.is_enabled ? 'Ocultar sección' : 'Mostrar sección' }}"
+                    title="{{ section.is_enabled ? 'Ocultar' : 'Mostrar' }}"
+                    style="background:none; border:0; padding:0; cursor:pointer;">
+                <i data-lucide="{{ section.is_enabled ? 'eye' : 'eye-off' }}" style="width: 20px;"></i>
+            </button>
+            <button type="button" data-toggle-edit="{{ section.id }}" aria-expanded="false" aria-controls="edit-{{ section.id }}" class="btn btn-edit-section"
+                    style="padding: 8px 16px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;">
+                <i data-lucide="settings-2" class="u-icon-16"></i> Editar
+            </button>
+            {% if not section.reusable_id %}
+                <button type="button" data-action-url="{{ url('admin/pages/sections/save-global/' ~ section.id) }}"
+                        class="js-action js-save-global btn btn-edit-section"
+                        style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main);"
+                        title="Guardar como bloque global reutilizable" aria-label="Guardar como bloque global reutilizable">
+                    <i data-lucide="globe" class="u-icon-16"></i>
+                </button>
+            {% endif %}
+            <button type="button" data-action-url="{{ url('admin/pages/sections/duplicate/' ~ section.id) }}" data-confirm="¿Duplicar esta sección?"
+                    class="js-action js-duplicate btn btn-edit-section"
+                    style="padding: 8px 14px; border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; color: var(--text-main);"
+                    title="Duplicar sección" aria-label="Duplicar sección">
+                <i data-lucide="copy" class="u-icon-16"></i>
+            </button>
+            <button type="button" data-action-url="{{ url('admin/pages/sections/delete/' ~ section.id) }}"
+                    data-restore-url="{{ url('admin/pages/sections/restore/' ~ section.id) }}"
+                    data-confirm="¿Mover esta sección a la papelera? Podrás recuperarla al final de esta página."
+                    aria-label="Mover sección a la papelera"
+                    class="js-action js-delete action-icon delete" style="background:none; border:0; padding:0; cursor:pointer;">
+                <i data-lucide="trash-2" style="width: 20px;"></i>
+            </button>
+        </div>
+    </div>
+
+    {# Edit form is lazy-loaded on the first "Editar" click (Fase 3): the
+       container starts empty to keep the initial DOM light. #}
+    <div id="edit-{{ section.id }}" class="section-edit-panel" data-loaded="0" style="display:none;"></div>
+    <button type="button" class="pb-insert-gap" data-add-after="{{ section.id }}">＋ Insertar sección aquí</button>
+</div>

@@ -1,0 +1,12 @@
+{
+    "slug": "eolo-indexnow",
+    "name": "Eolo IndexNow",
+    "version": "1.0.0",
+    "description": "Indexación instantánea en motores de búsqueda (Bing, Yandex, Google). Envía automáticamente las URLs creadas o modificadas al guardar y registra el historial de envíos.",
+    "author": "Eolo",
+    "icon": "zap",
+    "requires": { "cms": ">=1.0" },
+    "entry": "App\\Apps\\EoloIndexNow\\IndexNowApp",
+    "capabilities": ["hooks", "tables", "admin"],
+    "tables": ["app_indexnow_log"]
+}

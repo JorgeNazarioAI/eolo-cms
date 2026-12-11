@@ -1,0 +1,11 @@
+{
+    "slug": "eolo-speed",
+    "name": "Eolo Speed",
+    "version": "1.0.0",
+    "description": "Caché de página completa para visitantes anónimos: guarda el HTML ya renderizado y lo sirve sin volver a ejecutar el controlador ni Twig. Incluye minificación opcional de HTML y purga automática al guardar páginas/artículos.",
+    "author": "Eolo Hosting",
+    "icon": "zap",
+    "requires": { "cms": ">=2.0" },
+    "entry": "App\\Apps\\EoloSpeed\\EoloSpeedApp",
+    "capabilities": ["admin", "hooks"]
+}

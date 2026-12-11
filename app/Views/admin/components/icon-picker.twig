@@ -1,0 +1,36 @@
+{#
+    IconPicker — campo reutilizable para elegir un icono.
+
+    Uso:
+        {% include 'admin/components/icon-picker.twig' with {
+            name:  'content[cards][0][icon]',
+            value: card.icon,
+            id:    'cardIcon0'
+        } only %}
+
+    Parámetros:
+      - name  (obligatorio): atributo name del input oculto.
+      - value (opcional):    valor actual ("fa:solid:house", "lucide:box"
+                             o un nombre Lucide suelto).
+      - id    (opcional):    id del input oculto, para que código JS externo
+                             pueda rellenarlo (p. ej. un modal poblado por JS).
+
+    El modal compartido (icon-picker-modal.twig, incluido una vez en el
+    layout) y js/icon-picker.js se encargan del resto. Funciona aunque haya
+    varios en una misma página.
+
+    Twig no soporta comentarios anidados: nada de "{#" dentro de este bloque.
+#}
+{% set icon_value = value|default('') %}
+<div class="icn-field" data-icn-field>
+    <input type="hidden" name="{{ name }}" value="{{ icon_value }}" class="icn-field-input"
+           {% if id is defined and id %}id="{{ id }}"{% endif %}>
+    <button type="button" class="icn-field-btn" data-icon-picker-open>
+        <span class="icn-field-preview {{ icon_value ? '' : 'is-empty' }}">{{ icon(icon_value) }}</span>
+        <span class="icn-field-label">{{ icon_value ?: 'Elegir icono' }}</span>
+    </button>
+    <button type="button" class="icn-field-clear" title="Quitar icono"
+            aria-label="Quitar icono" {{ icon_value ? '' : 'hidden' }}>
+        <i data-lucide="x" style="width: 15px;"></i>
+    </button>
+</div>

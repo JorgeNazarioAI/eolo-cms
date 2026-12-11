@@ -1,0 +1,124 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Informe de Integridad</h1>
+        <div style="display: flex; gap: 8px;">
+            {% if can_export %}
+                <a href="{{ url('admin/security/download/json') }}" class="btn btn-outline"
+                   data-tooltip="Descargar el resultado de este escaneo en formato JSON">
+                    <i data-lucide="download" style="width:14px; vertical-align: middle;"></i> JSON
+                </a>
+                <a href="{{ url('admin/security/download/md') }}" class="btn btn-outline"
+                   data-tooltip="Descargar el resultado en Markdown para análisis offline">
+                    <i data-lucide="file-text" style="width:14px; vertical-align: middle;"></i> Markdown
+                </a>
+            {% endif %}
+            <a href="{{ url('admin/security') }}" class="btn btn-outline">Volver al Dashboard</a>
+        </div>
+    </div>
+
+    {# Mode-drift / no-baseline warnings surface here as a top banner so the
+       reader sees them before the counts. #}
+    {% if results.error is defined %}
+        <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #991b1b;">
+            <strong>{{ results.error }}</strong>
+            {% if results.legacy is defined and results.legacy %}
+                <p style="font-size: 13px; margin: 6px 0 0;">
+                    El formato del baseline cambió. Pídele a un SUPER_ADMIN que pulse <strong>Establecer Línea Base</strong> en el dashboard.
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if results.warnings is defined and results.warnings %}
+        <div style="background: #fef3c7; border: 1px solid #fde68a; padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; color: #92400e;">
+            <strong>Avisos del escaneo:</strong>
+            <ul style="margin: 6px 0 0; padding-left: 20px; font-size: 13px;">
+                {% for w in results.warnings %}<li>{{ w }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {# Summary chips — mode + counts so the report is self-describing once
+       descargado fuera del sistema. #}
+    {% if summary is defined and summary.error is not defined %}
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; font-size: 12px;">
+            <span class="tag" style="background: #eef2ff; color: #3730a3;">Modo: {{ mode }}</span>
+            <span class="tag" style="background: {{ summary.suspicious > 0 ? '#fecaca' : '#e2e8f0' }}; color: {{ summary.suspicious > 0 ? '#991b1b' : '#475569' }};">Sospechosos: {{ summary.suspicious }}</span>
+            <span class="tag" style="background: {{ summary.modified > 0 ? '#fed7aa' : '#e2e8f0' }}; color: {{ summary.modified > 0 ? '#9a3412' : '#475569' }};">Modificados: {{ summary.modified }}</span>
+            <span class="tag" style="background: {{ summary.added > 0 ? '#bfdbfe' : '#e2e8f0' }}; color: {{ summary.added > 0 ? '#1e40af' : '#475569' }};">Añadidos: {{ summary.added }}</span>
+            <span class="tag" style="background: {{ summary.missing > 0 ? '#fecaca' : '#e2e8f0' }}; color: {{ summary.missing > 0 ? '#991b1b' : '#475569' }};">Faltantes: {{ summary.missing }}</span>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        {# Don't render the "Sistema Íntegro" success state when runScan
+           returned an error (no baseline, legacy format, etc.) — the top
+           banner already explains the problem, and showing both is
+           contradictory. #}
+        {% set hasError = results.error is defined %}
+        {% set anyIssue = results.added or results.modified or results.missing or results.suspicious %}
+        {% if hasError %}
+            {# The top banner is enough — don't duplicate state here. Add a
+               clear call to action so the user knows the next step. #}
+            <div style="text-align: center; padding: 40px;">
+                <i data-lucide="alert-circle" style="width: 48px; height: 48px; color: #9a3412; margin-bottom: 20px;"></i>
+                <h2 style="color: #9a3412;">No hay un baseline válido</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Vuelve al dashboard y pulsa <strong>Establecer Línea Base</strong> para capturar el estado actual.</p>
+                <a href="{{ url('admin/security') }}" class="btn btn-primary" style="background: var(--brand-orange);">Volver al Dashboard</a>
+            </div>
+        {% elseif not anyIssue %}
+            <div style="text-align: center; padding: 40px;">
+                <i data-lucide="check-circle" style="width: 48px; height: 48px; color: #059669; margin-bottom: 20px;"></i>
+                <h2 style="color: #059669;">Sistema Íntegro</h2>
+                <p style="color: var(--text-muted);">No se detectaron cambios en los archivos críticos desde la última línea base.</p>
+            </div>
+        {% else %}
+            {% if results.suspicious %}
+                <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                    <h3 style="color: #991b1b; margin-bottom: 10px;"><i data-lucide="alert-octagon" style="vertical-align: middle;"></i> ¡ALERTA CRÍTICA!</h3>
+                    <p style="font-size: 14px; color: #991b1b; margin-bottom: 10px;">Se han detectado archivos sospechosos que podrían indicar una infiltración:</p>
+                    <ul style="color: #991b1b; font-size: 13px; font-family: monospace;">
+                        {% for s in results.suspicious %}
+                            <li>{{ s.path }} ({{ s.reason }})</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div style="display: grid; gap: 20px;">
+                {% if results.modified %}
+                    <div style="border-left: 4px solid #f59e0b; padding-left: 15px;">
+                        <h4 style="color: #92400e;">Archivos Modificados ({{ results.modified|length }})</h4>
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
+                            {% for f in results.modified %}<li>{{ f }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if results.added %}
+                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px;">
+                        <h4 style="color: #1e40af;">Archivos Nuevos ({{ results.added|length }})</h4>
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
+                            {% for f in results.added %}<li>{{ f }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if results.missing %}
+                    <div style="border-left: 4px solid #ef4444; padding-left: 15px;">
+                        <h4 style="color: #991b1b;">Archivos Faltantes ({{ results.missing|length }})</h4>
+                        <ul style="font-size: 12px; font-family: monospace; color: var(--text-muted); margin-top: 10px;">
+                            {% for f in results.missing %}<li>{{ f }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px; text-align: right; color: #999; font-size: 12px;">
+        Escaneo completado el {{ scanned_at }}
+    </div>
+{% endblock %}

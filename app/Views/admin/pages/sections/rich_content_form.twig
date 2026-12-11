@@ -1,0 +1,16 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+
+<div class="form-group">
+    <label>Contenido Libre (HTML/Markdown)</label>
+    <p style="font-size: 11px; color: #999; margin-bottom: 5px;">Este campo permite insertar scripts, iframes o texto enriquecido directo.</p>
+    <textarea name="content[html]"
+              style="height: 300px; font-family: monospace; font-size: 14px; background: #222; color: #fff; line-height: 1.5; padding: 15px; border-radius: 4px; border: none; outline: none; resize: vertical;">{{ content.html|default('') }}</textarea>
+</div>
+
+<div data-editor-group="advanced" class="form-group">
+    <label>Clase CSS Personalizada</label>
+    <input type="text" name="settings[custom_class]" value="{{ settings.custom_class|default('') }}" placeholder="Ej: custom-section dark-mode">
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

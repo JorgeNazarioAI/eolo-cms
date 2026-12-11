@@ -1,0 +1,106 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="form-row-2">
+        <div class="form-group">
+            <label>Título de la Sección</label>
+            <input type="text" name="content[title]" value="{{ content.title|default('') }}" placeholder="Ej: Nuestra Estrategia">
+        </div>
+        <div class="form-group">
+            <label>Subtítulo de la Sección</label>
+            <input type="text" name="content[subtitle]" value="{{ content.subtitle|default('') }}" placeholder="Ej: Pilares de gestión">
+        </div>
+    </div>
+
+    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+            <strong style="color:var(--text-main);">Tarjetas <small style="font-weight:normal;color:#888;">(Máximo 6 — se guarda solo si el título no está vacío)</small></strong>
+        </div>
+
+        {% for i, card in section.cards %}
+            <div class="card-item-block">
+                <div class="card-item-header">
+                    <span class="card-index-badge">#{{ i + 1 }}</span>
+                </div>
+                <div class="card-item-body">
+                    <div class="form-group">
+                        <label style="font-size:12px;margin-bottom:4px;display:block;">Icono de la Tarjeta</label>
+                        <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                            {% include 'admin/components/icon-picker.twig' with {
+                                name: 'content[cards][' ~ i ~ '][icon]',
+                                value: card.icon
+                            } only %}
+                        </div>
+                        <p style="font-size:11px; color:#888; margin-top:6px;">Elige un icono del catálogo de iconografía de la marca (compatible con Font Awesome y Lucide).</p>
+                    </div>
+
+                    <div class="form-row-2" style="margin-top:10px;">
+                        <div class="form-group">
+                            <label>Título Tarjeta</label>
+                            <input type="text" name="content[cards][{{ i }}][title]" value="{{ card.title }}" placeholder="Ej: Innovación">
+                        </div>
+                        <div data-editor-group="design" class="form-group js-accent-wrap">
+                            <label>Color de acento · Tarjeta {{ i + 1 }}</label>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <select class="js-accent-mode" aria-label="Modo de color de la tarjeta {{ i + 1 }}" style="font-size:13px;padding:8px;border:1px solid var(--border-color);border-radius:4px;background:var(--white);">
+                                    <option value="global" {{ card.accent ? '' : 'selected' }}>Color de la marca</option>
+                                    <option value="custom" {{ card.accent ? 'selected' : '' }}>Personalizado</option>
+                                </select>
+                                <input type="color" class="js-accent-picker" aria-label="Color personalizado de la tarjeta {{ i + 1 }}"
+                                       value="{{ card.accent matches '/^#[0-9a-fA-F]{6}$/' ? card.accent : '#d4752f' }}"
+                                       style="height:38px;width:50px;padding:2px;border-radius:4px;border:1px solid #ccc;"
+                                       {{ card.accent ? '' : 'hidden' }}>
+                                <input type="hidden" name="content[cards][{{ i }}][accent]" value="{{ card.accent }}" class="js-accent-value">
+                            </div>
+                            <p style="font-size:11px;color:#888;margin-top:4px;">"Color de la marca" hereda automáticamente el acento configurado en <strong>Identidad Visual</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción / Texto</label>
+                        <textarea name="content[cards][{{ i }}][text]" style="height:60px;">{{ card.text }}</textarea>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="form-row-2">
+        <div class="form-group">
+            <label>Texto CTA Final <small class="u-muted">(Opcional)</small></label>
+            <input type="text" name="content[cta_text]" value="{{ content.cta_text|default('') }}">
+        </div>
+        <div class="form-group">
+            <label>URL CTA Final</label>
+            <input type="text" name="content[cta_url]" value="{{ content.cta_url|default('') }}">
+        </div>
+    </div>
+
+    <div data-editor-group="design" class="form-row-2">
+        {% set align = settings.alignment|default('center') %}
+        <div class="form-group">
+            <label>Alineación del encabezado y CTA</label>
+            <select name="settings[alignment]" class="input">
+                <option value="left"   {{ align == 'left'   ? 'selected' }}>Izquierda</option>
+                <option value="center" {{ align == 'center' ? 'selected' }}>Centro</option>
+                <option value="right"  {{ align == 'right'  ? 'selected' }}>Derecha</option>
+            </select>
+        </div>
+        {% set btnStyle = settings.button_style|default('solid') %}
+        <div class="form-group">
+            <label>Estilo del CTA final</label>
+            <select name="settings[button_style]" class="input">
+                <option value="solid"   {{ btnStyle == 'solid'   ? 'selected' }}>Sólido</option>
+                <option value="outline" {{ btnStyle == 'outline' ? 'selected' }}>Outline</option>
+                <option value="arrow"   {{ btnStyle == 'arrow'   ? 'selected' }}>Flecha (link →)</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}
+
+{# Toggle "Color de la marca" ⇄ "Personalizado". El partial puede incluirse
+   varias veces (una por sección Cards Grid en el page builder), así que el
+   handler se registra una sola vez sobre document. #}

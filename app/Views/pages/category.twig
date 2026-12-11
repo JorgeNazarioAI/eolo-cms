@@ -1,0 +1,57 @@
+{% extends "layout/base.twig" %}
+
+{% block content %}
+<style>
+    .pcat-wrap { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+    .pcat-hero { text-align: center; margin-bottom: 40px; }
+    .pcat-hero h1 { font-size: 2.2rem; color: var(--text-heading, #1c2234); margin: 0 0 8px; }
+    .pcat-hero p { color: var(--text-muted, #64748b); margin: 0; }
+    .pcat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+    .pcat-card {
+        display: flex; flex-direction: column; justify-content: space-between;
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+        padding: 24px; text-decoration: none; transition: box-shadow .2s, transform .2s;
+    }
+    .pcat-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.08); transform: translateY(-2px); border-color: var(--brand-orange, #d4752f); }
+    .pcat-card h3 { margin: 0 0 8px; font-size: 1.15rem; color: var(--brand-navy, #1c2234); }
+    .pcat-card .meta { font-size: 12px; color: #94a3b8; }
+    .pcat-card .go { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--brand-orange, #d4752f); }
+    .pcat-empty { text-align: center; color: #64748b; padding: 60px 20px; }
+    .pcat-back { display: inline-block; margin-top: 30px; color: var(--brand-orange, #d4752f); text-decoration: none; }
+</style>
+
+<div class="pcat-wrap">
+    <header class="pcat-hero">
+        <p style="text-transform: uppercase; letter-spacing: 1px; font-size: 12px; font-weight: 700; color: var(--brand-orange, #d4752f);">Categoría</p>
+        <h1>{{ category.name }}</h1>
+        <p>{{ pages|length }} {{ pages|length == 1 ? 'página' : 'páginas' }}</p>
+    </header>
+
+    {% if pages is empty %}
+        <div class="pcat-empty">
+            {{ icon('fa:solid:inbox', {style: 'width:48px; opacity:0.3;'}) }}
+            <h3>Sin páginas</h3>
+            <p>No hay páginas publicadas en esta categoría.</p>
+        </div>
+    {% else %}
+        <div class="pcat-grid">
+            {% for p in pages %}
+                <a class="pcat-card" href="{{ url(p.slug) }}">
+                    <div>
+                        <h3>{{ p.title }}</h3>
+                        {% if p.meta_desc %}
+                            <p style="color:#64748b; font-size:14px; margin:0;">{{ p.meta_desc }}</p>
+                        {% endif %}
+                        <div class="meta" style="margin-top:10px;">{{ p.created_at_fmt }}</div>
+                    </div>
+                    <span class="go">Ver página →</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div style="text-align:center;">
+        <a class="pcat-back" href="{{ url('') }}">← Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}

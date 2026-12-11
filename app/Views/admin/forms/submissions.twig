@@ -1,0 +1,128 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 style="margin: 0;">Respuestas: {{ form.title }}</h1>
+        <code style="font-size: 11px; color: var(--text-muted);">/form/{{ form.slug }}</code>
+    </div>
+    <div style="display: flex; gap: 8px;">
+        <a href="{{ url('admin/forms/export/' ~ form.id) }}" class="btn btn-outline">
+            <i data-lucide="download" class="u-icon-14"></i> Exportar CSV
+        </a>
+        <a href="{{ url('admin/forms/edit/' ~ form.id) }}" class="btn btn-outline">Editar</a>
+        <a href="{{ url('admin/forms') }}" class="btn btn-outline">← Lista</a>
+    </div>
+</div>
+
+{% if flash %}
+    {% set bg = flash.kind == 'success' ? '#d1fae5' : '#fee2e2' %}
+    {% set fg = flash.kind == 'success' ? '#065f46' : '#991b1b' %}
+    <div style="background: {{ bg }}; color: {{ fg }}; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">{{ flash.msg }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="GET" style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+        <input type="text" name="q" value="{{ search }}" placeholder="Buscar en respuestas…" class="form-input" style="flex: 1;">
+        <select name="status" class="form-input">
+            <option value="">Todos los estados</option>
+            <option value="new"     {{ status == 'new'     ? 'selected' }}>Nuevos</option>
+            <option value="read"    {{ status == 'read'    ? 'selected' }}>Leídos</option>
+            <option value="replied" {{ status == 'replied' ? 'selected' }}>Respondidos</option>
+            <option value="spam"    {{ status == 'spam'    ? 'selected' }}>Spam</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">Filtrar</button>
+    </form>
+
+    {% if rows is empty %}
+        <p style="text-align:center; padding: 30px; color: var(--text-muted);">No hay respuestas con los filtros actuales.</p>
+    {% else %}
+    <table style="width:100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+            <tr style="background:var(--bg-light); border-bottom: 1px solid var(--border-color);">
+                <th scope="col" style="padding: 10px; text-align: left;">Fecha</th>
+                <th scope="col" style="padding: 10px; text-align: left;">Estado</th>
+                <th scope="col" style="padding: 10px; text-align: left;">Email</th>
+                <th scope="col" style="padding: 10px; text-align: left;">Resumen</th>
+                <th scope="col" style="padding: 10px; text-align: right;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+                {% set summary = '' %}
+                {% for f in fields|slice(0, 3) %}
+                    {% set v = r.data[f.field_key] ?? '' %}
+                    {% if v %}{% set summary = summary ~ (summary ? ' · ' : '') ~ v|slice(0, 40) %}{% endif %}
+                {% endfor %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 10px; white-space: nowrap;">{{ r.created_at }}</td>
+                    <td style="padding: 10px;">
+                        {% set st_bg = r.status == 'new' ? '#fef3c7' : (r.status == 'spam' ? '#fee2e2' : '#d1fae5') %}
+                        {% set st_fg = r.status == 'new' ? '#92400e' : (r.status == 'spam' ? '#991b1b' : '#065f46') %}
+                        <span class="tag" style="background:{{ st_bg }}; color:{{ st_fg }};">{{ r.status }}</span>
+                        {% set mail_bg = r.email_status == 'sent' ? '#dcfce7' : (r.email_status in ['failed'] ? '#fee2e2' : '#e0f2fe') %}
+                        {% set mail_fg = r.email_status == 'sent' ? '#166534' : (r.email_status in ['failed'] ? '#991b1b' : '#075985') %}
+                        {% set mail_labels = {'pending':'Pendiente', 'sending':'Envío por confirmar', 'sent':'Enviado', 'failed':'Fallido'} %}
+                        {% if r.email_status in mail_labels|keys %}
+                            <span class="tag" style="background:{{ mail_bg }}; color:{{ mail_fg }}; margin-left:4px;">Correo: {{ mail_labels[r.email_status] }}{% if r.email_attempts|default(0) %} ({{ r.email_attempts }}/5){% endif %}</span>
+                            {% if r.email_status == 'sending' %}<small>Si persiste, consulta el registro de correo antes de reenviar.</small>{% endif %}
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; font-family: monospace; font-size: 11px;">
+                        {% set email = '' %}
+                        {% for f in fields %}{% if f.field_type == 'email' and r.data[f.field_key] %}{% set email = r.data[f.field_key] %}{% endif %}{% endfor %}
+                        {{ email ?: '—' }}
+                    </td>
+                    <td style="padding: 10px; color: var(--text-muted);">{{ summary }}</td>
+                    <td style="padding: 10px; text-align: right; white-space: nowrap;">
+                        <details style="display: inline-block;">
+                            <summary style="cursor:pointer; font-size: 12px; color: var(--brand-orange);">Ver</summary>
+                            <div style="position: absolute; right: 30px; background: var(--white); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.08); min-width: 320px; max-width: 480px; z-index: 5;">
+                                {% for f in fields %}
+                                    <div style="margin-bottom: 6px;">
+                                        <strong style="font-size: 11px;">{{ f.label }}:</strong>
+                                        <div style="font-size: 12px; color: var(--text-main);">{{ r.data[f.field_key] ?: '—' }}</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </details>
+                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/status/' ~ r.id) }}" class="u-inline">
+                            {{ csrf_field() }}
+                            <select name="status" data-submit-on-change class="form-input" style="font-size: 11px; padding: 2px 4px;">
+                                <option value="new"     {{ r.status == 'new'     ? 'selected' }}>nuevo</option>
+                                <option value="read"    {{ r.status == 'read'    ? 'selected' }}>leído</option>
+                                <option value="replied" {{ r.status == 'replied' ? 'selected' }}>respondido</option>
+                                <option value="spam"    {{ r.status == 'spam'    ? 'selected' }}>spam</option>
+                            </select>
+                        </form>
+                        <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/delete/' ~ r.id) }}"
+                              data-confirm-submit="¿Borrar esta respuesta?" class="u-inline">
+                            {{ csrf_field() }}
+                            <button type="submit" style="background:none; border:none; color: #ef4444; cursor:pointer;">
+                                <i data-lucide="trash-2" style="width:13px;"></i>
+                            </button>
+                        </form>
+                        {% if r.email_status in ['failed','pending'] and (r.email_attempts|default(0)) < 5 %}
+                            <form method="POST" action="{{ url('admin/forms/submissions/' ~ form.id ~ '/retry/' ~ r.id) }}" class="u-inline">
+                                {{ csrf_field() }}<button type="submit" class="btn btn-outline" style="padding:2px 6px;font-size:11px;">Reintentar correo</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {# Paginación simple #}
+    {% if pages > 1 %}
+    <div style="margin-top: 14px; display: flex; gap: 4px; justify-content: center;">
+        {% for p in 1..pages %}
+            <a href="?page={{ p }}{% if status %}&status={{ status }}{% endif %}{% if search %}&q={{ search }}{% endif %}"
+               class="btn {{ p == page ? 'btn-primary' : 'btn-outline' }}"
+               style="padding: 4px 10px; font-size: 12px; {{ p == page ? 'background: var(--brand-orange);' }}">{{ p }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

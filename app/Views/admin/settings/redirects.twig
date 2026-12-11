@@ -1,0 +1,134 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1><i data-lucide="arrow-right-left" style="vertical-align:middle; margin-right:8px;"></i> Redirecciones</h1>
+        <div style="display:flex; gap:10px;">
+            <a href="{{ url('admin/settings/seo') }}" class="btn btn-outline">← SEO</a>
+            <button id="showAddForm" class="btn btn-primary"><i data-lucide="plus"></i> Nueva Redirección</button>
+        </div>
+    </div>
+
+    {% if app.query.error is defined %}
+        <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:12px 16px; color:#b91c1c; font-size:13px; margin-bottom:16px;">
+            {{ app.query.error == 'invalid_from'
+                ? 'El campo "De" debe comenzar con "/".'
+                : 'El campo "Hacia" no puede estar vacío.' }}
+        </div>
+    {% endif %}
+
+    <div id="addRedirectForm" style="display:none; margin-bottom:24px;">
+        <div class="card" style="padding:24px;">
+            <h3 style="margin-bottom:20px;">Crear Redirección</h3>
+            <form action="{{ url('admin/redirects/create') }}" method="POST">
+                {{ csrf_field() }}
+                <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:16px; align-items:end;">
+                    <div class="form-group" style="margin:0;">
+                        <label>De (path)</label>
+                        <input type="text" name="from_path" placeholder="/slug-antiguo" required class="input">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>Hacia (URL)</label>
+                        <input type="text" name="to_url" placeholder="/nuevo-slug ó https://..." required class="input">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>Código</label>
+                        <select name="status_code" class="input">
+                            <option value="301">301 (Permanente)</option>
+                            <option value="302">302 (Temporal)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top:16px; text-align:right;">
+                    <button type="button" id="cancelAddRedirect" class="btn btn-outline">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-premium" style="margin-left:8px;">
+                        <i data-lucide="save"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+        {% if redirects is empty %}
+            <div style="padding:60px; text-align:center; color:var(--text-muted);">
+                <i data-lucide="arrow-right-left" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
+                <p>No hay redirecciones configuradas.</p>
+                <button id="emptyAddRedirect" class="btn btn-primary" style="margin-top:12px;">
+                    <i data-lucide="plus"></i> Añadir primera redirección
+                </button>
+            </div>
+        {% else %}
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:var(--bg-light); border-bottom:2px solid var(--border-color);">
+                        {% for h in ['DE','HACIA','CÓDIGO','HITS','ESTADO','ACCIONES'] %}
+                            <th scope="col" style="padding:12px 20px;
+                                       text-align:{{ loop.first ? 'left' : (loop.last ? 'right' : 'center') }};
+                                       font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">
+                                {{ h }}
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in redirects %}
+                    <tr style="border-bottom:1px solid var(--border-color); transition:background .15s;" class="admin-hover-row">
+                        <td style="padding:14px 20px; font-family:monospace; font-size:13px; color:var(--text-main); font-weight:600;">{{ r.from_path }}</td>
+                        <td style="padding:14px 20px; font-size:13px; color:var(--text-muted);">{{ r.to_url }}</td>
+                        <td style="padding:14px 20px; text-align:center;">
+                            {% set is301 = r.status_code == 301 %}
+                            <span style="background:{{ is301 ? '#dbeafe' : '#fef3c7' }};
+                                         color:{{ is301 ? '#1d4ed8' : '#92400e' }};
+                                         font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;">
+                                {{ r.status_code }}
+                            </span>
+                        </td>
+                        <td style="padding:14px 20px; text-align:center; font-size:13px; color:var(--text-muted);">
+                            {{ r.hits|number_format }}
+                        </td>
+                        <td style="padding:14px 20px; text-align:center;">
+                            <button type="button"
+                                    data-csrf-post="{{ url('admin/redirects/toggle/' ~ r.id) }}"
+                                    title="{{ r.is_enabled ? 'Desactivar' : 'Activar' }}"
+                                    style="background:none; border:0; padding:0; cursor:pointer;">
+                                <span style="background:{{ r.is_enabled ? '#dcfce7' : '#f1f5f9' }};
+                                             color:{{ r.is_enabled ? '#16a34a' : '#94a3b8' }};
+                                             font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;">
+                                    {{ r.is_enabled ? 'Activo' : 'Inactivo' }}
+                                </span>
+                            </button>
+                        </td>
+                        <td style="padding:14px 20px; text-align:right;">
+                            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                                <a href="{{ url('admin/redirects/edit/' ~ r.id) }}" class="btn btn-outline"
+                                   style="padding:6px 12px; font-size:12px;">
+                                    <i data-lucide="edit-2" style="width:12px;"></i> Editar
+                                </a>
+                                <button type="button"
+                                        data-csrf-post="{{ url('admin/redirects/delete/' ~ r.id) }}" data-confirm-action="¿Eliminar esta redirección?"
+                                        class="btn"
+                                        style="padding:6px 12px; font-size:12px; background:#fef2f2; color:#ef4444; border:1px solid #fca5a5;">
+                                    <i data-lucide="trash-2" style="width:12px;"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+        const form = document.getElementById('addRedirectForm');
+        function toggle() { form.style.display = form.style.display === 'none' ? 'block' : 'none'; }
+        document.getElementById('showAddForm').addEventListener('click', toggle);
+        document.getElementById('cancelAddRedirect')?.addEventListener('click', () => form.style.display = 'none');
+        document.getElementById('emptyAddRedirect')?.addEventListener('click', () => {
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth' });
+        });
+        if (window.lucide) lucide.createIcons();
+    </script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{# Two-column (image|text) section.
+
+   Layout-knobs added by SectionPresenter:
+     - section.cover_height → image fills the full column height
+     - section.text_overlay → text floats over the image with a dark backdrop
+       The two combined produce a hero-like layout (overlay mode).
+
+   Backwards-compatible: both default to false, existing pages render
+   identically to before.
+#}
+{% set overlayMode = section.text_overlay and section.cover_height %}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}{% if section.cover_height %} split-cover{% endif %}{% if overlayMode %} split-overlay{% endif %}"
+         style="{{ section.style_attr }} {{ section.padding_style }}">
+    <div class="container">
+        <div class="split-layout {{ section.reverse_class }}"
+             style="align-items: {{ section.valign_items }};">
+            <div class="split-image"
+                 {% if section.anim_type != 'none' %}data-animation="slideLeft"{% endif %}
+                 style="display: flex; align-items: {{ section.valign_items }};">
+                {% if section.embed_url %}
+                    <div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <iframe src="{{ section.embed_url }}"
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                {% else %}
+                    <img src="{{ section.media_url }}"
+                         alt="{{ section.alt }}" width="{{ section.media_dimensions.width|default(1200) }}"
+                         height="{{ section.media_dimensions.height|default(800) }}"
+                         {% if leading_section|default(false) %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                         {% if not section.media_dimensions|default(null) %}class="split-image-fallback"{% endif %}
+                         style="border-radius: var(--radius-md);{% if section.cover_height %} width:100%; height:100%; object-fit: cover; min-height: 360px;{% endif %}">
+                {% endif %}
+            </div>
+
+            <div class="split-text" {{ section.anim_attr|raw }}
+                 style="text-align: {{ section.alignment }};">
+                <h2 class="section-h2">{{ section.content.left_title|default('Título Sección') }}</h2>
+                <div class="split-body">
+                    {{ section.content.left_body|default('')|nl2br_safe }}
+                </div>
+                {% if section.content.left_link_text|default('') %}
+                    <div style="margin-top: 30px;
+                                display: flex;
+                                justify-content: {{ section.justify }};">
+                        {% if section.button_style == 'arrow' %}
+                            <a href="{{ section.content.left_link_url|default('#') }}" class="btn-arrow">
+                                {{ section.content.left_link_text }} {{ icon('fa:solid:arrow-right') }}
+                            </a>
+                        {% else %}
+                            <a href="{{ section.content.left_link_url|default('#') }}"
+                               class="btn btn-{{ section.button_style == 'outline' ? 'outline' : 'primary' }}">
+                                {{ section.content.left_link_text }}
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{# Scoped styles for the new layout modes. Inlined so adding them doesn't
+   require a global stylesheet update (and the rules only apply when
+   the new classes are present, so nothing else regresses). #}
+<style nonce="{{ csp_nonce() }}">
+.split-cover .split-layout { min-height: 480px; }
+.split-cover .split-image { height: 100%; }
+.split-cover .split-image img { height: 100%; max-height: 600px; }
+.split-overlay { position: relative; padding: 0; }
+.split-overlay .split-layout { position: relative; }
+.split-overlay .split-image { position: absolute; inset: 0; z-index: 0; }
+.split-overlay .split-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.split-overlay .split-text { position: relative; z-index: 1; padding: 64px 32px; color: #fff;
+    background: linear-gradient(rgba(15,23,42,.45), rgba(15,23,42,.65));
+    border-radius: 12px; backdrop-filter: blur(2px); }
+.split-overlay .split-text h2, .split-overlay .split-text .split-body { color: #fff; }
+@media (max-width: 768px) {
+    .split-cover .split-layout, .split-overlay .split-layout { min-height: 60vh; }
+    .split-cover .split-image img { max-height: 50vh; }
+}
+</style>

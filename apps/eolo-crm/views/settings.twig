@@ -1,0 +1,101 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block head_extra %}
+    <link rel="stylesheet" href="{{ url('apps/eolo-crm/assets/crm.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="settings"></i> Configuración del CRM</h1>
+        <p>Preferencias generales de la aplicación de leads.</p>
+    </div>
+</div>
+
+<div class="crm-toolbar">
+    <div class="crm-viewtabs">
+        <a href="{{ url('admin/apps/eolo-crm') }}" class="crm-viewtab"><i data-lucide="kanban-square" style="width:15px;"></i> Kanban</a>
+        <a href="{{ url('admin/apps/eolo-crm/dashboard') }}" class="crm-viewtab"><i data-lucide="bar-chart-3" style="width:15px;"></i> Panel</a>
+        <a href="{{ url('admin/apps/eolo-crm/table') }}" class="crm-viewtab"><i data-lucide="table-2" style="width:15px;"></i> Tabla</a>
+        <a href="{{ url('admin/apps/eolo-crm/fields') }}" class="crm-viewtab"><i data-lucide="sliders-horizontal" style="width:15px;"></i> Campos</a>
+        <a href="{{ url('admin/apps/eolo-crm/settings') }}" class="crm-viewtab is-active"><i data-lucide="settings" style="width:15px;"></i> Configuración</a>
+    </div>
+</div>
+
+{% if saved %}
+    <div class="seo-glass-card" style="border-left:3px solid #10b981; margin-bottom:16px;">
+        <span style="color:var(--feedback-success-text); font-weight:600; display:flex; align-items:center; gap:8px;"><i data-lucide="check-circle-2" style="width:18px;"></i> Configuración guardada.</span>
+    </div>
+{% endif %}
+
+<div class="seo-glass-card crm-settings-card">
+    <h3><i data-lucide="coins" style="width:18px;"></i> Moneda</h3>
+    <p style="color:var(--text-muted); font-size:13.5px;">Define la divisa con la que se muestran los valores de oportunidad en todo el CRM (tablero, panel, tabla y detalle).</p>
+    <form method="post" action="{{ url('admin/apps/eolo-crm/settings/save') }}">
+        {{ csrf_field() }}
+        <div class="crm-currency-grid">
+            {% for code, c in currencies %}
+                <label class="crm-currency-opt {{ currency == code ? 'is-active' }}">
+                    <input type="radio" name="currency" value="{{ code }}" {{ currency == code ? 'checked' }}>
+                    <span class="crm-currency-sym">{{ c.symbol }}</span>
+                    <span class="crm-currency-lbl">{{ c.label }}</span>
+                    <span class="crm-currency-ex">{{ c.position == 'before' ? (c.symbol ~ (c.symbol == 'S/' ? ' ' : '') ~ '1' ~ c.thou ~ '250') : ('1' ~ c.thou ~ '250 ' ~ c.symbol) }}</span>
+                </label>
+            {% endfor %}
+            <label class="crm-currency-opt {{ currency == 'CUSTOM' ? 'is-active' }}">
+                <input type="radio" name="currency" value="CUSTOM" {{ currency == 'CUSTOM' ? 'checked' }}>
+                <span class="crm-currency-sym"><i data-lucide="wand-2"></i></span>
+                <span class="crm-currency-lbl">Personalizado</span>
+                <span class="crm-currency-ex">Define tu símbolo</span>
+            </label>
+        </div>
+
+        {# ── Decimales ──────────────────────────────────────────────────── #}
+        <h4 class="crm-set-sub">Decimales</h4>
+        <div class="crm-seg">
+            <label class="crm-seg__opt {{ decimals == 0 ? 'is-active' }}"><input type="radio" name="decimals" value="0" {{ decimals == 0 ? 'checked' }}> Sin decimales <small>(1.250)</small></label>
+            <label class="crm-seg__opt {{ decimals == 2 ? 'is-active' }}"><input type="radio" name="decimals" value="2" {{ decimals == 2 ? 'checked' }}> 2 decimales <small>(1.250,00)</small></label>
+        </div>
+
+        {# ── Divisa personalizada (solo si CUSTOM) ──────────────────────── #}
+        <div class="crm-custom-box {{ currency == 'CUSTOM' ? '' : 'is-hidden' }}" id="crmCustomBox">
+            <h4 class="crm-set-sub">Divisa personalizada</h4>
+            <div class="crm-custom-grid">
+                <div class="crm-cf-row"><label>Símbolo</label><input type="text" name="custom_symbol" maxlength="6" value="{{ custom.symbol|default('') }}" placeholder="Ej: ₡, R$, ¥"></div>
+                <div class="crm-cf-row"><label>Posición</label>
+                    <select name="custom_position">
+                        <option value="before" {{ custom.position|default('after') == 'before' ? 'selected' }}>Antes (₡1.250)</option>
+                        <option value="after" {{ custom.position|default('after') == 'after' ? 'selected' }}>Después (1.250 ₡)</option>
+                    </select>
+                </div>
+                <div class="crm-cf-row"><label>Sep. miles</label><input type="text" name="custom_thou" maxlength="1" value="{{ custom.thou|default('.') }}" placeholder="."></div>
+                <div class="crm-cf-row"><label>Sep. decimal</label><input type="text" name="custom_dec" maxlength="1" value="{{ custom.dec|default(',') }}" placeholder=","></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top:18px; padding:9px 20px;">
+            <i data-lucide="save" style="width:15px;"></i> Guardar
+        </button>
+    </form>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+    if (window.lucide) lucide.createIcons();
+    var customBox = document.getElementById('crmCustomBox');
+    // Marca visual de la divisa + muestra/oculta el bloque personalizado.
+    document.querySelectorAll('.crm-currency-opt input').forEach(function (r) {
+        r.addEventListener('change', function () {
+            document.querySelectorAll('.crm-currency-opt').forEach(function (o) { o.classList.remove('is-active'); });
+            if (r.checked) r.closest('.crm-currency-opt').classList.add('is-active');
+            if (customBox) customBox.classList.toggle('is-hidden', r.value !== 'CUSTOM');
+        });
+    });
+    // Segmento de decimales.
+    document.querySelectorAll('.crm-seg__opt input').forEach(function (r) {
+        r.addEventListener('change', function () {
+            document.querySelectorAll('.crm-seg__opt').forEach(function (o) { o.classList.remove('is-active'); });
+            if (r.checked) r.closest('.crm-seg__opt').classList.add('is-active');
+        });
+    });
+</script>
+{% endblock %}

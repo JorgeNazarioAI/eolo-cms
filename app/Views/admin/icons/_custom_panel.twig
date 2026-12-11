@@ -1,0 +1,221 @@
+{# ──────────────────────────────────────────────────────────────────────
+   Partial: panel de Iconos de la marca.
+   Reutilizable desde la página standalone (custom_index) o como pestaña
+   dentro de Identidad Visual.
+
+   Importante: NO contiene <form> anidados — las acciones CRUD viajan por
+   AJAX directo. Esto es lo que permite incluirlo dentro del <form> de
+   branding sin romper el HTML.
+
+   Variables esperadas:
+     items, count, cap_hard, cap_warn
+   ────────────────────────────────────────────────────────────────────── #}
+
+<div class="brand-icons-panel" data-brand-icons>
+    <div class="brand-icons-header">
+        <p style="color: var(--text-muted); font-size: 14px; margin: 0;">
+            <strong>{{ count }}</strong> / {{ cap_hard }} iconos
+            {% if count >= cap_warn and count < cap_hard %}
+                <span style="color:#92400e;">— te acercas al límite</span>
+            {% elseif count >= cap_hard %}
+                <span style="color:#991b1b;">— límite alcanzado</span>
+            {% endif %}
+        </p>
+        <button type="button" class="btn btn-primary" data-brand-icon-upload
+                {% if count >= cap_hard %}disabled title="Límite alcanzado"{% endif %}>
+            <i data-lucide="upload" class="u-icon-14"></i> Subir nuevo
+        </button>
+    </div>
+
+    {% if items|length == 0 %}
+        <div class="empty-state" style="text-align:center; padding:60px 20px; background:var(--bg-light); border-radius:8px; margin-top:14px;">
+            <i data-lucide="image" style="width:48px; opacity:0.25;"></i>
+            <h3 style="margin:14px 0 8px;">Aún no hay iconos de la marca</h3>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">
+                Sube tu primer icono para que aparezca en el selector de iconos del CMS.
+            </p>
+            <button type="button" class="btn btn-primary" data-brand-icon-upload>
+                <i data-lucide="upload" class="u-icon-14"></i> Subir mi primer icono
+            </button>
+        </div>
+    {% else %}
+        <div class="custom-icons-grid" style="margin-top:18px;">
+            {% for it in items %}
+                <div class="custom-icon-tile" data-icon-id="{{ it.id }}" data-icon-slug="{{ it.slug }}">
+                    <div class="custom-icon-preview">
+                        <img src="{{ URLROOT }}{{ it.preview_url ?? '' }}" alt="{{ it.label }}">
+                        {% if it.mime != 'image/svg+xml' %}
+                            <span class="custom-icon-badge" title="Los iconos rasterizados no heredan el color de acento.">
+                                Color ignorado
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="custom-icon-meta">
+                        <strong>{{ it.label }}</strong>
+                        <code>custom:{{ it.slug }}</code>
+                    </div>
+                    <div class="custom-icon-actions">
+                        <button type="button" class="btn btn-sm" data-action="edit" title="Editar etiqueta">
+                            <i data-lucide="pencil" class="u-icon-14"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" data-action="delete" title="Eliminar">
+                            <i data-lucide="trash-2" class="u-icon-14"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+{# Modals de edición/eliminación — usan <div>, no <form>, para poder
+   coexistir dentro del <form> de branding sin nesting inválido. #}
+<div class="modal brand-icon-modal" id="customIconEditModal" style="display:none;">
+    <div class="modal-content" style="max-width:480px;">
+        <h3 style="margin-top:0;">Editar icono</h3>
+        <input type="hidden" id="cieId">
+        <div class="form-group">
+            <label>Etiqueta</label>
+            <input type="text" id="cieLabel" maxlength="120">
+        </div>
+        <div class="form-group">
+            <label style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="cieUseColor" value="1">
+                <span>Permitir colorear desde CSS (recomendado para SVG)</span>
+            </label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn" data-close>Cancelar</button>
+            <button type="button" class="btn btn-primary" id="cieSubmit">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal brand-icon-modal" id="customIconDeleteModal" style="display:none;">
+    <div class="modal-content" style="max-width:520px;">
+        <h3 style="margin-top:0;">Eliminar icono</h3>
+        <p id="cidLabel"></p>
+        <div id="cidRefs"></div>
+        <div id="cidReplaceWrap" style="display:none; margin-top:14px;">
+            <label>Reemplazar por:</label>
+            <input type="text" id="cidReplaceSlug" placeholder="slug-del-reemplazo (sin 'custom:')" style="width:100%;">
+            <small style="color:#888;">Encuéntralo en la etiqueta <code>custom:…</code> del icono sustituto.</small>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+            <button type="button" class="btn" data-close>Cancelar</button>
+            <button type="button" class="btn btn-danger" id="cidDeleteBtn">Eliminar</button>
+            <button type="button" class="btn btn-danger" id="cidReplaceBtn" style="display:none;">Reemplazar y eliminar</button>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(function () {
+    if (window.__brandIconsInit) return;
+    window.__brandIconsInit = true;
+
+    var CSRF = '{{ csrf_token() }}';
+    var URL_UPDATE = '{{ url('admin/icons/custom/update/') }}';
+    var URL_DELETE = '{{ url('admin/icons/custom/delete/') }}';
+    var URL_REFS   = '{{ url('admin/icons/custom/refs/') }}';
+    var URL_REPL   = '{{ url('admin/icons/custom/replace/') }}';
+
+    function openModal(id) { var m=document.getElementById(id); if(m) m.style.display='flex'; }
+    function closeModal(m) { if (m) m.style.display='none'; }
+
+    // Open the picker's nested upload modal — defined in icon-picker-modal.twig.
+    function reloadAfterUpload() { window.location.reload(); }
+    function openUpload() {
+        var modal = document.getElementById('iconCustomUploadModal');
+        if (!modal) { window.location.reload(); return; }
+        modal.addEventListener('eolo:icon-uploaded', reloadAfterUpload, {once: true});
+        if (!modal.open) modal.showModal();
+        if (window.lucide) lucide.createIcons();
+    }
+    document.querySelectorAll('[data-brand-icon-upload]').forEach(function (b) {
+        b.addEventListener('click', openUpload);
+    });
+    document.querySelectorAll('.brand-icon-modal [data-close]').forEach(function (b) {
+        b.addEventListener('click', function () { closeModal(b.closest('.modal')); });
+    });
+    document.querySelectorAll('.brand-icon-modal').forEach(function (m) {
+        m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+    });
+
+    document.querySelectorAll('.custom-icon-tile [data-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var tile  = btn.closest('.custom-icon-tile');
+            var id    = tile.dataset.iconId;
+            var slug  = tile.dataset.iconSlug;
+            var label = tile.querySelector('.custom-icon-meta strong').textContent;
+
+            if (btn.dataset.action === 'edit') {
+                document.getElementById('cieId').value = id;
+                document.getElementById('cieLabel').value = label;
+                openModal('customIconEditModal');
+            } else if (btn.dataset.action === 'delete') {
+                document.getElementById('cidLabel').textContent = '¿Eliminar "' + label + '" (custom:' + slug + ')?';
+                var refsBox = document.getElementById('cidRefs');
+                refsBox.textContent = 'Verificando referencias…';
+                document.getElementById('cidReplaceWrap').style.display = 'none';
+                var delBtn = document.getElementById('cidDeleteBtn');
+                var rplBtn = document.getElementById('cidReplaceBtn');
+                delBtn.style.display = 'inline-flex'; rplBtn.style.display = 'none';
+                delBtn.dataset.id = id; rplBtn.dataset.id = id;
+                openModal('customIconDeleteModal');
+
+                fetch(URL_REFS + id, { credentials:'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.total === 0) {
+                            refsBox.innerHTML = '<p style="color:#16a34a;">No tiene referencias. Es seguro eliminarlo.</p>';
+                        } else {
+                            refsBox.innerHTML = '<p style="color:#92400e;">Está en uso: '
+                                + data.pages + ' página(s), ' + data.menus + ' elemento(s) de menú.<br>'
+                                + 'Indica un slug de reemplazo para sustituirlo en todos lados.</p>';
+                            document.getElementById('cidReplaceWrap').style.display = 'block';
+                            delBtn.style.display = 'none'; rplBtn.style.display = 'inline-flex';
+                        }
+                    });
+            }
+        });
+    });
+
+    var cieSubmit = document.getElementById('cieSubmit');
+    if (cieSubmit) {
+        cieSubmit.addEventListener('click', function () {
+            var id = document.getElementById('cieId').value;
+            var fd = new FormData();
+            fd.append('csrf_token', CSRF);
+            fd.append('label', document.getElementById('cieLabel').value);
+            fd.append('use_current_color', document.getElementById('cieUseColor').checked ? '1' : '0');
+            fetch(URL_UPDATE + id, { method:'POST', body:fd, credentials:'same-origin' })
+                .then(function (r) { if (r.ok) window.location.reload(); else alert('Error.'); });
+        });
+    }
+
+    var delBtn = document.getElementById('cidDeleteBtn');
+    if (delBtn) delBtn.addEventListener('click', function () {
+        var fd = new FormData(); fd.append('csrf_token', CSRF);
+        fetch(URL_DELETE + this.dataset.id, { method:'POST', body:fd, credentials:'same-origin' })
+            .then(function (r) {
+                if (r.ok) window.location.reload();
+                else r.json().then(function (b) { alert(b.message || 'Error.'); });
+            });
+    });
+
+    var rplBtn = document.getElementById('cidReplaceBtn');
+    if (rplBtn) rplBtn.addEventListener('click', function () {
+        var slug = document.getElementById('cidReplaceSlug').value.trim();
+        if (!slug) { alert('Indica el slug del reemplazo.'); return; }
+        var fd = new FormData();
+        fd.append('csrf_token', CSRF);
+        fd.append('replacement_slug', slug);
+        fetch(URL_REPL + this.dataset.id, { method:'POST', body:fd, credentials:'same-origin' })
+            .then(function (r) {
+                if (r.ok) window.location.reload();
+                else r.json().then(function (b) { alert(b.message || 'Error.'); });
+            });
+    });
+})();
+</script>

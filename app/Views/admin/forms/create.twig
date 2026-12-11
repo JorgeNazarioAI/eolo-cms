@@ -1,0 +1,166 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="margin: 0;">Nuevo formulario</h1>
+    <a href="{{ url('admin/forms') }}" class="btn btn-outline">← Volver</a>
+</div>
+
+<form method="POST" action="{{ url('admin/forms/save') }}" class="form-create">
+    {{ csrf_field() }}
+
+    {# ── Sección: Datos básicos ──────────────────────────────────────── #}
+    <div class="card section-card">
+        <div class="section-card-head">
+            <i data-lucide="file-text" style="width:18px;"></i>
+            <div>
+                <h3>Datos básicos</h3>
+                <p>Cómo verán los visitantes este formulario.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field span-2">
+                <label for="f-title">Título <span class="req">*</span></label>
+                <input id="f-title" type="text" name="title" required maxlength="150" autofocus
+                       placeholder="Ej. Contacto, Solicitud de presupuesto…">
+                <small>El título se muestra arriba del formulario y en la lista del panel.</small>
+            </div>
+
+            <div class="form-field span-2">
+                <label for="f-desc">Descripción</label>
+                <textarea id="f-desc" name="description" rows="2"
+                          placeholder="Texto explicativo (opcional)"></textarea>
+            </div>
+
+            <div class="form-field span-2">
+                <label for="f-success">Mensaje de éxito</label>
+                <input id="f-success" type="text" name="success_message" maxlength="500"
+                       value="¡Gracias! Hemos recibido tu mensaje.">
+                <small>Aparece después de un envío exitoso.</small>
+            </div>
+        </div>
+    </div>
+
+    {# ── Sección: Notificación por email ─────────────────────────────── #}
+    <div class="card section-card">
+        <div class="section-card-head">
+            <i data-lucide="mail" style="width:18px;"></i>
+            <div>
+                <h3>Notificación por email</h3>
+                <p>Recibe un correo cada vez que alguien responde.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field span-2">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="email_notify" value="1" checked>
+                    <span>Enviar email cuando lleguen respuestas</span>
+                </label>
+            </div>
+
+            <div class="form-field span-2">
+                <label for="f-recipients">Destinatarios</label>
+                <input id="f-recipients" type="text" name="recipients"
+                       placeholder="ventas@ejemplo.com, contacto@ejemplo.com">
+                <small>Separa varios correos con comas. Solo se aceptan emails válidos.</small>
+            </div>
+        </div>
+    </div>
+
+    {# ── Sección: Configuración avanzada ─────────────────────────────── #}
+    <div class="card section-card">
+        <div class="section-card-head">
+            <i data-lucide="settings-2" style="width:18px;"></i>
+            <div>
+                <h3>Configuración</h3>
+                <p>Activación y política de retención de datos.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field span-2">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_enabled" value="1" checked>
+                    <span>Formulario activo <small style="font-weight:400;">(si está desactivado, no acepta respuestas pero conserva las anteriores)</small></span>
+                </label>
+            </div>
+
+            <div class="form-field">
+                <label for="f-retention">Retención de respuestas</label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input id="f-retention" type="number" name="retention_days" value="365" min="0" max="3650"
+                           style="width: 100px;">
+                    <span style="color: var(--text-muted); font-size: 13px;">días</span>
+                </div>
+                <small>Las respuestas más antiguas se borran automáticamente. <strong>0</strong> = sin auto-purga.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url('admin/forms') }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">
+            <i data-lucide="plus" class="u-icon-14"></i> Crear y añadir campos
+        </button>
+    </div>
+</form>
+
+<style nonce="{{ csp_nonce() }}">
+.form-create { max-width: 820px; }
+.section-card { margin-bottom: 18px; padding: 0; overflow: hidden; }
+.section-card-head { display: flex; gap: 14px; padding: 18px 22px; background: var(--bg-light);
+    border-bottom: 1px solid var(--border-color); align-items: flex-start; }
+.section-card-head > i { color: var(--brand-orange, #d4752f); flex-shrink: 0; margin-top: 2px; }
+.section-card-head h3 { margin: 0; font-size: 15px; color: var(--text-main); }
+.section-card-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 22px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field > label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.form-field > label .req { color: #ef4444; }
+.form-field > small { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field input[type="number"],
+.form-field textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+}
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: var(--brand-orange, #d4752f);
+    box-shadow: 0 0 0 3px rgba(212, 117, 47, 0.15);
+}
+
+/* Checkbox patterns — bigger hit target + clearer state. */
+.checkbox-label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0;
+    cursor: pointer; font-size: 14px; color: var(--text-muted); }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand-orange, #d4752f); }
+.checkbox-label small { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px;
+    position: sticky; bottom: 16px; background: color-mix(in srgb, var(--bg-light) 92%, transparent);
+    border-top: 1px solid var(--border-color);
+    padding: 14px; border-radius: 8px; backdrop-filter: blur(6px);
+    box-shadow: 0 -2px 10px rgba(0,0,0,.04); }
+
+/* Responsive: collapse to single column under 720px. */
+@media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; padding: 18px; }
+    .form-grid .span-2 { grid-column: auto; }
+    .section-card-head { padding: 14px 18px; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .btn { width: 100%; justify-content: center; }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,21 @@
+Eolo Web CMS - Terceros y Atribuciones
+--------------------------------------
+Este producto incluye software desarrollado por terceros, utilizado bajo
+sus respectivas licencias:
+
+* Twig (licencia BSD-3-Clause)
+  Copyright (c) 2009-2024 por los colaboradores de Twig.
+
+* PHPMailer (licencia LGPL-2.1-only)
+  Copyright (c) 2004-2024 por Marcus Bointon, Andy Prevost.
+
+* HTML Purifier (licencia LGPL-2.1-or-later)
+  Copyright (c) 2006-2024 Edward Z. Yang.
+
+* SVG Sanitize (licencia dual GPL-2.0-or-later / BSD-3-Clause; Eolo Web
+  se acoge a los términos de BSD-3-Clause)
+  Copyright (c) Daan van den Bergh.
+
+Ninguna de estas dependencias impone obligaciones de código abierto sobre
+el núcleo propietario de Eolo Web — ver el análisis de licencias en el
+plan de arquitectura de seguridad y licenciamiento, sección 2.

@@ -1,0 +1,89 @@
+{% extends "layout/base.twig" %}
+
+{% block head_extra %}
+{% if theme %}
+<style nonce="{{ csp_nonce() }}">
+    :root {
+        {% if theme.accent_color %}
+        --form-accent: {{ theme.accent_color }};
+        {% endif %}
+    }
+    {% if theme.accent_color %}
+    .eolo-form button[type="submit"] {
+        background-color: var(--form-accent) !important;
+        border-color: var(--form-accent) !important;
+        transition: all 0.2s ease-in-out;
+    }
+    .eolo-form button[type="submit"]:hover {
+        filter: brightness(0.9) !important;
+        box-shadow: 0 4px 12px {{ theme.accent_color }}4d !important;
+    }
+    .eolo-form-field input:focus,
+    .eolo-form-field textarea:focus,
+    .eolo-form-field select:focus {
+        border-color: var(--form-accent) !important;
+        box-shadow: 0 0 0 4px {{ theme.accent_color }}26 !important;
+        outline: none !important;
+    }
+    .eolo-form-field input[type="checkbox"]:checked,
+    .eolo-form-field input[type="radio"]:checked {
+        accent-color: var(--form-accent) !important;
+    }
+    {% endif %}
+
+    /* Header styles live in _theme_header.twig.
+       Form card + inputs + responsive live in _form.twig.
+       Here we only own page-level accents from the theme. */
+</style>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{# Compute has_header for the section padding below — the partial
+   itself owns its own visibility but we still need to know if the
+   visual header was rendered to pick the right padding. #}
+{% set has_header = theme and (
+    theme.background_type != 'color'
+    or theme.background_color != '#f8fafc'
+    or theme.custom_title
+    or theme.custom_subtitle
+    or theme.background_media_id
+    or theme.video_url
+) %}
+
+{% include 'forms/_theme_header.twig' with { form: form, theme: theme } only %}
+
+<section class="section eolo-form-section" style="padding: {% if has_header %}50px 0 80px 0{% else %}60px 0{% endif %}; background: var(--bg-section, #f8fafc);">
+    {# Flash banner sits ABOVE the form card so it's never cut off by the
+       overlap when there's a visual header. #}
+    {% if flash %}
+        <div class="eolo-form-flash-wrap">
+            {% set bg = flash.kind == 'success' ? '#d1fae5' : '#fee2e2' %}
+            {% set fg = flash.kind == 'success' ? '#065f46' : '#991b1b' %}
+            <div style="background: {{ bg }}; color: {{ fg }}; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; font-weight: 500; border: 1px solid rgba(0,0,0,0.05);">
+                {{ flash.msg }}
+            </div>
+        </div>
+    {% endif %}
+
+    {# The partial owns the card wrapper. We pass has_header so it knows
+       whether to render the overlapping variant. When the visual header
+       is showing the form's title, we suppress the in-card heading by
+       passing an explicit empty section_title. #}
+    {% set hide_heading_in_card = has_header and (theme.show_title ?? 1) %}
+    {% include 'forms/_form.twig' with {
+        form: form,
+        fields: fields,
+        csrf: csrf,
+        form_t: form_t,
+        has_header: has_header,
+        section_title: hide_heading_in_card ? '' : null,
+        section_subtitle: hide_heading_in_card ? '' : null
+    } %}
+</section>
+
+<style nonce="{{ csp_nonce() }}">
+.eolo-form-flash-wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+@media (max-width: 480px) { .eolo-form-flash-wrap { padding: 0 12px; } }
+</style>
+{% endblock %}

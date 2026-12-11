@@ -1,0 +1,614 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Security Dashboard</h1>
+        <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
+                style="font-size: 13px;">
+            <i data-lucide="help-circle" style="width:14px; vertical-align: middle;"></i> ¿Qué protege cada parte?
+        </button>
+    </div>
+
+    {# ── Banner explicativo (dismissable) ─────────────────────────────────── #}
+    <div id="sec-help-banner" class="sec-help-banner" hidden>
+        <div style="display:flex; gap: 14px; align-items: flex-start;">
+            <div style="color: #2563eb; flex-shrink: 0; margin-top: 2px;">
+                <i data-lucide="shield" style="width:22px; height: 22px;"></i>
+            </div>
+            <div style="flex: 1;">
+                <strong style="font-size: 14px; color: var(--text-main);">Cómo te protege Eolo Web</strong>
+                <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">
+                    Este panel agrupa las tres capas activas en este sitio:
+                    <strong>integridad</strong> (detecta archivos manipulados),
+                    <strong>acceso</strong> (CSRF, brute-force, sesiones)
+                    y <strong>headers HTTP</strong> (clickjacking, XSS, MIME-sniff).
+                    Si quieres saber qué hacer cuando algo aparezca en rojo, abre la guía completa.
+                </p>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
+                        style="font-size: 12px; padding: 6px 12px; white-space: nowrap;">
+                    Ver guía completa
+                </button>
+                <button type="button" id="sec-help-dismiss"
+                        style="background:none; border:none; color: var(--text-muted); cursor: pointer; padding: 4px;"
+                        title="No volver a mostrar">
+                    <i data-lucide="x" style="width:16px;"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div class="card">
+            <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="shield-check"></i> Integridad de Archivos
+            </h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px;">
+                El sistema monitorea cambios no autorizados en el código fuente comparando el estado actual con una "línea base" de confianza.
+            </p>
+
+            {% if has_baseline %}
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="font-size: 13px; color: #1e40af;">
+                        <strong>Estado:</strong> Línea base establecida. Puedes ejecutar un escaneo en cualquier momento.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url('admin/security/run-scan') }}" class="btn btn-primary">Iniciar Escaneo</a>
+                    {% if is_super_admin %}
+                        <form action="{{ url('admin/security/set-baseline') }}" method="post" data-confirm-submit="¿Actualizar la línea base con el estado actual de los archivos?">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline">Actualizar Base</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div style="background: #fff7ed; border: 1px solid #ffedd5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="font-size: 13px; color: #9a3412;">
+                        <strong>Atención:</strong> No se ha establecido una línea base de integridad.
+                    </p>
+                </div>
+                {% if is_super_admin %}
+                    <a href="{{ url('admin/security/set-baseline') }}" class="btn btn-primary">Establecer Línea Base</a>
+                {% else %}
+                    <p style="color: var(--text-muted); font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        {% if signed_manifest.status != 'not_configured' %}
+        <div class="card">
+            <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="file-check-2"></i> Verificación Firmada (Eolo Hosting)
+            </h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px;">
+                Compara el core protegido contra un manifest firmado por Eolo Hosting, independiente de la línea base local — detecta manipulación incluso si el atacante también regeneró la línea base de arriba.
+            </p>
+            {% if signed_manifest.status == 'ok' %}
+                <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 15px; border-radius: 8px;">
+                    <p style="font-size: 13px; color: #065f46;">
+                        <strong>OK</strong> — el core coincide con el manifest firmado (versión {{ signed_manifest.version }}).
+                    </p>
+                </div>
+            {% elseif signed_manifest.status == 'no_manifest' %}
+                <div style="background: #fff7ed; border: 1px solid #ffedd5; padding: 15px; border-radius: 8px;">
+                    <p style="font-size: 13px; color: #9a3412;">No hay manifest firmado instalado todavía.</p>
+                </div>
+            {% elseif signed_manifest.status == 'invalid_signature' %}
+                <div style="background: #fee2e2; border: 1px solid #fecaca; padding: 15px; border-radius: 8px;">
+                    <p style="font-size: 13px; color: #991b1b;"><strong>Firma inválida</strong> — el propio manifest fue modificado o está corrupto.</p>
+                </div>
+            {% elseif signed_manifest.status == 'mismatch' %}
+                <div style="background: #fee2e2; border: 1px solid #fecaca; padding: 15px; border-radius: 8px;">
+                    <p style="font-size: 13px; color: #991b1b; margin-bottom: 8px;"><strong>Discrepancias detectadas</strong> (versión {{ signed_manifest.version }}):</p>
+                    {% if signed_manifest.modified|length %}<p style="font-size: 12px; color: #991b1b;">Modificados: {{ signed_manifest.modified|join(', ') }}</p>{% endif %}
+                    {% if signed_manifest.missing|length %}<p style="font-size: 12px; color: #991b1b;">Faltantes: {{ signed_manifest.missing|join(', ') }}</p>{% endif %}
+                    {% if signed_manifest.unexpected|length %}<p style="font-size: 12px; color: #991b1b;">Inesperados: {{ signed_manifest.unexpected|join(', ') }}</p>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="key"></i> Seguridad de Acceso
+            </h3>
+            <ul style="list-style: none; padding: 0;">
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                    <span style="font-size: 14px;">Protección Brute-Force</span>
+                    <span class="tag tag-success">ACTIVO</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                    <span style="font-size: 14px;">Secure Sessions (HTTPOnly)</span>
+                    <span class="tag tag-success">ACTIVO</span>
+                </li>
+                <li style="display: flex; justify-content: space-between; padding: 12px 0;">
+                    <span style="font-size: 14px;">CSRF Protection</span>
+                    <span class="tag tag-success">ACTIVO</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    {# ── Modal: Guía de seguridad ─────────────────────────────────────────── #}
+    <div id="modal-sec-help" class="tpl-modal" hidden>
+        <div class="tpl-modal-backdrop" data-close-modal></div>
+        <div class="tpl-modal-card" style="width: min(880px, 96vw); max-height: 92vh;">
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="margin: 0; font-size: 18px;">Guía de seguridad de Eolo Web</h2>
+                <button type="button" data-close-modal
+                        style="background:none; border:none; cursor:pointer; color: var(--text-muted);">
+                    <i data-lucide="x" style="width:18px;"></i>
+                </button>
+            </div>
+
+            <div class="tpl-help-tabs" role="tablist">
+                <button type="button" class="tpl-tab active" data-tab="overview">Visión general</button>
+                <button type="button" class="tpl-tab"        data-tab="integrity">Integridad</button>
+                <button type="button" class="tpl-tab"        data-tab="access">Acceso</button>
+                <button type="button" class="tpl-tab"        data-tab="headers">Headers HTTP</button>
+                <button type="button" class="tpl-tab"        data-tab="playbook">Si algo está en rojo</button>
+            </div>
+
+            {# ── Tab 1: Visión general ────────────────────────────────────── #}
+            <div class="tpl-tab-panel" data-panel="overview">
+                <p>El panel de seguridad cubre tres capas independientes. Cada una protege contra ataques distintos:</p>
+
+                <table class="tpl-table">
+                    <thead><tr><th scope="col">Sección</th><th scope="col">Qué protege</th><th scope="col">Tipo de ataque que detiene</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Integridad de archivos</strong></td>
+                            <td>El código fuente del sitio</td>
+                            <td>Webshells, backdoors, modificaciones no autorizadas tras un compromiso</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Seguridad de acceso</strong></td>
+                            <td>El proceso de login y las acciones del admin</td>
+                            <td>Fuerza bruta, robo de sesión, CSRF, suplantación tras phishing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Headers HTTP</strong></td>
+                            <td>El navegador del visitante final</td>
+                            <td>Clickjacking, XSS por inyección, ataques de MIME-sniffing</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Quién ve qué</h3>
+                <ul>
+                    <li><strong>SUPER_ADMIN</strong> — único rol que puede establecer/regenerar el baseline de integridad</li>
+                    <li><strong>CLIENT_ADMIN</strong> — puede ejecutar escaneos y ver los resultados</li>
+                    <li><strong>EDITOR</strong> y roles inferiores no tienen acceso al panel</li>
+                </ul>
+
+                <h3>Quién audita las acciones</h3>
+                <p>Cada acción sensible queda registrada en el <strong>audit log</strong> (Sistema → Auditoría). Eso incluye: establecer baseline, ejecutar escaneos, descargar reportes, cambios de contraseña, fallos de login, cambios de rol.</p>
+            </div>
+
+            {# ── Tab 2: Integridad ────────────────────────────────────────── #}
+            <div class="tpl-tab-panel" data-panel="integrity" hidden>
+                <h3>Cómo funciona</h3>
+                <p>El sistema calcula un hash <code>SHA-256</code> de cada archivo crítico del sitio (código en <code>app/</code>, <code>config/</code>, assets en <code>css/</code>, <code>imag/</code>, <code>js/</code>, y los archivos raíz <code>index.php</code>/<code>.htaccess</code>). Ese conjunto de hashes es el <strong>baseline de confianza</strong>.</p>
+
+                <p>Cuando ejecutas un escaneo, recalcula los hashes y los compara con el baseline. Cualquier diferencia es señal de manipulación.</p>
+
+                <h3>Qué detecta</h3>
+                <table class="tpl-table">
+                    <thead><tr><th scope="col">Tipo</th><th scope="col">Significa</th><th scope="col">Severidad típica</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Modificado</strong></td><td>Un archivo del baseline tiene un hash distinto</td><td>🟠 Alta si no hubo update legítimo</td></tr>
+                        <tr><td><strong>Añadido</strong></td><td>Existe un archivo nuevo que no estaba</td><td>🟡 Media. Puede ser un asset legítimo o un webshell</td></tr>
+                        <tr><td><strong>Faltante</strong></td><td>Un archivo del baseline ya no existe</td><td>🟠 Alta — posible borrado por atacante</td></tr>
+                        <tr><td><strong>Sospechoso</strong></td><td>PHP dentro de <code>uploads/</code>, o script suelto en raíz fuera del baseline</td><td>🔴 Crítica — webshell probable</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Cuándo regenerar el baseline</h3>
+                <ul>
+                    <li>Después de actualizar el CMS (cambia el código legítimamente)</li>
+                    <li>Después de un deploy a producción (puede cambiar el modo cPanel ↔ all-in-one)</li>
+                    <li>Después de instalar una plantilla (añade páginas/iconos nuevos)</li>
+                    <li><strong>NUNCA</strong> cuando hay modificaciones inexplicables — eso ocultaría una intrusión</li>
+                </ul>
+
+                <h3>Detector de scripts sueltos</h3>
+                <p>Adicionalmente, el escáner busca en la raíz del proyecto cualquier <code>*.php</code>, <code>*.phtml</code>, <code>*.phar</code>, o <code>*.html</code> con <code>&lt;?php</code> embebido que <strong>no esté en el baseline</strong>. Es la primera línea contra webshells dropeados en raíz.</p>
+            </div>
+
+            {# ── Tab 3: Acceso ────────────────────────────────────────────── #}
+            <div class="tpl-tab-panel" data-panel="access" hidden>
+                <h3>Protección Brute-Force</h3>
+                <p>Tras varios intentos fallidos consecutivos desde la misma IP, el sistema rechaza los siguientes intentos durante un periodo. Evita que un atacante pruebe miles de contraseñas en segundos.</p>
+
+                <h3>Secure Sessions (HttpOnly + SameSite)</h3>
+                <p>Las cookies de sesión llevan los flags:</p>
+                <ul>
+                    <li><code>HttpOnly</code> — JavaScript no puede leerlas → XSS no puede robarlas</li>
+                    <li><code>SameSite=Lax</code> — el navegador no las envía en peticiones cross-site → CSRF mitigado</li>
+                    <li><code>Secure</code> (en producción) — solo se envían sobre HTTPS</li>
+                </ul>
+
+                <h3>CSRF Protection</h3>
+                <p>Todas las acciones admin que modifican estado (POST/PUT/DELETE) requieren un token CSRF único por sesión. El <code>BaseAdminController</code> lo valida antes de ejecutar nada. Sin el token correcto, la petición se rechaza con 403.</p>
+                <p style="font-size: 12px; color: var(--text-muted);">Mira <code>app/Core/Security.php → verifyCsrf()</code> y <code>BaseAdminController</code>.</p>
+
+                <h3>Audit log</h3>
+                <p>Cada login (correcto y fallido), cambio de rol, cambio de contraseña, set baseline, install template, ejecución de escaneo queda en el audit log con timestamp + user_id + IP hash + acción.</p>
+            </div>
+
+            {# ── Tab 4: Headers HTTP ──────────────────────────────────────── #}
+            <div class="tpl-tab-panel" data-panel="headers" hidden>
+                <h3><code>X-Frame-Options: DENY</code></h3>
+                <p>Prohíbe que cualquier otro sitio incruste tus páginas dentro de un <code>&lt;iframe&gt;</code>.</p>
+                <p><strong>Sin esto:</strong> un atacante puede crear una página que muestra tu admin en un iframe transparente y engañar al usuario para que haga clic en botones reales (clickjacking).</p>
+
+                <h3><code>Content-Security-Policy</code> (CSP)</h3>
+                <p>Restringe qué orígenes pueden cargar scripts/estilos/imágenes. Los scripts inline llevan <code>nonce</code> rotatorio por petición.</p>
+                <p><strong>Sin esto:</strong> si alguien logra inyectar HTML en una página (ej. en un campo no sanitizado), el navegador ejecutaría el script. Con CSP, el navegador lo rechaza por falta de nonce.</p>
+
+                <h3><code>X-Content-Type-Options: nosniff</code></h3>
+                <p>Le dice al navegador que respete el <code>Content-Type</code> declarado y no intente adivinarlo.</p>
+                <p><strong>Sin esto:</strong> un atacante puede subir un archivo declarado como imagen pero con código JavaScript dentro; ciertos navegadores podrían ejecutarlo si "huelen" el contenido.</p>
+
+                <h3>Otros headers activos</h3>
+                <ul>
+                    <li><code>Referrer-Policy: strict-origin-when-cross-origin</code> — no filtra URLs internas a sitios externos</li>
+                    <li><code>Strict-Transport-Security</code> (en producción HTTPS) — fuerza HTTPS; empieza en 5 minutos mientras se valida en este sitio, para subirse gradualmente después</li>
+                </ul>
+
+                <h3>SVG y HTML enviados por usuarios</h3>
+                <p>Pasan por <code>SvgSanitizer</code> (iconos personalizados) y <code>HtmlSanitizer</code> (comentarios). Eliminan <code>&lt;script&gt;</code>, atributos <code>on*</code>, URLs <code>javascript:</code>, etc. antes de almacenar.</p>
+            </div>
+
+            {# ── Tab 5: Playbook ──────────────────────────────────────────── #}
+            <div class="tpl-tab-panel" data-panel="playbook" hidden>
+                <p>Qué hacer en cada caso que aparezca tras un escaneo:</p>
+
+                <h3>🟠 Archivos modificados</h3>
+                <ol>
+                    <li>¿Hubo update del CMS reciente o instalación de plantilla? → cambio legítimo, regenera baseline</li>
+                    <li>¿Hubo deploy desde Git? → <code>git diff</code> contra el commit desplegado y verifica que los cambios coincidan</li>
+                    <li>¿Nada de lo anterior? → <strong>posible compromiso</strong>:
+                        <ul>
+                            <li>Descarga el reporte JSON/Markdown para forense</li>
+                            <li>Restaura los archivos desde un backup conocido bueno (Sistema → Backups)</li>
+                            <li>Cambia <strong>todas</strong> las contraseñas de admin</li>
+                            <li>Rota <code>EOLO_ENCRYPTION_KEY</code> y re-cifra los settings sensibles</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>🔵 Archivos añadidos</h3>
+                <p>Habitualmente legítimo (nuevo módulo, nuevo asset). Si son <code>.php</code> en lugares inesperados (<code>uploads/</code>, raíz) → tratar como sospechosos.</p>
+
+                <h3>🔴 Archivos faltantes</h3>
+                <ol>
+                    <li>Posiblemente borrados durante un deploy → verifica si están en Git</li>
+                    <li>Si no debían borrarse → restaura desde el último backup</li>
+                </ol>
+
+                <h3>🚨 Sospechosos (PHP en uploads / script en raíz)</h3>
+                <p><strong>Asumir compromiso hasta demostrar lo contrario:</strong></p>
+                <ol>
+                    <li>NO ejecutes el archivo. Descárgalo a un entorno aislado para análisis</li>
+                    <li>Bórralo o muévelo a un directorio que Apache no sirva</li>
+                    <li>Activa modo mantenimiento si la situación es grave (Sistema → Mantenimiento)</li>
+                    <li>Revisa el audit log buscando: subidas de archivos, logins exitosos desde IPs nuevas, cambios de rol recientes</li>
+                    <li>Considera reinstalar el CMS desde una copia confiable de Git + restaurar la DB desde backup</li>
+                    <li>Contacta a quien hospede el sitio para revisar logs Apache/access</li>
+                </ol>
+
+                <h3>⚠ Aviso de "modo desfasado"</h3>
+                <p>Significa que el baseline se generó en otro entorno (ej. local all-in-one) y ahora corres en otro (ej. producción cPanel). No es una alerta de seguridad — es una nota de que debes <strong>regenerar el baseline</strong> en este entorno para que el escaneo sea fiable.</p>
+            </div>
+        </div>
+    </div>
+
+    <style nonce="{{ csp_nonce() }}">
+    .sec-help-banner { background: rgba(59,130,246,.12); border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
+    .sec-help-banner[hidden] { display: none !important; }
+    .tpl-modal { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; }
+    .tpl-modal[hidden] { display: none !important; }
+    .tpl-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
+    .tpl-modal-card { position: relative; background: var(--white); padding: 22px; border-radius: 10px; max-height: 88vh; overflow:auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .tpl-help-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; overflow-x: auto; }
+    .tpl-tab { background: none; border: none; padding: 10px 14px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tpl-tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+    .tpl-tab-panel { font-size: 13px; line-height: 1.55; }
+    .tpl-tab-panel[hidden] { display: none !important; }
+    .tpl-tab-panel h3 { font-size: 14px; margin: 18px 0 8px; }
+    .tpl-tab-panel p { margin: 0 0 10px; color: var(--text-muted); }
+    .tpl-tab-panel ul, .tpl-tab-panel ol { padding-left: 20px; margin: 0 0 12px; color: var(--text-muted); }
+    .tpl-tab-panel li { margin-bottom: 4px; }
+    .tpl-tab-panel code { background: var(--bg-light); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    .tpl-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+    .tpl-table th, .tpl-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    .tpl-table th { background: var(--bg-light); font-weight: 600; }
+    </style>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function(){
+        // Banner dismiss with localStorage (mirror of templates pattern).
+        var DISMISS_KEY = 'eolo_sec_help_dismissed';
+        var banner = document.getElementById('sec-help-banner');
+        var dismissBtn = document.getElementById('sec-help-dismiss');
+        if (banner) {
+            try {
+                if (localStorage.getItem(DISMISS_KEY) !== '1') banner.hidden = false;
+            } catch (e) { banner.hidden = false; }
+        }
+        if (dismissBtn) {
+            dismissBtn.addEventListener('click', function(){
+                banner.hidden = true;
+                try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+            });
+        }
+
+        // Modal open/close.
+        document.querySelectorAll('[data-open-modal]').forEach(function(btn){
+            btn.addEventListener('click', function(){
+                var m = document.getElementById('modal-' + btn.dataset.openModal);
+                if (m) m.hidden = false;
+            });
+        });
+        document.querySelectorAll('[data-close-modal]').forEach(function(el){
+            el.addEventListener('click', function(){
+                var m = el.closest('.tpl-modal');
+                if (m) m.hidden = true;
+            });
+        });
+        document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape') document.querySelectorAll('.tpl-modal').forEach(function(m){ m.hidden = true; });
+        });
+
+        // Tabs.
+        document.querySelectorAll('.tpl-tab').forEach(function(tab){
+            tab.addEventListener('click', function(){
+                document.querySelectorAll('.tpl-tab').forEach(function(t){
+                    t.classList.toggle('active', t.dataset.tab === tab.dataset.tab);
+                });
+                document.querySelectorAll('.tpl-tab-panel').forEach(function(p){
+                    p.hidden = p.dataset.panel !== tab.dataset.tab;
+                });
+            });
+        });
+    })();
+    </script>
+
+    {# ── Composer audit + HTTPS + Failed logins (compact 3-col) ─────────── #}
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 30px;">
+
+        {# Composer audit #}
+        <div class="card">
+            <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="package-check"></i> Dependencias
+            </h3>
+            {% if composer.ok %}
+                <p style="color: #059669; font-size: 14px; margin: 0 0 12px;"><strong>✓ Sin vulnerabilidades</strong></p>
+            {% else %}
+                <p style="color: #991b1b; font-size: 14px; margin: 0 0 12px;">
+                    <strong>{{ composer.advisories|length }} aviso(s) detectado(s)</strong>
+                </p>
+                <ul style="font-size: 12px; padding-left: 18px; margin: 0 0 12px;">
+                    {% for a in composer.advisories|slice(0, 5) %}
+                        <li>
+                            <code>{{ a.package }}</code> — {{ a.cve ?: 'sin CVE' }}
+                            {% if a.link %}(<a href="{{ a.link }}" target="_blank" rel="noopener">detalles</a>){% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p style="font-size: 11px; color: var(--text-muted);">
+                {% if composer.cached %}Caché de 24h{% else %}Recién ejecutado{% endif %} · {{ composer.ran_at|slice(0,16)|replace({'T':' '}) }}
+            </p>
+            {% if is_super_admin %}
+                <form method="POST" action="{{ url('admin/security/composer/refresh') }}" style="margin-top:10px;">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-outline" style="font-size: 12px;">
+                        <i data-lucide="refresh-cw" style="width:13px;"></i> Re-ejecutar
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {# HTTPS check #}
+        <div class="card">
+            <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="lock"></i> HTTPS
+            </h3>
+            {% if https_check.on_https %}
+                <p style="color: #059669; font-size: 14px; margin: 0 0 8px;"><strong>✓ HTTPS activo</strong></p>
+            {% else %}
+                <p style="color: #991b1b; font-size: 14px; margin: 0 0 8px;"><strong>✗ Sitio sin HTTPS</strong></p>
+            {% endif %}
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 8px;">{{ https_check.summary }}</p>
+            {% if https_check.cert_expires_in_days is not null %}
+                <p style="font-size: 12px; color: {{ https_check.cert_expires_in_days <= 14 ? '#991b1b' : 'var(--text-muted)' }};">
+                    Certificado: <code>{{ https_check.cert_subject }}</code><br>
+                    Caduca en <strong>{{ https_check.cert_expires_in_days }}</strong> días
+                </p>
+            {% endif %}
+        </div>
+
+        {# Failed logins #}
+        <div class="card">
+            <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="key-round"></i> Logins fallidos
+            </h3>
+            <p style="font-size: 14px; margin: 0 0 8px;">
+                <strong>Últimas 24h:</strong> <span style="color: {{ login_stats.last_24h > 10 ? '#991b1b' : '#059669' }};">{{ login_stats.last_24h }}</span><br>
+                <strong>Últimos 7 días:</strong> {{ login_stats.last_7d }}
+            </p>
+            {% if login_stats.top %}
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Cuentas más atacadas:</p>
+                <ul style="font-size: 12px; padding-left: 18px; margin: 4px 0 0;">
+                    {% for t in login_stats.top %}
+                        <li><code>{{ t.email }}</code> ({{ t.count }})</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── Auditoría de filesystem ────────────────────────────────────────── #}
+    <div class="card" style="margin-top: 30px;">
+        <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="folder-lock"></i> Permisos del filesystem
+            {% if fs_audit.ok %}
+                <span class="tag tag-success">OK</span>
+            {% else %}
+                <span class="tag" style="background:#fecaca; color:#991b1b;">FALLAS</span>
+            {% endif %}
+        </h3>
+        <table style="width: 100%; font-size: 13px;">
+            <tr style="background:var(--bg-light);">
+                <th scope="col" style="padding: 8px; text-align: left;">Comprobación</th>
+                <th scope="col" style="padding: 8px; text-align: left;">Estado</th>
+                <th scope="col" style="padding: 8px; text-align: left;">Detalle</th>
+            </tr>
+            {% for c in fs_audit.checks %}
+                <tr style="border-top: 1px solid var(--border-color);">
+                    <td style="padding: 10px;">{{ c.name }}</td>
+                    <td style="padding: 10px;">
+                        {% if c.pass %}
+                            <span style="color: #059669;">✓ {{ c.status }}</span>
+                        {% else %}
+                            <span style="color: #991b1b;">✗ {{ c.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 10px; color: var(--text-muted); font-size: 12px;">{{ c.detail }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {# ── Sesiones activas ───────────────────────────────────────────────── #}
+    <div class="card" style="margin-top: 30px;">
+        <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="users"></i> Sesiones admin activas ({{ active_sessions|length }})
+            <form method="POST" action="{{ url('admin/security/sessions/kill-mine') }}" style="margin-left: auto;"
+                  data-confirm-submit="¿Cerrar todas mis otras sesiones?">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-outline" style="font-size: 12px;">
+                    Cerrar mis otras sesiones
+                </button>
+            </form>
+        </h3>
+        {% if active_sessions is empty %}
+            <p style="color: var(--text-muted); font-size: 13px; padding: 14px;">No hay sesiones activas registradas.</p>
+        {% else %}
+            <table style="width: 100%; font-size: 12px;">
+                <tr style="background:var(--bg-light);">
+                    <th scope="col" style="padding: 8px; text-align: left;">Usuario</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">Rol</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">IP hash</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">User-Agent</th>
+                    <th scope="col" style="padding: 8px; text-align: left;">Última actividad</th>
+                    <th scope="col" style="padding: 8px;"></th>
+                </tr>
+                {% for s in active_sessions %}
+                    <tr style="border-top: 1px solid var(--border-color);">
+                        <td style="padding: 8px;"><strong>{{ s.user_name }}</strong><br><span style="color: var(--text-muted);">{{ s.user_email }}</span></td>
+                        <td style="padding: 8px;"><span class="tag">{{ s.user_role }}</span></td>
+                        <td style="padding: 8px; font-family: monospace; font-size: 11px;">{{ s.ip_hash|slice(0, 12) }}…</td>
+                        <td style="padding: 8px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.user_agent|slice(0, 60) }}</td>
+                        <td style="padding: 8px;">{{ s.last_seen_at }}</td>
+                        <td style="padding: 8px; text-align: right;">
+                            <form method="POST" action="{{ url('admin/security/sessions/kill/' ~ s.id) }}"
+                                  data-confirm-submit="¿Cerrar esta sesión?" class="u-inline">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline" style="border-color:#ef4444; color:#ef4444; padding:4px 8px; font-size:11px;">
+                                    Cerrar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </div>
+
+    {# ── CSP violations ─────────────────────────────────────────────────── #}
+    <div class="card" style="margin-top: 30px;">
+        <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="shield-alert"></i> Violaciones de CSP
+        </h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 12px;">
+            Reportes que los navegadores envían cuando alguna política CSP se viola — indicador en vivo de intentos de XSS.
+        </p>
+        <p style="font-size: 14px;">
+            <strong>Últimas 24h:</strong> <span style="color: {{ csp_stats.last_24h > 5 ? '#991b1b' : '#059669' }};">{{ csp_stats.last_24h }}</span> ·
+            <strong>Últimos 7 días:</strong> {{ csp_stats.last_7d }}
+        </p>
+        {% if csp_stats.top %}
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Directivas más violadas (7d):</p>
+            <ul style="font-size: 12px; padding-left: 18px; margin: 4px 0 0;">
+                {% for t in csp_stats.top %}
+                    <li><code>{{ t.violated_directive }}</code> ({{ t.n }})</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    {# ── Política de seguridad ──────────────────────────────────────────── #}
+    {% if is_super_admin %}
+    <div class="card" style="margin-top: 30px;">
+        <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="settings-2"></i> Política de seguridad
+        </h3>
+        <form method="POST" action="{{ url('admin/security/policy') }}">
+            {{ csrf_field() }}
+            <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                <div>
+                    <h4 style="font-size: 14px; margin: 0 0 10px;">Política de contraseñas</h4>
+                    <label style="display:block; font-size:13px; padding: 4px 0;">
+                        Longitud mínima:
+                        <input type="number" name="password_min_length" value="{{ policy.password_min_length ?? 10 }}" min="6" max="64" style="width: 60px; padding: 2px 6px;">
+                    </label>
+                    <label style="display:block; font-size:13px; padding: 4px 0;">
+                        <input type="checkbox" name="password_require_upper" {{ policy.password_require_upper ? 'checked' }}>
+                        Requerir mayúscula
+                    </label>
+                    <label style="display:block; font-size:13px; padding: 4px 0;">
+                        <input type="checkbox" name="password_require_digit" {{ policy.password_require_digit ? 'checked' }}>
+                        Requerir dígito
+                    </label>
+                    <label style="display:block; font-size:13px; padding: 4px 0;">
+                        <input type="checkbox" name="password_block_common" {{ policy.password_block_common ? 'checked' }}>
+                        Bloquear contraseñas comunes ({{ password_policy.blocklist_size }} bloqueadas)
+                    </label>
+                </div>
+            </div>
+            <div style="margin-top: 16px;">
+                <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); font-size: 13px;">
+                    Guardar política
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="card" style="margin-top: 30px;">
+        <h3 class="u-mb-20">Seguridad de Encabezados (HTTP Headers)</h3>
+        <table style="width: 100%; font-size: 14px;">
+            <tr style="background: var(--bg-light);">
+                <td style="padding: 10px; font-weight: 600;">Header</td>
+                <td style="padding: 10px; font-weight: 600;">Estado</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; font-family: monospace;">X-Frame-Options: DENY</td>
+                <td style="padding: 10px; color: #059669;">Protegido contra Clickjacking</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; font-family: monospace;">Content-Security-Policy</td>
+                <td style="padding: 10px; color: #059669;">Restringido a dominios permitidos</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; font-family: monospace;">X-Content-Type-Options</td>
+                <td style="padding: 10px; color: #059669;">MIME-Sniffing desactivado</td>
+            </tr>
+        </table>
+    </div>
+{% endblock %}

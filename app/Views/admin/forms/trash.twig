@@ -1,0 +1,75 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 style="margin:0;">
+        <i data-lucide="trash" style="width:20px; vertical-align: middle;"></i>
+        Papelera de formularios
+    </h1>
+    <a href="{{ url('admin/forms') }}" class="btn btn-outline">← Volver a Formularios</a>
+</div>
+
+{% if flash %}
+    {% set bg = flash.kind == 'success' ? '#d1fae5' : (flash.kind == 'error' ? '#fee2e2' : '#fef3c7') %}
+    {% set fg = flash.kind == 'success' ? '#065f46' : (flash.kind == 'error' ? '#991b1b' : '#92400e') %}
+    <div style="background: {{ bg }}; color: {{ fg }}; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">{{ flash.msg }}</div>
+{% endif %}
+
+<div class="card" style="background: #fffbeb; border-left: 4px solid #f59e0b; margin-bottom: 18px;">
+    <p style="font-size: 13px; margin: 0; color: #92400e;">
+        <strong>Restaurar</strong> devuelve el formulario a la lista activa con sus campos y respuestas intactos.
+        <strong>Eliminar permanentemente</strong> borra el formulario, sus campos y todas las respuestas (CASCADE) sin posibilidad de recuperación — solo SUPER_ADMIN.
+    </p>
+</div>
+
+<div class="card">
+    {% if forms is empty %}
+        <div style="text-align:center; padding: 50px 20px; color: var(--text-muted);">
+            <i data-lucide="trash" style="width:36px; opacity: 0.4;"></i>
+            <p style="margin-top: 12px;">La papelera está vacía.</p>
+        </div>
+    {% else %}
+    <table style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background:var(--bg-light); border-bottom: 1px solid var(--border-color);">
+                <th scope="col" style="padding: 12px; text-align: left;">Formulario</th>
+                <th scope="col" style="padding: 12px; text-align: center;">Campos</th>
+                <th scope="col" style="padding: 12px; text-align: center;">Respuestas</th>
+                <th scope="col" style="padding: 12px; text-align: left;">Archivado</th>
+                <th scope="col" style="padding: 12px; text-align: right;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in forms %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 12px;">
+                        <strong>{{ f.title }}</strong>
+                        <br><code style="font-size: 11px; color: var(--text-muted);">{{ f.slug }}</code>
+                    </td>
+                    <td style="padding: 12px; text-align: center;">{{ f.field_count }}</td>
+                    <td style="padding: 12px; text-align: center;">{{ f.submission_count }}</td>
+                    <td style="padding: 12px; color: var(--text-muted); font-size: 12px;">{{ f.deleted_at|date('d/m/Y H:i') }}</td>
+                    <td style="padding: 12px; text-align: right;">
+                        <form method="POST" action="{{ url('admin/forms/restore/' ~ f.id) }}" class="u-inline">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #10b981; color: #10b981;">
+                                <i data-lucide="rotate-ccw" style="width:13px;"></i> Restaurar
+                            </button>
+                        </form>
+                        {% if user_role == 'SUPER_ADMIN' %}
+                            <form method="POST" action="{{ url('admin/forms/permanent-delete/' ~ f.id) }}"
+                                  data-confirm-submit="¿Eliminar permanentemente &quot;{{ f.title }}&quot;? Se borrarán también sus {{ f.field_count }} campos y {{ f.submission_count }} respuestas. Esta acción NO se puede deshacer." class="u-inline">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #ef4444; color: #ef4444;">
+                                    <i data-lucide="trash-2" style="width:13px;"></i> Eliminar
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

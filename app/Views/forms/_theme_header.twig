@@ -1,0 +1,112 @@
+{# Visual header for a public form (color/image/video background + title).
+
+   Inputs:
+     form  — custom_forms row (title, description used as fallback)
+     theme — sanitized payload from ThemeSanitizer::sanitize() + optional
+             background_image_url, youtube_id, vimeo_id, vimeo_h resolved
+             by the controller (FormSubmitController) or by
+             SectionPresenter::presentCustomForm() for embedded sections.
+
+   Renders nothing when theme is empty or when no visual cue is set —
+   keeps the "default" look identical to pre-theme rendering.
+
+   Security note: all hex colors arrive from ThemeSanitizer, so they're
+   guaranteed `^#[0-9A-Fa-f]{3,8}$` — safe to interpolate directly into
+   CSS. The video/image references go through dedicated parsers/MIME
+   checks before they reach this template.
+#}
+{% set has_header = theme and (
+    theme.background_type != 'color'
+    or theme.background_color != '#f8fafc'
+    or theme.custom_title
+    or theme.custom_subtitle
+    or theme.background_media_id
+    or theme.video_url
+    or theme.header_video_url
+) %}
+
+{# CSS for the visual header is centralized in css/style.css under the
+   "Custom Form visual header" block. This partial USED to inline a
+   <style> tag in body which caused FOUC — the browser would render the
+   hero, then re-apply styles, shifting content vertically. Moving the
+   rules to <head> via style.css eliminates the flash. #}
+{% if has_header %}
+    {% set h_px = theme.header_height == 'small' ? '180px'
+                : (theme.header_height == 'large' ? '400px'
+                : (theme.header_height == 'xlarge' ? '520px' : '280px')) %}
+    {# Independent visibility for the hero title and subtitle. Both fall
+       back to the legacy joint show_title for older theme_json rows. #}
+    {% set show_header_title    = theme.show_header_title    ?? theme.show_title ?? 1 %}
+    {% set show_header_subtitle = theme.show_header_subtitle ?? theme.show_title ?? 1 %}
+
+    <div class="form-visual-header{% if theme.header_video_url %} has-video-header{% endif %}" style="min-height: {{ h_px }};
+        {% if theme.background_type == 'color' %}
+            background-color: {{ theme.background_color|default('#f8fafc') }};
+        {% elseif theme.background_type == 'image' and theme.background_image_url %}
+            background-image: url('{{ URLROOT ~ theme.background_image_url }}');
+        {% endif %}">
+
+        <div class="form-header-overlay{% if theme.background_type == 'image' or theme.background_type == 'video' %} has-media-bg{% endif %}"></div>
+
+        {# Video Background — youtube_id/vimeo_id are pre-validated 11-char /
+           digits-only IDs. dnt=1 + nocookie for analytics-free embeds. #}
+        {% if theme.background_type == 'video' %}
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; pointer-events: none;">
+                {% if theme.youtube_id %}
+                    <iframe src="https://www.youtube-nocookie.com/embed/{{ theme.youtube_id }}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&cc_load_policy=0&iv_load_policy=3&rel=0&modestbranding=1&playsinline=1&loop=1&playlist={{ theme.youtube_id }}"
+                            frameborder="0" allow="autoplay; encrypted-media"
+                            title="Fondo del formulario"
+                            style="position: absolute; top: 50%; left: 50%; width: 100vw; height: 56.25vw; min-height: 100%; min-width: 177.77%; transform: translate(-50%, -50%) scale(1.35);"></iframe>
+                {% elseif theme.vimeo_id %}
+                    <iframe src="https://player.vimeo.com/video/{{ theme.vimeo_id }}?{% if theme.vimeo_h %}h={{ theme.vimeo_h }}&{% endif %}background=1&autoplay=1&loop=1&muted=1&controls=0&dnt=1"
+                            frameborder="0" allow="autoplay; fullscreen"
+                            title="Fondo del formulario"
+                            style="position: absolute; top: 50%; left: 50%; width: 100vw; height: 56.25vw; min-height: 100%; min-width: 177.77%; transform: translate(-50%, -50%);"></iframe>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {# Size + color variants chosen by the editor in /admin/forms/edit
+           under "Theme". They live in theme.custom_title_size/color and
+           theme.custom_subtitle_size/color, defaulting to medium + the
+           base text_color so legacy themes (without these fields) keep
+           rendering as before. Set unconditionally so they resolve even
+           when the title is hidden but the subtitle/video still render. #}
+        {% set tit_size  = theme.custom_title_size    in ['small','medium','large'] ? theme.custom_title_size    : 'medium' %}
+        {% set sub_size  = theme.custom_subtitle_size in ['small','medium','large'] ? theme.custom_subtitle_size : 'medium' %}
+        {% set tit_color = theme.custom_title_color   ?: theme.text_color|default('#1e293b') %}
+        {% set sub_color = theme.custom_subtitle_color ?: theme.text_color|default('#1e293b') %}
+        {# Render the content block when there's anything to show: a visible
+           title, a visible subtitle, or a header video (which is now
+           independent of the title toggle). #}
+        {% if show_header_title or (show_header_subtitle and (theme.custom_subtitle or form.description)) or theme.header_video_url %}
+            <div class="form-header-content{% if theme.header_video_url %} has-video{% endif %}">
+                <div class="form-header-text">
+                    {% if show_header_title %}
+                        <h1 class="form-header-title form-header-title--{{ tit_size }}" style="color: {{ tit_color }};">
+                            {{ theme.custom_title|default(form.title) }}
+                        </h1>
+                    {% endif %}
+                    {% if show_header_subtitle and (theme.custom_subtitle or form.description) %}
+                        <p class="form-header-desc form-header-desc--{{ sub_size }}" style="color: {{ sub_color }};">
+                            {{ theme.custom_subtitle|default(form.description) }}
+                        </p>
+                    {% endif %}
+                </div>
+                {% if theme.header_video_url %}
+                    <div class="form-header-video-box">
+                        {% if theme.header_video_youtube_id %}
+                            <iframe src="https://www.youtube-nocookie.com/embed/{{ theme.header_video_youtube_id }}?rel=0"
+                                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
+                                    title="Video de cabecera"></iframe>
+                        {% elseif theme.header_video_vimeo_id %}
+                            <iframe src="https://player.vimeo.com/video/{{ theme.header_video_vimeo_id }}?{% if theme.header_video_vimeo_h %}h={{ theme.header_video_vimeo_h }}&{% endif %}dnt=1"
+                                    frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+                                    title="Video de cabecera"></iframe>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

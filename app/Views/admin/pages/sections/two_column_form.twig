@@ -1,0 +1,121 @@
+{% set content  = section.content %}
+{% set settings = section.settings %}
+{% set sid      = section.id %}
+
+<div class="section-form-block">
+    <div class="media-picker-row">
+        <div class="media-preview-wrap">
+            <div class="media-preview-box" id="tc-preview-{{ sid }}" data-preview="tc" data-sid="{{ sid }}">
+                {% if section.preview_url %}
+                    <img src="{{ URLROOT ~ section.preview_url }}" alt="Preview">
+                {% else %}
+                    <span class="no-img-label"><i data-lucide="image" style="width:28px;opacity:.3;"></i><br>Sin imagen</span>
+                {% endif %}
+            </div>
+            <div class="media-picker-controls">
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label>Imagen / Media <small class="u-muted">(Rec: 1000×800px)</small></label>
+                    <select name="content[right_media_id]" class="media-picker"
+                            data-target="tc-preview-{{ sid }}" data-kind="cover">
+                        <option value="">— Sin imagen —</option>
+                        {% for item in media|filter(item => item.kind|default('image') != 'video') %}
+                            <option value="{{ item.id }}" data-url="{{ item.url }}"
+                                    {{ content.right_media_id|default('') == item.id ? 'selected' }}>
+                                {{ item.title|default(item.url|split('/')|last) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group u-mb-0">
+                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                    <input type="text" name="content[video_url]" value="{{ content.video_url|default('') }}" placeholder="Ej: https://www.youtube.com/watch?v=...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-editor-group="design" class="form-row-2">
+        <div class="form-group">
+            <label>Invertir Columnas</label>
+            {% set rev = settings.reverse|default(false) %}
+            <select name="settings[reverse]" class="input">
+                <option value="0" {{ not rev ? 'selected' }}>Imagen Izq / Texto Der (Default)</option>
+                <option value="1" {{ rev ? 'selected' }}>Texto Izq / Imagen Der</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Alto Mínimo de Sección</label>
+            <input type="text" name="settings[min_height]" value="{{ settings.min_height|default('') }}" placeholder="Ej: 100vh, 600px (opcional)">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Título (H2)</label>
+        <input type="text" name="content[left_title]" value="{{ content.left_title|default('') }}" placeholder="Ej: Nuestra Cultura">
+    </div>
+
+    <div class="form-group">
+        <label>Cuerpo / Descripción</label>
+        <textarea name="content[left_body]" style="height:130px;">{{ content.left_body|default('') }}</textarea>
+    </div>
+
+    <div class="form-row-2">
+        <div class="form-group">
+            <label>Texto del Botón <small class="u-muted">(Opcional)</small></label>
+            <input type="text" name="content[left_link_text]" value="{{ content.left_link_text|default('') }}" placeholder="Ej: Conoce más">
+        </div>
+        <div class="form-group">
+            <label>URL del Botón</label>
+            <input type="text" name="content[left_link_url]" value="{{ content.left_link_url|default('') }}" placeholder="Ej: /nosotros">
+        </div>
+    </div>
+
+    {# Flexibilidad de layout — comparte shape con SectionPresenter::$base #}
+    <div data-editor-group="design" class="form-row-3" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        {% set align = settings.alignment|default('left') %}
+        <div class="form-group">
+            <label>Alineación del texto</label>
+            <select name="settings[alignment]" class="input">
+                <option value="left"   {{ align == 'left'   ? 'selected' }}>Izquierda</option>
+                <option value="center" {{ align == 'center' ? 'selected' }}>Centro</option>
+                <option value="right"  {{ align == 'right'  ? 'selected' }}>Derecha</option>
+            </select>
+        </div>
+        {% set valign = settings.valign|default('center') %}
+        <div class="form-group">
+            <label>Alineación vertical</label>
+            <select name="settings[valign]" class="input">
+                <option value="top"    {{ valign == 'top'    ? 'selected' }}>Arriba</option>
+                <option value="center" {{ valign == 'center' ? 'selected' }}>Centro</option>
+                <option value="bottom" {{ valign == 'bottom' ? 'selected' }}>Abajo</option>
+            </select>
+        </div>
+        {% set btnStyle = settings.button_style|default('solid') %}
+        <div class="form-group">
+            <label>Estilo del botón</label>
+            <select name="settings[button_style]" class="input">
+                <option value="solid"   {{ btnStyle == 'solid'   ? 'selected' }}>Sólido</option>
+                <option value="outline" {{ btnStyle == 'outline' ? 'selected' }}>Outline</option>
+                <option value="arrow"   {{ btnStyle == 'arrow'   ? 'selected' }}>Flecha (link →)</option>
+            </select>
+        </div>
+    </div>
+
+    {# ── Imagen full-cover + text overlay (mejoras 2026-06-05) ─────────── #}
+    <div data-editor-group="design" style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:6px; padding:14px; margin: 14px 0;">
+        <h6 style="font-size: 12px; text-transform: uppercase; color: var(--text-main); margin: 0 0 10px;">Diseño avanzado de imagen</h6>
+        <label style="display:block; font-size: 13px; margin-bottom: 6px;">
+            <input type="checkbox" name="settings[cover_height]" value="1" {{ settings.cover_height ? 'checked' }}>
+            La imagen ocupa todo el alto disponible (full-cover)
+        </label>
+        <label style="display:block; font-size: 13px;">
+            <input type="checkbox" name="settings[text_overlay]" value="1" {{ settings.text_overlay ? 'checked' }}>
+            Superponer el texto sobre la imagen (estilo hero)
+        </label>
+        <p style="font-size: 11px; color: var(--text-muted); margin: 8px 0 0;">
+            En móvil, full-cover baja a min-height: 60vh para mantener legibilidad. El texto sobre imagen aplica un fondo oscuro al 40% para contraste WCAG AA.
+        </p>
+    </div>
+</div>
+
+{% include 'admin/pages/sections/_animations_settings.twig' %}

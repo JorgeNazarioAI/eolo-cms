@@ -1,0 +1,29 @@
+{# Section HTML compiled ONLY for SEO structural analysis.
+
+   Renders the same section templates the public page uses, but with no
+   layout/header/footer — so SeoAnalyzer audits H1/H2/H3, image ALT and
+   links from what the editor actually controls in the Page Builder,
+   without false positives from the theme shell.
+
+   Kept in sync with the allow-list map in pages/dynamic.twig. #}
+{% set known = {
+    'hero':              'sections/hero.twig',
+    'two_column':        'sections/two_column.twig',
+    'cards_grid':        'sections/cards_grid.twig',
+    'people_two_column': 'sections/people_two_column.twig',
+    'news_grid':         'sections/news_grid.twig',
+    'rich_content':      'sections/rich_content.twig',
+    'contact_form':      'sections/contact_form.twig',
+    'banner_cta':        'sections/banner_cta.twig',
+    'custom_form':       'sections/custom_form.twig',
+    'logo_carousel':     'sections/logo_carousel.twig',
+    'image_gallery':     'sections/image_gallery.twig',
+    'product_gallery':   'sections/product_gallery.twig',
+    'cinematic_hero':    'sections/cinematic_hero.twig',
+    'hero_animated':     'sections/hero_animated.twig'
+} %}
+{% for section in sections %}
+    {% if known[section.type] is defined %}
+        {% include known[section.type] with { 'section': section } only %}
+    {% endif %}
+{% endfor %}

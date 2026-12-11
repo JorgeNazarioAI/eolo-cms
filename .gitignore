@@ -1,0 +1,28 @@
+# Dependencias (se instalan con `composer install`)
+/vendor/
+
+# Configuración local y secretos de ESTA instalación
+/config/config.php
+/config/license.key
+/config/installation.json
+/config/terms_acceptance.json
+/config/install.enable
+
+# Contenido subido y datos de ejecución
+/uploads/*
+!/uploads/.htaccess
+/storage/cache/*
+/storage/logs/*
+/storage/backups/*
+/storage/templates/*
+/storage/keys/*
+/storage/security/*
+!/storage/.htaccess
+
+# Artefactos de build y empaquetado
+/dist/
+composer.phar
+
+# Sistema
+.DS_Store
+Thumbs.db

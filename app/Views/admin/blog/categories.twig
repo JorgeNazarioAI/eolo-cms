@@ -1,0 +1,125 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header u-mb-20">
+        <h1>{{ title }}</h1>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <i data-lucide="check-circle" style="width: 18px; vertical-align: middle;"></i> Acción completada con éxito.
+        </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+        <div class="card" style="padding: 20px; align-self: start;">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">
+                {% if editCategory %}
+                    Editar Categoría
+                {% else %}
+                    Añadir Nueva Categoría
+                {% endif %}
+            </h3>
+            <form action="{{ url('admin/blog/categories/save') }}" method="POST">
+                {{ csrf_field() }}
+
+                {# Hidden ID field when editing #}
+                {% if editCategory %}
+                    <input type="hidden" name="id" value="{{ editCategory.id }}">
+                {% endif %}
+
+                <div class="form-group u-mb-15">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold;">Nombre *</label>
+                    <input type="text" name="name" required
+                           value="{{ editCategory.name|default('') }}"
+                           style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                </div>
+
+                <div class="form-group u-mb-15">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold;">Categoría Padre</label>
+                    <select name="parent_id" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                        <option value="">Ninguna</option>
+                        {% for cat in categories %}
+                            {# Prevent selecting self as parent #}
+                            {% if not editCategory or cat.id != editCategory.id %}
+                                <option value="{{ cat.id }}"
+                                    {{ editCategory and editCategory.parent_id == cat.id ? 'selected' }}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <small style="color: var(--text-muted); margin-top: 5px; display: block;">Las categorías pueden tener jerarquía.</small>
+                </div>
+
+                {# SEO panel — only shown in edit mode (category needs an ID for seo_meta). #}
+                {% if editCategory %}
+                    {% include 'admin/_seo_panel.twig' with { seo: seo, show_basic: true } only %}
+                {% endif %}
+
+                <div style="display: flex; gap: 10px; margin-top: 16px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                        {% if editCategory %}
+                            Guardar Cambios
+                        {% else %}
+                            Añadir Categoría
+                        {% endif %}
+                    </button>
+                    {% if editCategory %}
+                        <a href="{{ url('admin/blog/categories') }}" class="btn btn-outline"
+                           style="justify-content: center;">
+                            Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="card" style="padding: 20px;">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">Listado de Categorías</h3>
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                        <th scope="col" style="padding: 12px; color: var(--text-muted);">Nombre</th>
+                        <th scope="col" style="padding: 12px; color: var(--text-muted);">Padre</th>
+                        <th scope="col" style="padding: 12px; text-align: right; color: var(--text-muted);">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if categories is empty %}
+                        <tr>
+                            <td colspan="3" style="padding: 30px; text-align: center; color: var(--text-muted);">No hay categorías creadas.</td>
+                        </tr>
+                    {% else %}
+                        {% for cat in categories %}
+                            <tr style="border-bottom: 1px solid var(--border-color);
+                                       {{ editCategory and editCategory.id == cat.id ? 'background: rgba(212,117,47,.15);' }}">
+                                <td style="padding: 12px;">
+                                    <strong style="color: var(--text-main); font-size: 14px;">{{ cat.name }}</strong>
+                                    <div style="font-size: 12px; color: var(--text-muted);">/blog/categoria/{{ cat.slug }}</div>
+                                </td>
+                                <td style="padding: 12px; color: var(--text-muted); font-size: 13px;">{{ cat.parent_name|default('-') }}</td>
+                                <td style="padding: 12px; text-align: right;">
+                                    <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                                        <a href="{{ url('admin/blog/categories') }}?edit={{ cat.id }}"
+                                           class="btn btn-outline"
+                                           style="padding: 4px 8px; font-size: 12px;"
+                                           title="Editar categoría y SEO">
+                                            <i data-lucide="pencil" class="u-icon-14"></i>
+                                        </a>
+                                        <form action="{{ url('admin/blog/categories/delete/' ~ cat.id) }}" method="POST" data-confirm-submit="¿Eliminar esta categoría?" class="u-inline">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">
+                                                <i data-lucide="trash-2" class="u-icon-14"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

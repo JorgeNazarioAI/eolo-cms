@@ -1,0 +1,262 @@
+{% extends "admin/layout/base.twig" %}
+
+{# Comments moderation — same UX pattern as the posts listing:
+   tabs with counts + bulk actions + per-row buttons.
+   HTML hygiene: NO nested forms (bulk form is sibling; row checks use
+   form="bulkForm"; per-row actions are standalone mini-forms). #}
+
+{% block head_extra %}
+    <style nonce="{{ csp_nonce() }}">
+        .cm-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; }
+        .cm-tab { padding: 10px 4px; font-size: 13.5px; font-weight: 600;
+            color: var(--text-muted); border-bottom: 3px solid transparent;
+            text-decoration: none; transition: color .2s, border-color .2s; }
+        .cm-tab:hover { color: var(--text-main); }
+        .cm-tab.active { color: var(--brand-orange); border-bottom-color: var(--brand-orange); }
+        .cm-tab .count { display:inline-block; background:var(--bg-light); color:var(--text-muted);
+            font-size:11px; padding:1px 7px; border-radius:10px; margin-left:4px; font-weight:700; }
+        .cm-tab.active .count { background: var(--brand-orange); color:#fff; }
+        .cm-tab.tab-spam.active { color:#b91c1c; border-bottom-color:#b91c1c; }
+        .cm-tab.tab-spam.active .count { background:#b91c1c; }
+
+        .bulk-bar { display:flex; gap:10px; align-items:center; margin-bottom:14px;
+            padding:10px 14px; background:var(--bg-light); border-radius:8px; flex-wrap:wrap; }
+        .bulk-bar select { padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; font-size:13px; }
+        .bulk-bar button { padding:6px 14px; font-size:13px; cursor:pointer;
+            background: var(--brand-navy); color:#fff; border:0; border-radius:6px; }
+        .bulk-bar button:disabled { opacity:.5; cursor:not-allowed; }
+        .bulk-bar .selected-count { font-size:12px; color:var(--text-muted); margin-left:auto; }
+
+        .status-pill { display:inline-block; padding:3px 9px; border-radius:10px;
+            font-size:11.5px; font-weight:700; letter-spacing:.3px; }
+        .status-pill.pending  { background:#fef3c7; color:#92400e; }
+        .status-pill.approved { background:#dcfce7; color:#166534; }
+        .status-pill.spam     { background:#fee2e2; color:#991b1b; }
+
+        .cm-row { border-bottom:1px solid var(--border-color); }
+        .cm-row td { padding:14px; vertical-align:top; }
+        .cm-author { font-weight:700; color: var(--text-main); font-size:14px; }
+        .cm-meta   { font-size:11.5px; color:var(--text-muted); margin-top:3px; }
+        .cm-meta a { color:var(--text-muted); text-decoration:none; }
+        .cm-meta a:hover { color: var(--brand-orange); }
+        .cm-snippet { font-size:13.5px; color:var(--text-muted); line-height:1.5; max-width:520px; }
+
+        .actions-cell { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+        .actions-cell .btn-sm { padding:6px 10px; font-size:12px; }
+        .actions-cell form { display:inline; margin:0; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h1>Comentarios del Blog</h1>
+        <a href="{{ url('admin/blog') }}" class="btn">
+            <i data-lucide="arrow-left" class="u-icon-14"></i> Volver a Artículos
+        </a>
+    </div>
+
+    {% if app.query.success is defined %}
+        <div style="background:#d1fae5; color:#065f46; padding:14px; border-radius:8px; margin-bottom:18px;">
+            <i data-lucide="check-circle" style="width:18px; vertical-align:middle;"></i>
+            {% set s = app.query.success %}
+            {% if s == 'approved'    %}Comentario aprobado.
+            {% elseif s == 'spam'    %}Comentario marcado como spam.
+            {% elseif s == 'unspammed' %}Comentario movido a pendientes.
+            {% elseif s == 'deleted' %}Comentario eliminado.
+            {% elseif s starts with 'bulk_' %}Operación masiva completada.
+            {% else %}Acción completada.{% endif %}
+        </div>
+    {% endif %}
+
+    {% if app.query.error is defined %}
+        <div style="background:#fee2e2; color:#991b1b; padding:14px; border-radius:8px; margin-bottom:18px;">
+            <i data-lucide="alert-triangle" style="width:18px; vertical-align:middle;"></i>
+            {% set err = app.query.error %}
+            {% if err == 'bulk_failed' %}
+                La operación masiva no se pudo completar. Revisa <code>storage/logs/app.log</code> para más detalle.
+            {% else %}
+                Ocurrió un error procesando la acción.
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# ─── Tabs ─── #}
+    {% set tabsDef = [
+        {key:'pending',  label:'Pendientes', count: counts.pending},
+        {key:'approved', label:'Aprobados',  count: counts.approved},
+        {key:'spam',     label:'Spam',       count: counts.spam},
+        {key:'all',      label:'Todos',      count: counts.all}
+    ] %}
+    <div class="cm-tabs">
+        {% for t in tabsDef %}
+            <a href="{{ url('admin/blog/comments') }}?tab={{ t.key }}"
+               class="cm-tab {{ tab == t.key ? 'active' }} {{ t.key == 'spam' ? 'tab-spam' }}">
+                {{ t.label }} <span class="count">{{ t.count }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    {# Search by author or content #}
+    <form method="GET" action="{{ url('admin/blog/comments') }}" style="margin-bottom:14px;">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <div style="display:flex; gap:8px;">
+            <input type="search" name="q" value="{{ q }}" placeholder="Buscar por autor o contenido…" maxlength="100"
+                   style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:6px; font-size:13.5px;">
+            <button type="submit" class="btn">Buscar</button>
+        </div>
+    </form>
+
+    {# Bulk form (separate from table; checkboxes link via form="bulkForm"). #}
+    <form action="{{ url('admin/blog/comments/bulk') }}" method="POST" id="bulkForm">
+        {{ csrf_field() }}
+        <input type="hidden" name="return_tab" value="{{ tab }}">
+        <div class="bulk-bar">
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
+                <input type="checkbox" id="bulkSelectAll" style="width:15px; height:15px;">
+                Seleccionar todo
+            </label>
+            <select name="action" id="bulkAction">
+                <option value="">Acción masiva…</option>
+                {% if tab != 'approved' %}<option value="approve">Aprobar</option>{% endif %}
+                {% if tab != 'spam' %}<option value="spam">Marcar como spam</option>{% endif %}
+                {% if tab == 'spam' %}<option value="pending">Mover a pendientes</option>{% endif %}
+                <option value="delete">Eliminar permanentemente</option>
+            </select>
+            <button type="submit" id="bulkApply" disabled>Aplicar</button>
+            <span class="selected-count" id="selCount">0 seleccionados</span>
+        </div>
+    </form>
+
+    <div class="card" style="padding:14px;">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:2px solid var(--border-color); text-align:left;">
+                    <th scope="col" style="padding:12px 10px; width:32px;"></th>
+                    <th scope="col" style="padding:12px;">Autor</th>
+                    <th scope="col" style="padding:12px;">Comentario</th>
+                    <th scope="col" style="padding:12px;">Artículo</th>
+                    <th scope="col" style="padding:12px;">Estado</th>
+                    <th scope="col" style="padding:12px;">Fecha</th>
+                    <th scope="col" style="padding:12px; text-align:right;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if comments is empty %}
+                    <tr>
+                        <td colspan="7" style="padding:40px 20px; text-align:center; color:var(--text-muted);">
+                            Sin comentarios en esta vista.
+                        </td>
+                    </tr>
+                {% else %}
+                    {% for c in comments %}
+                        <tr class="cm-row">
+                            <td>
+                                <input type="checkbox" name="ids[]" value="{{ c.id }}"
+                                       class="row-check" form="bulkForm"
+                                       style="width:15px; height:15px;">
+                            </td>
+                            <td>
+                                <div class="cm-author">{{ c.author_name }}</div>
+                                <div class="cm-meta">
+                                    {% if c.author_email %}<i data-lucide="mail" style="width:11px;"></i> {{ c.author_email }}{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="cm-snippet">{{ c.snippet }}</div>
+                            </td>
+                            <td>
+                                {% if c.post_slug %}
+                                    <a href="{{ url('blog/' ~ c.post_slug) }}#comments" target="_blank"
+                                       style="color: var(--text-main); text-decoration:none; font-size:13px;">
+                                        {{ c.post_title|default('—') }}
+                                        <i data-lucide="external-link" style="width:11px;"></i>
+                                    </a>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-pill {{ c.status }}">
+                                    {% if c.status == 'pending'  %}Pendiente
+                                    {% elseif c.status == 'approved' %}Aprobado
+                                    {% elseif c.status == 'spam' %}Spam{% endif %}
+                                </span>
+                            </td>
+                            <td style="font-size:12.5px; color:var(--text-muted);">{{ c.created_label }}</td>
+                            <td>
+                                <div class="actions-cell">
+                                    {% if c.status != 'approved' %}
+                                        <form action="{{ url('admin/blog/comments/approve/' ~ c.id) }}" method="POST">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="Aprobar"
+                                                    style="background:#dcfce7; color:#166534; border-color:#bbf7d0;">
+                                                <i data-lucide="check" style="width:13px;"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    {% if c.status != 'spam' %}
+                                        <form action="{{ url('admin/blog/comments/spam/' ~ c.id) }}" method="POST">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="Marcar como spam"
+                                                    style="background:#fef3c7; color:#92400e; border-color:#fde68a;">
+                                                <i data-lucide="alert-octagon" style="width:13px;"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form action="{{ url('admin/blog/comments/unspam/' ~ c.id) }}" method="POST">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm" title="No es spam">
+                                                <i data-lucide="undo-2" style="width:13px;"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <form action="{{ url('admin/blog/comments/delete/' ~ c.id) }}" method="POST"
+                                          data-confirm-submit="Eliminar permanentemente este comentario?">
+                                        {{ csrf_field() }}
+                                        <button type="submit" class="btn btn-sm" title="Eliminar"
+                                                style="background:#fee2e2; color:#991b1b; border-color:#fecaca;">
+                                            <i data-lucide="trash-2" style="width:13px;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <script nonce="{{ csp_nonce() }}">
+    (function () {
+        const checks  = document.querySelectorAll('.row-check');
+        const all     = document.getElementById('bulkSelectAll');
+        const action  = document.getElementById('bulkAction');
+        const apply   = document.getElementById('bulkApply');
+        const counter = document.getElementById('selCount');
+
+        function sync() {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            counter.textContent = n + (n === 1 ? ' seleccionado' : ' seleccionados');
+            apply.disabled = (n === 0 || !action.value);
+        }
+        if (all) all.addEventListener('change', () => { checks.forEach(c => c.checked = all.checked); sync(); });
+        checks.forEach(c => c.addEventListener('change', sync));
+        action.addEventListener('change', sync);
+
+        function confirmBulk() {
+            const n = Array.from(checks).filter(c => c.checked).length;
+            if (!n) return false;
+            const a = action.value;
+            if (a === 'delete')  return confirm('Eliminar PERMANENTEMENTE ' + n + ' comentario(s)?');
+            if (a === 'spam')    return confirm('Marcar ' + n + ' comentario(s) como spam?');
+            if (a === 'approve') return confirm('Aprobar ' + n + ' comentario(s)?');
+            return true;
+        }
+        apply.form.addEventListener('submit', event => {
+            if (!confirmBulk()) event.preventDefault();
+        });
+        sync();
+    })();
+    </script>
+{% endblock %}

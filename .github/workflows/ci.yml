@@ -1,0 +1,48 @@
+name: CI
+
+# The `main` branch only carries the documentation; the full source lives on
+# `code`. Restrict CI to that branch so it never tries to install Composer
+# dependencies from a docs-only checkout.
+on:
+  push:
+    branches: [code]
+  pull_request:
+    branches: [code]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-audit-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, fileinfo, pdo, pdo_mysql, zip, sodium, curl, json, openssl
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Lint PHP
+        run: |
+          find app database -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+          php -l index.php
+
+      - name: Security audit
+        run: composer audit --locked --no-dev
+
+      - name: Tests
+        run: |
+          if [ -d tests ]; then
+            php vendor/bin/phpunit
+          else
+            echo "tests/ no viene en esta distribución; se omite."
+          fi
