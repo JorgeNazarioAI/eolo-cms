@@ -5,9 +5,9 @@ name: CI
 # dependencies from a docs-only checkout.
 on:
   push:
-    branches: [code]
+    branches: [code, main]
   pull_request:
-    branches: [code]
+    branches: [code, main]
 
 permissions:
   contents: read
