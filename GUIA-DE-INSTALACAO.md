@@ -1,4 +1,4 @@
-# Guia de instalação do Eolo CMS 2.5
+# Guia de instalação do Eolo CMS 2.6
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -25,7 +25,7 @@ O instalador verifica o PHP, as extensões e as permissões na etapa 2. As vers�
 ## 3. Enviar os arquivos
 
 1. Em **cPanel → File Manager** (Gerenciador de arquivos), abra `public_html` para o domínio principal ou a pasta atribuída ao subdomínio ou site.
-2. Envie o ZIP do **Eolo CMS 2.5**. O pacote destina-se a uma instalação nova em um banco vazio.
+2. Envie o ZIP do **Eolo CMS 2.6**. O pacote destina-se a uma instalação nova em um banco vazio.
 3. Selecione o ZIP e clique em **Extract** (Extrair). Confira se `index.php` e `eolo-setup/` ficaram diretamente na pasta do site. O `.htaccess` incluído funciona na raiz ou em uma subpasta.
 4. Remova o ZIP enviado da pasta pública depois de extrair os arquivos.
 

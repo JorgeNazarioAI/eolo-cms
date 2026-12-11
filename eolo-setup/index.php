@@ -23,7 +23,7 @@
  * 6 Confirmar, 7 ¡Listo!
  */
 
-const EOLO_INSTALLER_VERSION = '2.5';
+const EOLO_INSTALLER_VERSION = '2.6';
 const EOLO_DEFAULT_SITE_NAME = 'Eolo CMS';
 
 /**

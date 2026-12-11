@@ -1,4 +1,4 @@
-# Eolo CMS 2.5 installation guide
+# Eolo CMS 2.6 installation guide
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -25,7 +25,7 @@ The installer checks PHP, its extensions, and file permissions in step 2. Encode
 ## 3. Upload the files
 
 1. In **cPanel → File Manager**, open `public_html` for the main domain or the folder assigned to your subdomain or site.
-2. Upload the **Eolo CMS 2.5** ZIP. This package is for a fresh installation in an empty database.
+2. Upload the **Eolo CMS 2.6** ZIP. This package is for a fresh installation in an empty database.
 3. Select the archive and click **Extract**. Confirm that `index.php` and `eolo-setup/` are directly inside your site's folder. The included `.htaccess` supports installation in the site root or a subfolder.
 4. Remove the uploaded ZIP from the public folder after extraction.
 

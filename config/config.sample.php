@@ -10,7 +10,7 @@
 define('APPROOT', dirname(dirname(__FILE__)));
 define('URLROOT', 'http://localhost');
 define('SITENAME', 'Eolo CMS');
-define('CMS_VERSION', '2.5');
+define('CMS_VERSION', '2.6');
 // Runtime contract: PHP 8.3+ (see composer.json and installer checks).
 
 // DB Constants
