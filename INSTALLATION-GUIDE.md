@@ -72,7 +72,7 @@ If you prefer Docker over cPanel:
 4. Create `config/install.enable` (`touch config/install.enable`) and open `http://localhost:8080/eolo-setup/`; use host `db` with the `.env` credentials. The file is removed automatically at the end.
 5. Make sure `config/config.php` has the right `URLROOT`.
 
-Full guide (healthchecks, optional ffmpeg for video, HTTPS via proxy and backups): [`docs/DOCKER.md`](docs/DOCKER.md).
+Full guide (healthchecks, optional ffmpeg for video, HTTPS via proxy and backups): [`docs/DOCKER.en.md`](docs/DOCKER.en.md).
 
 ## Troubleshooting
 

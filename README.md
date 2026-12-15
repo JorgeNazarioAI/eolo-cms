@@ -61,7 +61,7 @@ You need Apache with `mod_rewrite`, PHP 8.3 or later, and an empty MySQL databas
 
 **Installation guides:** [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
 
-Prefer Docker? The repository ships a `Dockerfile` and `docker-compose.yml`; see [docs/DOCKER.md](docs/DOCKER.md).
+Prefer Docker? The repository ships a `Dockerfile` and `docker-compose.yml`; see [docs/DOCKER.en.md](docs/DOCKER.en.md).
 
 ### Frequently asked questions
 
