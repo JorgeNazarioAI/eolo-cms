@@ -22,6 +22,8 @@ Necesitas un hosting con **Apache y `mod_rewrite`**, **PHP 8.3 o superior** y un
 
 Guías completas: [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
 
+¿Prefieres Docker? El repositorio incluye `Dockerfile` y `docker-compose.yml`; consulta [docs/DOCKER.md](docs/DOCKER.md).
+
 ## Preguntas frecuentes
 
 **¿Funciona en hosting compartido?** Sí, si el plan ofrece cPanel y cumple los requisitos indicados en la guía.
@@ -58,6 +60,8 @@ You need Apache with `mod_rewrite`, PHP 8.3 or later, and an empty MySQL databas
 4. Complete the wizard and open the dashboard at `/admin`.
 
 **Installation guides:** [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
+
+Prefer Docker? The repository ships a `Dockerfile` and `docker-compose.yml`; see [docs/DOCKER.md](docs/DOCKER.md).
 
 ### Frequently asked questions
 

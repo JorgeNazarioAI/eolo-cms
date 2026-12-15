@@ -55,6 +55,25 @@ O Apache bloqueia o acesso direto aos arquivos auxiliares do instalador, incluin
 
 Abra o painel administrativo em `https://seu-dominio.com/admin`, incluindo a subpasta do site, se houver.
 
+## 6. Instalação com Docker (alternativa)
+
+Se preferir Docker em vez de cPanel:
+
+1. Copie `.env.example` para `.env` e ajuste as senhas e a porta.
+2. Prepare as pastas persistentes:
+   ```bash
+   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
+   sudo chown -R 33:33 config uploads storage keys
+   ```
+3. Inicie os contêineres:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Crie `config/install.enable` (`touch config/install.enable`) e abra `http://localhost:8080/eolo-setup/`; use o host `db` com os dados do `.env`. O arquivo é removido automaticamente ao final.
+5. Confirme que `config/config.php` tem o `URLROOT` correto.
+
+Guia completo (healthchecks, ffmpeg opcional para vídeo, HTTPS com proxy e backups): [`docs/DOCKER.md`](docs/DOCKER.md).
+
 ## Solução de problemas
 
 | Problema | O que verificar |

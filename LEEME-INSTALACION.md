@@ -92,6 +92,27 @@ Tu panel de administración queda en: `https://tu-dominio.com/admin`
 
 ---
 
+## 6. Instalación con Docker (alternativa)
+
+Si prefieres Docker en lugar de cPanel:
+
+1. Copia `.env.example` a `.env` y ajusta contraseñas y puerto.
+2. Prepara las carpetas persistentes:
+   ```bash
+   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
+   sudo chown -R 33:33 config uploads storage keys
+   ```
+3. Levanta los contenedores:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Crea `config/install.enable` (`touch config/install.enable`) y abre `http://localhost:8080/eolo-setup/`; en el asistente usa el host `db` con los datos del `.env`. El archivo se borra solo al terminar.
+5. Comprueba que `config/config.php` tiene el `URLROOT` correcto.
+
+Guía completa (healthchecks, ffmpeg opcional para vídeo, HTTPS con proxy y backups): [`docs/DOCKER.md`](docs/DOCKER.md).
+
+---
+
 ## Solución de problemas
 
 | Problema | Causa / Solución |
