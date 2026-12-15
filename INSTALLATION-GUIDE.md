@@ -55,6 +55,25 @@ Apache blocks direct access to installer support files, including `eolo-setup/in
 
 Open your administration panel at `https://your-domain.com/admin`, including the site subfolder if applicable.
 
+## 6. Installing with Docker (alternative)
+
+If you prefer Docker over cPanel:
+
+1. Copy `.env.example` to `.env` and set your passwords and port.
+2. Prepare the persistent folders:
+   ```bash
+   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
+   sudo chown -R 33:33 config uploads storage keys
+   ```
+3. Start the containers:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Create `config/install.enable` (`touch config/install.enable`) and open `http://localhost:8080/eolo-setup/`; use host `db` with the `.env` credentials. The file is removed automatically at the end.
+5. Make sure `config/config.php` has the right `URLROOT`.
+
+Full guide (healthchecks, optional ffmpeg for video, HTTPS via proxy and backups): [`docs/DOCKER.md`](docs/DOCKER.md).
+
 ## Troubleshooting
 
 | Issue | What to check |

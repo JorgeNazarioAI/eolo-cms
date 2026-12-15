@@ -23,6 +23,10 @@
 /dist/
 composer.phar
 
+# Docker
+/.env
+/keys/
+
 # Sistema
 .DS_Store
 Thumbs.db

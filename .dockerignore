@@ -1,0 +1,27 @@
+.git
+.github
+.gitignore
+.env
+dist
+keys
+vendor
+tests
+phpunit.xml.dist
+composer.phar
+
+# Secretos y estado local: nunca dentro de la imagen.
+config/config.php
+config/license.key
+config/installation.json
+config/terms_acceptance.json
+config/install.enable
+
+# Datos de ejecución (se montan como volúmenes).
+storage/cache
+storage/logs
+storage/backups
+storage/templates
+storage/keys
+storage/security
+uploads/*
+!uploads/.htaccess
