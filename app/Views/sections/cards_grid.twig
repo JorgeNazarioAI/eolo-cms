@@ -4,14 +4,26 @@
          style="{{ section.bg_style }} {{ section.padding_style }}">
     <div class="container">
         <div style="margin-bottom: 60px; text-align: {{ section.alignment }};" {{ section.anim_attr|raw }}>
-            <h2 class="section-h2">{{ section.content.title|default('Título Sección') }}</h2>
+            <{{ section.title_level|default('h2') }} class="section-h2 section-title-size--{{ section.title_size|default('normal') }}">{{ section.content.title|default('Título Sección') }}</{{ section.title_level|default('h2') }}>
             {% if section.content.subtitle|default('') %}
                 <p>{{ section.content.subtitle }}</p>
             {% endif %}
         </div>
 
-        <div class="grid-strategy">
+        <div class="grid-strategy {{ section.presentation == 'testimonials' ? 'testimonial-grid' : '' }}">
             {% for card in section.cards %}
+                {% if section.presentation == 'testimonials' %}
+                <figure class="strategy-card testimonial-card" {{ card.anim_attr|raw }}>
+                    <blockquote>{{ card.quote|e }}</blockquote>
+                    {% if card.rating %}<p class="testimonial-rating" aria-label="Calificación: {{ card.rating }} de 5">{% for i in 1..card.rating %}<span aria-hidden="true">★</span>{% endfor %}<span class="eolo-sr-only">{{ card.rating }} de 5</span></p>{% endif %}
+                    <figcaption>
+                        {% if card.media_url %}<img class="testimonial-photo" src="{{ card.media_url }}" alt="{{ card.photo_alt }}" width="56" height="56" loading="lazy">{% endif %}
+                        <span>{% if card.attribution_url %}<a href="{{ card.attribution_url }}" rel="noopener noreferrer">{{ card.name }}</a>{% else %}<strong>{{ card.name }}</strong>{% endif %}
+                            {% if card.role or card.company %}<span class="testimonial-meta">{{ card.role }}{% if card.role and card.company %}, {% endif %}{{ card.company }}</span>{% endif %}
+                        </span>
+                    </figcaption>
+                </figure>
+                {% else %}
                 <div class="strategy-card"
                      {{ card.anim_attr|raw }}
                      style="border-bottom-color: {{ card.accent }};">
@@ -28,11 +40,13 @@
                             {{ icon(card.icon|default('box')) }}
                         {% endif %}
                     </div>
-                    <h4 style="color: {{ card.accent }};">{{ card.title }}</h4>
+                    {% set card_level = {h1: 'h2', h2: 'h3', h3: 'h4'}[section.title_level|default('h2')]|default('h3') %}
+                    {% if card.title %}<{{ card_level }} class="strategy-card-title" style="color: {{ card.accent }};">{{ card.title }}</{{ card_level }}>{% endif %}
                     <div style="font-size: 15px; margin-top: 12px; color: var(--text-muted, var(--brand-gray));">
-                        {{ card.text|nl2br_safe }}
+                        {{ card.text|rich_text(card.text_format|default('')) }}
                     </div>
                 </div>
+                {% endif %}
             {% endfor %}
         </div>
 

@@ -1,74 +1,54 @@
-# Eolo Web CMS para cPanel con PHP y MySQL
+# Eolo Web CMS 3.0 para cPanel
 
-Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un hosting con cPanel. Desde el panel web puedes editar páginas por secciones, organizar menús y configurar la identidad visual del sitio. Está pensado para administradores de sitios, desarrolladores PHP y proveedores de hosting.
+Eolo Web CMS es un gestor de contenidos PHP y MySQL para crear sitios web en hosting cPanel. Incluye un constructor de páginas por secciones, gestión de menús, blog e identidad visual.
 
-**[Descargar el instalador de Eolo Web CMS 2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip)** · [Notas de la versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6)
+**[Descargar instalador 3.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256) · [Notas de versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.0)
 
-## Qué incluye
+## Requisitos
 
-- Constructor de páginas por secciones y gestor de menús.
-- Siete páginas de ejemplo con menús vinculados y fotos del Nissan 350Z en la portada y la galería.
-- Asistente para elegir el idioma, crear la cuenta administradora y configurar el nombre y los colores del sitio.
-- Documentación de instalación en español, inglés y portugués.
+- Apache con `mod_rewrite` y PHP 8.3 o superior.
+- MySQL con una base de datos nueva y un usuario con permisos sobre ella.
+- Extensiones PHP `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `sodium` y `zip`. GD es recomendable.
 
-## Cómo instalar Eolo Web CMS en cPanel
+## Instalación en cPanel
 
-Necesitas un hosting con **Apache y `mod_rewrite`**, **PHP 8.3 o superior** y una **base MySQL vacía**. El asistente comprueba las extensiones y los permisos necesarios.
+1. Descarga el ZIP y verifica su SHA-256.
+2. Crea una base de datos vacía y asigna un usuario desde cPanel.
+3. Extrae el ZIP en la carpeta pública del dominio o subdirectorio.
+4. Crea el archivo vacío `config/install.enable`.
+5. Abre `https://tu-dominio.com/eolo-setup/` y completa el asistente. Elige idioma, crea tu administrador y configura la identidad visual.
+6. Accede al panel en `/admin` dentro de la URL del sitio.
 
-1. Descarga el instalador ZIP y comprueba su [huella SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip.sha256).
-2. Extrae el ZIP en la carpeta pública de tu sitio desde el administrador de archivos de cPanel.
-3. Crea el archivo vacío `config/install.enable` y abre `/eolo-setup/` dentro de la URL pública del sitio.
-4. Completa el asistente y entra al panel en `/admin`.
+## Contenido y documentación
 
-Guías completas: [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
+La distribución incluye el diseño de ejemplo Nissan 350Z. El asistente crea la cuenta administradora con los datos elegidos durante la instalación.
 
-¿Prefieres Docker? El repositorio incluye `Dockerfile` y `docker-compose.yml`; consulta [docs/DOCKER.md](docs/DOCKER.md).
+- [Guía en español](docs/instalacion-3.0/LEEME-INSTALACION.md)
+- [English guide](docs/instalacion-3.0/INSTALLATION-GUIDE.md)
+- [Guia em português](docs/instalacion-3.0/GUIA-DE-INSTALACAO.md)
 
-## Preguntas frecuentes
-
-**¿Funciona en hosting compartido?** Sí, si el plan ofrece cPanel y cumple los requisitos indicados en la guía.
-
-**¿Qué archivo debo descargar?** En la versión 2.6, elige `eolo-cms-2.6.zip`. Los archivos «Source code» que genera GitHub corresponden al repositorio de distribución.
-
-**¿Qué verifica la firma?** El asistente verifica la integridad de los archivos antes de instalar. El PHP de esta edición se distribuye sin cifrado.
-
-**¿Qué licencia tiene?** La descarga es pública. El uso está sujeto a la licencia comercial de Eolo Hosting, incluida como `LICENSE` en el ZIP.
-
+La descarga es pública. Consulta `LICENSE` para las condiciones de uso. El ZIP de Releases contiene el paquete de instalación; los archivos Source code de GitHub corresponden a la rama del repositorio.
 
 ---
 
-## English — Eolo Web CMS 2.6 for cPanel
+## English — Eolo Web CMS 3.0 for cPanel
 
-Eolo Web CMS is a PHP and MySQL content management system for creating and managing websites on cPanel hosting. Use the web dashboard to edit pages by section, manage menus, and customize your site branding. It is designed for site administrators, PHP developers, and hosting providers.
+Eolo Web CMS is a PHP and MySQL content management system for cPanel hosting. It includes a section-based page builder, menus, a blog and site branding.
 
-**[Download Eolo Web CMS 2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip)** · [Release notes](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6)
+**[Download the 3.0 installer](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256)
 
-### What’s included
+Use Apache with mod_rewrite, PHP 8.3 or later, the required PHP extensions and an empty MySQL database. Extract the ZIP into your site's public directory, create an empty `config/install.enable` file and open `/eolo-setup/` under your site URL. Follow the wizard to create your administrator and configure branding. Open `/admin` when finished.
 
-- A section-based page builder and menu manager.
-- Seven sample pages with linked menus and Nissan 350Z photos on the homepage and gallery.
-- A setup wizard for choosing a language, creating the administrator account, and setting the site name and colors.
-- Installation guides in Spanish, English, and Portuguese.
+[Full English guide](docs/instalacion-3.0/INSTALLATION-GUIDE.md). Usage terms are in `LICENSE`.
 
-### How to install on cPanel
+---
 
-You need Apache with `mod_rewrite`, PHP 8.3 or later, and an empty MySQL database. The wizard checks the required extensions and permissions.
+## Português — Eolo Web CMS 3.0 para cPanel
 
-1. Download the ZIP and verify its [SHA-256 checksum](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip.sha256).
-2. Extract it into your site’s public folder using cPanel File Manager.
-3. Create an empty `config/install.enable` file and open `/eolo-setup/` at your site’s public URL.
-4. Complete the wizard and open the dashboard at `/admin`.
+CMS em PHP e MySQL para criar sites em hospedagem cPanel. Inclui construtor de páginas por seções, menus, blog e identidade visual.
 
-**Installation guides:** [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md).
+**[Baixar o instalador 3.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256)
 
-Prefer Docker? The repository ships a `Dockerfile` and `docker-compose.yml`; see [docs/DOCKER.en.md](docs/DOCKER.en.md).
+Use Apache com mod_rewrite, PHP 8.3 ou superior, as extensões necessárias e um banco MySQL vazio. Extraia o ZIP na pasta pública do site, crie `config/install.enable` vazio e abra `/eolo-setup/` na URL do site. Crie o administrador e configure a identidade visual no assistente. Depois acesse `/admin`.
 
-### Frequently asked questions
-
-**Can I use shared hosting?** Yes, if your cPanel plan meets the requirements in the guide.
-
-**Which file should I download?** Choose the signed installer ZIP under Assets. GitHub’s automatic “Source code” archives contain the distribution repository.
-
-**What does the signature verify?** The wizard checks the package files before installation. This edition ships PHP without encryption.
-
-**What license applies?** The download is public. Use is subject to Eolo Hosting’s commercial license, included as `LICENSE` in the ZIP.
+[Guia completo em português](docs/instalacion-3.0/GUIA-DE-INSTALACAO.md). Consulte `LICENSE` para as condições de uso.

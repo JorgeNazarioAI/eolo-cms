@@ -39,15 +39,20 @@ class Session
             return;
         }
         self::$configured = true;
-        $proxies = defined('CMS_TRUSTED_HTTPS_PROXIES') ? CMS_TRUSTED_HTTPS_PROXIES : [];
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
             'domain'   => '',
-            'secure'   => self::isHttps($_SERVER, is_array($proxies) ? $proxies : []),
+            'secure'   => self::requestIsHttps(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
+    }
+
+    public static function requestIsHttps(): bool
+    {
+        $proxies = defined('CMS_TRUSTED_HTTPS_PROXIES') ? CMS_TRUSTED_HTTPS_PROXIES : [];
+        return self::isHttps($_SERVER, is_array($proxies) ? $proxies : []);
     }
 
     /** Trust scheme headers only from explicitly configured immediate peers. */

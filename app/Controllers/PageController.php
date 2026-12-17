@@ -15,7 +15,7 @@ namespace App\Controllers;
 
 use App\Core\CacheService;
 use App\Core\Controller;
-use App\Core\SectionPresenter;
+use App\Core\PageCompositionPresenter;
 use App\Models\PageModel;
 use App\Models\PageCategoryModel;
 use App\Models\UserModel;
@@ -24,14 +24,14 @@ class PageController extends Controller
 {
     private PageModel $pageModel;
     private CacheService $cacheService;
-    private SectionPresenter $presenter;
+    private PageCompositionPresenter $presenter;
     private PageCategoryModel $categoryModel;
 
     public function __construct()
     {
         $this->pageModel     = new PageModel();
         $this->cacheService  = new CacheService();
-        $this->presenter     = new SectionPresenter();
+        $this->presenter     = new PageCompositionPresenter();
         $this->categoryModel = new PageCategoryModel();
     }
 
@@ -107,7 +107,7 @@ class PageController extends Controller
 
         // Batch-load media + precompute everything Twig needs.
         $sections = $this->presenter->present(
-            $this->pageModel->getSections($page->id) ?: []
+            $this->pageModel->getSections($page->id, false) ?: []
         );
 
         // Per-page SEO metadata. seo_meta is the source of truth for title and
@@ -164,7 +164,7 @@ class PageController extends Controller
         $revisions = new \App\Services\PageRevisionService();
         $draft = $revisions->working((int) $page->id);
         $page = (object) $draft['page'];
-        $sections = $this->presenter->present($revisions->sectionObjects($draft, false, true));
+        $sections = $this->presenter->present($revisions->sectionObjects($draft, false, false), true);
         $seo = (object) ($draft['seo'] ?? []);
         $categoryIds = $draft['category_ids'] ?? [];
         $categories = array_values(array_filter((new PageCategoryModel())->getAll(),
@@ -179,6 +179,7 @@ class PageController extends Controller
             'sections' => $sections,
             'categories' => $categories,
             'preview_mode' => true,
+            'preview_embed' => ($_GET['embed'] ?? '') === '1',
             'schema_entity_jsonld' => !empty($seo->schema_json) ? str_replace('</', '<\\/', $seo->schema_json) : null,
         ]);
         $this->twig('pages/dynamic', $this->frontendLayoutData($data));

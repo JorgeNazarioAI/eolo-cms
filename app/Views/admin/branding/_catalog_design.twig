@@ -1,0 +1,117 @@
+<section class="bm-catalog-designer" aria-labelledby="catalogDesignTitle">
+    <header class="bm-catalog-intro">
+        <div class="bm-catalog-intro-icon" aria-hidden="true"><i data-lucide="panels-top-left"></i></div>
+        <div>
+            <p class="bm-catalog-eyebrow">Diseño global</p>
+            <h4 id="catalogDesignTitle">Presentación del catálogo</h4>
+            <p class="bm-catalog-lead">Define cómo se organizan las tarjetas de producto en el catálogo público y en las secciones que heredan este diseño.</p>
+        </div>
+    </header>
+
+    <div class="bm-catalog-workspace">
+        <div class="bm-catalog-controls">
+            {% set labels={columns_mobile:'Columnas en móvil',columns_tablet:'Columnas en tableta',columns_desktop:'Columnas en escritorio',ratio:'Proporción de las imágenes',fit:'Ajuste de las imágenes',gap:'Separación entre tarjetas',density:'Espacio interior de las tarjetas',radius:'Esquinas de tarjetas e imágenes'} %}
+            {% set help={columns_mobile:'En pantallas de hasta 600 px.',columns_tablet:'En pantallas de 601 a 991 px.',columns_desktop:'En pantallas de 992 px o más.',ratio:'Da una forma consistente a las imágenes del catálogo.',fit:'Mostrar completa conserva la imagen. Llenar con recorte ocupa todo el marco.',gap:'Controla la distancia entre productos.',density:'Ajusta el espacio alrededor de la información de cada producto.',radius:'Aplica el mismo redondeo a tarjetas e imágenes.'} %}
+
+            <fieldset class="bm-catalog-group">
+                <legend><span class="bm-catalog-step">1</span> Distribución</legend>
+                <p class="bm-catalog-group-help">Elige cuántos productos aparecen por fila en cada tamaño.</p>
+                <div class="bm-catalog-fields">
+                    {% for key in ['columns_mobile','columns_tablet','columns_desktop'] %}
+                        <label class="bm-catalog-field" for="catalog-design-{{ key }}">
+                            <span>{{ labels[key] }}</span>
+                            <select id="catalog-design-{{ key }}" name="{{ key }}" form="brandingCatalogForm" data-catalog-preview="{{ key }}">
+                                {% for value,text in catalog_choices[key] %}<option value="{{ value }}" {{ catalog_design[key] == value ? 'selected' }}>{{ text }}</option>{% endfor %}
+                            </select>
+                            <small>{{ help[key] }}</small>
+                            {% if catalog_notice.errors[key]|default('') %}<small class="bm-catalog-field-error" role="alert">{{ catalog_notice.errors[key] }}</small>{% endif %}
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <fieldset class="bm-catalog-group">
+                <legend><span class="bm-catalog-step">2</span> Imágenes</legend>
+                <p class="bm-catalog-group-help">Mantén una proporción uniforme y decide cómo encajan las fotos.</p>
+                <div class="bm-catalog-fields bm-catalog-fields-two">
+                    {% for key in ['ratio','fit'] %}
+                        <label class="bm-catalog-field" for="catalog-design-{{ key }}">
+                            <span>{{ labels[key] }}</span>
+                            <select id="catalog-design-{{ key }}" name="{{ key }}" form="brandingCatalogForm" data-catalog-preview="{{ key }}">
+                                {% for value,text in catalog_choices[key] %}<option value="{{ value }}" {{ catalog_design[key] == value ? 'selected' }}>{{ text }}</option>{% endfor %}
+                            </select>
+                            <small>{{ help[key] }}</small>
+                            {% if catalog_notice.errors[key]|default('') %}<small class="bm-catalog-field-error" role="alert">{{ catalog_notice.errors[key] }}</small>{% endif %}
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <fieldset class="bm-catalog-group">
+                <legend><span class="bm-catalog-step">3</span> Tarjetas</legend>
+                <p class="bm-catalog-group-help">Ajusta el ritmo visual y el espacio disponible para cada producto.</p>
+                <div class="bm-catalog-fields bm-catalog-fields-three">
+                    {% for key in ['gap','density','radius'] %}
+                        <label class="bm-catalog-field" for="catalog-design-{{ key }}">
+                            <span>{{ labels[key] }}</span>
+                            <select id="catalog-design-{{ key }}" name="{{ key }}" form="brandingCatalogForm" data-catalog-preview="{{ key }}">
+                                {% for value,text in catalog_choices[key] %}<option value="{{ value }}" {{ catalog_design[key] == value ? 'selected' }}>{{ text }}</option>{% endfor %}
+                            </select>
+                            <small>{{ help[key] }}</small>
+                            {% if catalog_notice.errors[key]|default('') %}<small class="bm-catalog-field-error" role="alert">{{ catalog_notice.errors[key] }}</small>{% endif %}
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="bm-catalog-actions">
+                <button type="submit" form="brandingCatalogForm" class="btn btn-primary"><i data-lucide="save" aria-hidden="true"></i> Guardar diseño</button>
+                <a href="{{ catalog_public_url }}" target="_blank" rel="noopener" class="btn btn-outline"><i data-lucide="external-link" aria-hidden="true"></i> Abrir catálogo público</a>
+            </div>
+            {% if catalog_notice.message|default('') %}
+                <p class="bm-catalog-notice {{ catalog_notice.errors|default({}) ? 'is-error' : 'is-success' }}" role="{{ catalog_notice.errors|default({}) ? 'alert' : 'status' }}">
+                    <i data-lucide="{{ catalog_notice.errors|default({}) ? 'circle-alert' : 'circle-check' }}" aria-hidden="true"></i>
+                    <span>{{ catalog_notice.message }} {{ catalog_notice.errors.save|default('') }}</span>
+                </p>
+            {% endif %}
+        </div>
+
+        <aside class="bm-catalog-preview" aria-labelledby="catalogPreviewTitle">
+            <div class="bm-catalog-preview-heading">
+                <div><p class="bm-catalog-eyebrow">Vista de muestra</p><h5 id="catalogPreviewTitle">Distribución aproximada</h5></div>
+                <span class="bm-catalog-preview-live"><span></span> Se actualiza al cambiar opciones</span>
+            </div>
+            <p class="bm-catalog-preview-caption">Vista ilustrativa. No muestra productos reales ni sustituye la vista pública.</p>
+            <div class="bm-catalog-preview-modes" role="group" aria-label="Tamaño de la muestra">
+                <button type="button" data-preview-mode="mobile" aria-pressed="false">Móvil</button>
+                <button type="button" data-preview-mode="tablet" aria-pressed="false">Tableta</button>
+                <button type="button" data-preview-mode="desktop" aria-pressed="true">Escritorio</button>
+            </div>
+            <div class="bm-catalog-preview-stage">
+                <div class="bm-catalog-preview-grid" id="catalogDesignPreview" data-viewport="desktop" aria-label="Muestra de tarjetas de producto">
+                    {% for item in 1..4 %}
+                        <article class="bm-catalog-sample-card" aria-hidden="true">
+                            <div class="bm-catalog-sample-image"><span></span></div>
+                            <div class="bm-catalog-sample-copy"><span class="bm-catalog-sample-line is-short"></span><span class="bm-catalog-sample-line"></span><span class="bm-catalog-sample-line is-muted"></span></div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+            <p class="bm-catalog-preview-summary" id="catalogDesignSummary" aria-live="polite"></p>
+        </aside>
+    </div>
+
+    <section class="bm-catalog-style-panel" aria-labelledby="catalogStyleTitle">
+        <div>
+            <p class="bm-catalog-eyebrow">Coherencia de marca</p>
+            <h5 id="catalogStyleTitle">Ajusta los estilos compartidos</h5>
+            <p>El catálogo utiliza los colores y la tipografía de la identidad visual global.</p>
+        </div>
+        <nav class="bm-catalog-style-links" aria-label="Ajustes de estilo global">
+            <a href="{{ url('admin/branding?tab=text') }}">Colores de texto</a>
+            <a href="{{ url('admin/branding?tab=surfaces') }}">Fondos</a>
+            <a href="{{ url('admin/branding?tab=buttons') }}">Botones</a>
+            <a href="{{ url('admin/branding?tab=brand#font_heading') }}">Tipografía</a>
+        </nav>
+    </section>
+</section>

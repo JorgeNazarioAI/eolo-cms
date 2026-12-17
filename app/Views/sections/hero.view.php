@@ -16,7 +16,7 @@ if ($bgImageId) {
     }
 }
 
-$overlayOpacity = $settings->overlay_opacity ?? 0.5;
+$overlayOpacity = $settings->overlay_opacity ?? 0.75;
 $blurRadius = $settings->blur_px ?? 0;
 $alignment = $settings->alignment ?? 'left';
 $minHeight = $settings->min_height ?? '100vh';

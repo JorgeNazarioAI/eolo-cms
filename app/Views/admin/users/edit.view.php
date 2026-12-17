@@ -31,17 +31,17 @@ if (!$user): ?>
     <form action="<?php echo URLROOT; ?>/admin/users/update/<?= (int)$user->id ?>" method="POST" class="admin-form">
         <?= csrf_field() ?>
 
-        <div class="form-group u-mb-20">
+        <div class="form-group" style="margin-bottom: 20px;">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nombre Completo</label>
             <input type="text" name="name" value="<?= e($user->name) ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>
 
-        <div class="form-group u-mb-20">
+        <div class="form-group" style="margin-bottom: 20px;">
             <label style="display: block; margin-bottom: 8px; font-weight: 600;">Correo Electrónico</label>
             <input type="email" name="email" value="<?= e($user->email) ?>" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
         </div>
 
-        <div class="form-group u-mb-20">
+        <div class="form-group" style="margin-bottom: 20px;">
             <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600;">
                 Rol
                 <span data-tooltip="Define las capacidades de este usuario. SUPER_ADMIN tiene acceso total, CLIENT_ADMIN gestiona el sitio, EDITOR modifica contenido y VIEWER es solo lectura." style="display: flex; align-items: center; cursor: help;">
@@ -88,7 +88,7 @@ if (!$user): ?>
             <h3 style="margin-bottom: 10px; font-size: 16px;">Cambiar Contraseña</h3>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Para cambiar la contraseña, complete todos los campos a continuación.</p>
             
-            <div class="form-group u-mb-15">
+            <div class="form-group" style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600;">Contraseña Actual</label>
                 <input type="password" name="current_password" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" autocomplete="current-password" placeholder="Requerido para cambiar la contraseña">
             </div>
@@ -108,7 +108,7 @@ if (!$user): ?>
 
         <div style="display: flex; gap: 10px; margin-top: 30px;">
             <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-            <a href="<?php echo URLROOT; ?>/admin/users" class="btn btn-outline" style="border-color: #ccc; color: var(--text-muted);">Cancelar</a>
+            <a href="<?php echo URLROOT; ?>/admin/users" class="btn btn-outline" style="border-color: #ccc; color: #666;">Cancelar</a>
         </div>
     </form>
 </div>

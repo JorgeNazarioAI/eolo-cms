@@ -7,12 +7,12 @@
 {% block content %}
 <div class="seo-page-head">
     <div>
-        <h1><i data-lucide="map"></i> Sitemap Manager</h1>
-        <p>Estadísticas, URLs personalizadas y control de caché del sitemap XML.
-           Esta App genera <a href="{{ sitemap_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">/sitemap.xml</a>.</p>
+        <h1><i data-lucide="map"></i> {{ t('sitemap_title') }}</h1>
+        <p>{{ t('sitemap_intro') }}
+           {{ t('sitemap_generates') }} <a href="{{ sitemap_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">/sitemap.xml</a>.</p>
     </div>
     <a href="{{ sitemap_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 16px;">
-        <i data-lucide="external-link" style="width:15px;"></i> Ver sitemap.xml
+        <i data-lucide="external-link" style="width:15px;"></i> {{ t('sitemap_view') }}
     </a>
 </div>
 
@@ -29,39 +29,39 @@
 <div class="seo-stat-grid">
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ stats.pages }}</div>
-        <div class="seo-stat__label">Páginas</div>
-        <div class="seo-stat__hint">Publicadas e indexables</div>
+        <div class="seo-stat__label">{{ t('sitemap_pages') }}</div>
+        <div class="seo-stat__hint">{{ t('sitemap_pages_hint') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ stats.posts }}</div>
-        <div class="seo-stat__label">Entradas</div>
-        <div class="seo-stat__hint">Artículos del blog</div>
+        <div class="seo-stat__label">{{ t('sitemap_posts') }}</div>
+        <div class="seo-stat__hint">{{ t('sitemap_posts_hint') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ stats.taxonomies }}</div>
-        <div class="seo-stat__label">Taxonomías</div>
-        <div class="seo-stat__hint">Categorías + etiquetas</div>
+        <div class="seo-stat__label">{{ t('sitemap_taxonomies') }}</div>
+        <div class="seo-stat__hint">{{ t('sitemap_taxonomies_hint') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value" style="color:var(--brand-orange);">{{ stats.custom }}</div>
-        <div class="seo-stat__label">Personalizadas</div>
-        <div class="seo-stat__hint">URLs manuales</div>
+        <div class="seo-stat__label">{{ t('sitemap_custom') }}</div>
+        <div class="seo-stat__hint">{{ t('sitemap_custom_hint') }}</div>
     </div>
 </div>
 
 {# ── Caché ───────────────────────────────────────────────────────────── #}
 <div class="seo-glass-card">
-    <h3 class="seo-section-title"><i data-lucide="database"></i> Caché del sitemap</h3>
+    <h3 class="seo-section-title"><i data-lucide="database"></i> {{ t('sitemap_cache_title') }}</h3>
     <p style="margin:0 0 14px; color:var(--text-muted); font-size:14px;">
-        Estado actual:
+        {{ t('sitemap_current_status') }}
         <strong style="color:{{ cache_warm ? '#20c997' : '#9aa3b2' }};">
-            {{ cache_warm ? 'Cacheado (servido desde disco)' : 'Vacío (se generará al vuelo)' }}
+            {{ cache_warm ? t('sitemap_cache_warm') : t('sitemap_cache_empty') }}
         </strong>.
-        El caché se purga automáticamente al guardar páginas o entradas.
+        {{ t('sitemap_cache_auto_purge') }}
     </p>
     <button id="purge-cache-btn" type="button" class="btn btn-primary" style="padding:9px 18px;">
         <i data-lucide="refresh-cw" style="width:15px;vertical-align:-3px;"></i>
-        <span class="label">Purgar caché ahora</span>
+        <span class="label">{{ t('sitemap_purge_now') }}</span>
     </button>
     <span id="purge-feedback" style="margin-left:12px; font-size:13px; font-weight:600;"></span>
 </div>
@@ -70,9 +70,8 @@
 <div class="seo-glass-card">
     <h3 class="seo-section-title"><i data-lucide="bot"></i> robots.txt</h3>
     <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
-        Contenido servido en <a href="{{ robots_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">{{ robots_url }}</a>.
-        Déjalo vacío para usar el valor por defecto (permite todo + enlace al sitemap).
-        Usa <code>{SITEMAP}</code> para insertar la URL del sitemap automáticamente.
+        {{ t('sitemap_robots_served_at') }} <a href="{{ robots_url }}" target="_blank" rel="noopener" style="color:var(--brand-orange); font-weight:600;">{{ robots_url }}</a>.
+        {{ t('sitemap_robots_default') }} <code>{SITEMAP}</code> {{ t('sitemap_robots_token_help') }}
     </p>
     <form method="POST" action="{{ url('admin/apps/eolo-sitemap/robots') }}">
         {{ csrf_field() }}
@@ -81,7 +80,7 @@
                   placeholder="User-agent: *&#10;Allow: /&#10;&#10;Sitemap: {SITEMAP}">{{ robots_txt }}</textarea>
         <div style="margin-top:10px;">
             <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
-                <i data-lucide="save" style="width:15px;"></i> Guardar robots.txt
+                <i data-lucide="save" style="width:15px;"></i> {{ t('sitemap_save_robots') }}
             </button>
         </div>
     </form>
@@ -89,16 +88,16 @@
 
 {# ── Añadir URL personalizada ────────────────────────────────────────── #}
 <div class="seo-glass-card">
-    <h3 class="seo-section-title"><i data-lucide="plus-circle"></i> Añadir URL personalizada</h3>
+    <h3 class="seo-section-title"><i data-lucide="plus-circle"></i> {{ t('sitemap_add_custom') }}</h3>
     <form method="POST" action="{{ url('admin/apps/eolo-sitemap/custom') }}"
           style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:14px; align-items:end;">
         {{ csrf_field() }}
         <div class="seo-field">
-            <label>URL completa</label>
+            <label>{{ t('sitemap_full_url') }}</label>
             <input type="url" name="loc" required placeholder="https://mi-dominio.com/landing-promo" class="seo-input">
         </div>
         <div class="seo-field">
-            <label>Frecuencia</label>
+            <label>{{ t('sitemap_frequency') }}</label>
             <select name="changefreq">
                 {% for f in ['always','hourly','daily','weekly','monthly','yearly','never'] %}
                     <option value="{{ f }}" {{ f == 'monthly' ? 'selected' : '' }}>{{ f }}</option>
@@ -106,20 +105,20 @@
             </select>
         </div>
         <div class="seo-field">
-            <label>Prioridad</label>
+            <label>{{ t('sitemap_priority') }}</label>
             <input type="number" name="priority" min="0" max="1" step="0.1" value="0.5" class="seo-input">
         </div>
         <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
-            <i data-lucide="plus" style="width:15px;"></i> Añadir
+            <i data-lucide="plus" style="width:15px;"></i> {{ t('sitemap_add') }}
         </button>
     </form>
 </div>
 
 {# ── Import masivo ───────────────────────────────────────────────────── #}
 <div class="seo-glass-card">
-    <h3 class="seo-section-title"><i data-lucide="upload"></i> Import masivo</h3>
+    <h3 class="seo-section-title"><i data-lucide="upload"></i> {{ t('sitemap_bulk_import') }}</h3>
     <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">
-        Una URL por línea, o formato CSV <code>url,changefreq,priority</code>. Se ignoran duplicadas e inválidas.
+        {{ t('sitemap_bulk_help') }}
     </p>
     <form method="POST" action="{{ url('admin/apps/eolo-sitemap/import') }}" enctype="multipart/form-data">
         {{ csrf_field() }}
@@ -128,7 +127,7 @@
         <div style="display:flex; align-items:center; gap:14px; margin-top:10px;">
             <input type="file" name="bulk_file" accept=".txt,.csv">
             <button type="submit" class="btn btn-primary" style="padding:9px 18px;">
-                <i data-lucide="upload" style="width:15px;"></i> Importar
+                <i data-lucide="upload" style="width:15px;"></i> {{ t('sitemap_import') }}
             </button>
         </div>
     </form>
@@ -136,16 +135,16 @@
 
 {# ── Tabla de URLs personalizadas ────────────────────────────────────── #}
 <div class="seo-glass-card">
-    <h3 class="seo-section-title"><i data-lucide="list"></i> URLs personalizadas ({{ custom_urls|length }})</h3>
+    <h3 class="seo-section-title"><i data-lucide="list"></i> {{ t('sitemap_custom_urls') }} ({{ custom_urls|length }})</h3>
     {% if custom_urls is empty %}
-        <p style="color:var(--text-muted); font-size:14px; margin:0;">Aún no hay URLs personalizadas.</p>
+        <p style="color:var(--text-muted); font-size:14px; margin:0;">{{ t('sitemap_no_custom_urls') }}</p>
     {% else %}
     <table style="width:100%; border-collapse:collapse; font-size:14px;">
         <thead>
             <tr style="text-align:left; border-bottom:1px solid rgba(255,255,255,.1); color:var(--text-muted);">
                 <th style="padding:8px 6px;">URL</th>
-                <th style="padding:8px 6px; width:110px;">Frecuencia</th>
-                <th style="padding:8px 6px; width:90px;">Prioridad</th>
+                <th style="padding:8px 6px; width:110px;">{{ t('sitemap_frequency') }}</th>
+                <th style="padding:8px 6px; width:90px;">{{ t('sitemap_priority') }}</th>
                 <th style="padding:8px 6px; width:70px;"></th>
             </tr>
         </thead>
@@ -159,10 +158,10 @@
                 <td style="padding:8px 6px;">{{ u.priority }}</td>
                 <td style="padding:8px 6px;">
                     <form method="POST" action="{{ url('admin/apps/eolo-sitemap/custom/delete') }}"
-                          data-confirm-submit="¿Eliminar esta URL del sitemap?">
+                          data-confirm-submit="{{ t('sitemap_confirm_delete') }}">
                         {{ csrf_field() }}
                         <input type="hidden" name="id" value="{{ u.id }}">
-                        <button type="submit" class="btn btn-outline" title="Eliminar"
+                        <button type="submit" class="btn btn-outline" title="{{ t('sitemap_delete') }}"
                                 style="padding:5px 9px; color:#e05260; border-color:#e05260;">
                             <i data-lucide="trash-2" style="width:14px;"></i>
                         </button>
@@ -178,13 +177,19 @@
 <script nonce="{{ csp_nonce() }}">
     if (window.lucide) lucide.createIcons();
 
+    const sitemapText = {{ {
+        'purging': t('sitemap_purging'),
+        'done': t('sitemap_done'),
+        'purgeError': t('sitemap_purge_error')
+    }|json_encode|raw }};
+
     (function () {
         var btn = document.getElementById('purge-cache-btn');
         var fb  = document.getElementById('purge-feedback');
         if (!btn) return;
         btn.addEventListener('click', function () {
             btn.disabled = true;
-            fb.textContent = 'Purgando…';
+            fb.textContent = sitemapText.purging;
             fb.style.color = '#9aa3b2';
             var body = new FormData();
             body.append('csrf_token', '{{ csrf_token() }}');
@@ -195,11 +200,11 @@
             })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                fb.textContent = d.message || 'Listo.';
+                fb.textContent = d.message || sitemapText.done;
                 fb.style.color = d.status === 'ok' ? '#20c997' : '#e05260';
             })
             .catch(function () {
-                fb.textContent = 'Error al purgar la caché.';
+                fb.textContent = sitemapText.purgeError;
                 fb.style.color = '#e05260';
             })
             .finally(function () { btn.disabled = false; });

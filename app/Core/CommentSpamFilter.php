@@ -185,7 +185,7 @@ final class CommentSpamFilter
     public static function passesRateLimit(string $ipHash): bool
     {
         if ($ipHash === '') return true;
-        $dir = APPROOT . '/storage/cache/rate-comments';
+        $dir = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/cache/rate-comments';
         if (!is_dir($dir)) @mkdir($dir, 0775, true);
 
         $path = $dir . '/' . substr($ipHash, 0, 24) . '.txt';
@@ -209,7 +209,7 @@ final class CommentSpamFilter
     /** Test seam — clear the rate-limit bucket for a hash. */
     public static function resetRateLimit(string $ipHash): void
     {
-        $path = APPROOT . '/storage/cache/rate-comments/' . substr($ipHash, 0, 24) . '.txt';
+        $path = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/cache/rate-comments/' . substr($ipHash, 0, 24) . '.txt';
         if (is_file($path)) @unlink($path);
     }
 }

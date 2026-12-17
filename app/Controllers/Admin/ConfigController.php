@@ -16,6 +16,7 @@ namespace App\Controllers\Admin;
 use App\Models\SettingsModel;
 use App\Models\UserModel;
 use App\Core\LanguageService;
+use App\Core\Database;
 
 class ConfigController extends BaseAdminController
 {
@@ -56,7 +57,7 @@ class ConfigController extends BaseAdminController
             'lang_global'     => $lang_global,
             'ui_prefs'        => $ui_prefs,
             'available_langs' => LanguageService::getAvailableLanguages(),
-            'user_lang'       => $_SESSION['user_lang'] ?? 'es',
+            'user_lang'       => $_SESSION['user_lang'] ?? ($this->currentUser->language ?? 'es'),
             'timezones'       => \DateTimeZone::listIdentifiers(),
         ]));
     }
@@ -88,15 +89,34 @@ class ConfigController extends BaseAdminController
             $default_lang = $_POST['default_lang'] ?? 'es';
             $user_lang = $_POST['user_lang'] ?? $default_lang;
 
-            // Update Global
-            $this->settingsModel->set('config_language', ['default_lang' => $default_lang]);
+            if (!is_string($default_lang) || !LanguageService::isAvailable($default_lang)
+                || !is_string($user_lang) || !LanguageService::isAvailable($user_lang)) {
+                header('Location: ' . URLROOT . '/admin/config?error=language_invalid', true, 303);
+                exit;
+            }
 
-            // Update Current User
-            $this->userModel->updateLanguage($this->currentUser->id, $user_lang);
+            $pdo = Database::getInstance()->getPdo();
+            $stage = 'global';
+            try {
+                $pdo->beginTransaction();
+                if (!$this->settingsModel->set('config_language', ['default_lang' => $default_lang])) {
+                    throw new \RuntimeException('global preference write failed');
+                }
+                $stage = 'user';
+                if (!$this->userModel->updateLanguage($this->currentUser->id, $user_lang)) {
+                    throw new \RuntimeException('user preference write failed');
+                }
+                if (!$pdo->commit()) throw new \RuntimeException('language preference commit failed');
+            } catch (\Throwable $error) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                app_log('[language preferences] save failed at ' . $stage . ': ' . $error->getCode());
+                header('Location: ' . URLROOT . '/admin/config?error=language_' . $stage, true, 303);
+                exit;
+            }
             $_SESSION['user_lang'] = $user_lang;
 
             $this->auditModel->log($this->currentUser->id, 'UPDATE_CONFIG_LANGUAGE', 'users');
-            header('Location: ' . URLROOT . '/admin/config?success=1');
+            header('Location: ' . URLROOT . '/admin/config?success=language', true, 303);
             exit;
         }
     }
@@ -125,6 +145,10 @@ class ConfigController extends BaseAdminController
     public function exportTranslations()
     {
         $lang = $_GET['lang'] ?? 'es';
+        if (!is_string($lang) || !LanguageService::isAvailable($lang)) {
+            http_response_code(400);
+            exit;
+        }
         $coreFile = APPROOT . "/app/Languages/{$lang}.json";
         $customFile = APPROOT . "/storage/languages/{$lang}.json";
         
@@ -156,6 +180,10 @@ class ConfigController extends BaseAdminController
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
             $lang = $_POST['lang'] ?? 'es';
+            if (!is_string($lang) || !LanguageService::isAvailable($lang)) {
+                header('Location: ' . URLROOT . '/admin/config?error=language_invalid', true, 303);
+                exit;
+            }
             $file = $_FILES['csv_file']['tmp_name'];
             if (!is_uploaded_file($file)) die("Invalid upload");
 
@@ -215,6 +243,10 @@ class ConfigController extends BaseAdminController
     {
         $this->requirePost();
         $lang = $_POST['lang'] ?? 'es';
+        if (!is_string($lang) || !LanguageService::isAvailable($lang)) {
+            header('Location: ' . URLROOT . '/admin/config?error=language_invalid', true, 303);
+            exit;
+        }
         $this->auditModel->log($this->currentUser->id, 'RESTORE_TRANSLATIONS', 'config', null, ['lang' => $lang]);
         header('Location: ' . URLROOT . '/admin/config?success=1');
         exit;

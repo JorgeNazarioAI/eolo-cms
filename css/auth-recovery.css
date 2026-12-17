@@ -1,0 +1,54 @@
+.eolo-auth {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f8f9fa;
+    color: #fff;
+    font-family: Inter, Arial, sans-serif;
+}
+.eolo-auth *, .eolo-auth *::before, .eolo-auth *::after { box-sizing: border-box; }
+.eolo-auth .auth-card {
+    width: min(94vw, 460px);
+    background: #1c2234;
+    border-radius: 16px;
+    padding: clamp(24px, 6vw, 40px);
+}
+.eolo-auth h1 { font-size: 1.4rem; margin-top: 0; }
+.eolo-auth p { color: #dbeafe; line-height: 1.5; }
+.eolo-auth a { color: #c8e1f4; }
+.eolo-auth .auth-message { background: #164e63; padding: 12px; border-radius: 8px; }
+.eolo-auth [role="alert"] { background: #7f1d1d; }
+.eolo-auth label { display: block; margin: 18px 0 8px; }
+.eolo-auth input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #ffffff66;
+    background: #ffffff12;
+    color: #fff;
+    font: inherit;
+}
+.eolo-auth button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #9a4518;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.eolo-auth :focus-visible { outline: 2px solid #bfdbfe; outline-offset: 3px; }
+.eolo-auth code { display: block; overflow-wrap: anywhere; }
+.eolo-auth .codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    padding: 16px;
+    color: #1c2234;
+    background: #fff;
+    border-radius: 8px;
+    font-family: monospace;
+}

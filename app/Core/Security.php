@@ -221,14 +221,14 @@ class Security
         // site for a long window while this is being verified in production.
         // Raise gradually once confirmed stable; add includeSubDomains/preload
         // only with explicit sign-off, since preload is effectively irreversible.
-        if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
-            header("Strict-Transport-Security: max-age=300");
+        if (Session::requestIsHttps()) {
+            header('Strict-Transport-Security: max-age=' . self::hstsMaxAge());
         }
 
         $directives = [
             "default-src 'self'",
             // Inline <script>/<style> blocks must carry our nonce
-            "script-src 'self' 'nonce-$nonce' https://www.googletagmanager.com/gtag/ https://connect.facebook.net/ https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+            "script-src 'self' 'nonce-$nonce' https://www.googletagmanager.com/gtag/ https://connect.facebook.net/ https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
             "style-src 'self' 'nonce-$nonce' https://fonts.googleapis.com",
             "script-src-attr 'none'",
             "style-src-attr 'unsafe-inline'",
@@ -248,5 +248,14 @@ class Security
             "report-uri " . (defined('URLROOT') ? URLROOT : '') . "/csp-report",
         ];
         header("Content-Security-Policy: " . implode('; ', $directives));
+    }
+
+    public static function hstsMaxAge(): int
+    {
+        $configured = defined('CMS_HSTS_MAX_AGE') ? CMS_HSTS_MAX_AGE : 300;
+        $seconds = filter_var($configured, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 63072000],
+        ]);
+        return $seconds === false ? 300 : $seconds;
     }
 }

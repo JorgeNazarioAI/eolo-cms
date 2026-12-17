@@ -3,6 +3,7 @@ namespace App\Apps\EoloSpeed\Controllers;
 
 use App\Apps\EoloSpeed\PageCache;
 use App\Controllers\Admin\BaseAdminController;
+use App\Core\LanguageService;
 
 /**
  * Single action: "Vaciar Caché de Velocidad" button in the settings panel.
@@ -19,7 +20,7 @@ final class PurgeController extends BaseAdminController
         $this->auditModel->log($this->currentUser->id, 'eolo_speed_purge', 'apps', null, []);
 
         header('Location: ' . URLROOT . '/admin/apps/settings/eolo-speed?flash_kind=success&flash_msg='
-            . rawurlencode('Caché de velocidad vaciada.'));
+            . rawurlencode(LanguageService::translate('speed_cache_purged')));
         exit;
     }
 }

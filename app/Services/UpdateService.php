@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\CmsVersion;
 use App\Core\Database;
 use App\Models\SettingsModel;
 use ZipArchive;
@@ -47,9 +48,6 @@ use Throwable;
  */
 class UpdateService
 {
-    /** A lock older than this (seconds) is treated as a crashed run. */
-    private const LOCK_TTL = 1800;
-
     /** File classification used to decide overwrite vs. protect. */
     public const CLASS_CORE     = 'core';
     public const CLASS_USER     = 'user';     // SHA-256 protected
@@ -61,6 +59,8 @@ class UpdateService
     private ?IntegrityService $integrity;
     private ?SettingsModel $settings;
     private string $lockFile;
+    /** @var resource|null */
+    private $updateMutex = null;
     private string $configFile;
     private UpdateSignatureService $signatures;
 
@@ -170,6 +170,7 @@ class UpdateService
             // 2. Read + validate manifest (version compatibility).
             $manifest = $this->readManifest($staging);
             $this->assertVersionCompatible($manifest);
+            $newVersion = $this->resolveTargetVersion($manifest, $staging);
 
             // 3. Maintenance ON (visitors see the maintenance page).
             $prevMaintenance = $this->enterMaintenance();
@@ -191,7 +192,6 @@ class UpdateService
             $this->runMigrations($staging, $report);
 
             // 8. Version bump + integrity baseline regeneration.
-            $newVersion = $this->resolveTargetVersion($manifest, $staging);
             if ($newVersion !== null) {
                 $this->writeVersion($newVersion);
                 $report['version'] = $newVersion;
@@ -514,71 +514,20 @@ class UpdateService
     {
         $sqlFile = $srcDir . '/update.sql';
         if (!is_file($sqlFile)) return;
-        $sql = (string) file_get_contents($sqlFile);
-        if (trim($sql) === '') return;
-
-        $db = Database::getInstance();
-        $this->ensureMigrationsTable($db);
-
-        $migrationId = hash('sha256', $sql);
-        if ($this->migrationApplied($db, $migrationId)) {
-            $report['migration_skipped'] = true;
+        $sql = file_get_contents($sqlFile);
+        if ($sql === false) {
+            throw new Exception('No se pudo leer la migración del paquete.');
+        }
+        if (trim($sql) === '') {
             return;
         }
 
-        foreach ($this->splitSql($sql) as $stmt) {
-            $db->query($stmt);
-            if ($db->execute() === false) {
-                throw new Exception('Falló una sentencia de migración SQL.');
-            }
+        try {
+            $migrated = SchemaMigrations::applyOnce(Database::getInstance()->getPdo(), $sql);
+        } catch (\PDOException $error) {
+            throw new Exception('Falló una sentencia de migración SQL.', 0, $error);
         }
-        $this->recordMigration($db, $migrationId);
-        $report['migrated'] = true;
-    }
-
-    /**
-     * Split a SQL script into statements. Strips full-line `--` / `#` comments
-     * and splits on a semicolon that ends a line. Pragmatic (not a full SQL
-     * parser) but far safer than the old explode(";\n") — migrations are
-     * authored to be one-statement-per-line-terminated.
-     *
-     * @return string[]
-     */
-    private function splitSql(string $sql): array
-    {
-        $clean = [];
-        foreach (preg_split('/\R/', $sql) ?: [] as $line) {
-            $t = ltrim($line);
-            if ($t === '' || str_starts_with($t, '--') || str_starts_with($t, '#')) continue;
-            $clean[] = $line;
-        }
-        $parts = preg_split('/;\s*(?:\n|$)/', implode("\n", $clean)) ?: [];
-        return array_values(array_filter(array_map('trim', $parts), static fn($s) => $s !== ''));
-    }
-
-    private function ensureMigrationsTable(Database $db): void
-    {
-        $db->query(
-            'CREATE TABLE IF NOT EXISTS schema_migrations (' .
-            'id VARCHAR(64) NOT NULL PRIMARY KEY, ' .
-            'applied_at DATETIME NOT NULL' .
-            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
-        );
-        $db->execute();
-    }
-
-    private function migrationApplied(Database $db, string $id): bool
-    {
-        $db->query('SELECT 1 FROM schema_migrations WHERE id = :id');
-        $db->bind(':id', $id);
-        return $db->single() !== false;
-    }
-
-    private function recordMigration(Database $db, string $id): void
-    {
-        $db->query('INSERT INTO schema_migrations (id, applied_at) VALUES (:id, NOW())');
-        $db->bind(':id', $id);
-        $db->execute();
+        $report[$migrated ? 'migrated' : 'migration_skipped'] = true;
     }
 
     // ── Version + manifest helpers ───────────────────────────────────────────
@@ -598,13 +547,17 @@ class UpdateService
     /** @param array<string, mixed>|null $manifest */
     private function assertVersionCompatible(?array $manifest): void
     {
-        if (!$manifest) return;
-        $min = $manifest['min_version'] ?? null;
-        if ($min && \defined('CMS_VERSION') && version_compare(CMS_VERSION, (string) $min, '<')) {
+        if (!isset($manifest['min_version'])) return;
+        $min = $manifest['min_version'];
+        if (!CmsVersion::isValid($min)) {
+            throw new Exception('La versión mínima del paquete no es válida.');
+        }
+        $installed = CmsVersion::installed();
+        if (CmsVersion::compare($installed, $min) < 0) {
             throw new Exception(sprintf(
                 'Este paquete requiere la versión %s o superior (actual: %s).',
                 (string) $min,
-                CMS_VERSION
+                $installed
             ));
         }
     }
@@ -612,31 +565,31 @@ class UpdateService
     /** @param array<string, mixed>|null $manifest */
     private function resolveTargetVersion(?array $manifest, string $srcDir): ?string
     {
-        if ($manifest && !empty($manifest['target_version'])) {
-            return (string) $manifest['target_version'];
-        }
         $vf = $srcDir . '/version.txt';
-        if (is_file($vf)) {
-            $v = trim((string) file_get_contents($vf));
-            if ($v !== '') return $v;
+        $version = $manifest['target_version'] ?? (is_file($vf) ? trim((string) file_get_contents($vf)) : null);
+        if ($version !== null && !CmsVersion::isValid($version)) {
+            throw new Exception('La versión de destino del paquete no es válida.');
         }
-        return null;
+        return $version;
     }
 
-    /** Update CMS_VERSION in config.php — the single source of truth for the version. */
+    /** Record the installed release without replacing the site's configuration. */
     private function writeVersion(string $version): void
     {
-        if (!is_file($this->configFile)) return;
-        $safe    = preg_replace('/[^0-9A-Za-z._-]/', '', $version) ?? '';
-        if ($safe === '') return;
-        $content = (string) file_get_contents($this->configFile);
-        $pattern = "/define\\(\\s*'CMS_VERSION'\\s*,\\s*'[^']*'\\s*\\);/";
-        if (preg_match($pattern, $content)) {
-            $content = preg_replace($pattern, "define('CMS_VERSION', '" . $safe . "');", $content);
-        } else {
-            $content = rtrim($content) . "\ndefine('CMS_VERSION', '" . $safe . "');\n";
+        $content = @file_get_contents($this->configFile);
+        if ($content === false) {
+            throw new Exception('No se pudo leer la versión instalada.');
         }
-        file_put_contents($this->configFile, (string) $content, LOCK_EX);
+        $definition = "define('CMS_VERSION', '" . $version . "');";
+        $pattern = '/^([ \t]*)define\(\s*([\'"])CMS_VERSION\2\s*,[^\r\n;]+\);/m';
+        if (preg_match($pattern, $content)) {
+            $content = preg_replace($pattern, '$1' . $definition, $content);
+        } else {
+            $content = rtrim(preg_replace('/\?>\s*\z/', '', $content)) . "\n" . $definition . "\n";
+        }
+        if (file_put_contents($this->configFile, $content, LOCK_EX) !== strlen($content)) {
+            throw new Exception('No se pudo guardar la versión instalada.');
+        }
     }
 
     // ── Concurrency lock ─────────────────────────────────────────────────────
@@ -644,23 +597,32 @@ class UpdateService
     private function acquireLock(): void
     {
         $this->ensureDir(dirname($this->lockFile));
-        if (is_file($this->lockFile)) {
-            $age = time() - (int) @filemtime($this->lockFile);
-            if ($age < self::LOCK_TTL) {
-                throw new Exception('Ya hay una actualización en curso. Inténtalo de nuevo en unos minutos.');
-            }
-            app_log('[update] stale lock reclaimed', ['age_s' => $age]);
+        // Keep the guard inode stable across invocations. The legacy marker
+        // remains useful for operators and is removed before unlocking.
+        $guard = @fopen($this->lockFile . '.guard', 'c');
+        if ($guard === false) {
+            throw new Exception('No se pudo abrir el bloqueo de actualización.');
         }
-        @file_put_contents(
-            $this->lockFile,
-            (string) json_encode(['pid' => getmypid(), 'started_at' => date('c')]),
-            LOCK_EX
-        );
+        if (!flock($guard, LOCK_EX | LOCK_NB)) {
+            fclose($guard);
+            throw new Exception('Ya hay una actualización en curso. Inténtalo de nuevo en unos minutos.');
+        }
+        $this->updateMutex = $guard;
+        $marker = json_encode(['pid' => getmypid(), 'started_at' => date('c')], JSON_THROW_ON_ERROR);
+        if (@file_put_contents($this->lockFile, $marker, LOCK_EX) === false) {
+            $this->releaseLock();
+            throw new Exception('No se pudo registrar el estado de la actualización.');
+        }
     }
 
     private function releaseLock(): void
     {
-        if (is_file($this->lockFile)) @unlink($this->lockFile);
+        if (is_resource($this->updateMutex)) {
+            @unlink($this->lockFile);
+            flock($this->updateMutex, LOCK_UN);
+            fclose($this->updateMutex);
+            $this->updateMutex = null;
+        }
     }
 
     // ── Maintenance mode ─────────────────────────────────────────────────────

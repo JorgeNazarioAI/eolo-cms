@@ -7,6 +7,5 @@
     "icon": "map",
     "requires": { "cms": ">=1.0" },
     "entry": "App\\Apps\\EoloSitemap\\SitemapApp",
-    "capabilities": ["admin", "frontend", "hooks", "tables"],
-    "tables": ["app_sitemap_custom"]
+    "capabilities": ["admin", "frontend", "hooks", "tables"]
 }

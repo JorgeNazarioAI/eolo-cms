@@ -43,12 +43,9 @@ class SecurityController extends BaseAdminController
 
     public function index()
     {
-        // The dashboard surfaces a lot of signals; each box is a separate
-        // service call so a slow piece (composer audit ~3s) doesn't lock
-        // the page when the cache is warm.
-        $composer = $this->audit->runComposerAudit(false);
+        $composer = $this->audit->readComposerAudit();
         $https    = $this->audit->checkHttps();
-        $fsAudit  = $this->audit->auditFilesystem();
+        $fsAudit  = $this->settings->get('security_filesystem_diagnostic');
         $loginStats = $this->failedLoginStats();
         $cspStats   = $this->cspStats();
         $policy   = $this->settings->get('security_policy');
@@ -77,6 +74,19 @@ class SecurityController extends BaseAdminController
         ]));
     }
 
+    public function checkFilesystem(): void
+    {
+        $this->requirePost();
+        $result = $this->audit->auditFilesystem();
+        $saved = $this->settings->set('security_filesystem_diagnostic', [
+            'checked_at' => gmdate(DATE_ATOM),
+            'ok' => $result['ok'],
+            'checks' => $result['checks'],
+        ]);
+        header('Location: ' . URLROOT . '/admin/security' . ($saved ? '' : '?filesystem_error=1') . '#filesystem-diagnostic', true, 303);
+        exit;
+    }
+
     // ─── Integrity (existing) ──────────────────────────────────────────────
 
     public function setBaseline()
@@ -91,6 +101,7 @@ class SecurityController extends BaseAdminController
 
     public function runScan()
     {
+        $this->requirePost();
         $results = $this->integrityService->runScan();
         $scannedAt = date('Y-m-d H:i:s');
 
@@ -100,18 +111,33 @@ class SecurityController extends BaseAdminController
             'results'    => $results,
             'summary'    => self::summarize($results),
         ];
-        @file_put_contents(
+        $saved = @file_put_contents(
             APPROOT . self::LAST_SCAN_FILE,
-            (string) json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            (string) json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            LOCK_EX
         );
+        if ($saved === false) {
+            header('Location: ' . URLROOT . '/admin/security?scan_error=1', true, 303);
+            exit;
+        }
 
         $this->auditModel->log($_SESSION['user_id'], 'RUN_SCAN', 'security', null, $snapshot['summary']);
+        header('Location: ' . URLROOT . '/admin/security/report', true, 303);
+        exit;
+    }
 
+    public function report()
+    {
+        $snapshot = $this->loadLastScan();
+        if (!$snapshot) {
+            http_response_code(404);
+            return;
+        }
         $this->twig('admin/security/report', $this->adminLayoutData([
             'active_key' => 'security',
             'title'      => 'Resultado de Escaneo',
-            'results'    => $results,
-            'scanned_at' => $scannedAt,
+            'results'    => $snapshot['results'],
+            'scanned_at' => $snapshot['scanned_at'],
             'mode'       => $snapshot['mode'],
             'summary'    => $snapshot['summary'],
             'can_export' => true,
@@ -144,18 +170,6 @@ class SecurityController extends BaseAdminController
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Content-Length: ' . strlen($body));
         echo $body; exit;
-    }
-
-    // ─── Composer audit refresh ────────────────────────────────────────────
-
-    public function refreshComposerAudit()
-    {
-        $this->requirePost();
-        $this->requireRole('SUPER_ADMIN');
-        $result = $this->audit->runComposerAudit(true);
-        $this->auditModel->log($_SESSION['user_id'], 'COMPOSER_AUDIT', 'security', null, ['status' => $result['status'] ?? 'unknown']);
-        header('Location: ' . URLROOT . '/admin/security?composer_refreshed=1');
-        exit;
     }
 
     // ─── Session management ────────────────────────────────────────────────

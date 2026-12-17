@@ -1,0 +1,12 @@
+{
+  "slug": "eolo-schedule",
+  "name": "Horario de atención",
+  "version": "1.0.0",
+  "description": "Sección de ejemplo con horarios semanales estructurados.",
+  "author": "Eolo Web",
+  "icon": "clock-3",
+  "requires": { "cms": ">=2.7.0-RC4" },
+  "section_api": "1.0",
+  "entry": "App\\Apps\\EoloSchedule\\ScheduleApp",
+  "capabilities": ["builder.sections"]
+}

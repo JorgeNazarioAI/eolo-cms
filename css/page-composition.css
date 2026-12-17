@@ -1,0 +1,34 @@
+.eolo-composition-row {
+    display: grid;
+    grid-template-columns: var(--eolo-composition-ratio, 1fr 1fr);
+    gap: var(--eolo-composition-gap, 24px);
+    align-items: var(--eolo-composition-align, stretch);
+    min-width: 0;
+}
+
+.eolo-composition-column {
+    min-width: 0;
+}
+
+.eolo-composition-column > .pb-section-wrap:first-child > .section:first-child {
+    padding-top: 0;
+}
+
+.eolo-composition-column > .pb-section-wrap:last-child > .section:last-child {
+    padding-bottom: 0;
+}
+
+.eolo-composition-empty {
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px dashed #94a3b8;
+    border-radius: .5rem;
+    color: #475569;
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .eolo-composition-row--stack-mobile.eolo-composition-row--columns-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

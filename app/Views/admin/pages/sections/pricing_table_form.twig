@@ -1,0 +1,16 @@
+{% set content = section.content %}
+{% set settings = section.settings %}
+{% set sid = section.id %}
+<div class="section-form-block">
+    <div class="form-row-2">
+        <div class="form-group"><label for="pricing-title-{{ sid }}">Título (opcional)</label><input id="pricing-title-{{ sid }}" name="content[title]" value="{{ content.title|default('') }}" maxlength="180">{% include 'admin/pages/sections/_heading_controls.twig' with {heading_level: settings.title_level|default('h2'), heading_size: settings.title_size|default('normal')} only %}</div>
+        <div class="form-group"><label for="pricing-subtitle-{{ sid }}">Subtítulo (opcional)</label><input id="pricing-subtitle-{{ sid }}" name="content[subtitle]" value="{{ content.subtitle|default('') }}" maxlength="240"></div>
+    </div>
+    <div data-editor-group="design" class="form-row-2">
+        <div class="form-group"><label for="pricing-columns-{{ sid }}">Columnas en escritorio</label><select id="pricing-columns-{{ sid }}" name="settings[columns]"><option value="1" {{ settings.columns|default(3) == 1 ? 'selected' }}>1</option><option value="2" {{ settings.columns|default(3) == 2 ? 'selected' }}>2</option><option value="3" {{ settings.columns|default(3) == 3 ? 'selected' }}>3</option><option value="4" {{ settings.columns|default(3) == 4 ? 'selected' }}>4</option></select></div>
+        <div class="form-group"><label for="pricing-gap-{{ sid }}">Separación</label><select id="pricing-gap-{{ sid }}" name="settings[gap]">{% for gap in ['small','medium','large'] %}<option value="{{ gap }}" {{ settings.gap|default('medium') == gap ? 'selected' }}>{{ gap|capitalize }}</option>{% endfor %}</select></div>
+    </div>
+    {% include 'admin/pages/sections/_gallery_items.twig' with {collection: 'plans', items: section.plans|default([]), title: 'Planes', limit: 6} %}
+    <p>Deja el precio vacío para una propuesta a medida. Indica explícitamente la moneda para cada plan; no se supondrá una moneda del sitio.</p>
+</div>
+{% include 'admin/pages/sections/_animations_settings.twig' %}

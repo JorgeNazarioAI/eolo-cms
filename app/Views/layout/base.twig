@@ -11,13 +11,10 @@
      {% block scripts %}      end of <body>, after layout scripts
    ──────────────────────────────────────────────────────────────────────────── #}
 <!DOCTYPE html>
-<html lang="{{ app.lang|default('es') }}">
+<html lang="{{ app.lang|default('es') }}"{% if public_theme|default('light') != 'light' or preview_embed|default(false) %} data-site-theme="{{ public_theme|default('light') }}"{% endif %}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
     <title>{{ title|default(SITENAME) }}</title>
 
     {# No <meta name="csrf-token"> here on purpose: nothing on the public
@@ -41,14 +38,14 @@
     <link rel="icon" href="{{ favicon }}"{% if icon_type %} type="{{ icon_type }}"{% endif %}>
 
     {# Fonts — Inter is self-hosted (@font-face in css/style.css); no external
-       Google Fonts request/DNS/TLS round-trip on the critical path.
-       Preload the variable font so it isn't discovered late via the CSS. #}
-    <link rel="preload" href="{{ asset('css/vendor/fonts/inter-variable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+       Google Fonts request/DNS/TLS round-trip on the critical path. #}
 
-    {# Lucide se carga bajo demanda al final del <body>: solo las páginas que
-       realmente contienen [data-lucide] (valores antiguos guardados en BD o las
-       pocas secciones que lo usan) descargan el bundle de 365 KB. Font Awesome
-       y los iconos custom se renderizan en servidor con IconService. #}
+    {# Deferred (not removed): FA/custom icons render server-side via IconService
+       and never need this, but any icon stored as "lucide:" or a bare legacy
+       name (existing content saved before the FA-only picker) still relies on
+       lucide.createIcons() to hydrate client-side. defer keeps it off the
+       critical rendering path without breaking those older icon values. #}
+    <script src="{{ asset('js/vendor/lucide.min.js') }}" defer></script>
     {# Font Awesome auto-hospedado — para iconos elegidos con el IconPicker #}
     <link rel="stylesheet" href="{{ asset('css/vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
@@ -83,11 +80,14 @@
 } %}
 {% set is_extended = (header_ext is defined and header_ext.header_layout == 'extended') %}
 
+{% set custom_mobile = mobile_logo.mobile_logo_mode|default('inherit') != 'inherit' %}
 {% if not is_extended %}
 <header class="header" id="header">
     <div class="container">
         <a href="{{ URLROOT }}/" class="logo">
-            <img id="header-logo" src="{{ is_home ? site_logo_dark : site_logo_light }}" alt="{{ SITENAME }}" width="240" height="{{ header_ext.extended_logo_size|default(40) }}">
+            {% if custom_mobile %}
+                {% include 'layout/_responsive_logo.twig' with {primary:true, hidden_mobile:false, classic:true, height:header_ext.extended_logo_size|default(40)} %}
+            {% else %}<img id="header-logo" src="{{ site_logo_dark }}" alt="{{ SITENAME }}" width="240" height="{{ header_ext.extended_logo_size|default(40) }}">{% endif %}
         </a>
 
         <nav class="nav-links" id="primaryNav">
@@ -193,7 +193,9 @@
     <div class="header-middle-bar" data-logo-align="{{ header_ext.extended_logo_alignment|default('left') }}">
         <div class="container">
             <a href="{{ URLROOT }}/" class="logo logo--main">
-                <img src="{{ ext_overlay ? site_logo_dark : site_logo_light }}" alt="{{ SITENAME }}" width="240" height="{{ header_ext.extended_logo_size|default(40) }}">
+                {% if custom_mobile %}
+                {% include 'layout/_responsive_logo.twig' with {primary:ext_overlay, hidden_mobile:true, classic:false, height:header_ext.extended_logo_size|default(40)} %}
+            {% else %}<img src="{{ ext_overlay ? site_logo_dark : site_logo_light }}" alt="{{ SITENAME }}" width="240" height="{{ header_ext.extended_logo_size|default(40) }}">{% endif %}
             </a>
             <div class="middle-contact-cards">
                 {% for n in [1, 2] %}
@@ -223,7 +225,9 @@
     <div class="header-bottom-bar">
         <div class="container">
             <a href="{{ URLROOT }}/" class="logo logo--compact">
-                <img src="{{ site_logo_light }}" alt="{{ SITENAME }}" width="240" height="40">
+                {% if custom_mobile %}
+                {% include 'layout/_responsive_logo.twig' with {primary:false, hidden_mobile:false, classic:false, height:40} %}
+            {% else %}<img src="{{ site_logo_light }}" alt="{{ SITENAME }}" width="240" height="40">{% endif %}
             </a>
             <nav class="nav-links" id="primaryNav">
                 {% for item in menu %}
@@ -279,21 +283,23 @@
        :not(.header--extended) stops the classic gradient/transparent background
        from leaking onto the extended header on scroll — that leak made the
        multi-bar header go semi-transparent and show the hero through in a band. #}
-    .header:not(.header--extended):not(.scrolled) { background-color: var(--menu-bg-trans, transparent) !important; }
+    .header:not(.header--extended):not(.scrolled) {
+        background-color: {{ is_home ? 'var(--menu-bg-trans, transparent)' : internal_menu_initial_bg|default('#1c2234') }} !important;
+    }
     {# `background` (not background-color) so it accepts both a solid rgba()
        and a transparency gradient. CSS can't animate transparent↔gradient, so
        in gradient mode the scrolled background swaps instantly — acceptable. #}
-    .header:not(.header--extended).scrolled { background: {{ menu_bg_scrolled }} !important; }
+    .header:not(.header--extended).scrolled { background: var(--site-header-bg, {{ menu_bg_scrolled }}) !important; }
     .header.scrolled .nav-item > a {
         border: var(--menu-link-border-width-scrolled, 0px) solid var(--menu-link-border-scrolled, transparent);
         background-color: var(--menu-link-bg-scrolled, transparent);
-        color: var(--menu-link-text-scrolled, {{ menu_link_color }}) !important;
+        color: var(--site-header-text, var(--menu-link-text-scrolled, {{ menu_link_color }})) !important;
     }
     .header.scrolled .nav-item > a:hover,
     .header.scrolled .nav-item > a.active {
         border-color: var(--menu-link-border-scrolled-hover, transparent);
         background-color: var(--menu-link-bg-scrolled-hover, transparent);
-        color: var(--menu-link-text-scrolled-hover, {{ menu_link_hover_color }}) !important;
+        color: var(--site-header-hover, var(--menu-link-text-scrolled-hover, {{ menu_link_hover_color }})) !important;
     }
 
     /* Header CTA button — dual-state colors driven by branding tokens.
@@ -446,63 +452,63 @@
     .dropdown-menu a { display: block; padding: 12px 20px; color: var(--brand-navy); font-size: 14px; font-weight: 500; transition: all 0.2s ease; text-decoration: none; }
     .dropdown-menu a:hover { background: rgba(255,107,0,0.05); color: {{ menu_link_hover_color }}; padding-left: 25px; }
 
-    @media (max-width: 991px) {
-        .header-cta .btn { display: none; }
-        .nav-links {
+    @media (max-width: {{ custom_mobile ? 992 : 991 }}px) {
+        :where(#header) .header-cta .btn { display: none; }
+        :where(#header) .nav-links {
             flex-direction: column; align-items: center; justify-content: center;
             padding: 100px 20px 40px; gap: 10px; width: 100%; text-align: center;
             overflow-y: auto;
             background: var(--mobile-menu-bg) !important;
         }
-        .nav-item {
+        :where(#header) .nav-item {
             width: 100%; max-width: 320px; border: none; opacity: 0; transform: translateY(20px);
             transition: opacity 0.5s cubic-bezier(0.2,0.8,0.2,1), transform 0.5s cubic-bezier(0.2,0.8,0.2,1);
         }
-        .nav-links.active .nav-item { opacity: 1; transform: translateY(0); }
+        :where(#header) .nav-links.active .nav-item { opacity: 1; transform: translateY(0); }
         {% for i in 1..7 %}
-        .nav-links.active .nav-item:nth-child({{ i }}) { transition-delay: {{ (0.1 + (i - 1) * 0.05) }}s; }
+        :where(#header) .nav-links.active .nav-item:nth-child({{ i }}) { transition-delay: {{ (0.1 + (i - 1) * 0.05) }}s; }
         {% endfor %}
-        .nav-item > a {
+        :where(#header) .nav-item > a {
             justify-content: center; padding: 15px 20px; font-size: 26px; font-weight: 800;
             text-transform: uppercase; letter-spacing: 2px; border-radius: 12px;
             transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
             color: var(--mobile-menu-link) !important;
         }
-        .nav-item > a:hover, .nav-item > a.active { color: var(--mobile-menu-link-hover) !important; }
-        .nav-item > a:active { background: rgba(255,255,255,0.05); transform: scale(0.95); }
-        .dropdown-menu {
+        :where(#header) .nav-item > a:hover, :where(#header) .nav-item > a.active { color: var(--mobile-menu-link-hover) !important; }
+        :where(#header) .nav-item > a:active { background: rgba(255,255,255,0.05); transform: scale(0.95); }
+        :where(#header) .dropdown-menu {
             position: static; transform: none; opacity: 1; visibility: visible; display: none;
             background: var(--mobile-submenu-bg); box-shadow: none; border: 0;
             padding: 10px 0; width: 100%; border-radius: 12px; margin-top: 5px;
         }
-        .dropdown-menu a {
+        :where(#header) .dropdown-menu a {
             color: var(--mobile-menu-link) !important; opacity: 0.78;
             padding: 14px 10px; font-size: 18px; text-align: center; font-weight: 600;
         }
-        .dropdown-menu a:hover, .dropdown-menu a:active {
+        :where(#header) .dropdown-menu a:hover, :where(#header) .dropdown-menu a:active {
             color: var(--mobile-menu-link-hover) !important; opacity: 1;
             background: rgba(255,255,255,0.05);
         }
-        .nav-item.active-mobile .dropdown-menu { display: block; animation: slideDown 0.4s cubic-bezier(0.2,0.8,0.2,1); }
+        :where(#header) .nav-item.active-mobile .dropdown-menu { display: block; animation: slideDown 0.4s cubic-bezier(0.2,0.8,0.2,1); }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-item.active-mobile .dropdown-icon { transform: rotate(180deg); color: var(--mobile-menu-link-hover); }
+        :where(#header) .nav-item.active-mobile .dropdown-icon { transform: rotate(180deg); color: var(--mobile-menu-link-hover); }
 
         /* CTA inside the mobile panel — reuses the same tokens as the desktop CTA. */
-        .mobile-cta {
+        :where(#header) .mobile-cta {
             display: inline-block !important; margin-top: 22px;
             padding: 14px 28px; border-radius: 10px; text-decoration: none;
             background: var(--menu-btn-bg); color: var(--menu-btn-text);
             font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: 1px;
             transition: background 0.2s ease;
         }
-        .mobile-cta:hover, .mobile-cta:active { background: var(--menu-btn-hover-bg); }
+        :where(#header) .mobile-cta:hover, :where(#header) .mobile-cta:active { background: var(--menu-btn-hover-bg); }
         /* Social icons inside the mobile panel render as a transparent inline row,
            not as a filled button like the phone/text CTA. */
-        .mobile-cta.header-social {
+        :where(#header) .mobile-cta.header-social {
             display: inline-flex !important;
             gap: 18px; padding: 0; background: transparent; margin-top: 22px;
         }
-        .mobile-cta.header-social:hover, .mobile-cta.header-social:active { background: transparent; }
+        :where(#header) .mobile-cta.header-social:hover, :where(#header) .mobile-cta.header-social:active { background: transparent; }
     }
 
     /* ===========================================================
@@ -558,7 +564,7 @@
         transition: background-color {{ menu_t_speed }} ease, box-shadow {{ menu_t_speed }} ease;
     }
     .header--extended.scrolled .header-bottom-bar {
-        background: {{ menu_bg_rgba }};
+        background: var(--site-header-bg, {{ menu_bg_scrolled }});
         box-shadow: 0 4px 18px rgba(0,0,0,0.08);
     }
     .header--extended .header-bottom-bar .container { min-height: 64px; }
@@ -662,7 +668,7 @@
     .header--extended[data-overlay="1"].scrolled .header-top-bar,
     .header--extended[data-overlay="1"].scrolled .header-middle-bar { display: none; }
     .header--extended[data-overlay="1"].scrolled .header-bottom-bar {
-        background: {{ menu_bg_rgba }}; box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        background: var(--site-header-bg, {{ menu_bg_scrolled }}); box-shadow: 0 4px 18px rgba(0,0,0,0.08);
     }
     .header--extended[data-overlay="1"].scrolled .logo--compact { display: inline-flex; }
 
@@ -670,12 +676,65 @@
         .header .logo { width: min(160px, 42vw); }
         .header--extended .header-top-bar,
         .header--extended .header-middle-bar { display: none; }
-        .header--extended .logo--compact { display: inline-flex; }
+        #header.header--extended .logo--compact { display: inline-flex; }
         .header--extended .header-bottom-bar .nav-links { flex: none; }
         .header--extended .bottom-bar-extra { display: none; }
     }
+    {% if custom_mobile %}
+    #header .nav-item > a { transition-property: color, background-color, border-color; }
+    #header .logo picture { display: block; width: 100%; min-width: 0; }
+    #header .logo picture img { display: block; }
+    @media (max-width: 992px) {
+        #header .logo { width: {{ mobile_logo.mobile_logo_max_width }}px; flex: 0 1 {{ mobile_logo.mobile_logo_max_width }}px; }
+        #header .logo picture img { height: {{ mobile_logo.mobile_logo_max_height }}px; }
+        #header .header-middle-bar, #header .header-top-bar, #header .bottom-bar-extra,
+        #header .header-cta .btn { display: none; }
+        #header.header--extended .logo--compact { display: inline-flex; }
+        #header .header-bottom-bar { top: 0; }
+    }
+    {% endif %}
+    {# Keep the legacy width until the logo controls are edited. #}
+    {% if header_ext.logo_max_width is defined and header_ext.logo_max_width is not null %}
+    #header {
+        --logo-h: {{ header_ext.extended_logo_size|default(40) + 0 }}px;
+        --logo-w: {{ (header_ext.logo_max_width ?: 640) + 0 }}px;
+        --logo-limit: 44vw;
+    }
+    @media (max-width: {{ custom_mobile ? 992 : 991 }}px) {
+        #header { --logo-limit: 52vw;
+        {% if custom_mobile %}
+            --logo-h: {{ mobile_logo.mobile_logo_max_height + 0 }}px;
+            --logo-w: {{ mobile_logo.mobile_logo_max_width + 0 }}px;
+        {% endif %}
+        }
+    }
+    @media (min-width: 768px) and (max-width: 992px) {
+        #header {
+        {% if header_ext.logo_tablet_height|default(0) %}
+            --logo-h: {{ header_ext.logo_tablet_height + 0 }}px;
+        {% endif %}
+        {% if header_ext.logo_tablet_width|default(0) %}
+            --logo-w: {{ header_ext.logo_tablet_width + 0 }}px;
+        {% endif %}
+        }
+    }
+    #header .logo {
+        width: fit-content; flex: 0 1 auto;
+        max-width: min(var(--logo-w), var(--logo-limit), 100%);
+    }
+    #header .logo picture { width:auto; max-width:100%; }
+    #header .logo img, #header .logo picture img {
+        width:auto; max-width:100%; height:var(--logo-h);
+        object-fit:contain;
+    }
+    #header:not(.header--extended) { min-height:calc(var(--logo-h) + 8px); }
+    {% if header_ext.logo_scroll_height|default(0) %}
+    #header.scrolled { --logo-h: {{ header_ext.logo_scroll_height + 0 }}px; }
+    #header.scrolled .logo img { max-height:none; }
+    {% endif %}
+    {% endif %}
     /* Mobile tokens must win over both desktop header states and layouts. */
-    @media (max-width: 991px) {
+    @media (max-width: {{ custom_mobile ? 992 : 991 }}px) {
         .header .menu-toggle {
             min-width: 48px; min-height: 48px; font-size: 28px;
             padding: 10px; border-radius: 8px;
@@ -712,13 +771,36 @@
     // Sticky Header Logic
     const header = document.getElementById('header');
     const headerLogo = document.getElementById('header-logo');
-    const logoDarkBg  = {{ site_logo_dark|json_encode|raw }};
-    const logoLightBg = {{ site_logo_light|json_encode|raw }};
-    const isHome = {{ is_home ? 'true' : 'false' }};
+    const logoDarkBg  = {{ site_logo_dark|json_encode(constant('JSON_HEX_TAG'))|raw }};
+    const logoLightBg = {{ site_logo_light|json_encode(constant('JSON_HEX_TAG'))|raw }};
+    const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
+    function usingDarkTheme() {
+        const root = document.documentElement.dataset;
+        return root.previewTheme ? root.previewTheme === 'dark' :
+            (root.siteTheme === 'dark' || (root.siteTheme === 'auto' && deviceDark.matches));
+    }
     const isExtended = header.classList.contains('header--extended');
+    const extLogo = header.querySelector('.logo--main img');
+    const extCompactLogo = header.querySelector('.logo--compact img');
+
+    function selectLogo(img, dark) {
+        if (!img) return;
+        const picture = img.closest('picture');
+        if (picture) {
+            // After initial selection, state changes are driven by the theme and scroll listeners.
+            const source = picture.querySelector('[data-mobile]');
+            const small = source && (dark ? source.dataset.dark : source.dataset.light);
+            if (source && source.getAttribute('srcset') !== small) source.setAttribute('srcset', small);
+            picture.querySelectorAll('[data-auto]').forEach(node => node.remove());
+        }
+        const src = dark ? logoDarkBg : logoLightBg;
+        if (img.getAttribute('src') !== src) img.src = src;
+    }
 
     function updateHeader() {
         if (isExtended) {
+            selectLogo(extLogo, header.dataset.overlay === '1' || usingDarkTheme());
+            selectLogo(extCompactLogo, usingDarkTheme());
             const behavior = header.dataset.scrollBehavior;
             const midBar = document.querySelector('.header-middle-bar');
             if (behavior === 'sticky_all' || behavior === 'sticky_middle_navigation') {
@@ -743,16 +825,19 @@
             }
             return;
         }
-        if (window.scrollY > 50 || !isHome) {
+        if (window.scrollY > 50) {
             header.classList.add('scrolled');
-            headerLogo.src = logoLightBg;
+            selectLogo(headerLogo, usingDarkTheme());
         } else {
             header.classList.remove('scrolled');
-            headerLogo.src = logoDarkBg;
+            selectLogo(headerLogo, true);
         }
     }
     window.addEventListener('scroll', updateHeader);
+    window.addEventListener('resize', updateHeader);
     window.addEventListener('load', updateHeader);
+    deviceDark.addEventListener('change', updateHeader);
+    new MutationObserver(updateHeader).observe(document.documentElement, {attributes: true, attributeFilter: ['data-preview-theme', 'data-site-theme']});
     updateHeader();
 
     // sticky_middle_navigation offsets the bottom bar by the middle bar's live
@@ -773,10 +858,13 @@
     }
 
     // Mobile burger menu toggle — keeps aria-expanded + aria-label in sync.
-    const menuToggle = document.querySelector('.menu-toggle');
-    const navLinks   = document.querySelector('.nav-links');
+    const menuToggle = header.querySelector('.menu-toggle');
+    const navLinks   = header.querySelector('.nav-links');
 
+    const compactMenu = matchMedia('(max-width: 992px)');
+    navLinks.inert = compactMenu.matches;
     function setBurgerOpen(open) {
+        navLinks.inert = compactMenu.matches && !open;
         navLinks.classList.toggle('active', open);
         menuToggle.classList.toggle('active', open);
         menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -788,12 +876,14 @@
         document.body.classList.toggle('mobile-nav-open', open);
     }
 
-    window.matchMedia('(max-width: 991px)').addEventListener('change', (event) => {
-        if (!event.matches) setBurgerOpen(false);
+    compactMenu.addEventListener('change', () => {
+        setBurgerOpen(false);
     });
 
     menuToggle.addEventListener('click', () => {
-        setBurgerOpen(!navLinks.classList.contains('active'));
+        const open = !navLinks.classList.contains('active');
+        setBurgerOpen(open);
+        if (open) navLinks.querySelector('a')?.focus({preventScroll:true});
     });
 
     // Escape closes the mobile drawer.
@@ -804,9 +894,9 @@
         }
     });
 
-    document.querySelectorAll('.has-dropdown > a').forEach(link => {
+    navLinks.querySelectorAll('.has-dropdown > a').forEach(link => {
         link.addEventListener('click', (e) => {
-            if (window.innerWidth <= 991) {
+            if (compactMenu.matches) {
                 e.preventDefault();
                 const parent = link.closest('.nav-item');
                 parent.classList.toggle('active-mobile');
@@ -817,7 +907,7 @@
     navLinks.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', () => {
             const parent = link.closest('.nav-item');
-            if (parent && window.innerWidth <= 991 &&
+            if (parent && compactMenu.matches &&
                 parent.classList.contains('has-dropdown') &&
                 link === parent.querySelector('a')) {
                 return;
@@ -827,7 +917,7 @@
     });
 </script>
 
-<main{% if page.layout == 'full-width' %} class="page-full-width"{% endif %}>
+<main class="{% if page.layout == 'full-width' %}page-full-width {% endif %}{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
 </main>
 
@@ -838,14 +928,13 @@
 {% include 'layout/footer.twig' %}
 
 <script nonce="{{ csp_nonce() }}">
-    // Icons — load lucide.min.js only when the page actually contains
-    // [data-lucide] elements (legacy/DB-stored icon values), then hydrate them.
+    // Icons — lucide.min.js loads with `defer`, which runs after this inline
+    // script during initial parse, so `window.lucide` isn't ready yet here.
+    // DOMContentLoaded fires after all deferred scripts have run, so this is
+    // the first safe point to hydrate any [data-lucide] left over from
+    // legacy/DB-stored icon values.
     document.addEventListener('DOMContentLoaded', () => {
-        if (!document.querySelector('[data-lucide]')) return;
-        const lucideScript = document.createElement('script');
-        lucideScript.src = '{{ asset('js/vendor/lucide.min.js') }}';
-        lucideScript.onload = () => { if (window.lucide) lucide.createIcons(); };
-        document.head.appendChild(lucideScript);
+        if (window.lucide) lucide.createIcons();
     });
 
     // Animation observer (data-animation="...")

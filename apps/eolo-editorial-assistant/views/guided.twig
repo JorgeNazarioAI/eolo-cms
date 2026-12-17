@@ -1,0 +1,334 @@
+{% extends 'admin/layout/base.twig' %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/guided.css') }}">
+<script defer src="{{ asset('apps/eolo-editorial-assistant/assets/guided.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="eolo-guided" data-guided-root data-rollback-confirm="{{ ui.rollback_confirm }}">
+    <header class="eolo-guided__header">
+        <p class="eolo-guided__eyebrow">{{ ui.eyebrow }}</p>
+        <h1>{{ ui.title }}</h1>
+        <p>{{ ui.intro }}</p>
+        <p><a href="{{ url('admin/apps/editorial-assistant') }}">← {{ ui.back_to_assistant }}</a></p>
+    </header>
+
+    {% if feedback %}
+        <div class="eolo-guided__alert eolo-guided__alert--{{ feedback.kind }}" role="{{ feedback.kind == 'error' ? 'alert' : 'status' }}">{{ feedback.message }}</div>
+    {% endif %}
+
+    {% if not schema_ready %}
+        <section class="eolo-guided__card eolo-guided__alert eolo-guided__alert--error" role="status" aria-labelledby="guided-migration-heading">
+            <h2 id="guided-migration-heading">{{ ui.migrations_required }}</h2>
+            {% if missing_schema %}<p>{{ ui.schema_missing }}: {{ missing_schema|join(', ') }}</p>{% endif %}
+        </section>
+    {% else %}
+    <ol class="eolo-guided__progress" aria-label="{{ ui.title }}">
+        <li class="{{ not batch or batch.state == 'brief_saved' ? 'is-current' : 'is-done' }}">1. {{ ui.business_name }}</li>
+        <li class="{{ batch and batch.state == 'plan_ready' ? 'is-current' : (batch and batch.state in ['applied','rolled_back'] ? 'is-done' : '') }}">2. {{ ui.map_title }}</li>
+        <li class="{{ batch and batch.state == 'applied' ? 'is-current' : (batch and batch.state == 'rolled_back' ? 'is-done' : '') }}">3. {{ ui.apply }}</li>
+    </ol>
+
+    {% if batches %}
+        <details class="eolo-guided__card eolo-guided__saved">
+            <summary>{{ ui.resume }} ({{ batches|length }})</summary>
+            <ul>
+                {% for saved in batches %}
+                    <li><a href="{{ url('admin/apps/editorial-assistant/guided') }}?batch={{ saved.batch_uuid }}">{{ saved.recipe_id|default(saved.batch_uuid) }} · {{ attribute(ui, 'status_' ~ saved.state)|default(saved.state) }}</a></li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+
+    {% if not batch or batch.state in ['brief_saved', 'plan_ready'] %}
+        <details class="eolo-guided__card" {% if not batch or batch.state == 'brief_saved' %}open{% endif %}>
+            <summary>{{ batch ? ui.business_name : ui.new_brief }}{% if batch %} · {{ batch.brief.business_name }}{% endif %}</summary>
+            <p>{{ ui.saved }}</p>
+            <form action="{{ save_brief_url }}" method="post" class="eolo-guided__form">
+                {{ csrf_field() }}
+                <input type="hidden" name="batch_uuid" value="{{ batch.batch_uuid|default('') }}">
+                <input type="hidden" name="version" value="{{ batch.version|default(0) }}">
+                <input type="hidden" name="idempotency_key" value="{{ batch.idempotency_key|default(request_key) }}">
+                {% set brief = old_brief ?: (batch.brief|default({})) %}
+                <div class="eolo-guided__grid">
+                    <label>{{ ui.business_name }} <span aria-hidden="true">*</span>
+                        <input name="business_name" maxlength="160" required value="{{ brief.business_name|default('') }}" autocomplete="organization">
+                    </label>
+                    <label>{{ ui.sector }} <span aria-hidden="true">*</span>
+                        <select name="sector" required>
+                            <option value="services" {% if brief.sector|default('') == 'services' %}selected{% endif %}>{{ ui.sector_services }}</option>
+                            <option value="commerce" {% if brief.sector|default('') == 'commerce' %}selected{% endif %}>{{ ui.sector_commerce }}</option>
+                            <option value="industrial" {% if brief.sector|default('') == 'industrial' %}selected{% endif %}>{{ ui.sector_industrial }}</option>
+                        </select>
+                    </label>
+                    <label>{{ ui.audience }}
+                        <textarea name="audience" rows="2" maxlength="500">{{ brief.audience|default('') }}</textarea>
+                    </label>
+                    <label>{{ ui.language }} <span aria-hidden="true">*</span>
+                        <select name="language" required>
+                            <option value="es" {% if brief.language|default(language) == 'es' %}selected{% endif %}>Español</option>
+                            <option value="en" {% if brief.language|default(language) == 'en' %}selected{% endif %}>English</option>
+                            <option value="pt" {% if brief.language|default(language) == 'pt' %}selected{% endif %}>Português</option>
+                        </select>
+                    </label>
+                    <label class="eolo-guided__wide">{{ ui.objective }} <span aria-hidden="true">*</span>
+                        <textarea name="objective" rows="3" maxlength="1000" required>{{ brief.objective|default('') }}</textarea>
+                    </label>
+                    <label class="eolo-guided__wide">{{ ui.services }}
+                        <textarea name="services" rows="3" maxlength="2000">{{ brief.services|default([])|join('\n') }}</textarea>
+                    </label>
+                    <label>{{ ui.location }}
+                        <input name="location" maxlength="200" value="{{ brief.location|default('') }}">
+                    </label>
+                    <label>{{ ui.email }}
+                        <input name="contact_email" type="email" maxlength="180" value="{{ brief.contact_email|default('') }}" autocomplete="email">
+                    </label>
+                    <label>{{ ui.phone }}
+                        <input name="contact_phone" type="tel" maxlength="40" value="{{ brief.contact_phone|default('') }}" autocomplete="tel">
+                    </label>
+                    <label>{{ ui.website }}
+                        <input name="contact_website" type="url" maxlength="255" value="{{ brief.contact_website|default('') }}" autocomplete="url">
+                    </label>
+                </div>
+                <aside class="eolo-guided__privacy" aria-labelledby="guided-privacy-heading">
+                    <h2 id="guided-privacy-heading">{{ ui.private }}</h2>
+                    <p>{{ ui.private_text }}</p>
+                    <p>{{ ui.unit_cost }}</p>
+                </aside>
+                <button class="btn btn-primary eolo-guided__button" type="submit">{{ ui.save_brief }}</button>
+            </form>
+        </details>
+    {% endif %}
+
+    {% if batch and batch.state == 'brief_saved' %}
+        <section class="eolo-guided__card" aria-labelledby="guided-recipes-heading">
+            <h2 id="guided-recipes-heading">{{ ui.choose_recipe }}</h2>
+            {% if recipes %}
+                <form action="{{ build_map_url }}" method="post" class="eolo-guided__recipes">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="batch_uuid" value="{{ batch.batch_uuid }}">
+                    <input type="hidden" name="version" value="{{ batch.version }}">
+                    {% for recipe in recipes %}
+                        <label class="eolo-guided__recipe">
+                            <input type="radio" name="recipe_id" value="{{ recipe.id }}" required {% if loop.first %}checked{% endif %}>
+                            <span>
+                                <strong>{{ recipe.name }}</strong>
+                                <span>{{ recipe.description }}</span>
+                                <small>{{ ui.recipe_pages }}: {{ recipe.pages|join(', ') }} ({{ recipe.page_count }})</small>
+                                <small>{{ ui.recipe_apps }}: {{ recipe.required_apps|join(', ') ?: ui.none }}{% if recipe.optional_apps %} · {% for app in recipe.optional_apps %}{{ app }} — {{ recipe.app_availability[app] ? ui.app_active : ui.app_inactive }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</small>
+                                <small>{{ ui.recipe_components }}: {{ recipe.components|join(', ') }}</small>
+                                <small>{{ ui.provenance }}: {{ recipe.provenance }}</small>
+                                <small>{{ ui.license }}: {{ recipe.license }}</small>
+                                <small>{{ ui.recipe_preview }}: {{ recipe.preview.pages|length }} {{ ui.recipe_pages|lower }}</small>
+                            </span>
+                        </label>
+                    {% endfor %}
+                    <button class="btn btn-primary eolo-guided__button" type="submit">{{ ui.build_map }}</button>
+                </form>
+            {% else %}
+                <p>{{ ui.validation }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if batch and batch.plan and batch.state == 'plan_ready' %}
+        <section class="eolo-guided__card" aria-labelledby="guided-plan-heading">
+            <h2 id="guided-plan-heading">{{ ui.map_title }}</h2>
+            <p>{{ ui.map_help }}</p>
+            {% if batch.plan.warnings %}<ul class="eolo-guided__warnings">{% for warning in batch.plan.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+
+            <form action="{{ apply_url }}" method="post" class="eolo-guided__plan-form" data-guided-plan>
+                {{ csrf_field() }}
+                <input type="hidden" name="batch_uuid" value="{{ batch.batch_uuid }}">
+                <input type="hidden" name="version" value="{{ batch.version }}">
+                <input type="hidden" name="plan[schema_version]" value="{{ batch.plan.schema_version }}">
+                <input type="hidden" name="plan[composition_contract]" value="{{ batch.plan.composition_contract }}">
+
+                <fieldset class="eolo-guided__identity">
+                    <legend>{{ ui.identity }}</legend>
+                    <label>{{ ui.identity }}
+                        <select name="plan[identity_variant]">
+                            <option value="">{{ ui.identity_keep }}</option>
+                            {% for variant in batch.plan.identity_variants %}
+                                <option value="{{ variant.id }}" {% if batch.plan.identity_variant|default('') == variant.id %}selected{% endif %}>{{ variant.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <p>{{ ui.identity_warning }}</p>
+                    {% if not batch.plan.identity_can_stage %}<p class="eolo-guided__warning">{{ ui.identity_existing }}</p>{% endif %}
+                    {% if can_stage_identity and batch.plan.identity_can_stage %}
+                        <label class="eolo-guided__check"><input type="checkbox" name="stage_identity" value="1"> <span>{{ ui.identity_stage }}</span></label>
+                    {% endif %}
+                    {% for variant in batch.plan.identity_variants %}
+                        <details class="eolo-guided__variant">
+                            <summary>{{ variant.label }}</summary>
+                            <ul>{% for path, value in variant.changes %}<li><code>{{ path }}</code>: {{ value }}</li>{% endfor %}</ul>
+                            {% if variant.warnings %}<ul class="eolo-guided__warnings">{% for warning in variant.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+                        </details>
+                    {% endfor %}
+                </fieldset>
+
+                <div class="eolo-guided__pages" data-guided-pages>
+                    {% for page in batch.plan.pages %}
+                        {% set page_index = loop.index0 %}
+                        <article class="eolo-guided__page" data-guided-page data-guided-key="{{ page.page_key }}">
+                            <header class="eolo-guided__page-head">
+                                <label class="eolo-guided__check"><input type="hidden" name="plan[pages][{{ page_index }}][approved]" value="0"><input type="checkbox" name="plan[pages][{{ page_index }}][approved]" value="1" {% if page.approved|default(true) %}checked{% endif %}> <span>{{ ui.approve_page }}</span></label>
+                                <div class="eolo-guided__page-actions">
+                                    <button type="button" data-page-up aria-label="{{ ui.move_up }}">↑</button>
+                                    <button type="button" data-page-down aria-label="{{ ui.move_down }}">↓</button>
+                                    <button type="button" data-page-remove>{{ ui.remove_page }}</button>
+                                </div>
+                            </header>
+                            <input type="hidden" name="plan[pages][{{ page_index }}][page_key]" value="{{ page.page_key }}">
+                            {% for warning in page.warnings|default([]) %}<p class="eolo-guided__warning">{{ warning }}</p>{% endfor %}
+                            <div class="eolo-guided__grid">
+                                <label>{{ ui.field_title }}
+                                    <input name="plan[pages][{{ page_index }}][title]" maxlength="200" required value="{{ page.title }}" data-guided-page-title>
+                                </label>
+                                <label>{{ ui.route }}
+                                    <input name="plan[pages][{{ page_index }}][slug]" maxlength="200" required value="{{ page.slug }}" data-page-slug>
+                                    {% if page.route_available %}<small class="eolo-guided__route-ok">{{ ui.route_ok }}</small>{% else %}
+                                        <small class="eolo-guided__route-error">{{ ui.route_conflict }}{% if page.route_reason %} · {{ page.route_reason }}{% endif %}</small>
+                                        {% if page.suggested_slugs %}<span class="eolo-guided__suggestions">{% for suggestion in page.suggested_slugs %}<button type="button" data-use-slug="{{ suggestion }}">/{{ suggestion }}</button>{% endfor %}</span>{% endif %}
+                                    {% endif %}
+                                </label>
+                            </div>
+                            {% for warning in page.warnings|default([]) %}<input type="hidden" name="plan[pages][{{ page_index }}][warnings][]" value="{{ warning }}">{% endfor %}
+                            {% for section in page.sections %}
+                                {% set section_index = loop.index0 %}
+                                <fieldset class="eolo-guided__section" data-guided-section="{{ section.section_key }}">
+                                    <legend>{{ ui.section }} {{ loop.index }} · {{ section.type }}</legend>
+                                    <input type="hidden" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][section_key]" value="{{ section.section_key }}">
+                                    <input type="hidden" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][type]" value="{{ section.type }}">
+                                    {% for warning in section.warnings|default([]) %}<p class="eolo-guided__warning">{{ warning }}</p><input type="hidden" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][warnings][]" value="{{ warning }}">{% endfor %}
+                                    <div class="eolo-guided__grid">
+                                        {% for field, value in section.content %}
+                                            {% if field in ['cards', 'products'] %}
+                                                <fieldset class="eolo-guided__items eolo-guided__wide">
+                                                    <legend>{{ attribute(ui, 'field_' ~ field)|default(field) }}</legend>
+                                                    {% for item in value %}
+                                                        <div class="eolo-guided__item">
+                                                            <label>{{ ui.field_title }} <input data-guided-item-field="{{ field }}.{{ loop.index0 }}.title" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][content][{{ field }}][{{ loop.index0 }}][title]" maxlength="160" value="{{ item.title|default('') }}"></label>
+                                                            {% set item_text_field = item.text is defined ? 'text' : 'description' %}
+                                                            <label>{{ ui.field_text }} <textarea data-guided-item-field="{{ field }}.{{ loop.index0 }}.{{ item_text_field }}" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][content][{{ field }}][{{ loop.index0 }}][{{ item_text_field }}]" rows="2" maxlength="1000">{{ item[item_text_field]|default('') }}</textarea></label>
+                                                        </div>
+                                                    {% endfor %}
+                                                </fieldset>
+                                            {% else %}
+                                                <label class="{% if field in ['subtitle','description','left_text','right_text'] %}eolo-guided__wide{% endif %}">{{ attribute(ui, 'field_' ~ field)|default(field|replace({'_':' '})) }}
+                                                    {% if field in ['subtitle','description','left_text','right_text'] %}<textarea data-guided-content-field="{{ field }}" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][content][{{ field }}]" rows="3" maxlength="3000">{{ value }}</textarea>
+                                                    {% else %}<input data-guided-content-field="{{ field }}" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][content][{{ field }}]" maxlength="500" value="{{ value }}">{% endif %}
+                                                </label>
+                                            {% endif %}
+                                            {% if section.origins[field] is defined %}<small class="eolo-guided__origin">{{ section.origins[field] == 'manual' ? ui.origin_manual : (section.origins[field] == 'brief' ? ui.business_name : (section.origins[field] == 'placeholder' ? ui.warning : ui.provenance)) }}</small><input type="hidden" name="plan[pages][{{ page_index }}][sections][{{ section_index }}][origins][{{ field }}]" value="{{ section.origins[field] }}">{% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </fieldset>
+                            {% endfor %}
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn btn-outline eolo-guided__button" data-page-add>{{ ui.add_page }}</button>
+                <template id="guided-page-template">
+                    <article class="eolo-guided__page" data-guided-page data-guided-key="__KEY__">
+                        <header class="eolo-guided__page-head">
+                            <label class="eolo-guided__check"><input type="hidden" name="plan[pages][__INDEX__][approved]" value="0"><input type="checkbox" name="plan[pages][__INDEX__][approved]" value="1" checked> <span>{{ ui.approve_page }}</span></label>
+                            <div class="eolo-guided__page-actions"><button type="button" data-page-up aria-label="{{ ui.move_up }}">↑</button><button type="button" data-page-down aria-label="{{ ui.move_down }}">↓</button><button type="button" data-page-remove>{{ ui.remove_page }}</button></div>
+                        </header>
+                        <input type="hidden" name="plan[pages][__INDEX__][page_key]" value="__KEY__">
+                        <div class="eolo-guided__grid">
+                            <label>{{ ui.field_title }} <input name="plan[pages][__INDEX__][title]" maxlength="200" required value="{{ ui.new_page }}" data-guided-page-title></label>
+                            <label>{{ ui.route }} <input name="plan[pages][__INDEX__][slug]" maxlength="200" required value="new-page" data-page-slug></label>
+                        </div>
+                        <fieldset class="eolo-guided__section" data-guided-section="__KEY__-section-1">
+                            <legend>{{ ui.section }} · hero</legend>
+                            <input type="hidden" name="plan[pages][__INDEX__][sections][0][section_key]" value="__KEY__-section-1">
+                            <input type="hidden" name="plan[pages][__INDEX__][sections][0][type]" value="hero">
+                            <label>{{ ui.field_h1 }} <input data-guided-content-field="h1" name="plan[pages][__INDEX__][sections][0][content][h1]" required value="{{ ui.new_heading }}"></label>
+                            <label>{{ ui.field_subtitle }} <textarea data-guided-content-field="subtitle" name="plan[pages][__INDEX__][sections][0][content][subtitle]" rows="2">{{ ui.new_text }}</textarea></label>
+                        </fieldset>
+                    </article>
+                </template>
+
+                <section class="eolo-guided__preview-wrap" aria-labelledby="guided-preview-title">
+                    <div class="eolo-guided__preview-head">
+                        <h3 id="guided-preview-title">{{ ui.preview }}</h3>
+                        <div role="group" aria-label="{{ ui.preview }}" class="eolo-guided__widths">
+                            <button type="button" data-guided-width="390" aria-pressed="true">{{ ui.mobile }} · 390 px</button>
+                            <button type="button" data-guided-width="768" aria-pressed="false">{{ ui.tablet }} · 768 px</button>
+                            <button type="button" data-guided-width="1440" aria-pressed="false">{{ ui.desktop }} · 1440 px</button>
+                        </div>
+                    </div>
+                    <div class="eolo-guided__previews">
+                        {% for page in batch.plan.pages %}
+                            <article class="eolo-guided__preview" data-guided-preview data-guided-key="{{ page.page_key }}">
+                                <p class="eolo-guided__preview-label"><strong data-preview-title>{{ page.title }}</strong> · <span data-preview-slug>/{{ page.slug }}</span></p>
+                                {% for section in page.sections %}
+                                    <section data-guided-preview-section="{{ section.section_key }}">
+                                        <h4 data-preview-heading>{{ section.content.h1|default(section.content.title|default(section.content.description|default(section.content.left_title|default(section.type)))) }}</h4>
+                                        <p data-preview-text>{% if section.content.subtitle|default('') %}{{ section.content.subtitle }}{% elseif section.content.description|default('') %}{{ section.content.description }}{% elseif section.content.left_text|default('') %}{{ section.content.left_text }}{% elseif section.content.right_text|default('') %}{{ section.content.right_text }}{% endif %}</p>
+                                        {% for card in section.content.cards|default(section.content.products|default([])) %}<div class="eolo-guided__preview-item" data-preview-item><strong data-preview-item-title>{{ card.title }}</strong><p data-preview-item-text>{{ card.text|default(card.description|default('')) }}</p></div>{% endfor %}
+                                    </section>
+                                {% endfor %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <div class="eolo-guided__apply-box">
+                    <label class="eolo-guided__check"><input type="checkbox" name="include_contact_details" value="1"> <span>{{ ui.include_contact }}</span></label>
+                    <small>{{ ui.contact_inclusion_notice }}</small>
+                    <div class="eolo-guided__contact-values" data-guided-contact-values hidden>
+                        {% if batch.brief.contact_email %}<p>{{ ui.email }}: {{ batch.brief.contact_email }}</p>{% endif %}
+                        {% if batch.brief.contact_phone %}<p>{{ ui.phone }}: {{ batch.brief.contact_phone }}</p>{% endif %}
+                        {% if batch.brief.contact_website %}<p>{{ ui.website }}: {{ batch.brief.contact_website }}</p>{% endif %}
+                        {% if batch.brief.location %}<p>{{ ui.location }}: {{ batch.brief.location }}</p>{% endif %}
+                    </div>
+                    <label class="eolo-guided__check eolo-guided__confirm"><input type="checkbox" name="confirm_apply" value="1" required> <span>{{ ui.confirm_apply }}</span></label>
+                    <p>{{ ui.no_publish }}</p>
+                    <div class="eolo-guided__actions">
+                        <button class="btn btn-outline" type="submit" formaction="{{ save_map_url }}" formnovalidate>{{ ui.save_plan }}</button>
+                        <button class="btn btn-primary" type="submit">{{ ui.apply }}</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    {% endif %}
+
+    {% if batch and batch.state == 'applied' and batch.result %}
+        <section class="eolo-guided__card" aria-labelledby="guided-applied-title">
+            <h2 id="guided-applied-title">{{ ui.applied }}</h2>
+            <p>{{ ui.no_publish }}</p>
+            <ul class="eolo-guided__results">
+                {% for page in batch.result.pages %}
+                    <li><strong>{{ page.title }}</strong> · /{{ page.slug }} · {{ page.status }}
+                        <span class="eolo-guided__result-actions"><a href="{{ page.edit_url }}">{{ ui.page_edit }}</a><a href="{{ page.preview_url }}">{{ ui.page_preview }}</a></span>
+                        <small>{{ ui.menu_inactive }} · {{ page.menu_id }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if batch.result.catalog.products|default([]) %}
+                <h3>{{ ui.catalog_drafts }}</h3>
+                <ul>{% for product in batch.result.catalog.products %}<li>{{ product.title }} · {{ product.state }} · {{ ui.field_description }}: {{ product.price|default(ui.none) }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if batch.result.identity_draft_version %}<p>{{ ui.identity }}: borrador guardado · <a href="{{ url('admin/branding') }}">Revisar en Identidad Visual</a></p>{% endif %}
+            <p>{{ ui.unit_cost }}</p>
+            <dl class="eolo-guided__metrics"><dt>{{ ui.metrics_first_draft }}</dt><dd>{{ batch.result.metrics.time_to_first_draft_ms }} ms</dd><dt>{{ ui.metrics_batch_time }}</dt><dd>{{ batch.result.metrics.batch_time_ms }} ms</dd><dt>{{ ui.metrics_sql }}</dt><dd>{{ batch.result.metrics.service_sql_statements }}<small>{{ ui.metrics_sql_scope }}</small></dd><dt>{{ ui.metrics_memory }}</dt><dd>{{ batch.result.metrics.additional_peak_memory_bytes }} B</dd><dt>{{ ui.metrics_http }}</dt><dd>{{ batch.result.metrics.external_http_requests }}</dd><dt>{{ ui.metrics_cost }}</dt><dd>USD {{ batch.result.metrics.estimated_cost_usd|number_format(2, '.', ',') }}</dd></dl>
+        </section>
+        <section class="eolo-guided__card" aria-labelledby="guided-rollback-title">
+            <h2 id="guided-rollback-title">{{ ui.rollback_title }}</h2>
+            <p>{{ ui.rollback_help }}</p>
+            <form action="{{ rollback_url }}" method="post" data-guided-rollback>
+                {{ csrf_field() }}
+                <input type="hidden" name="batch_uuid" value="{{ batch.batch_uuid }}">
+                <input type="hidden" name="version" value="{{ batch.version }}">
+                <button class="btn btn-outline" type="submit">{{ ui.rollback }}</button>
+            </form>
+        </section>
+    {% elseif batch and batch.state == 'rolled_back' %}
+        <section class="eolo-guided__card" role="status"><h2 id="guided-recovered-title" tabindex="-1"{% if feedback and feedback.kind == 'success' %} autofocus{% endif %}>{{ ui.status_rolled_back }}</h2><p>{{ ui.rolled_back }}</p></section>
+    {% endif %}
+    {% endif %}
+</main>
+{% endblock %}

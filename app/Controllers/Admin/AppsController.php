@@ -14,6 +14,9 @@
 namespace App\Controllers\Admin;
 
 use App\Core\Apps\AppManager;
+use App\Core\Apps\AppPackageInstaller;
+use App\Core\Apps\AppPackageVerifier;
+use App\Core\Apps\AppOperationLock;
 use App\Core\Apps\HookManager;
 use App\Core\Router;
 use App\Models\AppModel;
@@ -55,8 +58,69 @@ class AppsController extends BaseAdminController
             'active_key' => 'apps',
             'title'      => 'Apps',
             'apps'       => $this->manager->catalog(),
+            'section_dependencies' => $this->apps->sectionDependencies(),
+            'section_diagnostics' => \App\Core\SectionSchema::appSectionDiagnostics(),
             'flash'      => $this->flash(),
         ]));
+    }
+
+    public function catalog(): void
+    {
+        $this->requireRole('SUPER_ADMIN');
+        $verifier = new AppPackageVerifier(null, null, $this->installedAppVersions());
+        $catalog = []; $histories = []; $error = null;
+        try {
+            $payload = $verifier->readCatalog()['payload'];
+            foreach ($payload['releases'] as $release) {
+                if (!is_array($release)) continue;
+                $row = $this->apps->find((string) ($release['slug'] ?? ''));
+                if (isset($release['slug']) && !isset($histories[$release['slug']])) $histories[$release['slug']] = (new AppPackageInstaller($verifier, $this->manager, $this->apps))->history((string) $release['slug']);
+                $release['installed_version'] = $row->version ?? null;
+                $release['installed_status'] = $row->status ?? null;
+                $release['compatible'] = true;
+                $release['verified'] = false;
+                $release['has_migrations'] = false;
+                try {
+                    $verified = $verifier->verifyPackage((string) $release['slug'], (string) $release['version']);
+                    $release['verified'] = true;
+                    $release['has_migrations'] = count(array_filter(array_keys($verified['manifest']['files']), static fn($path) => str_starts_with($path, 'migrations/') && str_ends_with($path, '.php'))) > 0;
+                }
+                catch (\Throwable $exception) { $release['compatible'] = false; $release['compatibility_message'] = $exception->getMessage(); }
+                $catalog[] = $release;
+            }
+        } catch (\Throwable $exception) {
+            $error = $exception->getMessage();
+        }
+        $this->twig('admin/apps/catalog', $this->adminLayoutData([
+            'active_key' => 'apps', 'title' => 'Catálogo de Apps', 'releases' => $catalog,
+            'catalog_error' => $error, 'flash' => $this->flash(),
+            'histories' => $histories,
+        ]));
+    }
+
+    public function installPackage($slug, $version): void
+    {
+        $this->requirePost();
+        $this->requireRole('SUPER_ADMIN');
+        $verifier = new AppPackageVerifier(null, null, $this->installedAppVersions());
+        $installer = new AppPackageInstaller($verifier, $this->manager, $this->apps);
+        $result = $installer->installOrUpdate((string) $slug, (string) $version, new Router(), HookManager::instance(), isset($_POST['confirm_database_backup']));
+        if ($result['ok']) {
+            $this->auditModel->log($this->currentUser->id, 'app_package_install_or_update', 'apps', null, ['slug' => (string) $slug, 'version' => (string) $version]);
+        }
+        $this->redirectFlash($result['ok'] ? 'success' : 'error', $result['message'], 'admin/apps/catalog');
+    }
+
+    public function rollbackPackage($slug, $historyId): void
+    {
+        $this->requirePost();
+        $this->requireRole('SUPER_ADMIN');
+        $installer = new AppPackageInstaller(new AppPackageVerifier(), $this->manager, $this->apps);
+        $result = $installer->rollback((string) $slug, (string) $historyId, isset($_POST['confirm_database_restore']));
+        if ($result['ok']) {
+            $this->auditModel->log($this->currentUser->id, 'app_package_rollback', 'apps', null, ['slug' => (string) $slug]);
+        }
+        $this->redirectFlash($result['ok'] ? 'success' : 'error', $result['message'], 'admin/apps/catalog');
     }
 
     public function install($slug)
@@ -85,16 +149,23 @@ class AppsController extends BaseAdminController
         $this->requirePost();
         $this->requireRole('SUPER_ADMIN');
 
-        $router = new Router();
-        $hooks  = HookManager::instance();
-
-        [$ok, $msg] = match ($action) {
-            'install'    => $this->manager->install($slug, $router, $hooks),
-            'activate'   => $this->manager->activate($slug, $router, $hooks),
-            'deactivate' => $this->manager->deactivate($slug, $router, $hooks),
-            'uninstall'  => $this->manager->uninstall($slug, $router, $hooks),
-            default      => [false, 'Acción desconocida.'],
-        };
+        $lock = null;
+        try {
+            $lock = AppOperationLock::acquire($slug);
+            $router = new Router();
+            $hooks  = HookManager::instance();
+            [$ok, $msg] = match ($action) {
+                'install'    => $this->manager->install($slug, $router, $hooks),
+                'activate'   => $this->manager->activate($slug, $router, $hooks),
+                'deactivate' => $this->manager->deactivate($slug, $router, $hooks),
+                'uninstall'  => $this->manager->uninstall($slug, $router, $hooks, isset($_POST['delete_app_data'])),
+                default      => [false, 'Acción desconocida.'],
+            };
+        } catch (\Throwable $error) {
+            [$ok, $msg] = [false, $error->getMessage()];
+        } finally {
+            if ($lock !== null) AppOperationLock::release($lock);
+        }
 
         if ($ok) {
             $this->auditModel->log(
@@ -125,18 +196,11 @@ class AppsController extends BaseAdminController
         }
 
         // Apps with a dedicated admin panel own their settings UI. Redirect there
-        // when active (the route is only registered for active Apps). When the App
-        // is inactive its settings view cannot be rendered safely: it extends the
-        // admin layout itself and expects data from its own controller, so nesting
-        // it inside the generic chrome would duplicate the panel and show empty
-        // values. Send the admin to the catalog to activate it first.
-        if (in_array($slug, self::DEDICATED_PANELS, true)) {
-            if ($row->status === 'active') {
-                header('Location: ' . URLROOT . '/admin/apps/' . $slug);
-                exit;
-            }
-            $this->redirectFlash('warning', 'Activa la App «' . $row->name . '» para configurarla.');
-            return;
+        // when active (the route is only registered for active Apps); when inactive
+        // fall through to the generic render so we never link to a 404.
+        if (in_array($slug, self::DEDICATED_PANELS, true) && $row->status === 'active') {
+            header('Location: ' . URLROOT . '/admin/apps/' . $slug);
+            exit;
         }
 
         $ctx  = $this->manager->context($slug, new Router(), HookManager::instance());
@@ -175,13 +239,8 @@ class AppsController extends BaseAdminController
             return;
         }
 
-        $manifest = $this->manager->discover()[$slug] ?? [];
-        $data = $this->cleanSettingsPayload($_POST, $manifest);
-        $json = json_encode($data);
-        if ($json === false || strlen($json) > 65536) {
-            $this->redirectFlash('error', 'La configuración es demasiado grande o inválida.');
-            return;
-        }
+        $data = $_POST;
+        unset($data['csrf_token']);
         $this->apps->setSettings($slug, $data);
 
         $this->auditModel->log($this->currentUser->id, 'app_settings', 'apps', null, ['slug' => $slug]);
@@ -190,51 +249,11 @@ class AppsController extends BaseAdminController
         exit;
     }
 
-    /**
-     * Keep only well-formed setting values: declared schema keys when the App
-     * publishes one, scalar/array values up to a bounded depth and size. The
-     * whole $_POST is never stored verbatim.
-     */
-    private function cleanSettingsPayload(array $raw, array $manifest): array
-    {
-        unset($raw['csrf_token']);
-
-        $schema = is_array($manifest['settings'] ?? null) ? $manifest['settings'] : null;
-        if ($schema !== null) {
-            $raw = array_intersect_key($raw, $schema);
-        }
-
-        $clean = [];
-        foreach ($raw as $key => $value) {
-            if (!is_string($key) || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $key)) continue;
-            $clean[$key] = $this->cleanSettingValue($value, 0);
-        }
-        return $clean;
-    }
-
-    /** Coerce one posted value to a JSON-safe scalar/array (depth <= 3). */
-    private function cleanSettingValue(mixed $value, int $depth): mixed
-    {
-        if ($depth > 3) return null;
-        if (is_bool($value) || is_int($value) || is_float($value)) return $value;
-        if (is_string($value)) return mb_substr($value, 0, 10000);
-        if (is_array($value)) {
-            $out = [];
-            foreach ($value as $k => $v) {
-                if (is_int($k) || (is_string($k) && preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $k))) {
-                    $out[$k] = $this->cleanSettingValue($v, $depth + 1);
-                }
-            }
-            return $out;
-        }
-        return null;
-    }
-
     // ── Flash helpers (query-string, mirrors TemplatesController) ─────────
 
-    private function redirectFlash(string $kind, string $msg): void
+    private function redirectFlash(string $kind, string $msg, string $route = 'admin/apps'): void
     {
-        header('Location: ' . URLROOT . '/admin/apps?' . http_build_query([
+        header('Location: ' . URLROOT . '/' . ltrim($route, '/') . '?' . http_build_query([
             'flash_kind' => $kind,
             'flash_msg'  => $msg,
         ]));
@@ -249,5 +268,13 @@ class AppsController extends BaseAdminController
             'kind' => in_array($kind, ['success', 'error', 'warning'], true) ? $kind : 'info',
             'msg'  => (string) ($_GET['flash_msg'] ?? ''),
         ];
+    }
+
+    /** @return array<string,string> */
+    private function installedAppVersions(): array
+    {
+        $versions = [];
+        foreach ($this->apps->all() as $app) $versions[(string) $app->slug] = (string) $app->version;
+        return $versions;
     }
 }

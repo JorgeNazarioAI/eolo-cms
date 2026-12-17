@@ -1,4 +1,4 @@
-# Eolo CMS 2.6 installation guide
+# Eolo Web CMS 2.6.0-RC1 installation guide
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -25,7 +25,7 @@ The installer checks PHP, its extensions, and file permissions in step 2. Encode
 ## 3. Upload the files
 
 1. In **cPanel → File Manager**, open `public_html` for the main domain or the folder assigned to your subdomain or site.
-2. Upload the **Eolo CMS 2.6** ZIP. This package is for a fresh installation in an empty database.
+2. Upload the **Eolo Web CMS 2.6.0-RC1** ZIP. This package is for a fresh installation in an empty database.
 3. Select the archive and click **Extract**. Confirm that `index.php` and `eolo-setup/` are directly inside your site's folder. The included `.htaccess` supports installation in the site root or a subfolder.
 4. Remove the uploaded ZIP from the public folder after extraction.
 
@@ -54,25 +54,6 @@ The installer creates `eolo-setup/install.lock` and removes `config/install.enab
 Apache blocks direct access to installer support files, including `eolo-setup/installer.sql`, `eolo-setup/builder-schema.sql`, and `eolo-setup/checks.php`.
 
 Open your administration panel at `https://your-domain.com/admin`, including the site subfolder if applicable.
-
-## 6. Installing with Docker (alternative)
-
-If you prefer Docker over cPanel:
-
-1. Copy `.env.example` to `.env` and set your passwords and port.
-2. Prepare the persistent folders:
-   ```bash
-   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
-   sudo chown -R 33:33 config uploads storage keys
-   ```
-3. Start the containers:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Create `config/install.enable` (`touch config/install.enable`) and open `http://localhost:8080/eolo-setup/`; use host `db` with the `.env` credentials. The file is removed automatically at the end.
-5. Make sure `config/config.php` has the right `URLROOT`.
-
-Full guide (healthchecks, optional ffmpeg for video, HTTPS via proxy and backups): [`docs/DOCKER.en.md`](docs/DOCKER.en.md).
 
 ## Troubleshooting
 

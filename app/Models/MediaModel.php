@@ -55,13 +55,10 @@ class MediaModel
 
     public function add($data)
     {
-        $this->db->query("INSERT INTO media (file_path, url, thumb_url, webp_url, width, height, alt, title, mime, kind, processing_status, size, folder_id) VALUES (:file_path, :url, :thumb_url, :webp_url, :width, :height, :alt, :title, :mime, :kind, :processing_status, :size, :folder_id)");
+        $this->db->query("INSERT INTO media (file_path, url, thumb_url, alt, title, mime, kind, processing_status, size, folder_id) VALUES (:file_path, :url, :thumb_url, :alt, :title, :mime, :kind, :processing_status, :size, :folder_id)");
         $this->db->bind(':file_path', $data['file_path']);
         $this->db->bind(':url', $data['url']);
         $this->db->bind(':thumb_url', $data['thumb_url'] ?? null);
-        $this->db->bind(':webp_url', $data['webp_url'] ?? null);
-        $this->db->bind(':width', !empty($data['width']) ? (int) $data['width'] : null);
-        $this->db->bind(':height', !empty($data['height']) ? (int) $data['height'] : null);
         $this->db->bind(':alt', $data['alt'] ?? '');
         $this->db->bind(':title', $data['title'] ?? '');
         $this->db->bind(':mime', $data['mime']);
@@ -167,6 +164,7 @@ class MediaModel
         $pdo = $this->db->getPdo();
         $tables = array_flip($pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN));
         $sources = [
+            ['app_catalog_products', "SELECT title AS label,draft_json AS content_json,public_json AS settings_json FROM app_catalog_products", 'Producto'],
             ['sections', "SELECT p.title AS label,s.content_json,s.settings_json FROM sections s JOIN pages p ON p.id=s.page_id", 'Página'],
             ['reusable_sections', "SELECT name AS label,content_json,settings_json FROM reusable_sections", 'Bloque global'],
             ['page_working_versions', "SELECT p.title AS label,w.payload_json FROM page_working_versions w JOIN pages p ON p.id=w.page_id", 'Borrador'],
@@ -330,7 +328,7 @@ class MediaModel
         $mediaRoot = realpath($publicDir . '/uploads');
         if ($mediaRoot === false) return;
         foreach ($rows as $row) {
-            foreach ([$row->file_path ?? '', $row->thumb_url ?? '', $row->webp_url ?? ''] as $url) {
+            foreach ([$row->file_path ?? '', $row->thumb_url ?? ''] as $url) {
                 $relative = $this->uploadPath((string) $url);
                 if ($relative === null) continue;
                 $path = $publicDir . $relative;

@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Apps\EditorialAssistant;
+
+/** UI labels for the guided flow, kept complete across the CMS locales. */
+final class GuidedSiteCopy
+{
+    private const LABELS = [
+        'es' => [
+            'title' => 'Crear sitio guiado', 'eyebrow' => 'Recetas locales revisadas', 'intro' => 'Prepara un conjunto de páginas en borrador. Revisa el mapa, los textos y la identidad antes de aplicar; esta herramienta nunca publica.', 'back_to_assistant' => 'Volver al asistente',
+            'saved' => 'El encargo se cifra y se guarda para que puedas retomarlo.', 'resume' => 'Encargos guardados', 'new_brief' => 'Nuevo encargo', 'save_brief' => 'Guardar encargo',
+            'business_name' => 'Nombre del negocio', 'sector' => 'Sector', 'sector_services' => 'Servicios profesionales', 'sector_commerce' => 'Comercio con catálogo', 'sector_industrial' => 'Empresa industrial',
+            'audience' => 'Público objetivo', 'objective' => 'Objetivo del sitio', 'language' => 'Idioma del sitio', 'services' => 'Servicios o productos (uno por línea)',
+            'location' => 'Ubicación (opcional)', 'email' => 'Correo de contacto (opcional)', 'phone' => 'Teléfono (opcional)', 'website' => 'Sitio web (opcional)',
+            'private' => 'Privacidad del encargo', 'private_text' => 'El nombre, público, objetivo, oferta, ubicación y datos de contacto se guardan cifrados. El proveedor simulado no recibe estos datos ni realiza solicitudes a Internet.',
+            'choose_recipe' => 'Elige una receta para este sector', 'recipe_pages' => 'Páginas incluidas', 'recipe_apps' => 'Apps necesarias/opcionales', 'recipe_components' => 'Componentes compatibles', 'app_active' => 'activa', 'app_inactive' => 'inactiva; se usará la alternativa del núcleo',
+            'provenance' => 'Procedencia', 'license' => 'Licencia de recursos', 'recipe_preview' => 'Vista previa de la estructura', 'build_map' => 'Preparar mapa revisable',
+            'map_title' => 'Mapa y contenido del borrador', 'map_help' => 'Edita títulos, rutas y textos. Desmarca las páginas que no quieras incluir; el mapa se ordena con los controles de cada tarjeta.',
+            'approve_page' => 'Incluir esta página en el lote', 'route' => 'Ruta preliminar', 'route_ok' => 'Disponible', 'route_conflict' => 'Ruta ocupada', 'section' => 'Sección',
+            'add_page' => 'Añadir página', 'new_page' => 'Nueva página', 'new_heading' => 'Completa este título', 'new_text' => 'Completa y verifica este texto.', 'remove_page' => 'Quitar página', 'move_up' => 'Subir página', 'move_down' => 'Bajar página', 'save_plan' => 'Guardar cambios del mapa',
+            'identity' => 'Identidad visual (opcional)', 'identity_keep' => 'Mantener identidad actual', 'identity_stage' => 'Guardar la alternativa elegida como borrador global de identidad',
+            'identity_warning' => 'La identidad es global para esta instalación. Solo se guardará como borrador si lo marcas y si no existe otro borrador; nunca se publica desde aquí.',
+            'identity_existing' => 'Ya existe un borrador global de identidad. La propuesta se puede revisar, pero no se reemplazará desde este lote.',
+            'include_contact' => 'Incluir los datos de contacto aportados en el contenido del borrador',
+            'contact_inclusion_notice' => 'Si lo marcas, esos datos se añadirán a la sección Contacto del borrador y se mostrarán aquí para revisar. Por defecto se quedan privados.',
+            'confirm_apply' => 'Confirmo la creación de las páginas aprobadas como borradores y de los elementos de navegación inactivos.',
+            'apply' => 'Crear borradores aprobados', 'no_publish' => 'La publicación queda para una persona autorizada y se hace desde el flujo habitual del CMS.',
+            'preview' => 'Vista previa del contenido propuesto', 'mobile' => 'Móvil', 'tablet' => 'Tableta', 'desktop' => 'Escritorio',
+            'applied' => 'Lote aplicado como borradores', 'page_edit' => 'Editar página', 'page_preview' => 'Vista previa real', 'menu_inactive' => 'Elemento de navegación inactivo',
+            'catalog_drafts' => 'Productos de ensayo en borrador', 'rollback_title' => 'Recuperar lote', 'rollback_help' => 'La recuperación se detiene sin cambios si una página, un menú, un producto o la identidad se editó después del lote.',
+            'rollback' => 'Revertir lote completo', 'rolled_back' => 'El lote se revirtió. Las páginas nuevas están en la papelera y los elementos de navegación quedaron inactivos.',
+            'status_brief_saved' => 'Encargo guardado', 'status_plan_ready' => 'Mapa listo para revisar', 'status_applied' => 'Borradores creados', 'status_rolled_back' => 'Lote recuperado',
+            'unit_cost' => 'Proveedor local simulado; coste externo: USD 0; solicitudes externas: 0.', 'validation' => 'Revisa los avisos y las rutas antes de continuar.',
+            'migrations_required' => 'Esta función necesita la actualización de la App Asistente editorial (versión 1.2.0). La base de esta instalación no se modificó.', 'schema_missing' => 'Esquema pendiente', 'rollback_confirm' => '¿Revertir el lote completo? Esta acción pondrá sus páginas nuevas en la papelera.',
+            'field_title' => 'Título', 'field_subtitle' => 'Descripción', 'field_h1' => 'Título principal', 'field_cta_text' => 'Texto del botón', 'field_description' => 'Descripción', 'field_cards' => 'Elementos',
+            'field_products' => 'Productos de ejemplo', 'field_text' => 'Texto', 'field_contact' => 'Datos de contacto', 'origin_manual' => 'Editado manualmente', 'status' => 'Estado', 'none' => 'Ninguna', 'warning' => 'Aviso', 'metrics_first_draft' => 'Tiempo hasta el primer borrador', 'metrics_batch_time' => 'Tiempo del lote', 'metrics_sql' => 'Consultas del servicio', 'metrics_http' => 'Solicitudes externas', 'metrics_memory' => 'Memoria adicional máxima', 'metrics_cost' => 'Coste estimado', 'metrics_sql_scope' => 'Conteo directo del servicio del lote; no incluye consultas de los servicios CMS llamados internamente.',
+        ],
+        'en' => [
+            'title' => 'Guided site creator', 'eyebrow' => 'Reviewed local recipes', 'intro' => 'Prepare a set of draft pages. Review the map, text and identity before applying; this tool never publishes.', 'back_to_assistant' => 'Back to assistant',
+            'saved' => 'Your brief is encrypted and saved so you can resume it.', 'resume' => 'Saved briefs', 'new_brief' => 'New brief', 'save_brief' => 'Save brief',
+            'business_name' => 'Business name', 'sector' => 'Sector', 'sector_services' => 'Professional services', 'sector_commerce' => 'Commerce catalog', 'sector_industrial' => 'Industrial company',
+            'audience' => 'Target audience', 'objective' => 'Site goal', 'language' => 'Site language', 'services' => 'Services or products (one per line)',
+            'location' => 'Location (optional)', 'email' => 'Contact email (optional)', 'phone' => 'Phone (optional)', 'website' => 'Website (optional)',
+            'private' => 'Brief privacy', 'private_text' => 'The name, audience, goal, offering, location and contact details are stored encrypted. The simulated provider receives none of this data and makes no Internet requests.',
+            'choose_recipe' => 'Choose a recipe for this sector', 'recipe_pages' => 'Included pages', 'recipe_apps' => 'Required/optional Apps', 'recipe_components' => 'Compatible components', 'app_active' => 'active', 'app_inactive' => 'inactive; the core alternative will be used',
+            'provenance' => 'Provenance', 'license' => 'Resource license', 'recipe_preview' => 'Structure preview', 'build_map' => 'Prepare reviewable map',
+            'map_title' => 'Draft map and content', 'map_help' => 'Edit titles, routes and text. Uncheck pages you do not want; reorder cards with their controls.',
+            'approve_page' => 'Include this page in the batch', 'route' => 'Proposed route', 'route_ok' => 'Available', 'route_conflict' => 'Route is taken', 'section' => 'Section',
+            'add_page' => 'Add page', 'new_page' => 'New page', 'new_heading' => 'Complete this heading', 'new_text' => 'Complete and verify this text.', 'remove_page' => 'Remove page', 'move_up' => 'Move page up', 'move_down' => 'Move page down', 'save_plan' => 'Save map changes',
+            'identity' => 'Visual identity (optional)', 'identity_keep' => 'Keep current identity', 'identity_stage' => 'Save the chosen option as a global identity draft',
+            'identity_warning' => 'Identity is global to this installation. It is saved as a draft only if selected and no other draft exists; this flow never publishes it.',
+            'identity_existing' => 'A global identity draft already exists. You may review this proposal, but this batch will not replace it.',
+            'include_contact' => 'Include the supplied contact details in draft content',
+            'contact_inclusion_notice' => 'When checked, these details will be added to the draft Contact section and shown here for review. They stay private by default.',
+            'confirm_apply' => 'I confirm creating the approved pages as drafts and navigation items as inactive.',
+            'apply' => 'Create approved drafts', 'no_publish' => 'An authorized person publishes through the CMS workflow later.',
+            'preview' => 'Proposed content preview', 'mobile' => 'Mobile', 'tablet' => 'Tablet', 'desktop' => 'Desktop',
+            'applied' => 'Batch applied as drafts', 'page_edit' => 'Edit page', 'page_preview' => 'Actual preview', 'menu_inactive' => 'Inactive navigation item',
+            'catalog_drafts' => 'Test products saved as drafts', 'rollback_title' => 'Recover batch', 'rollback_help' => 'Recovery stops without changes if a page, menu, product or identity draft changed after the batch.',
+            'rollback' => 'Roll back entire batch', 'rolled_back' => 'The batch was rolled back. New pages are in the trash and navigation items are inactive.',
+            'status_brief_saved' => 'Brief saved', 'status_plan_ready' => 'Map ready for review', 'status_applied' => 'Drafts created', 'status_rolled_back' => 'Batch recovered',
+            'unit_cost' => 'Local simulated provider; external cost: USD 0; external requests: 0.', 'validation' => 'Review warnings and routes before continuing.',
+            'migrations_required' => 'This feature needs the Editorial Assistant App update (version 1.2.0). This installation database was not changed.', 'schema_missing' => 'Pending schema', 'rollback_confirm' => 'Roll back the entire batch? Its new pages will move to trash.',
+            'field_title' => 'Title', 'field_subtitle' => 'Description', 'field_h1' => 'Main heading', 'field_cta_text' => 'Button text', 'field_description' => 'Description', 'field_cards' => 'Items',
+            'field_products' => 'Sample products', 'field_text' => 'Text', 'field_contact' => 'Contact details', 'origin_manual' => 'Manually edited', 'status' => 'Status', 'none' => 'None', 'warning' => 'Warning', 'metrics_first_draft' => 'Time to first draft', 'metrics_batch_time' => 'Batch time', 'metrics_sql' => 'Service queries', 'metrics_http' => 'External requests', 'metrics_memory' => 'Additional peak memory', 'metrics_cost' => 'Estimated cost', 'metrics_sql_scope' => 'Direct statements from the batch service; excludes queries issued inside the CMS services it calls.',
+        ],
+        'pt' => [
+            'title' => 'Criação guiada de site', 'eyebrow' => 'Receitas locais revisadas', 'intro' => 'Prepare um conjunto de páginas em rascunho. Revise o mapa, o texto e a identidade antes de aplicar; esta ferramenta nunca publica.', 'back_to_assistant' => 'Voltar ao assistente',
+            'saved' => 'O briefing é criptografado e salvo para você continuar depois.', 'resume' => 'Briefings salvos', 'new_brief' => 'Novo briefing', 'save_brief' => 'Salvar briefing',
+            'business_name' => 'Nome do negócio', 'sector' => 'Setor', 'sector_services' => 'Serviços profissionais', 'sector_commerce' => 'Comércio com catálogo', 'sector_industrial' => 'Empresa industrial',
+            'audience' => 'Público-alvo', 'objective' => 'Objetivo do site', 'language' => 'Idioma do site', 'services' => 'Serviços ou produtos (um por linha)',
+            'location' => 'Localização (opcional)', 'email' => 'E-mail de contato (opcional)', 'phone' => 'Telefone (opcional)', 'website' => 'Site (opcional)',
+            'private' => 'Privacidade do briefing', 'private_text' => 'Nome, público, objetivo, oferta, localização e contatos são armazenados criptografados. O provedor simulado não recebe esses dados e não faz solicitações à Internet.',
+            'choose_recipe' => 'Escolha uma receita para este setor', 'recipe_pages' => 'Páginas incluídas', 'recipe_apps' => 'Apps necessárias/opcionais', 'recipe_components' => 'Componentes compatíveis', 'app_active' => 'ativa', 'app_inactive' => 'inativa; será usada a alternativa do núcleo',
+            'provenance' => 'Procedência', 'license' => 'Licença dos recursos', 'recipe_preview' => 'Prévia da estrutura', 'build_map' => 'Preparar mapa para revisão',
+            'map_title' => 'Mapa e conteúdo do rascunho', 'map_help' => 'Edite títulos, rotas e textos. Desmarque as páginas que não deseja; ordene os cartões com seus controles.',
+            'approve_page' => 'Incluir esta página no lote', 'route' => 'Rota preliminar', 'route_ok' => 'Disponível', 'route_conflict' => 'Rota ocupada', 'section' => 'Seção',
+            'add_page' => 'Adicionar página', 'new_page' => 'Nova página', 'new_heading' => 'Complete este título', 'new_text' => 'Complete e verifique este texto.', 'remove_page' => 'Remover página', 'move_up' => 'Mover página para cima', 'move_down' => 'Mover página para baixo', 'save_plan' => 'Salvar alterações do mapa',
+            'identity' => 'Identidade visual (opcional)', 'identity_keep' => 'Manter identidade atual', 'identity_stage' => 'Salvar a opção escolhida como rascunho global de identidade',
+            'identity_warning' => 'A identidade é global nesta instalação. Só será salva como rascunho se marcada e se não existir outro rascunho; nunca é publicada aqui.',
+            'identity_existing' => 'Já existe um rascunho global de identidade. Você pode revisar a proposta, mas este lote não o substituirá.',
+            'include_contact' => 'Incluir os dados de contato fornecidos no conteúdo do rascunho',
+            'contact_inclusion_notice' => 'Quando marcado, esses dados serão adicionados à seção Contato do rascunho e exibidos aqui para revisão. Por padrão, permanecem privados.',
+            'confirm_apply' => 'Confirmo a criação das páginas aprovadas como rascunhos e dos itens de navegação inativos.',
+            'apply' => 'Criar rascunhos aprovados', 'no_publish' => 'Uma pessoa autorizada publica depois pelo fluxo habitual do CMS.',
+            'preview' => 'Prévia do conteúdo proposto', 'mobile' => 'Celular', 'tablet' => 'Tablet', 'desktop' => 'Computador',
+            'applied' => 'Lote aplicado como rascunhos', 'page_edit' => 'Editar página', 'page_preview' => 'Prévia real', 'menu_inactive' => 'Item de navegação inativo',
+            'catalog_drafts' => 'Produtos de teste em rascunho', 'rollback_title' => 'Recuperar lote', 'rollback_help' => 'A recuperação para sem alterações se uma página, menu, produto ou rascunho de identidade mudou depois do lote.',
+            'rollback' => 'Reverter o lote completo', 'rolled_back' => 'O lote foi revertido. As páginas novas estão na lixeira e os itens de navegação ficaram inativos.',
+            'status_brief_saved' => 'Briefing salvo', 'status_plan_ready' => 'Mapa pronto para revisar', 'status_applied' => 'Rascunhos criados', 'status_rolled_back' => 'Lote recuperado',
+            'unit_cost' => 'Provedor local simulado; custo externo: USD 0; solicitações externas: 0.', 'validation' => 'Revise os avisos e as rotas antes de continuar.',
+            'migrations_required' => 'Este recurso precisa da atualização do App Assistente editorial (versão 1.2.0). O banco desta instalação não foi alterado.', 'schema_missing' => 'Esquema pendente', 'rollback_confirm' => 'Reverter o lote completo? As páginas novas serão movidas para a lixeira.',
+            'field_title' => 'Título', 'field_subtitle' => 'Descrição', 'field_h1' => 'Título principal', 'field_cta_text' => 'Texto do botão', 'field_description' => 'Descrição', 'field_cards' => 'Itens',
+            'field_products' => 'Produtos de exemplo', 'field_text' => 'Texto', 'field_contact' => 'Dados de contato', 'origin_manual' => 'Editado manualmente', 'status' => 'Estado', 'none' => 'Nenhuma', 'warning' => 'Aviso', 'metrics_first_draft' => 'Tempo até o primeiro rascunho', 'metrics_batch_time' => 'Tempo do lote', 'metrics_sql' => 'Consultas do serviço', 'metrics_http' => 'Solicitações externas', 'metrics_memory' => 'Pico de memória adicional', 'metrics_cost' => 'Custo estimado', 'metrics_sql_scope' => 'Contagem direta do serviço do lote; não inclui consultas dos serviços do CMS chamados internamente.',
+        ],
+    ];
+
+    public static function labels(string $language): array
+    {
+        return self::LABELS[$language] ?? self::LABELS['es'];
+    }
+}

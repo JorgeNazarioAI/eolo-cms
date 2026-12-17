@@ -6,8 +6,8 @@ $content  = $content  ?? (object) [];
 $settings = $settings ?? (object) [];
 ?>
 
-<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Contenido</h5>
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Contenido</h5>
 
     <div class="form-group">
         <label>Eyebrow <small style="color:#888; font-weight:normal;">(opcional)</small></label>
@@ -25,8 +25,8 @@ $settings = $settings ?? (object) [];
     </div>
 </div>
 
-<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Llamados a la Acción</h5>
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Llamados a la Acción</h5>
 
     <?php
     $allowed = ['solid', 'outline', 'arrow'];
@@ -39,8 +39,8 @@ $settings = $settings ?? (object) [];
         $styleNow  = $content->{"cta_{$k}_style"} ?? $def['default'];
         if (!in_array($styleNow, $allowed, true)) $styleNow = $def['default'];
     ?>
-        <div style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:6px; padding:14px; margin-bottom:14px;">
-            <strong style="display:block; margin-bottom:10px; color:var(--text-main);">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:14px; margin-bottom:14px;">
+            <strong style="display:block; margin-bottom:10px; color:var(--brand-navy);">
                 <?= e($def['label']) ?>
                 <small style="color:#888; font-weight:normal;">(deja Texto vacío para no mostrarla)</small>
             </strong>
@@ -58,7 +58,7 @@ $settings = $settings ?? (object) [];
                            placeholder="/contacto">
                 </div>
             </div>
-            <div class="form-group u-mb-0">
+            <div class="form-group" style="margin-bottom:0;">
                 <label>Estilo del botón</label>
                 <select name="content[cta_<?= $k ?>_style]" class="input">
                     <option value="solid"   <?= $styleNow === 'solid'   ? 'selected' : '' ?>>Sólido (botón pastilla)</option>
@@ -70,11 +70,11 @@ $settings = $settings ?? (object) [];
     <?php endforeach; ?>
 </div>
 
-<div class="card-inner" style="background:var(--white); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px;">
-    <h5 style="margin-bottom:15px; color:var(--text-main); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Fondo y Layout</h5>
+<div class="card-inner" style="background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+    <h5 style="margin-bottom:15px; color:var(--brand-navy); font-size:14px; text-transform:uppercase; letter-spacing:1px;">Fondo y Layout</h5>
 
     <div class="form-group">
-        <label>Imagen de Fondo <small style="color:var(--text-muted); font-weight:normal;">(opcional — si no se elige, se usa color de fondo)</small></label>
+        <label>Imagen de Fondo <small style="color:#666; font-weight:normal;">(opcional — si no se elige, se usa color de fondo)</small></label>
         <select name="content[background_media_id]" class="input">
             <option value="">— Sin imagen —</option>
             <?php foreach ($media as $item): ?>
@@ -86,7 +86,7 @@ $settings = $settings ?? (object) [];
         </select>
     </div>
 
-    <div class="form-group u-mb-0">
+    <div class="form-group" style="margin-bottom:0;">
         <?php $align = $settings->alignment ?? 'center'; ?>
         <label>Alineación horizontal</label>
         <select name="settings[alignment]" class="input">

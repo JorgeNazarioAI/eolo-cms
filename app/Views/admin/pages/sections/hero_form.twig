@@ -3,8 +3,8 @@
 {% set settings = section.settings %}
 {% set sid     = section.id %}
 
-<div data-editor-group="design" class="card-inner" style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
-    <h5 style="margin-bottom: 15px; color: var(--text-main); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+<div data-editor-group="design" class="card-inner" style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 20px;">
+    <h5 style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Configuración Visual
     </h5>
 
@@ -38,10 +38,10 @@
 
     {# ── Imagen de fondo ─────────────────────────────────────────────────── #}
     <div class="form-group bg-field bg-field-image-{{ sid }}" {{ bgType == 'image' ? '' : 'hidden' }}>
-        <label>Imagen de Fondo <small style="color: var(--text-muted); font-weight: normal;">(Rec: 1920×1080px)</small></label>
+        <label>Imagen de Fondo <small style="color: #666; font-weight: normal;">(Rec: 1920×1080px)</small></label>
         <div style="display: flex; gap: 15px; align-items: flex-start;">
             <div id="hero-preview-{{ sid }}" data-preview="hero" data-sid="{{ sid }}"
-                 style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+                 style="width: 120px; height: 80px; border: 1px solid #ddd; border-radius: 4px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
                 {% if section.preview_url %}
                     <img src="{{ URLROOT ~ section.preview_url }}" style="width: 100%; height: 100%; object-fit: cover;">
                 {% else %}
@@ -63,10 +63,10 @@
 
     {# ── Video Local (servidor) ──────────────────────────────────────────── #}
     <div class="form-group bg-field bg-field-video-{{ sid }}" {{ bgType == 'video' ? '' : 'hidden' }}>
-        <label>Video del Servidor <small style="color: var(--text-muted); font-weight: normal;">(MP4/WebM, &lt; 20MB · Rec: 1920×1080)</small></label>
+        <label>Video del Servidor <small style="color: #666; font-weight: normal;">(MP4/WebM, &lt; 20MB · Rec: 1920×1080)</small></label>
         <div style="display: flex; gap: 15px; align-items: flex-start;">
             <div id="hero-video-preview-{{ sid }}"
-                 style="width: 120px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+                 style="width: 120px; height: 80px; border: 1px solid #ddd; border-radius: 4px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
                 {% if content.background_video_id|default('') %}
                     {% for v in videos|default([]) %}
                         {% if v.id == content.background_video_id %}
@@ -130,19 +130,23 @@
         <div class="form-group">
             <label>Opacidad del Overlay (0.0 a 1.0)</label>
             <input type="number" step="0.1" min="0" max="1" name="settings[overlay_opacity]"
-                   value="{{ settings.overlay_opacity|default(0.5) }}">
+                   value="{{ settings.overlay_opacity|default(0.75) }}">
+            <small>Sobre fotografías, empieza en 0,75 y confirma el contraste del texto en la vista previa.</small>
+            {% if (settings.overlay_opacity|default(0.75)) < 0.75 %}
+                <p class="page-field-help" role="status" aria-live="polite">La opacidad guardada puede dejar el texto por debajo de 4,5:1 en esta fotografía. Súbela o comprueba el contraste en la vista previa; el resultado depende también de la imagen y del color del texto.</p>
+            {% endif %}
         </div>
         <div class="form-group">
             <label>Intensidad del Desenfoque (Blur px)</label>
-            <input type="number" step="1" min="0" max="20" name="settings[blur_px]"
+            <input type="number" step="1" min="0" max="{{ constant('App\\Core\\SectionSchema::HERO_BLUR_MAX') }}" name="settings[blur_px]"
                    value="{{ settings.blur_px|default(0) }}">
         </div>
     </div>
 
-    <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 15px;">
+    <div class="form-grid hero-layout-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-top: 15px;">
         <div class="form-group">
-            <label>Alineación Horizontal</label>
-            {% set align = settings.alignment|default('center') %}
+            <label>Alineación del texto</label>
+            {% set align = settings.text_alignment|default(settings.alignment|default('center')) %}
             <select name="settings[alignment]" class="js-align-h-{{ sid }}" hidden>
                 <option value="left"   {{ align == 'left'   ? 'selected' }}>Izquierda</option>
                 <option value="center" {{ align == 'center' ? 'selected' }}>Centro</option>
@@ -158,7 +162,15 @@
             </div>
         </div>
         <div class="form-group">
-            <label>Alineación Vertical</label>
+            <label>Posición horizontal del bloque</label>
+            <select name="settings[block_alignment]">
+                <option value="left" {{ settings.block_alignment|default('center') == 'left' ? 'selected' }}>Izquierda</option>
+                <option value="center" {{ settings.block_alignment|default('center') == 'center' ? 'selected' }}>Centro</option>
+                <option value="right" {{ settings.block_alignment|default('center') == 'right' ? 'selected' }}>Derecha</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Posición vertical del bloque</label>
             {% set valign = settings.valign|default('center') %}
             <select name="settings[valign]" class="js-align-v-{{ sid }}" hidden>
                 <option value="top"    {{ valign == 'top'    ? 'selected' }}>Arriba</option>
@@ -174,40 +186,73 @@
                 {% endfor %}
             </div>
 
-            {# Ajuste fino: empuja el contenido verticalmente sobre el ancla.
-               Continuo y responsive (se reduce en tablet/móvil vía CSS). #}
             {% set voffset = settings.valign_offset|default(0) %}
-            <div style="margin-top: 12px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                    <small style="color: var(--text-muted); font-size: 12px;">Desplazamiento fino</small>
-                    <small class="js-voffset-val" style="font-weight: 700; color: var(--text-main); font-size: 12px;">{{ voffset }}vh</small>
-                </div>
-                <input type="range" name="settings[valign_offset]" min="-40" max="40" step="1"
-                       value="{{ voffset }}" class="hero-voffset-range" style="width: 100%;"
-                       data-vertical-offset>
-            </div>
+            <small class="hero-legacy-hint">El ajuste fino heredado de {{ voffset }}vh se conserva hasta que introduzcas un desplazamiento en píxeles.</small>
         </div>
         <div class="form-group">
-            <label>Altura Mínima (Ej: 100vh, 600px)</label>
-            <input type="text" name="settings[min_height]" value="{{ settings.min_height|default('100vh') }}">
+            <label for="hero-desktop-height-{{ sid }}">Altura mínima en escritorio</label>
+            <div class="hero-px-input"><input id="hero-desktop-height-{{ sid }}" type="text" inputmode="numeric" data-px-field min="240" max="2000" name="settings[min_height_px]" value="{{ settings.min_height_px|default('') }}" placeholder="900" aria-describedby="hero-desktop-height-help-{{ sid }}"><span aria-hidden="true">px</span></div>
+            <small id="hero-desktop-height-help-{{ sid }}">Entre 240 y 2000 px. En móvil puedes definir otra altura o usar automático.</small>
+            <small class="hero-legacy-hint">Altura actual: {{ settings.min_height|default('100vh') }}. Se mantiene mientras dejes este campo vacío.</small>
+        </div>
+        <div class="form-group">
+            <label for="hero-mobile-height-{{ sid }}">Altura mínima en móvil</label>
+            <div class="hero-px-input"><input id="hero-mobile-height-{{ sid }}" type="text" inputmode="numeric" data-px-field min="0" max="1400" name="settings[mobile_min_height_px]" value="{{ settings.mobile_min_height_px|default('0') }}" placeholder="0" aria-describedby="hero-mobile-height-help-{{ sid }}"><span aria-hidden="true">px</span></div>
+            <small id="hero-mobile-height-help-{{ sid }}">0 usa altura automática, ajustada al contenido. De 320 a 1400 px fija un mínimo.</small>
+        </div>
+        <div class="form-group">
+            <label for="hero-content-width-{{ sid }}">Ancho máximo del bloque de texto</label>
+            <div class="hero-px-input"><input id="hero-content-width-{{ sid }}" type="text" inputmode="numeric" data-px-field min="280" max="1600" name="settings[content_max_width_px]" value="{{ settings.content_max_width_px|default('600') }}" aria-describedby="hero-content-width-help-{{ sid }}"><span aria-hidden="true">px</span></div>
+            <small id="hero-content-width-help-{{ sid }}">Entre 280 y 1600 px. El bloque nunca superará el ancho disponible.</small>
+        </div>
+        <div class="form-group">
+            <label for="hero-offset-{{ sid }}">Desplazamiento vertical</label>
+            <div class="hero-px-input"><input id="hero-offset-{{ sid }}" type="text" inputmode="numeric" data-px-field min="-600" max="600" name="settings[vertical_offset_px]" value="{{ settings.vertical_offset_px|default('') }}" placeholder="0" aria-describedby="hero-offset-help-{{ sid }}"><span aria-hidden="true">px</span></div>
+            <small id="hero-offset-help-{{ sid }}">De −600 a 600 px. El bloque se desplaza y conserva su espacio en el Hero.</small>
+        </div>
+        <div class="form-group">
+            <label for="hero-padding-top-{{ sid }}">Relleno superior del contenido</label>
+            <div class="hero-px-input"><input id="hero-padding-top-{{ sid }}" type="text" inputmode="numeric" data-px-field min="0" max="500" name="settings[padding_top_px]" value="{{ settings.padding_top_px|default('') }}" placeholder="0"><span aria-hidden="true">px</span></div>
+        </div>
+        <div class="form-group">
+            <label for="hero-padding-bottom-{{ sid }}">Relleno inferior del contenido</label>
+            <div class="hero-px-input"><input id="hero-padding-bottom-{{ sid }}" type="text" inputmode="numeric" data-px-field min="0" max="500" name="settings[padding_bottom_px]" value="{{ settings.padding_bottom_px|default('') }}" placeholder="0"><span aria-hidden="true">px</span></div>
         </div>
     </div>
+
+    <details class="hero-legacy-settings">
+        <summary>Opciones avanzadas y valores anteriores</summary>
+        <p>Estas medidas conservan las unidades guardadas en portadas anteriores. Déjalas intactas para mantener su apariencia.</p>
+        <div class="form-group">
+            <label for="hero-legacy-height-{{ sid }}">Altura mínima anterior (vh, vw, %, em, rem o px)</label>
+            <input id="hero-legacy-height-{{ sid }}" type="text" name="settings[min_height]" value="{{ settings.min_height|default('100vh') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero-legacy-offset-{{ sid }}">Desplazamiento vertical anterior (vh)</label>
+            <input id="hero-legacy-offset-{{ sid }}" type="number" min="-40" max="40" step="1" name="settings[valign_offset]" value="{{ voffset }}">
+        </div>
+    </details>
 </div>
 
-<div class="card-inner" style="background: var(--white); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
-    <h5 style="margin-bottom: 15px; color: var(--text-main); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
+<div class="card-inner" style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee;">
+    <h5 style="margin-bottom: 15px; color: var(--brand-navy); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">
         Contenido de Texto
     </h5>
 
     <div class="form-group">
-        <label for="hero-title-{{ section.id }}">Título Principal (H1)</label>
+        <label for="hero-title-{{ section.id }}">Título principal</label>
         <input type="text" id="hero-title-{{ section.id }}" name="content[h1]" value="{{ content.h1|default('') }}" required placeholder="Ej: EOLO WEB">
+        {% include 'admin/pages/sections/_heading_controls.twig' with {heading_level: settings.title_level|default('h1'), heading_size: settings.title_size|default('normal')} only %}
+        <label class="eolo-inline-color">Color del título <input type="color" name="settings[title_color]" value="{{ settings.title_color matches '/^#[0-9a-fA-F]{6}$/' ? settings.title_color : '#ffffff' }}"></label>
     </div>
 
-    <div class="form-group">
-        <label>Subtítulo / Lead Text</label>
-        <textarea name="content[subtitle]" style="height: 100px;" placeholder="Descripción corta debajo del título...">{{ content.subtitle|default('') }}</textarea>
-    </div>
+    <label class="eolo-inline-color">Color base del subtítulo <input type="color" name="settings[body_color]" value="{{ settings.body_color matches '/^#[0-9a-fA-F]{6}$/' ? settings.body_color : '#e6e7ea' }}"></label>
+    {% include 'admin/pages/sections/_rich_text_editor.twig' with {
+        editor_id: 'hero-subtitle-' ~ section.id, editor_name: 'content[subtitle]',
+        editor_format_name: 'content[subtitle_format]', editor_label: 'Subtítulo / texto de apoyo',
+        editor_value: content.subtitle|default(''), editor_format: content.subtitle_format|default(''),
+        editor_levels: [2, 3], editor_height: '110px'
+    } only %}
 
     <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <div class="form-group">

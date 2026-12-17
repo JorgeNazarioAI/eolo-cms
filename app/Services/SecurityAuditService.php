@@ -15,168 +15,64 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/**
- * Read-only security audits: composer dependency CVEs, HTTPS posture,
- * filesystem permissions exposure. All three are fast, cacheable and free
- * of side effects on production state.
- *
- * Why one class:
- *   - The three audits share the same "run, cache, surface in dashboard"
- *     shape, and grouping them avoids three almost-identical service
- *     skeletons.
- *   - Each method returns a normalized result struct {ok, summary, details,
- *     ran_at}, so the dashboard renders them uniformly.
- */
+use App\Core\Security;
+use App\Core\Session;
+
+/** Read-only dependency, HTTPS and filesystem diagnostics for the security panel. */
 final class SecurityAuditService
 {
-    /** Composer audit cache freshness — re-run on stale or explicit refresh. */
     public const COMPOSER_CACHE_TTL_SECONDS = 86400;
 
     private string $root;
-    private string $cacheDir;
 
     public function __construct(?string $root = null)
     {
-        $this->root     = $root ?? APPROOT;
-        $this->cacheDir = $this->root . '/storage/cache';
-        if (!is_dir($this->cacheDir)) @mkdir($this->cacheDir, 0775, true);
+        $this->root = $root ?? APPROOT;
     }
 
-    // ──────────────────────────────────────────────────────────────────────
-    //  Composer audit — wraps `composer audit --format=json` against the
-    //  project's lock file. Looks up advisories in the central registry
-    //  Composer maintains. Cached because the call is slow (network).
-    // ──────────────────────────────────────────────────────────────────────
-
-    /**
-     * @param bool $forceRefresh  ignore the cache and re-run.
-     * @return array{
-     *   ok: bool, status: string, summary: string,
-     *   advisories: array, ran_at: string, cached: bool, error?: string
-     * }
-     */
-    public function runComposerAudit(bool $forceRefresh = false): array
+    public function readComposerAudit(): array
     {
-        $cacheFile = $this->cacheDir . '/composer-audit.json';
-
-        if (!$forceRefresh && is_file($cacheFile)) {
-            $age = time() - filemtime($cacheFile);
-            if ($age < self::COMPOSER_CACHE_TTL_SECONDS) {
-                $cached = json_decode((string) file_get_contents($cacheFile), true);
-                if (is_array($cached)) {
-                    $cached['cached'] = true;
-                    return $cached;
-                }
-            }
+        $cacheFile = $this->root . '/storage/cache/composer-audit.json';
+        if (!is_file($cacheFile)) {
+            return self::composerResult('missing', 'Aún no hay un resultado de auditoría.');
         }
 
-        $composer = $this->locateComposer();
-        if ($composer === null) {
-            return $this->saveAudit($cacheFile, [
-                'ok'         => false,
-                'status'     => 'unknown',
-                'summary'    => 'No se encontró composer.phar ni composer en el PATH.',
-                'advisories' => [],
-                'ran_at'     => gmdate('c'),
-                'cached'     => false,
-                'error'      => 'composer_not_found',
-            ]);
+        $raw = @file_get_contents($cacheFile, false, null, 0, 1024 * 1024);
+        $result = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($result)
+            || !in_array($result['status'] ?? null, ['clean', 'vulnerable', 'abandoned', 'error'], true)
+            || !is_array($result['advisories'] ?? null)
+            || !is_string($result['ran_at'] ?? null)
+            || ($ranAt = strtotime($result['ran_at'])) === false) {
+            return self::composerResult('error', 'El resultado guardado está incompleto.');
         }
 
-        // `composer audit` returns:
-        //   0 — no advisories
-        //   1 — advisories found
-        //   2+ — composer/env error
-        // We need to capture stdout regardless to parse the JSON.
-        $cmd = sprintf(
-            '%s audit --no-interaction --format=json --working-dir=%s 2>&1',
-            escapeshellcmd($composer),
-            escapeshellarg($this->root)
-        );
-        $output = shell_exec($cmd);
-        $rawJson = (string) $output;
-
-        $parsed = json_decode($rawJson, true);
-        if (!is_array($parsed)) {
-            return $this->saveAudit($cacheFile, [
-                'ok'         => false,
-                'status'     => 'error',
-                'summary'    => 'Salida de composer audit no es JSON válido.',
-                'advisories' => [],
-                'ran_at'     => gmdate('c'),
-                'cached'     => false,
-                'error'      => 'parse_failed',
-            ]);
-        }
-
-        $adv = $parsed['advisories'] ?? [];
-        // Composer returns advisories as a nested map: { "package": [ {advisory}, ... ] }
-        $flat = [];
-        foreach ($adv as $package => $items) {
-            if (!is_array($items)) continue;
-            foreach ($items as $a) {
-                $flat[] = [
-                    'package'      => (string) $package,
-                    'title'        => (string) ($a['title']      ?? ''),
-                    'cve'          => (string) ($a['cve']        ?? ''),
-                    'link'         => (string) ($a['link']       ?? ''),
-                    'severity'     => (string) ($a['severity']   ?? 'unknown'),
-                    'reported_at'  => (string) ($a['reportedAt'] ?? ''),
-                    'affects'      => (string) ($a['affectedVersions'] ?? ''),
-                ];
-            }
-        }
-
-        return $this->saveAudit($cacheFile, [
-            'ok'         => empty($flat),
-            'status'     => empty($flat) ? 'clean' : 'vulnerable',
-            'summary'    => empty($flat)
-                ? 'Sin vulnerabilidades conocidas en las dependencias.'
-                : count($flat) . ' avisos de seguridad detectados.',
-            'advisories' => $flat,
-            'ran_at'     => gmdate('c'),
-            'cached'     => false,
-        ]);
+        $bundled = $this->root . '/app/Release/composer.lock';
+        $lock = @hash_file('sha256', is_file($bundled) ? $bundled : $this->root . '/composer.lock');
+        $result['stale'] = $ranAt > time() || time() - $ranAt >= self::COMPOSER_CACHE_TTL_SECONDS
+            || $lock === false || ($result['lock_sha256'] ?? null) !== $lock;
+        $result['ok'] = $result['status'] === 'clean' && !$result['stale'];
+        return $result;
     }
 
-    private function locateComposer(): ?string
+    private static function composerResult(string $status, string $summary): array
     {
-        $phar = $this->root . '/composer.phar';
-        if (is_file($phar) && is_readable($phar)) {
-            return 'php ' . escapeshellarg($phar);
-        }
-        // Fall back to system composer if available on PATH.
-        $which = trim((string) shell_exec('command -v composer 2>/dev/null'));
-        if ($which !== '' && is_file($which)) {
-            return $which;
-        }
-        return null;
+        return ['ok' => false, 'status' => $status, 'summary' => $summary, 'advisories' => [], 'ran_at' => null, 'stale' => false];
     }
-
-    private function saveAudit(string $path, array $payload): array
-    {
-        @file_put_contents($path, (string) json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        return $payload;
-    }
-
-    // ──────────────────────────────────────────────────────────────────────
-    //  HTTPS posture — verifies the current request is HTTPS and, when the
-    //  hostname is publicly reachable, looks up the TLS cert expiry.
-    // ──────────────────────────────────────────────────────────────────────
 
     /**
      * @return array{
-     *   on_https: bool, hsts: bool, summary: string,
+     *   on_https: bool, hsts_max_age: ?int, summary: string,
      *   cert_expires_in_days: ?int, cert_subject: ?string, error: ?string
      * }
      */
     public function checkHttps(): array
     {
-        $on = self::isCurrentRequestHttps();
+        $on = Session::requestIsHttps();
 
         $result = [
             'on_https'             => $on,
-            'hsts'                 => !empty($_SERVER['HTTP_STRICT_TRANSPORT_SECURITY']) || (defined('APP_FORCE_HSTS') && APP_FORCE_HSTS),
+            'hsts_max_age'         => $on ? Security::hstsMaxAge() : null,
             'cert_expires_in_days' => null,
             'cert_subject'         => null,
             'summary'              => '',
@@ -188,23 +84,25 @@ final class SecurityAuditService
             return $result;
         }
 
-        // Fetch cert info via openssl_x509_parse over a fresh socket.
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-        $host = preg_replace('/:.*/', '', (string) $host); // strip port
-        if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP) !== false || $host === '127.0.0.1') {
-            $result['summary'] = 'HTTPS activo (host local — sin verificación de certificado).';
+        $canonical = defined('URLROOT') ? parse_url(URLROOT) : false;
+        $host = is_array($canonical) ? (string) ($canonical['host'] ?? '') : '';
+        $port = (int) ($canonical['port'] ?? 443);
+        if (($canonical['scheme'] ?? '') !== 'https' || $host === 'localhost'
+            || filter_var($host, FILTER_VALIDATE_IP) !== false
+            || filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            $result['summary'] = 'HTTPS activo. La URL canónica no identifica un dominio HTTPS para inspeccionar.';
             return $result;
         }
 
         try {
-            $ctx = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false]]);
+            $ctx = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'peer_name' => $host]]);
             $sock = @stream_socket_client(
-                'ssl://' . $host . ':443',
-                $errno, $errstr, 5,
+                'tls://' . $host . ':' . $port,
+                $errno, $errstr, 3,
                 STREAM_CLIENT_CONNECT, $ctx
             );
             if (!$sock) {
-                $result['error']   = 'No se pudo conectar al puerto 443 (' . $errstr . ').';
+                $result['error']   = 'No se pudo verificar el certificado de la URL canónica en el puerto ' . $port . '.';
                 $result['summary'] = 'HTTPS detectado pero no se pudo inspeccionar el certificado.';
                 return $result;
             }
@@ -235,13 +133,6 @@ final class SecurityAuditService
         return $result;
     }
 
-    private static function isCurrentRequestHttps(): bool
-    {
-        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
-        if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')   return true;
-        if (($_SERVER['SERVER_PORT'] ?? '') === '443')                return true;
-        return false;
-    }
 
     // ──────────────────────────────────────────────────────────────────────
     //  Filesystem audit — confirms that sensitive directories aren't served
@@ -313,7 +204,7 @@ final class SecurityAuditService
         $url = rtrim($baseUrl, '/') . $path;
         $status = self::httpHeadStatus($url);
         // Acceptable: 403, 404. Risky: 200 (file served) or 301/302 to a real page.
-        $pass = in_array($status, [403, 404, 410, 405], true) || $status === 0;
+        $pass = in_array($status, [403, 404, 410, 405], true);
         return [
             'name'     => $name,
             'expected' => 'HTTP 403/404',
@@ -327,10 +218,7 @@ final class SecurityAuditService
 
     private static function detectPublicBaseUrl(): string
     {
-        if (defined('URLROOT')) return (string) URLROOT;
-        $scheme = self::isCurrentRequestHttps() ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        return $scheme . '://' . $host;
+        return defined('URLROOT') ? (string) URLROOT : '';
     }
 
     private static function httpHeadStatus(string $url): int

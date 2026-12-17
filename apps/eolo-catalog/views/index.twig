@@ -1,0 +1,100 @@
+{% extends 'admin/layout/base.twig' %}
+{% block head_extra %}{% include '@app_eolo_catalog/admin_head.twig' %}{% endblock %}
+{% block content %}
+<div class="ec-admin">
+<header class="ec-admin-heading">
+    <div><h1>Catálogo de productos</h1><a href="{{ url(config.route_base) }}" target="_blank" rel="noopener">Ver catálogo público {{ icon('external-link') }}</a></div>
+    <div class="ec-admin-heading-actions"><a class="btn btn-outline" href="{{ url('admin/branding?tab=catalog') }}">{{ icon('palette') }} Diseño del catálogo</a><a class="btn btn-primary" href="{{ url('admin/apps/eolo-catalog/new') }}">{{ icon('plus') }} Añadir producto</a></div>
+</header>
+<nav class="ec-tabs" aria-label="Administración del catálogo">
+{% for value,label in {products:'Productos',categories:'Categorías',settings:'Ajustes'} %}
+{% if value != 'settings' or user_role in ['SUPER_ADMIN','CLIENT_ADMIN'] %}
+<a href="{{ url('admin/apps/eolo-catalog') }}?view={{ value }}" {{ catalog_view == value ? 'aria-current="page"' }}>{{ label }}</a>
+{% endif %}
+{% endfor %}
+</nav>
+{% if notice %}<p class="ec-notice" role="status">{{ notice }}</p>{% endif %}
+
+{% if catalog_view == 'categories' %}
+<div class="ec-category-layout">
+<section class="ec-panel" aria-labelledby="ec-category-new">
+    <h2 id="ec-category-new">Añadir categoría</h2>
+    <p>Agrupa tus productos para facilitar su búsqueda en el catálogo.</p>
+    <form class="ec-form" method="post" action="{{ url('admin/apps/eolo-catalog/category') }}">{{ csrf_field() }}
+        <label for="ec-category-name">Nombre de la categoría<input type="text" id="ec-category-name" name="name" maxlength="120" required value="{{ category_input }}" placeholder="Ej. Accesorios" aria-describedby="ec-category-error" {{ category_errors.new|default('') ? 'aria-invalid="true"' }}></label>
+        <small id="ec-category-error" class="ec-field-error" role="alert">{{ category_errors.new|default('') }}</small>
+        <button class="btn btn-primary">Crear categoría</button>
+    </form>
+</section>
+<section class="ec-panel" aria-labelledby="ec-category-list">
+    <h2 id="ec-category-list">Categorías <span class="ec-count">{{ categories|length }}</span></h2>
+    {% for category in categories %}
+    <div class="ec-category-row">
+        <div><h3>{{ category.name }}</h3><a href="{{ url('admin/apps/eolo-catalog') }}?category={{ category.uuid }}">{{ category_counts[category.uuid]|default(0) }} productos</a></div>
+        <details class="ec-category-rename" {{ category_errors[category.uuid]|default('') ? 'open' }}><summary>Editar nombre</summary>
+            <form class="ec-form" action="{{ url('admin/apps/eolo-catalog/category') }}" method="post">
+                {{ csrf_field() }}<input type="hidden" name="uuid" value="{{ category.uuid }}">
+                <label for="ec-rename-{{ category.uuid }}">Nuevo nombre<input type="text" id="ec-rename-{{ category.uuid }}" name="name" value="{{ category.name }}" maxlength="120" required></label>
+                <small class="ec-field-error" role="alert">{{ category_errors[category.uuid]|default('') }}</small>
+                <button class="btn btn-outline">Guardar nombre</button>
+            </form>
+        </details>
+    </div>
+    {% else %}<p class="ec-empty">Todavía no hay categorías. Crea la primera para organizar tus productos.</p>{% endfor %}
+</section>
+</div>
+
+{% elseif catalog_view == 'settings' and user_role in ['SUPER_ADMIN','CLIENT_ADMIN'] %}
+<div class="ec-category-layout">
+<section class="ec-panel">
+<h2>Imágenes y consultas</h2>
+<form class="ec-form" method="post" action="{{ url('admin/apps/eolo-catalog/settings') }}">{{ csrf_field() }}
+    <label for="ec-image-limit">Máximo de imágenes por producto<input id="ec-image-limit" type="number" name="image_limit" min="1" max="30" value="{{ config.image_limit }}" required></label>
+    <label for="ec-contact-label">Etiqueta general de contacto<input type="text" id="ec-contact-label" name="contact_label" maxlength="80" value="{{ config.contact_label }}"></label>
+    <label for="ec-contact-url">Destino general de contacto<input type="text" id="ec-contact-url" name="contact_url" value="{{ config.contact_url }}" placeholder="https://wa.me/… o /contacto"><small>Las fichas pueden heredar este canal o usar un contacto propio.</small></label>
+    <button class="btn btn-primary">Guardar ajustes</button>
+</form>
+</section>
+<section class="ec-panel ec-design-link"><h2>Diseño e identidad visual</h2>
+<p>Los colores, la tipografía y los botones del catálogo usan tu marca. La presentación base se edita en Identidad visual.</p>
+<a class="btn btn-outline" href="{{ url('admin/branding?tab=catalog') }}">{{ icon('palette') }} Editar diseño del catálogo</a>
+</section>
+</div>
+
+{% else %}
+<section class="ec-panel">
+<form class="ec-filter" method="get" role="search">
+    <label for="ec-admin-search">Buscar por nombre<input type="search" id="ec-admin-search" name="q" value="{{ filters.q|default('') }}" placeholder="Nombre del producto"></label>
+    <label for="ec-admin-category">Categoría<select id="ec-admin-category" name="category"><option value="">Todas las categorías</option>{% for category in categories %}<option value="{{ category.uuid }}" {{ filters.category|default('') == category.uuid ? 'selected' }}>{{ category.name }}</option>{% endfor %}</select></label>
+    <label for="ec-admin-state">Publicación<select id="ec-admin-state" name="state"><option value="">Todos los estados</option>{% for value,label in {draft:'Borrador',published:'Publicado',archived:'Archivado'} %}<option value="{{ value }}" {{ filters.state|default('') == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="btn btn-outline">Filtrar</button>
+    {% if filters.q|default('') or filters.category|default('') or filters.state|default('') %}<a class="ec-clear" href="{{ url('admin/apps/eolo-catalog') }}">Limpiar filtros</a>{% endif %}
+</form>
+<div class="ec-results-heading"><p>{{ total }} {{ total == 1 ? 'producto' : 'productos' }}</p><a href="{{ url('admin/apps/eolo-catalog?view=categories') }}">Gestionar categorías</a></div>
+<div class="ec-admin-list">
+{% for row in rows %}
+    <article class="ec-list-item">
+        {% if row.cover %}<img src="{{ row.cover.thumb }}" alt="" width="72" height="72">{% else %}<span class="ec-no-image">{{ icon('image') }}<small>Sin portada</small></span>{% endif %}
+        <div class="ec-list-info"><h2><a href="{{ url('admin/apps/eolo-catalog/edit/' ~ row.uuid) }}">{{ row.data.title }}</a></h2>
+        <p>{{ categories[row.data.category_uuid].name|default('Sin categoría') }}</p>
+        <strong>{{ row.data.price_mode == 'show' ? row.data.currency ~ ' ' ~ row.data.amount : (row.data.price_mode == 'hide' ? 'Precio oculto' : 'Consultar precio') }}</strong></div>
+        <span class="ec-state" data-state="{{ row.state }}">{{ {draft:'Borrador',published:'Publicado',archived:'Archivado'}[row.state] }}</span>
+        <div class="ec-actions"><a class="btn btn-outline" href="{{ url('admin/apps/eolo-catalog/edit/' ~ row.uuid) }}">Editar</a>
+        <details class="ec-product-actions"><summary aria-label="Más acciones para {{ row.data.title }}">Más acciones</summary>
+            <form method="post" action="{{ url('admin/apps/eolo-catalog/duplicate/' ~ row.uuid) }}">{{ csrf_field() }}<button class="btn btn-outline">Duplicar como borrador</button></form>
+            <a href="{{ url('admin/apps/eolo-catalog/edit/' ~ row.uuid) }}#publication">Revisar publicación y archivo</a>
+        </details></div>
+    </article>
+{% else %}
+<div class="ec-empty">
+    <h2>{{ filters.q|default('') or filters.category|default('') or filters.state|default('') ? 'Sin resultados' : 'Empieza tu catálogo' }}</h2>
+    <p>{{ filters.q|default('') or filters.category|default('') or filters.state|default('') ? 'Prueba otro nombre o ajusta los filtros.' : 'Puedes comenzar con un título y una imagen y completar la ficha después.' }}</p>
+    <a class="btn btn-primary" href="{{ url('admin/apps/eolo-catalog/new') }}">Añadir producto</a>
+</div>
+{% endfor %}
+</div>
+</section>
+{% if pages > 1 %}<nav class="ec-pagination" aria-label="Páginas de productos">{% for n in 1..pages %}<a href="?{{ {q:filters.q|default(''),category:filters.category|default(''),state:filters.state|default(''),page:n}|url_encode }}" {{ page == n ? 'aria-current="page"' }}>{{ n }}</a>{% endfor %}</nav>{% endif %}
+{% endif %}
+</div>
+{% endblock %}

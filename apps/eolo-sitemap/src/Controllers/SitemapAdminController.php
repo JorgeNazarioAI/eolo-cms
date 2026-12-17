@@ -34,7 +34,7 @@ class SitemapAdminController extends BaseAdminController
 
         $this->twig('@app_eolo_sitemap/settings', $this->adminLayoutData([
             'active_key'   => 'app.eolo-sitemap',
-            'title'        => 'Sitemap Manager',
+            'title'        => $this->tr('sitemap_title'),
             'stats'        => $model->stats(),
             'custom_urls'  => $model->all(),
             'cache_warm'   => $cached,
@@ -59,7 +59,7 @@ class SitemapAdminController extends BaseAdminController
         if ($ok) {
             (new CacheService())->delete(CustomUrlModel::CACHE_KEY);
         }
-        $this->flash($ok ? 'URL añadida correctamente.' : 'URL inválida o duplicada.', $ok ? 'ok' : 'error');
+        $this->flash($this->tr($ok ? 'sitemap_url_added' : 'sitemap_url_invalid'), $ok ? 'ok' : 'error');
         $this->back();
     }
 
@@ -73,7 +73,7 @@ class SitemapAdminController extends BaseAdminController
         if ($ok) {
             (new CacheService())->delete(CustomUrlModel::CACHE_KEY);
         }
-        $this->flash($ok ? 'URL eliminada.' : 'No se pudo eliminar la URL.', $ok ? 'ok' : 'error');
+        $this->flash($this->tr($ok ? 'sitemap_url_deleted' : 'sitemap_url_delete_failed'), $ok ? 'ok' : 'error');
         $this->back();
     }
 
@@ -93,7 +93,7 @@ class SitemapAdminController extends BaseAdminController
             (new CacheService())->delete(CustomUrlModel::CACHE_KEY);
         }
         $this->flash(
-            "Import completado: {$res['added']} añadidas, {$res['skipped']} omitidas (duplicadas o inválidas).",
+            str_replace(['{added}', '{skipped}'], [(string) $res['added'], (string) $res['skipped']], $this->tr('sitemap_import_result')),
             $res['added'] > 0 ? 'ok' : 'error'
         );
         $this->back();
@@ -118,7 +118,7 @@ class SitemapAdminController extends BaseAdminController
         $seoData['robots_txt'] = mb_substr(trim($robots), 0, 5000);
         $settings->set('seo', $seoData);
 
-        $this->flash('robots.txt guardado.', 'ok');
+        $this->flash($this->tr('sitemap_robots_saved'), 'ok');
         $this->back();
     }
 
@@ -136,7 +136,7 @@ class SitemapAdminController extends BaseAdminController
         header('Content-Type: application/json');
         echo json_encode([
             'status'  => 'ok',
-            'message' => 'Caché del sitemap purgada. Se regenerará en la próxima visita.',
+            'message' => $this->tr('sitemap_cache_purged'),
         ]);
         exit;
     }
@@ -152,5 +152,10 @@ class SitemapAdminController extends BaseAdminController
     {
         header('Location: ' . URLROOT . '/admin/apps/eolo-sitemap');
         exit;
+    }
+
+    private function tr(string $key): string
+    {
+        return \App\Core\LanguageService::translate($key);
     }
 }

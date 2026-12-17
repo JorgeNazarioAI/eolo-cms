@@ -171,10 +171,9 @@ class BlogFrontendController extends Controller
         // the source of truth for title/description too (useBasic=true).
         $seo = (new \App\Models\SeoMetaModel())->get('post', (int) $post->id);
 
-        $this->twig('blog/single', $this->frontendLayoutData(array_merge([
+        $pageData = [
             'title'            => $post->title . ' | ' . SITENAME,
             'meta_description' => $this->shorten(strip_tags((string) ($post->excerpt ?: $post->content)), 160),
-            'og_image'         => $post->thumbnail_url ? $this->absoluteUrl((string) $post->thumbnail_url) : null,
             'og_type'          => 'article',
             'canonical_url'    => $canonical,
             'schema_entity_jsonld' => !empty($seo->schema_json) ? str_replace('</', '<\/', $seo->schema_json) : null,
@@ -192,7 +191,18 @@ class BlogFrontendController extends Controller
             'captcha'          => $captcha,            // null = captcha off
             'author_avatar'    => self::initialsAvatar((string) ($post->author_name ?? '')),
             'show_author'      => (int) ($post->show_author ?? 1) === 1,
-        ], \App\Models\SeoMetaModel::toHead($seo, true))));
+        ];
+        // Image priority mirrors the editor preview: explicit social image,
+        // featured image, then the site-wide default from frontendLayoutData.
+        if (!empty($seo->og_image)) {
+            $pageData['og_image'] = preg_match('#^https?://#i', (string) $seo->og_image)
+                ? (string) $seo->og_image
+                : $this->absoluteUrl('/' . ltrim((string) $seo->og_image, '/'));
+        } elseif (!empty($post->thumbnail_url)) {
+            $pageData['og_image'] = $this->absoluteUrl((string) $post->thumbnail_url);
+        }
+        $pageData = array_merge($pageData, \App\Models\SeoMetaModel::toHead($seo, true));
+        $this->twig('blog/single', $this->frontendLayoutData($pageData));
     }
 
     /**
@@ -465,8 +475,14 @@ class BlogFrontendController extends Controller
     private function sidebarData(): array
     {
         $cache = new CacheService();
-        $hit = $cache->get('blog:sidebar:v1', self::SIDEBAR_TTL);
-        if ($hit && is_array($hit)) return $hit;
+        $hit = $cache->get('blog:sidebar:v2', self::SIDEBAR_TTL);
+        if (is_string($hit)) {
+            $decoded = json_decode($hit);
+            if (is_object($decoded) && is_array($decoded->categories ?? null)
+                && is_array($decoded->tags ?? null) && is_array($decoded->recent ?? null)) {
+                return (array) $decoded;
+            }
+        }
 
         $cats = $this->categoryModel->getAllWithCounts();
         $cats = array_values(array_filter($cats, fn ($c) => (int) $c->post_count > 0));
@@ -486,9 +502,9 @@ class BlogFrontendController extends Controller
             'recent'     => $recent,
         ];
 
-        // CacheService::set($key, $content) — TTL is enforced on read.
-        if (method_exists($cache, 'set')) {
-            try { $cache->set('blog:sidebar:v1', $data); } catch (\Throwable $e) {}
+        $encoded = json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($encoded !== false) {
+            $cache->set('blog:sidebar:v2', $encoded);
         }
         return $data;
     }

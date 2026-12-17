@@ -1,206 +1,223 @@
-/**
- * Eolo Admin — vanilla sortable helper.
- *
- * No external dependency. Covers the three modalities the admin needs:
- *   - mouse drag (HTML5 drag&drop API)
- *   - touch / pointer drag (manual position tracking)
- *   - keyboard reorder (focused row + Alt+ArrowUp/Down to move)
- *
- * Usage:
- *   EoloSortable.create(containerEl, {
- *     itemSelector: '.section-item',
- *     handleSelector: '.drag-handle',   // optional; whole item is draggable if omitted
- *     onSort: function(orderedIds) { ... }, // fires once after a drop / keyboard move
- *   });
- *
- * Each item must expose its identity via `data-sort-id`.
- *
- * Behaviour notes:
- *   - During drag: `.is-dragging` on the source, `.is-drag-over` on the
- *     hovered target. Tune visuals in CSS — the JS does nothing visual on its
- *     own beyond toggling those classes.
- *   - Keyboard a11y: focus an item, press Alt+ArrowUp or Alt+ArrowDown to
- *     reorder. Announces via aria-live for screen readers.
- *   - Optimistic: order is committed to the DOM immediately. `onSort` is
- *     invoked with the new id order; callers can revert by re-rendering.
- */
+/** Shared list reordering for admin mouse, touch and keyboard controls. */
 (function () {
     'use strict';
 
-    function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+    const lists = new Map();
+    let active = null;
 
-    function getItemId(el) {
-        return el ? el.getAttribute('data-sort-id') : null;
+    function contextFor(node) {
+        for (let current = node; current; current = current.parentElement) {
+            if (lists.has(current)) return lists.get(current);
+        }
+        return null;
     }
 
-    function collectOrder(container, itemSelector) {
-        return $$(itemSelector, container).map(getItemId).filter(Boolean);
+    function items(context) {
+        return [...context.element.children].filter(node => node.matches(context.selector));
     }
 
-    function announce(msg) {
-        var live = document.getElementById('eolo-sortable-live');
+    function ownedItem(context, node) {
+        const item = node?.closest(context.selector);
+        return item?.parentElement === context.element ? item : null;
+    }
+
+    function grip(context, item) {
+        return context.handle ? item.querySelector(context.handle) : item;
+    }
+
+    function move(item, destination, before) {
+        if (item === before || (item.parentElement === destination && item.nextElementSibling === before)) return;
+        if (typeof destination.moveBefore === 'function' && destination.isConnected && item.isConnected) {
+            destination.moveBefore(item, before);
+        } else {
+            destination.insertBefore(item, before);
+        }
+    }
+
+    function compatible(current, candidate) {
+        return Boolean(candidate && (current === candidate || (current.group && current.group === candidate.group)));
+    }
+
+    function start(context, item, pointer = null) {
+        if (active || !context.canStart()) return false;
+        active = {context, item, pointer, before: item.nextElementSibling, highlighted: null};
+        item.classList.add('is-dragging');
+        return true;
+    }
+
+    function place(destination, y) {
+        if (!compatible(active.context, destination)) return false;
+        const before = items(destination).find(item => {
+            if (item === active.item) return false;
+            const box = item.getBoundingClientRect();
+            return y < box.top + box.height / 2;
+        }) || null;
+        active.highlighted?.classList.remove('is-drag-over');
+        active.highlighted = before || destination.element;
+        active.highlighted.classList.add('is-drag-over');
+        move(active.item, destination.element, before);
+        return true;
+    }
+
+    function announce(destination, item) {
+        let live = document.getElementById('eolo-sortable-live');
         if (!live) {
             live = document.createElement('div');
             live.id = 'eolo-sortable-live';
-            live.setAttribute('aria-live', 'polite');
-            live.setAttribute('aria-atomic', 'true');
-            live.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;';
-            document.body.appendChild(live);
+            live.setAttribute('role', 'status');
+            live.className = 'sr-only';
+            document.body.append(live);
         }
-        live.textContent = msg;
+        const ordered = items(destination);
+        live.textContent = (destination.message || 'Posición {position} de {total}.')
+            .replace('{position}', String(ordered.indexOf(item) + 1))
+            .replace('{total}', String(ordered.length));
     }
 
-    function create(container, opts) {
-        if (!container) return;
-        opts = opts || {};
-        var itemSel    = opts.itemSelector   || '[data-sort-id]';
-        var handleSel  = opts.handleSelector || null;
-        var onSort     = typeof opts.onSort === 'function' ? opts.onSort : function(){};
-        var disabled   = !!opts.disabled;
-
-        if (disabled) return;
-
-        var draggingEl = null;
-
-        // ── Mouse / HTML5 drag — modern browsers, desktop ─────────────────
-        function onDragStart(e) {
-            var item = e.target.closest(itemSel);
-            if (!item) return;
-            if (handleSel && !e.target.closest(handleSel)) {
-                e.preventDefault();
-                return;
-            }
-            draggingEl = item;
-            item.classList.add('is-dragging');
-            try {
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', getItemId(item) || '');
-            } catch (_) {}
+    function settle(commit) {
+        if (!active) return;
+        const {context, item, before, highlighted} = active;
+        active = null;
+        highlighted?.classList.remove('is-drag-over');
+        item.classList.remove('is-dragging');
+        const originalNext = before?.parentElement === context.element ? before : null;
+        if (!commit) {
+            move(item, context.element, originalNext);
+            return;
         }
 
-        function onDragOver(e) {
-            if (!draggingEl) return;
-            var over = e.target.closest(itemSel);
-            if (!over || over === draggingEl) return;
-            e.preventDefault();
-            over.classList.add('is-drag-over');
+        const destination = lists.get(item.parentElement);
+        if (!destination || (destination === context && item.nextElementSibling === originalNext)) return;
+        announce(destination, item);
+        const restore = () => move(item, context.element, before?.parentElement === context.element ? before : null);
+        destination.onSort(items(destination).map(row => row.dataset.sortId || row.dataset.id).filter(Boolean), {
+            item, from: context.element, to: destination.element, restore,
+        });
+    }
 
-            // Insert before/after based on midpoint of the hovered item.
-            var rect = over.getBoundingClientRect();
-            var midpoint = rect.top + rect.height / 2;
-            if (e.clientY < midpoint) {
-                over.parentNode.insertBefore(draggingEl, over);
-            } else {
-                over.parentNode.insertBefore(draggingEl, over.nextSibling);
-            }
-        }
+    function create(element, options = {}) {
+        if (!element || options.disabled || lists.has(element)) return;
+        const context = {
+            element,
+            selector: options.itemSelector || '[data-sort-id]',
+            handle: options.handleSelector,
+            group: options.group,
+            message: options.positionMessage,
+            canStart: options.canStart || (() => true),
+            onSort: options.onSort || (() => {}),
+        };
+        lists.set(element, context);
+        const events = new AbortController();
 
-        function onDragLeave(e) {
-            var over = e.target.closest(itemSel);
-            if (over) over.classList.remove('is-drag-over');
-        }
-
-        function onDrop(e) {
-            e.preventDefault();
-            cleanup();
-            onSort(collectOrder(container, itemSel));
-        }
-
-        function onDragEnd() { cleanup(); }
-
-        function cleanup() {
-            if (draggingEl) draggingEl.classList.remove('is-dragging');
-            $$('.is-drag-over', container).forEach(function (n) { n.classList.remove('is-drag-over'); });
-            draggingEl = null;
-        }
-
-        // ── Keyboard a11y — focused item + Alt+Arrow to swap ──────────────
-        function onKeyDown(e) {
-            var item = document.activeElement && document.activeElement.closest(itemSel);
-            if (!item || !container.contains(item)) return;
-            if (!e.altKey) return;
-            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-            e.preventDefault();
-            var sibling = e.key === 'ArrowUp' ? item.previousElementSibling : item.nextElementSibling;
-            if (!sibling || !sibling.matches(itemSel)) return;
-            if (e.key === 'ArrowUp') {
-                item.parentNode.insertBefore(item, sibling);
-                announce('Movido arriba');
-            } else {
-                item.parentNode.insertBefore(item, sibling.nextSibling);
-                announce('Movido abajo');
-            }
-            item.focus();
-            onSort(collectOrder(container, itemSel));
-        }
-
-        // ── Touch fallback (pointer events) — needed because HTML5 drag is
-        //    broken on most mobile browsers ──────────────────────────────────
-        var touchSrc = null;
-        var touchPlaceholder = null;
-        function onPointerDown(e) {
-            if (e.pointerType !== 'touch') return;
-            var item = e.target.closest(itemSel);
-            if (!item) return;
-            if (handleSel && !e.target.closest(handleSel)) return;
-            touchSrc = item;
-            item.classList.add('is-dragging');
-            container.setPointerCapture && container.setPointerCapture(e.pointerId);
-        }
-        function onPointerMove(e) {
-            if (!touchSrc || e.pointerType !== 'touch') return;
-            var target = document.elementFromPoint(e.clientX, e.clientY);
-            var over = target && target.closest(itemSel);
-            if (over && over !== touchSrc) {
-                var rect = over.getBoundingClientRect();
-                if (e.clientY < rect.top + rect.height / 2) {
-                    over.parentNode.insertBefore(touchSrc, over);
-                } else {
-                    over.parentNode.insertBefore(touchSrc, over.nextSibling);
+        function prepareItems() {
+            for (const item of items(context)) {
+                const handle = grip(context, item);
+                if (!handle) continue;
+                handle.draggable = true;
+                handle.classList.add('eolo-sort-handle');
+                if (!handle.matches('button, a[href], input, select, textarea')) {
+                    handle.tabIndex = 0;
+                    if (handle.hasAttribute('aria-hidden')) handle.removeAttribute('aria-hidden');
+                    if (context.handle) handle.setAttribute('role', 'button');
+                    if (!handle.hasAttribute('aria-label')) {
+                        handle.setAttribute('aria-label', handle.title || 'Reordenar');
+                    }
                 }
             }
         }
-        function onPointerUp() {
-            if (!touchSrc) return;
-            touchSrc.classList.remove('is-dragging');
-            touchSrc = null;
-            onSort(collectOrder(container, itemSel));
+        function listen(type, listener) {
+            element.addEventListener(type, listener, {signal: events.signal});
+        }
+        function itemFromHandle(target) {
+            const item = ownedItem(context, target);
+            if (!item || (context.handle && !target.closest(context.handle))) return null;
+            return item;
         }
 
-        // ── Wire it all up ────────────────────────────────────────────────
-        $$(itemSel, container).forEach(function (item) {
-            // The whole item, or the handle if specified, is draggable.
-            var dragSource = handleSel ? item.querySelector(handleSel) : item;
-            item.setAttribute('draggable', 'true');
-            if (dragSource) dragSource.setAttribute('draggable', 'true');
-            item.setAttribute('tabindex', '0');
-        });
-        container.addEventListener('dragstart',  onDragStart);
-        container.addEventListener('dragover',   onDragOver);
-        container.addEventListener('dragleave',  onDragLeave);
-        container.addEventListener('drop',       onDrop);
-        container.addEventListener('dragend',    onDragEnd);
-        container.addEventListener('keydown',    onKeyDown);
-        container.addEventListener('pointerdown',onPointerDown);
-        container.addEventListener('pointermove',onPointerMove);
-        container.addEventListener('pointerup',  onPointerUp);
-        container.addEventListener('pointercancel', onPointerUp);
-
-        return {
-            destroy: function () {
-                container.removeEventListener('dragstart',  onDragStart);
-                container.removeEventListener('dragover',   onDragOver);
-                container.removeEventListener('dragleave',  onDragLeave);
-                container.removeEventListener('drop',       onDrop);
-                container.removeEventListener('dragend',    onDragEnd);
-                container.removeEventListener('keydown',    onKeyDown);
-                container.removeEventListener('pointerdown',onPointerDown);
-                container.removeEventListener('pointermove',onPointerMove);
-                container.removeEventListener('pointerup',  onPointerUp);
-                container.removeEventListener('pointercancel', onPointerUp);
+        listen('dragstart', event => {
+            const item = itemFromHandle(event.target);
+            if (!item) return;
+            if (!start(context, item)) {
+                event.preventDefault();
+                return;
             }
+            event.stopPropagation();
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', item.dataset.sortId || item.dataset.id || 'row');
+        });
+        listen('dragover', event => {
+            if (!active || active.pointer !== null || contextFor(event.target) !== context) return;
+            if (place(context, event.clientY)) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+            }
+        });
+        listen('drop', event => {
+            if (!active || active.pointer !== null || contextFor(event.target) !== context
+                || !compatible(active.context, context) || active.item.parentElement !== element) return;
+            event.preventDefault();
+            settle(true);
+        });
+        listen('dragend', () => { if (active?.pointer === null) settle(false); });
+        listen('pointerdown', event => {
+            if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+            const item = itemFromHandle(event.target);
+            if (!item || !start(context, item, event.pointerId)) return;
+            element.setPointerCapture(event.pointerId);
+            event.preventDefault();
+        });
+        listen('pointermove', event => {
+            if (active?.pointer !== event.pointerId) return;
+            place(contextFor(document.elementFromPoint(event.clientX, event.clientY)), event.clientY);
+        });
+        listen('pointerup', event => {
+            if (active?.pointer !== event.pointerId) return;
+            const destination = contextFor(document.elementFromPoint(event.clientX, event.clientY));
+            settle(compatible(active.context, destination) && active.item.parentElement === destination.element);
+        });
+        listen('pointercancel', event => { if (active?.pointer === event.pointerId) settle(false); });
+        listen('keydown', event => {
+            if (event.key === 'Escape' && active) {
+                settle(false);
+                return;
+            }
+            if (!event.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            const item = itemFromHandle(event.target);
+            if (!item) return;
+            const neighbors = items(context);
+            const index = neighbors.indexOf(item);
+            let destination = context;
+            let before = null;
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                const direction = event.key === 'ArrowUp' ? -1 : 1;
+                if (!neighbors[index + direction]) return;
+                before = neighbors[index + (direction < 0 ? -1 : 2)] || null;
+            } else {
+                if (!context.group) return;
+                const group = [...lists.values()].filter(candidate => candidate.group === context.group);
+                destination = group[group.indexOf(context) + (event.key === 'ArrowLeft' ? -1 : 1)];
+                if (!destination) return;
+            }
+            event.preventDefault();
+            if (start(context, item)) {
+                move(item, destination.element, before);
+                settle(true);
+                grip(destination, item)?.focus({preventScroll: true});
+            }
+        });
+
+        prepareItems();
+        const observer = new MutationObserver(prepareItems);
+        observer.observe(element, {childList: true});
+        return {
+            destroy() {
+                if (active?.context === context) settle(false);
+                events.abort();
+                observer.disconnect();
+                lists.delete(element);
+            },
         };
     }
 
-    window.EoloSortable = { create: create };
+    window.EoloSortable = {create, move};
 })();

@@ -31,12 +31,6 @@ class AuditController extends BaseAdminController
     {
         $settings = $this->settingsModel->get('audit_settings');
 
-        // Auto-cleanup if retention is set
-        $retentionDays = filter_var($settings->retention_days ?? 0, FILTER_VALIDATE_INT);
-        if ($retentionDays !== false && $retentionDays > 0) {
-            $this->auditModel->cleanup($retentionDays);
-        }
-
         $this->twig('admin/audit/index', $this->adminLayoutData([
             'active_key' => 'audit',
             'title'      => 'Auditoría',

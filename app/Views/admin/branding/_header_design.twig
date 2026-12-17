@@ -1,0 +1,235 @@
+{# The controls appear inside the branding panel and submit to the separate
+   header form so the palette and the header each keep their own save action. #}
+{% macro text(name, label, value, placeholder = '', type = 'text') %}
+    <div class="bm-header-field">
+        <label for="bm-{{ name }}">{{ label }}</label>
+        <input type="{{ type }}" id="bm-{{ name }}" name="{{ name }}" value="{{ value }}" form="brandingHeaderForm"
+               {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}>
+    </div>
+{% endmacro %}
+
+{% macro select(name, label, value, choices, id = '') %}
+    {% set id = id ?: 'bm-' ~ name %}
+    <div class="bm-header-field">
+        <label for="{{ id }}">{{ label }}</label>
+        <select id="{{ id }}" name="{{ name }}" form="brandingHeaderForm">
+            {% for choice, title in choices %}
+                <option value="{{ choice }}" {{ value == choice ? 'selected' }}>{{ title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endmacro %}
+
+{% macro check(name, label, checked) %}
+    <label class="bm-header-check">
+        <input type="checkbox" name="{{ name }}" value="1" {{ checked ? 'checked' }} form="brandingHeaderForm">
+        <span>{{ label }}</span>
+    </label>
+{% endmacro %}
+
+{% macro icon_field(name, label, value, id) %}
+    <div class="bm-header-field">
+        <span>{{ label }}</span>
+        {% include 'admin/components/icon-picker.twig' with {
+            name: name, value: value, id: id, form_id: 'brandingHeaderForm', field_label: label
+        } only %}
+    </div>
+{% endmacro %}
+
+{% import _self as fields %}
+{% set hs = menu_style %}
+{% set header_layout = hs.header_layout|default('classic') %}
+{% set logo_height = hs.extended_logo_size|default(40) %}
+{% set bg_style = hs.bg_style|default('solid') %}
+
+<section id="brandingHeaderDesign" class="bm-header-design" aria-labelledby="brandingHeaderTitle">
+    <div class="bm-header-heading">
+        <h4 id="brandingHeaderTitle">Diseño y ubicación</h4>
+        <div class="bm-header-heading-actions">
+            <a class="btn btn-outline bm-review-draft-link" href="#brandingWorkflow">Revisar borrador global</a>
+            <button type="button" class="btn btn-outline" data-brand-menu-preview aria-controls="brandingPreview" aria-expanded="false">
+                <i data-lucide="eye" aria-hidden="true"></i> Ver vista previa
+            </button>
+        </div>
+    </div>
+
+    <fieldset id="headerLayoutSelect" class="bm-header-layout">
+        <legend>Distribución de la cabecera</legend>
+        <div class="bm-header-layout-choices">
+            {% for layout, label in {classic: 'Una fila', extended: 'Varias barras'} %}
+                <label class="bm-header-layout-choice">
+                    <input type="radio" name="header_layout" value="{{ layout }}" {{ header_layout == layout ? 'checked' }} form="brandingHeaderForm">
+                    <span class="bm-header-layout-label">{{ label }}</span>
+                    <span class="bm-header-layout-diagram {{ layout == 'extended' ? 'bm-header-layout-diagram-extended' }}" aria-hidden="true">
+                        {% if layout == 'extended' %}<span class="bm-header-layout-top"></span>{% endif %}
+                        <span class="bm-header-layout-main">
+                            <span class="bm-header-layout-logo"></span>
+                            {% if layout == 'classic' %}<span class="bm-header-layout-links"></span>{% endif %}
+                            <span class="bm-header-layout-button"></span>
+                        </span>
+                        {% if layout == 'extended' %}<span class="bm-header-layout-links"></span>{% endif %}
+                    </span>
+                    <small>{{ layout == 'classic' ? 'Logo, enlaces y botón en la misma fila.' : 'Separa el logo y la navegación. Puedes añadir una barra superior.' }}</small>
+                </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset class="bm-logo-size" id="logoSizes">
+        <legend>{{ t('header_logo_title') }}</legend>
+        <input type="hidden" form="brandingHeaderForm" name="logo_sizing_enabled" value="{{ hs.logo_max_width is defined and hs.logo_max_width is not null ? 1 : 0 }}">
+        <div class="bm-logo-grid">
+            <div>
+                <label for="logoSizeRange">{{ t('header_logo_height') }} (px)</label>
+                <div class="bm-logo-range">
+                    <input type="range" id="logoSizeRange" min="16" max="150" value="{{ logo_height }}" form="brandingHeaderForm">
+                    <input type="number" required name="extended_logo_size" aria-label="{{ t('header_logo_height') }} (px)" min="16" max="150" value="{{ logo_height }}" form="brandingHeaderForm">
+                </div>
+                <div class="bm-header-fields">
+                    {% for key,spec in {logo_max_width:['width',80,640,'auto'],logo_scroll_height:['scroll',16,150,'auto'],logo_tablet_height:['tablet_h',16,150,'inherit'],logo_tablet_width:['tablet_w',80,480,'inherit']} %}
+                        <label>{{ t('header_logo_' ~ spec[0]) }} (px)
+                            <input form="brandingHeaderForm" type="number" name="{{ key }}" min="{{ spec[1] }}" max="{{ spec[2] }}" placeholder="{{ t('header_logo_' ~ spec[3]) }}" value="{{ attribute(hs,key)|default(0) ?: '' }}">
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <div class="bm-logo-modes">
+                    <select id="logoDevice" aria-label="{{ t('header_logo_sample') }}">
+                        {% for device in ['desktop','tablet','phone'] %}<option value="{{ device }}">{{ t('header_logo_' ~ device) }}</option>{% endfor %}
+                    </select>
+                    <label><input type="checkbox" id="logoAfterScroll"> {{ t('header_logo_down') }}</label>
+                </div>
+                <div class="bm-logo-stage"><img id="logoSample" alt="{{ SITENAME }}" data-error-text="{{ t('header_logo_load_error')|e('html_attr') }}"></div>
+                <span>{{ t('header_logo_sample') }}</span> <output id="logoSizeLabel" for="logoSizeRange" aria-live="polite" aria-atomic="true"></output>
+                <small id="logoLimited" role="status" data-default-text="{{ t('header_logo_limit')|e('html_attr') }}" data-limited-template="{{ t('header_logo_limit_current')|e('html_attr') }}" hidden>{{ t('header_logo_limit') }}</small>
+            </div>
+        </div>
+        <p id="logoLegacy" hidden>{{ t('header_logo_legacy') }}</p>
+        <p>{{ t('header_logo_help') }}</p>
+        <button type="button" class="btn btn-outline" id="logoSizesReset">{{ t('header_logo_reset') }}</button>
+    </fieldset>
+    <div class="bm-header-fields">
+        <div data-bm-extended {{ header_layout != 'extended' ? 'hidden' }}>
+            {{ fields.select('extended_logo_alignment', 'Alineación del logo', hs.extended_logo_alignment|default('left'), {left:'A la izquierda', center:'Centrado'}) }}
+        </div>
+    </div>
+
+    <fieldset class="bm-header-mobile-logo bm-header-field">
+        <legend>{{ t('header_logo_mobile') }}</legend>
+        <label class="bm-header-field">{{ t('header_logo_mode') }}
+            <select name="mobile_logo_mode" aria-describedby="error_mobile_logo_mode" form="brandingHeaderForm">
+                {% for mode, label in {inherit:t('header_logo_inherit'), resize:t('header_logo_resize'), compact:t('header_logo_compact')} %}
+                    <option value="{{ mode }}" {{ hs.mobile_logo_mode|default('inherit') == mode ? 'selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <small id="error_mobile_logo_mode" data-mobile-error="mobile_logo_mode" role="alert">{{ branding_menu_notice.errors.mobile_logo_mode|default('') }}</small>
+        <div id="mobileLogoLimits" {{ hs.mobile_logo_mode|default('inherit') == 'inherit' ? 'hidden' }}>
+            <p>{{ t('header_logo_mobile_help') }}</p>
+            <div class="bm-header-fields">
+                {% for dimension, spec in {width:['Ancho',80,320,160], height:['Alto',16,64,40]} %}
+                    {% set key = 'mobile_logo_max_' ~ dimension %}
+                    <label class="bm-header-field">{{ t(dimension == 'width' ? 'header_logo_mobile_w' : 'header_logo_mobile_h') }} (px)
+                        <input form="brandingHeaderForm" type="number" name="{{ key }}" aria-describedby="error_{{ key }}" min="{{ spec[1] }}" max="{{ spec[2] }}" required value="{{ attribute(hs,key)|default(spec[3]) }}">
+                        <small id="error_{{ key }}" data-mobile-error="{{ key }}" role="alert">{{ branding_menu_notice.errors[key]|default('') }}</small>
+                    </label>
+                {% endfor %}
+            </div>
+            <button type="button" class="btn btn-outline" id="mobileLogoReset">{{ t('header_logo_reset') }}</button>
+            <button type="button" class="btn btn-outline" data-brand-menu-preview data-mobile-logo-preview aria-controls="brandingPreview">{{ t('header_logo_mobile_view') }}</button>
+            <button type="button" class="btn btn-outline" id="mobileLogoVariants">{{ t('header_logo_variants') }}</button>
+        </div>
+    </fieldset>
+
+    <details class="bm-header-more">
+        <summary>Más opciones de diseño</summary>
+        <div class="bm-header-more-content">
+            <div class="bm-header-extras" id="extendedHeaderSections" data-bm-extended {{ header_layout != 'extended' ? 'hidden' }}>
+                <h5>Barra superior</h5>
+                {{ fields.check('top_bar_enabled', 'Mostrar barra superior', hs.top_bar_enabled|default(0)) }}
+                <div class="bm-header-fields">
+                    {{ fields.text('top_bar_schedule_text', 'Horario', hs.top_bar_schedule_text|default(''), 'Lun a vie, 9:00 a 18:00') }}
+                    {{ fields.icon_field('top_bar_schedule_icon', 'Icono del horario', hs.top_bar_schedule_icon|default(''), 'topBarScheduleIcon') }}
+                    {{ fields.text('top_bar_link_text', 'Texto del enlace', hs.top_bar_link_text|default(''), 'Perfil de la empresa') }}
+                    {{ fields.text('top_bar_link_url', 'Destino del enlace', hs.top_bar_link_url|default(''), '/nosotros') }}
+                    {{ fields.icon_field('top_bar_link_icon', 'Icono del enlace', hs.top_bar_link_icon|default(''), 'topBarLinkIcon') }}
+                </div>
+                {{ fields.check('top_bar_social', 'Mostrar las redes sociales configuradas en el pie de página', hs.top_bar_social is not defined or hs.top_bar_social) }}
+
+                <h5>Barra del logo</h5>
+                {% for n in [1, 2] %}
+                    {% set key = 'contact_card' ~ n %}
+                    <fieldset class="bm-contact-card">
+                        <legend>Dato de contacto {{ n }}</legend>
+                        {{ fields.check(key ~ '_enabled', 'Mostrar este dato de contacto', attribute(hs, key ~ '_enabled')|default(0)) }}
+                        <div class="bm-header-fields">
+                            {{ fields.text(key ~ '_title', 'Etiqueta', attribute(hs, key ~ '_title')|default(''), 'Correo') }}
+                            {{ fields.text(key ~ '_text', 'Valor', attribute(hs, key ~ '_text')|default(''), 'info@empresa.com') }}
+                            {{ fields.icon_field(key ~ '_icon', 'Icono del dato de contacto ' ~ n, attribute(hs, key ~ '_icon')|default(''), 'contactCard' ~ n ~ 'Icon') }}
+                        </div>
+                    </fieldset>
+                {% endfor %}
+
+                <h5>Barra de navegación</h5>
+                <div class="bm-header-fields">
+                    {{ fields.text('bottom_bar_extra_text', 'Texto adicional', hs.bottom_bar_extra_text|default(''), 'Av. Principal 123') }}
+                    {{ fields.icon_field('bottom_bar_extra_icon', 'Icono del texto adicional', hs.bottom_bar_extra_icon|default(''), 'bottomBarExtraIcon') }}
+                </div>
+                {{ fields.check('bottom_bar_search_enabled', 'Mostrar botón de búsqueda', hs.bottom_bar_search_enabled|default(0)) }}
+            </div>
+        </div>
+    </details>
+
+    <h4>Comportamiento al bajar</h4>
+    <p class="bm-header-help" id="bm-classic-scroll" {{ header_layout != 'classic' ? 'hidden' }}>La cabecera de una fila queda visible en la parte superior mientras bajas.</p>
+    <div data-bm-extended {{ header_layout != 'extended' ? 'hidden' }}>
+        {% set scroll_behavior = hs.extended_scroll_behavior|default('sticky_navigation_only') %}
+        {% set scroll_behaviors = {
+            sticky_navigation_only:'Solo queda visible la barra de navegación',
+            sticky_all:'Queda visible toda la cabecera',
+            sticky_middle_navigation:'Quedan visibles el logo y la navegación'
+        } %}
+        <fieldset class="bm-header-scroll-choices">
+            <legend>Qué queda visible mientras bajas</legend>
+            {% for value, label in scroll_behaviors %}
+                <label class="bm-header-check">
+                    <input type="radio" name="extended_scroll_behavior" value="{{ value }}" {{ scroll_behavior == value ? 'checked' }} form="brandingHeaderForm">
+                    <span>{{ label }}</span>
+                </label>
+            {% endfor %}
+        </fieldset>
+        {{ fields.check('extended_transparent_hero', 'Superponer la cabecera sobre la portada', hs.extended_transparent_hero|default(0)) }}
+        <p class="bm-header-help">En la portada, esta opción hace que al bajar quede visible únicamente la barra de navegación. En otras páginas se aplica la opción elegida arriba.</p>
+    </div>
+
+    <details class="bm-header-more">
+        <summary>Más opciones de desplazamiento</summary>
+        <div class="bm-header-more-content">
+            {{ fields.select('bg_style', 'Fondo al bajar', bg_style, {solid:'Color uniforme', gradient:'Degradado de opacidad'}, 'bgStyleSelect') }}
+            <p class="bm-header-help">En el diseño de una fila puedes usar un degradado. En el de varias barras, se aplica solo la primera opacidad a la barra de navegación.</p>
+            <div class="bm-header-fields">
+                <div class="bm-header-field">
+                    <label for="bgOpacityRange"><span id="bgOpacityTopLabelText">{{ bg_style == 'gradient' ? 'Opacidad arriba' : 'Opacidad del fondo' }}</span> <output id="bgOpacityLabel" for="bgOpacityRange">{{ hs.bg_opacity|default(98) }}%</output></label>
+                    <input type="range" name="bg_opacity" id="bgOpacityRange" min="0" max="100" value="{{ hs.bg_opacity|default(98) }}" form="brandingHeaderForm">
+                </div>
+                <div class="bm-header-field" id="bgOpacityBottomWrap" {{ bg_style != 'gradient' ? 'hidden' }}>
+                    <label for="bgOpacityBottomRange">Opacidad abajo <output id="bgOpacityBottomLabel" for="bgOpacityBottomRange">{{ hs.bg_opacity_bottom|default(0) }}%</output></label>
+                    <input type="range" name="bg_opacity_bottom" id="bgOpacityBottomRange" min="0" max="100" value="{{ hs.bg_opacity_bottom|default(0) }}" form="brandingHeaderForm">
+                </div>
+            </div>
+            {% set speed = hs.transition_speed|default('0.3s') %}
+            {% set speeds = {'0.2s':'Rápida','0.3s':'Normal','0.5s':'Lenta'} %}
+            {% if speed not in speeds|keys %}
+                {% set speeds = speeds|merge({(speed): 'Personalizada (' ~ speed ~ ')'}) %}
+            {% endif %}
+            {{ fields.select('transition_speed', 'Velocidad de la transición', speed, speeds) }}
+        </div>
+    </details>
+
+    <div class="bm-header-actions">
+        <small>{{ t('header_logo_draft') }}</small>
+        <button type="submit" class="btn btn-primary" id="saveBrandingHeader" form="brandingHeaderForm">{{ t('header_logo_save') }}</button>
+        <p id="brandingHeaderStatus" class="branding-menu-save-status" role="status"></p>
+    </div>
+</section>

@@ -1,5 +1,8 @@
 {% extends "layout/base.twig" %}
 
+{% set resources = section_resources(sections|default([])) %}
+{% block main_class %}page-builder-public{% endblock %}
+
 {% block content %}
     {% if sections is empty %}
         <section class="section">
@@ -14,24 +17,38 @@
             Sections are rendered through an allow-list mapping so a tampered
             `type` value cannot include arbitrary templates (LFI defense).
         #}
-        {% set known = section_templates %}
+        {% set known = section_templates() %}
         {% set rendered_sections = 0 %}
         {% set first_section_type = null %}
         {% for section in sections %}
             {% if known[section.type] is defined %}
                 {% set leading_section = rendered_sections == 0 %}
                 {% set priority_hero = leading_section or (rendered_sections == 1 and first_section_type != 'hero') %}
-                {# Wrap only when responsive overrides exist, so sections without
-                   them keep their exact original DOM (full backwards-compat). #}
-                {% if section.wrapper_classes is defined and section.wrapper_classes %}
-                    <div class="pb-section-wrap {{ section.wrapper_classes }}">{% include known[section.type] with { 'section': section, 'leading_section': leading_section, 'priority_hero': priority_hero } only %}</div>
+                {% if preview_embed|default(false) and section.responsive_css|default('') %}
+                    <style nonce="{{ csp_nonce() }}"{% if preview_embed|default(false) %} data-responsive-sheet="{{ section.id }}"{% endif %}>{{ section.responsive_css|raw }}</style>
+                {% endif %}
+                {% if section.type == 'layout_row' %}
+                    {% include known[section.type] with { 'section': section, 'known': known } only %}
                 {% else %}
-                    {% include known[section.type] with { 'section': section, 'leading_section': leading_section, 'priority_hero': priority_hero } only %}
+                    <div class="pb-section-wrap {{ section.wrapper_classes|default('') }}{% if section.responsive_class|default('') %} {{ section.responsive_class }}{% endif %}"{% if preview_embed|default(false) %} data-preview-section="{{ section.id }}"{% endif %}>
+                        {% if preview_embed|default(false) %}
+                            <button type="button" data-preview-select="{{ section.id }}"
+                                    aria-label="{{ t('builder_preview_edit_section') }} {{ section.title|default(section.type) }}">
+                                {{ t('builder_preview_edit_section') }}
+                            </button>
+                        {% endif %}
+                        {% include known[section.type] with { 'section': section, 'leading_section': leading_section, 'priority_hero': priority_hero } only %}
+                    </div>
                 {% endif %}
                 {% if leading_section %}{% set first_section_type = section.type %}{% endif %}
                 {% set rendered_sections = rendered_sections + 1 %}
             {% endif %}
         {% endfor %}
+    {% endif %}
+
+    {% if not preview_embed|default(false) %}
+        {% set design_css = sections|map(section => section.responsive_css|default(''))|join %}
+        {% if design_css %}<style nonce="{{ csp_nonce() }}">{{ design_css|raw }}</style>{% endif %}
     {% endif %}
 
     {# Categorías asignadas a esta página — enlazan a su listado público. #}
@@ -47,5 +64,42 @@
                 {% endfor %}
             </div>
         </section>
+    {% endif %}
+{% endblock %}
+
+{% block head_extra %}
+    {% for style in resources.style %}
+        <link rel="stylesheet" href="{{ asset(style) }}">
+    {% endfor %}
+    {% if preview_embed|default(false) %}
+        <link rel="stylesheet" href="{{ asset('css/page-preview.css') }}">
+    {% endif %}
+{% endblock %}
+{% block scripts %}
+    {% for markup in resources.markup %}
+        {% include markup only %}
+    {% endfor %}
+    {% for script in resources.script %}
+        <script defer src="{{ asset(script) }}"></script>
+    {% endfor %}
+    <script nonce="{{ csp_nonce() }}">
+        (() => {
+            const page = document.querySelector('.page-builder-public');
+            const header = document.getElementById('header');
+            if (!page || !header ||
+                (header.classList.contains('header--extended') && header.dataset.overlay !== '1')) return;
+
+            const update = () => {
+                // Keep the full clearance when the menu collapses during scrolling.
+                if (!header.classList.contains('scrolled')) {
+                    page.style.setProperty('--pb-nav-height', header.offsetHeight + 'px');
+                }
+            };
+            update();
+            new ResizeObserver(update).observe(header);
+        })();
+    </script>
+    {% if preview_embed|default(false) %}
+        <script src="{{ asset('js/page-preview.js') }}"></script>
     {% endif %}
 {% endblock %}

@@ -1,4 +1,4 @@
-# Guia de instalação do Eolo CMS 2.6
+# Guia de instalação do Eolo Web CMS 2.6.0-RC1
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -25,7 +25,7 @@ O instalador verifica o PHP, as extensões e as permissões na etapa 2. As vers�
 ## 3. Enviar os arquivos
 
 1. Em **cPanel → File Manager** (Gerenciador de arquivos), abra `public_html` para o domínio principal ou a pasta atribuída ao subdomínio ou site.
-2. Envie o ZIP do **Eolo CMS 2.6**. O pacote destina-se a uma instalação nova em um banco vazio.
+2. Envie o ZIP do **Eolo Web CMS 2.6.0-RC1**. O pacote destina-se a uma instalação nova em um banco vazio.
 3. Selecione o ZIP e clique em **Extract** (Extrair). Confira se `index.php` e `eolo-setup/` ficaram diretamente na pasta do site. O `.htaccess` incluído funciona na raiz ou em uma subpasta.
 4. Remova o ZIP enviado da pasta pública depois de extrair os arquivos.
 
@@ -54,25 +54,6 @@ Ao concluir, o instalador cria `eolo-setup/install.lock` e remove `config/instal
 O Apache bloqueia o acesso direto aos arquivos auxiliares do instalador, incluindo `eolo-setup/installer.sql`, `eolo-setup/builder-schema.sql` e `eolo-setup/checks.php`.
 
 Abra o painel administrativo em `https://seu-dominio.com/admin`, incluindo a subpasta do site, se houver.
-
-## 6. Instalação com Docker (alternativa)
-
-Se preferir Docker em vez de cPanel:
-
-1. Copie `.env.example` para `.env` e ajuste as senhas e a porta.
-2. Prepare as pastas persistentes:
-   ```bash
-   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
-   sudo chown -R 33:33 config uploads storage keys
-   ```
-3. Inicie os contêineres:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Crie `config/install.enable` (`touch config/install.enable`) e abra `http://localhost:8080/eolo-setup/`; use o host `db` com os dados do `.env`. O arquivo é removido automaticamente ao final.
-5. Confirme que `config/config.php` tem o `URLROOT` correto.
-
-Guia completo (healthchecks, ffmpeg opcional para vídeo, HTTPS com proxy e backups): [`docs/DOCKER.pt.md`](docs/DOCKER.pt.md).
 
 ## Solução de problemas
 

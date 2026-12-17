@@ -14,20 +14,17 @@ final class CryptoKeyStore
         $legacyDir = $appRoot . '/storage/keys';
         $legacy = (realpath($legacyDir) ?: $legacyDir) . '/encryption.key';
         $directory = $configuredDir ?? self::defaultDirectory($appRoot, $publicRoots[0]);
-        // Absolute on POSIX ("/…") or on Windows ("C:\…" / "C:/…").
-        if (!str_starts_with($directory, '/') && !preg_match('~^[A-Za-z]:[\\\\/]~', $directory)) {
+        if (!str_starts_with($directory, '/')) {
             throw new \RuntimeException('El directorio privado de cifrado debe ser una ruta absoluta.');
         }
-        $directory = rtrim($directory, '/\\');
+        $directory = rtrim($directory, '/');
         $parent = realpath(dirname($directory));
         if ($parent === false || in_array(basename($directory), ['', '.', '..'], true) || is_link($directory)) {
             throw new \RuntimeException('El directorio padre de la clave debe existir y ser privado.');
         }
-        // Canonical separators so the comparisons below also work on Windows.
-        $directory = rtrim($parent, '/\\') . DIRECTORY_SEPARATOR . basename($directory);
+        $directory = rtrim($parent, '/') . '/' . basename($directory);
         foreach ($publicRoots as $root) {
-            $root = rtrim($root, '/\\');
-            if ($directory === $root || str_starts_with($directory, $root . DIRECTORY_SEPARATOR)) {
+            if ($directory === $root || str_starts_with($directory, rtrim($root, '/') . '/')) {
                 throw new \RuntimeException('Configura EOLO_ENCRYPTION_KEY_DIR fuera del directorio público.');
             }
         }
@@ -77,14 +74,12 @@ final class CryptoKeyStore
         $base = dirname($appRoot);
         // Shared-hosting subdirectories and MAMP projects remain below the
         // actual web root. Use the same private location from CLI and HTTP.
-        // Walk up until the filesystem root: on Windows that is "C:\", not "/".
-        for ($ancestor = $appRoot; ; $ancestor = dirname($ancestor)) {
+        for ($ancestor = $appRoot; $ancestor !== '/'; $ancestor = dirname($ancestor)) {
             if (in_array(strtolower(basename($ancestor)), ['public_html', 'htdocs', 'httpdocs', 'www'], true)) {
                 $base = dirname($ancestor);
             }
-            if (dirname($ancestor) === $ancestor) break;
         }
-        return rtrim($base, '/\\') . DIRECTORY_SEPARATOR . '.eolo-private-' . substr(hash('sha256', $appRoot), 0, 20);
+        return rtrim($base, '/') . '/.eolo-private-' . substr(hash('sha256', $appRoot), 0, 20);
     }
 
     private static function read(string $file): ?string
@@ -105,8 +100,7 @@ final class CryptoKeyStore
         if ($temp === false) throw new \RuntimeException('No se pudo preparar el archivo privado de cifrado.');
         try {
             $encoded = base64_encode($key);
-            $sameDir = realpath(dirname($temp)) === realpath($directory);
-            $handle = $sameDir && self::setMode($temp, 0600) ? @fopen($temp, 'wb') : false;
+            $handle = dirname($temp) === $directory && self::setMode($temp, 0600) ? @fopen($temp, 'wb') : false;
             if ($handle === false) throw new \RuntimeException('No se pudo abrir el archivo privado de cifrado.');
             try {
                 $written = fwrite($handle, $encoded) === strlen($encoded) && fflush($handle) && fsync($handle);

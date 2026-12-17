@@ -45,7 +45,7 @@
         }
         .auth-modal.active { display: flex; }
         .auth-card {
-            background: var(--white); color: #1c2234; padding: 40px;
+            background: var(--white); color: var(--brand-navy); padding: 40px;
             border-radius: 16px; width: 90%; max-width: 400px; position: relative;
         }
         .close-modal { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #ccc; }
@@ -66,15 +66,19 @@
 </head>
 <body>
     <div class="container">
-        <img src="{{ site_logo|default(asset('imag/logo-eolo-web-white.svg')) }}" alt="{{ SITENAME }}" class="logo">
+        <img src="{{ site_logo|default(asset('imag/logo-eolo-web-dark.svg')) }}" alt="{{ SITENAME }}" class="logo">
         <h1>Próximamente</h1>
         <p>{{ maintenance.message|default('')|nl2br_safe }}</p>
 
-        <button type="button" class="login-trigger">
+        <a class="login-trigger" href="{{ url('admin/login') }}">Entrar al panel</a>
+        {% if bypass_configured|default(true) %}
+        <button type="button" class="login-trigger" data-maintenance-access>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Acceso Autorizado
         </button>
+        {% endif %}
     </div>
 
+    {% if bypass_configured|default(true) %}
     <div class="auth-modal" id="authModal">
         <div class="auth-card">
             <button type="button" class="close-modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -91,12 +95,12 @@
             <form action="{{ url('maintenance-access') }}" method="POST">
                 {{ csrf_field() }}
                 <div class="form-group">
-                    <label>Usuario</label>
-                    <input type="text" name="user" required>
+                    <label for="maintenance-user">Usuario</label>
+                    <input type="text" id="maintenance-user" name="user" autocomplete="username" required>
                 </div>
                 <div class="form-group">
-                    <label>Contraseña</label>
-                    <input type="password" name="pass" required>
+                    <label for="maintenance-password">Contraseña</label>
+                    <input type="password" id="maintenance-password" name="pass" autocomplete="current-password" required>
                 </div>
                 <button type="submit" class="btn-submit">Entrar</button>
             </form>
@@ -107,11 +111,12 @@
         function toggleModal(show) {
             document.getElementById('authModal').classList.toggle('active', show);
         }
-        document.querySelector('.login-trigger')?.addEventListener('click', () => toggleModal(true));
+        document.querySelector('[data-maintenance-access]')?.addEventListener('click', () => toggleModal(true));
         document.querySelector('.close-modal')?.addEventListener('click', () => toggleModal(false));
         {% if request_error %}
             toggleModal(true);
         {% endif %}
     </script>
+    {% endif %}
 </body>
 </html>

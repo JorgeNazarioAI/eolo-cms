@@ -1,0 +1,12 @@
+<dialog id="blogImageAltDialog" class="admin-action-dialog blog-editor-dialog" aria-labelledby="blogImageDialogTitle">
+    <h2 id="blogImageDialogTitle">{{ t('editor_image') }}</h2>
+    <form method="dialog">
+        <label for="blogImageAlt">{{ t('blog_editor_image_alt') }}</label>
+        <input class="input" type="text" id="blogImageAlt" maxlength="255" required autofocus>
+        <label><input type="checkbox" id="blogImageDecorative"> {{ t('blog_editor_image_decorative') }}</label>
+        <div class="admin-action-buttons">
+            <button type="submit" value="cancel" class="btn btn-outline" formnovalidate>{{ t('blog_editor_cancel') }}</button>
+            <button type="submit" value="confirm" class="btn btn-primary">{{ t('blog_editor_insert') }}</button>
+        </div>
+    </form>
+</dialog>

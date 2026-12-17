@@ -1,0 +1,90 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+<div class="seo-page-head">
+    <div>
+        <h1><i data-lucide="shield-check"></i> Catálogo revisado de Apps</h1>
+        <p>Solo se admiten versiones incluidas en el catálogo firmado y paquetes cuyo contenido coincide con sus hashes.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ url('admin/apps') }}">Volver a Apps</a>
+</div>
+
+{% if flash %}
+<div class="seo-callout" role="status" style="margin-bottom:20px;{% if flash.kind == 'error' %}border-left-color:#dc2626;color:#991b1b{% else %}border-left-color:#10b981;color:#065f46{% endif %}">
+    <strong>{{ flash.msg }}</strong>
+</div>
+{% endif %}
+
+{% if catalog_error %}
+<section class="seo-callout" role="alert">
+    <h2>Catálogo no disponible</h2>
+    <p>{{ catalog_error }}</p>
+    <p>Configura la clave pública de catálogo en el archivo de configuración privado y coloca el catálogo y los paquetes bajo <code>storage/app-catalog/</code>.</p>
+</section>
+{% elseif releases is empty %}
+<div class="seo-glass-card seo-empty"><p>El catálogo firmado no contiene versiones.</p></div>
+{% else %}
+<div class="apps-grid">
+{% for release in releases %}
+    <article class="seo-glass-card app-card">
+        <div class="app-card__head">
+            <div class="app-card__icon"><i data-lucide="package-check"></i></div>
+            <div style="flex:1;min-width:0">
+                <h2 class="app-card__title">{{ release.name|default(release.slug) }}</h2>
+                <div class="app-card__meta">{{ release.slug }} · v{{ release.version }} · {{ release.editor|default('Editor no indicado') }}</div>
+            </div>
+        </div>
+        <p class="app-card__desc">{{ release.description|default('Sin descripción.') }}</p>
+        <dl>
+            <dt>Estado</dt><dd>{{ release.status|default('desconocido') }}</dd>
+            <dt>SHA-256</dt><dd><code>{{ release.sha256 }}</code></dd>
+            <dt>Requisitos</dt>
+            <dd>CMS {{ release.requires.cms|default('sin declarar') }}, PHP {{ release.requires.php|default('sin declarar') }}
+                {% if release.requires.extensions|default([]) %} · Extensiones {{ release.requires.extensions|join(', ') }}{% endif %}</dd>
+            <dt>Instalada</dt><dd>{{ release.installed_version|default('No') }}{% if release.installed_status %} · {{ release.installed_status }}{% endif %}</dd>
+        </dl>
+        {% if not release.compatible %}<p role="alert">{{ release.compatibility_message }}</p>{% endif %}
+        {% if release.verified and release.status == 'approved' and release.compatible %}
+            {% set can_install = not release.installed_version or release.version > release.installed_version %}
+            {% if can_install %}
+            <form method="post" action="{{ url('admin/apps/package/install/' ~ release.slug ~ '/' ~ release.version) }}" class="app-package-form">
+                {{ csrf_field() }}
+                {% if release.installed_status == 'active' %}
+                    <p role="note">Desactiva la versión instalada antes de actualizarla. Su contenido y preferencias se conservarán.</p>
+                {% endif %}
+                {% if release.has_migrations %}
+                    <label><input type="checkbox" name="confirm_database_backup" value="1" required>
+                        Confirmo que se cree una copia de la base antes de ejecutar migraciones. La copia no se restaurará automáticamente.</label>
+                {% endif %}
+                <button class="btn btn-primary" type="submit" {% if release.installed_status == 'active' %}disabled{% endif %}>
+                    {{ release.installed_version ? 'Actualizar a v' ~ release.version : 'Instalar v' ~ release.version }}
+                </button>
+            </form>
+            {% else %}<p role="status">Esta versión ya está instalada o no es una actualización.</p>{% endif %}
+        {% elseif release.status == 'revoked' %}
+            <p role="alert">Versión retirada. No se permite instalarla ni actualizar a ella.</p>
+        {% endif %}
+
+        {% set prior_versions = histories[release.slug]|default([]) %}
+        {% if release.installed_status == 'inactive' and prior_versions %}
+        <details>
+            <summary>Puntos de recuperación</summary>
+            {% for item in prior_versions %}
+            <form method="post" action="{{ url('admin/apps/package/rollback/' ~ release.slug ~ '/' ~ item.id) }}" class="app-package-form">
+                {{ csrf_field() }}
+                <p>v{{ item.version }} · {{ item.created_at }}</p>
+                {% if item.database_backup %}
+                    <label><input type="checkbox" name="confirm_database_restore" value="1" required>
+                        Confirmo restaurar la copia {{ item.database_backup }}. Reemplazará toda la base de datos por su estado de ese momento y puede descartar cambios posteriores.</label>
+                {% endif %}
+                <button class="btn btn-outline" type="submit">Restaurar código anterior</button>
+            </form>
+            {% endfor %}
+        </details>
+        {% endif %}
+    </article>
+{% endfor %}
+</div>
+{% endif %}
+<script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
+{% endblock %}

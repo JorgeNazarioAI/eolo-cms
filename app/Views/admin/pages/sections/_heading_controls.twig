@@ -1,0 +1,17 @@
+<div class="eolo-heading-controls" role="group" aria-label="Formato del título">
+    <label>Nivel HTML
+        <select name="settings[title_level]" aria-label="Nivel semántico del título">
+            <option value="h1"{{ (heading_level|default('h2')) == 'h1' ? ' selected' }}>H1 · título principal</option>
+            <option value="h2"{{ (heading_level|default('h2')) == 'h2' ? ' selected' }}>H2 · sección</option>
+            <option value="h3"{{ (heading_level|default('h2')) == 'h3' ? ' selected' }}>H3 · subsección</option>
+        </select>
+    </label>
+    <label>Tamaño visual
+        <select name="settings[title_size]" aria-label="Tamaño visual del título">
+            <option value="compact"{{ (heading_size|default('normal')) == 'compact' ? ' selected' }}>Compacto</option>
+            <option value="normal"{{ (heading_size|default('normal')) == 'normal' ? ' selected' }}>Normal</option>
+            <option value="large"{{ (heading_size|default('normal')) == 'large' ? ' selected' }}>Grande</option>
+            <option value="featured"{{ (heading_size|default('normal')) == 'featured' ? ' selected' }}>Destacado</option>
+        </select>
+    </label>
+</div>

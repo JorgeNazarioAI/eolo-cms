@@ -11,6 +11,14 @@
         </div>
     {% endif %}
 
+    {% if app.query.error is defined %}
+        <p role="alert">
+            {% if app.query.error == 'reauth' %}No se pudo confirmar tu cuenta. Revisa tu contraseña o espera unos minutos.
+            {% elseif app.query.error == 'credentials' %}Ingresa un usuario y una contraseña de al menos 12 caracteres y hasta 72 bytes.
+            {% else %}No se pudo guardar la configuración.{% endif %}
+        </p>
+    {% endif %}
+
     <div class="card">
         <form action="{{ url('admin/settings/maintenance/update') }}" method="POST">
             {{ csrf_field() }}
@@ -30,28 +38,30 @@
             <div class="form-group" style="margin-bottom: 25px;">
                 <label style="display: block; margin-bottom: 10px; font-weight: 600;">Mensaje para los Visitantes</label>
                 <textarea name="message" rows="4"
-                          style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">{{ maintenance.message|default('') }}</textarea>
+                          style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;">{{ maintenance.message|default('') }}</textarea>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
-                <div class="form-group">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Usuario de Acceso Especial</label>
-                    <input type="text" name="bypass_user" value="{{ maintenance.bypass_user|default('') }}"
-                           style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-                    <small style="color: var(--text-muted);">Permite ver el sitio sin ser admin con estas credenciales.</small>
-                </div>
-                <div class="form-group">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Contraseña de Acceso Especial</label>
-                    <input type="password" name="bypass_pass" value="{{ maintenance.bypass_pass|default('') }}"
-                           autocomplete="new-password"
-                           style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-                    <small style="color: #b91c1c;">⚠ Esta contraseña se almacena en texto plano. Considera no usarla en producción crítica.</small>
-                </div>
-            </div>
+            <fieldset class="form-group">
+                <legend>Acceso especial durante el mantenimiento</legend>
+                {% if bypass_configured|default(false) %}<p>Hay una credencial de acceso especial configurada.</p>{% endif %}
+                <p>Las cuentas administrativas pueden entrar desde el panel. Para cambiar el acceso especial, confirma tu contraseña del panel.</p>
+                <label for="bypass_action">Acción</label>
+                <select id="bypass_action" name="bypass_action" class="input">
+                    <option value="keep">Conservar la configuración</option>
+                    <option value="replace">Configurar nuevas credenciales</option>
+                    <option value="retire">Retirar el acceso especial</option>
+                </select>
+                <label for="bypass_user">Nuevo usuario de acceso especial</label>
+                <input id="bypass_user" name="bypass_user" class="input" type="text" maxlength="100" autocomplete="off">
+                <label for="bypass_pass">Nueva contraseña de acceso especial</label>
+                <input id="bypass_pass" name="bypass_pass" class="input" type="password" minlength="12" maxlength="72" autocomplete="new-password">
+                <label for="account_password">Tu contraseña del panel</label>
+                <input id="account_password" name="account_password" class="input" type="password" autocomplete="current-password">
+            </fieldset>
 
-            <div style="margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--border-color);">
+            <div style="margin-top: 30px; padding-top: 25px; border-top: 1px solid #eee;">
                 <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 5px;">Apariencia de la Página</h3>
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">
                     Personaliza los colores de la página pública de mantenimiento. El logotipo se hereda
                     automáticamente del <strong>Logo Principal</strong> configurado en Identidad Visual.
                 </p>
@@ -63,11 +73,11 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input type="color" data-color-sync="bg_color"
                                    value="{{ maintenance.bg_color|default('#1c2234') }}"
-                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                                   style="width: 48px; height: 42px; border: 1px solid #ddd; border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
                             <input type="text" name="bg_color" data-color-text="bg_color"
                                    value="{{ maintenance.bg_color|default('#1c2234') }}"
                                    maxlength="7" pattern="#[0-9a-fA-F]{6}"
-                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: monospace;">
                         </div>
                     </div>
 
@@ -76,11 +86,11 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input type="color" data-color-sync="title_color"
                                    value="{{ maintenance.title_color|default('#d4752f') }}"
-                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                                   style="width: 48px; height: 42px; border: 1px solid #ddd; border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
                             <input type="text" name="title_color" data-color-text="title_color"
                                    value="{{ maintenance.title_color|default('#d4752f') }}"
                                    maxlength="7" pattern="#[0-9a-fA-F]{6}"
-                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: monospace;">
                         </div>
                     </div>
 
@@ -89,11 +99,11 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input type="color" data-color-sync="text_color"
                                    value="{{ maintenance.text_color|default('#ffffff') }}"
-                                   style="width: 48px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
+                                   style="width: 48px; height: 42px; border: 1px solid #ddd; border-radius: 8px; padding: 2px; cursor: pointer; flex-shrink: 0;">
                             <input type="text" name="text_color" data-color-text="text_color"
                                    value="{{ maintenance.text_color|default('#ffffff') }}"
                                    maxlength="7" pattern="#[0-9a-fA-F]{6}"
-                                   style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace;">
+                                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: monospace;">
                         </div>
                     </div>
                 </div>

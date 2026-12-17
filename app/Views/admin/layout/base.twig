@@ -10,14 +10,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ title }} - {{ SITENAME }}</title>
 
-    {# Apply the saved theme before first paint (no light flash in dark). #}
-    <script nonce="{{ csp_nonce() }}">
-        (function () {
-            var theme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('js/vendor/lucide.min.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
@@ -25,9 +17,13 @@
     <link rel="stylesheet" href="{{ asset('css/vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/icons.css') }}">
     <script src="{{ asset('js/icon-picker.js') }}" defer></script>
+    <script src="{{ asset('js/admin/preferences.js') }}"></script>
+    <script nonce="{{ csp_nonce() }}">
+        document.documentElement.dataset.theme = window.EoloAdminPreferences.get('theme', 'theme') === 'dark' ? 'dark' : 'light';
+    </script>
     <script src="{{ asset('js/admin/action-dialog.js') }}" defer></script>
+    <script src="{{ asset('js/admin/notifications.js') }}" defer></script>
     <script src="{{ asset('js/admin/form-actions.js') }}" defer></script>
-    <script src="{{ asset('js/admin/a11y.js') }}" defer></script>
 
     {% block head_extra %}{% endblock %}
 </head>
@@ -95,7 +91,7 @@
     // .has-active-item so its title keeps a "you are here" accent when collapsed.
     (function () {
         var saved;
-        try { saved = JSON.parse(localStorage.getItem('sidebarSections') || '{}'); }
+        try { saved = JSON.parse(window.EoloAdminPreferences.get('sidebar-sections', 'sidebarSections') || '{}'); }
         catch (e) { saved = {}; }
         document.querySelectorAll('.sidebar .nav-section[data-section]').forEach(function (section) {
             if (section.querySelector('.nav-item.active')) {
@@ -106,8 +102,9 @@
                 section.classList.toggle('collapsed', saved[key] === true);
             }
             const collapsed = section.classList.contains('collapsed');
-            section.querySelector('.nav-section-title').setAttribute('aria-expanded', String(!collapsed));
-            section.querySelector('.nav-section-content').inert = collapsed;
+            section.querySelector('.nav-section-title')?.setAttribute('aria-expanded', String(!collapsed));
+            const links = section.querySelector('.nav-section-content');
+            if (links) links.inert = collapsed;
         });
     })();
 </script>
@@ -133,22 +130,23 @@
             <div class="top-bar-divider" aria-hidden="true"></div>
 
             <div class="user-menu" id="userMenu" data-tooltip="{{ t('open_user_menu_tooltip') }}">
-                <div class="user-info">
-                    <span class="user-name">{{ user_name }}</span>
-                    <span class="user-role">{{ user_role }}</span>
-                </div>
-                <div style="width: 40px; height: 40px; background: var(--brand-navy); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; border: 2px solid var(--border-color);">
-                    {{ user_initial }}
-                </div>
-                <div class="user-dropdown">
+                <button type="button" id="userMenuTrigger" class="user-menu-trigger"
+                        aria-label="{{ t('open_user_menu_tooltip') }}" aria-controls="userDropdown" aria-expanded="false">
+                    <span class="user-info">
+                        <span class="user-name">{{ user_name }}</span>
+                        <span class="user-role">{{ user_role }}</span>
+                    </span>
+                    <span style="width: 40px; height: 40px; background: var(--brand-navy); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; border: 2px solid var(--border-color);">{{ user_initial }}</span>
+                </button>
+                <div class="user-dropdown" id="userDropdown" popover="auto">
                     <a href="{{ url('admin/users_profile') }}" class="dropdown-item" data-tooltip="{{ t('profile_link_tooltip') }}">
-                        <i data-lucide="user" class="u-icon-16"></i> {{ t('my_profile') }}
+                        <i data-lucide="user" style="width: 16px;"></i> {{ t('my_profile') }}
                     </a>
                     <div class="dropdown-divider"></div>
                     <form action="{{ url('admin/logout') }}" method="POST">
                         {{ csrf_field() }}
                         <button type="submit" class="dropdown-item" data-tooltip="{{ t('logout_link_tooltip') }}" style="color: #ef4444; border: 0; background: none; width: 100%; text-align: left;">
-                            <i data-lucide="log-out" class="u-icon-16"></i> {{ t('logout') }}
+                            <i data-lucide="log-out" style="width: 16px;"></i> {{ t('logout') }}
                         </button>
                     </form>
                 </div>
@@ -183,16 +181,16 @@
     const themeToggle   = document.getElementById('themeToggle');
 
     // Persistence for Sidebar
-    const storedSidebar = localStorage.getItem('sidebarCollapsed');
+    const storedSidebar = window.EoloAdminPreferences.get('sidebar-collapsed', 'sidebarCollapsed');
     if (storedSidebar === 'true') {
         body.classList.add('sidebar-collapsed');
     } else if (storedSidebar === 'false') {
         body.classList.remove('sidebar-collapsed');
     }
 
-    sidebarToggle.addEventListener('click', () => {
+    sidebarToggle?.addEventListener('click', () => {
         body.classList.toggle('sidebar-collapsed');
-        localStorage.setItem('sidebarCollapsed', body.classList.contains('sidebar-collapsed'));
+        window.EoloAdminPreferences.set('sidebar-collapsed', body.classList.contains('sidebar-collapsed'));
         if (window.lucide) lucide.createIcons();
     });
 
@@ -204,13 +202,13 @@
     const mobileLayout = window.matchMedia('(max-width: 900px)');
     function setMobileSidebar(open, restoreFocus = false) {
         body.classList.toggle('sidebar-mobile-open', open);
-        mobileToggle.setAttribute('aria-expanded', String(open));
-        sidebar.inert = mobileLayout.matches && !open;
-        if (open) sidebar.querySelector('.nav-section-title')?.focus();
-        else if (restoreFocus) mobileToggle.focus();
+        mobileToggle?.setAttribute('aria-expanded', String(open));
+        if (sidebar) sidebar.inert = mobileLayout.matches && !open;
+        if (open) sidebar?.querySelector('.nav-section-title')?.focus();
+        else if (restoreFocus) mobileToggle?.focus();
     }
-    mobileToggle.addEventListener('click', () => setMobileSidebar(true));
-    sidebarBackdrop.addEventListener('click', () => setMobileSidebar(false, true));
+    mobileToggle?.addEventListener('click', () => setMobileSidebar(true));
+    sidebarBackdrop?.addEventListener('click', () => setMobileSidebar(false, true));
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && body.classList.contains('sidebar-mobile-open')) setMobileSidebar(false, true);
     });
@@ -222,18 +220,19 @@
     mobileLayout.addEventListener('change', () => setMobileSidebar(false));
     setMobileSidebar(false);
 
-    const currentTheme = html.getAttribute('data-theme') || localStorage.getItem('theme') || 'light';
+    const currentTheme = html.dataset.theme;
+    html.setAttribute('data-theme', currentTheme);
     updateThemeIcon(currentTheme);
 
-    themeToggle.addEventListener('click', () => {
+    themeToggle?.addEventListener('click', () => {
         const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
+        window.EoloAdminPreferences.set('theme', newTheme);
         updateThemeIcon(newTheme);
     });
 
     function updateThemeIcon(theme) {
-        const icon = themeToggle.querySelector('i, svg');
+        const icon = themeToggle?.querySelector('i, svg');
         if (icon) icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
         if (window.lucide) lucide.createIcons();
     }
@@ -276,7 +275,7 @@
     // expand/collapse choices survive navigation and reloads. The on-load
     // reapply script (right after the sidebar) reads this same object.
     const readSidebarSections = () => {
-        try { return JSON.parse(localStorage.getItem('sidebarSections') || '{}'); }
+        try { return JSON.parse(window.EoloAdminPreferences.get('sidebar-sections', 'sidebarSections') || '{}'); }
         catch (e) { return {}; }
     };
     document.querySelectorAll('.nav-section').forEach(section => {
@@ -285,21 +284,43 @@
         title.addEventListener('click', () => {
             const collapsed = section.classList.toggle('collapsed');
             title.setAttribute('aria-expanded', String(!collapsed));
-            section.querySelector('.nav-section-content').inert = collapsed;
+            const links = section.querySelector('.nav-section-content');
+            if (links) links.inert = collapsed;
             const key = section.getAttribute('data-section');
             if (key) {
                 const state = readSidebarSections();
                 state[key] = collapsed;
-                localStorage.setItem('sidebarSections', JSON.stringify(state));
+                window.EoloAdminPreferences.set('sidebar-sections', JSON.stringify(state));
             }
         });
     });
 
     // User dropdown
     const userMenu = document.getElementById('userMenu');
-    if (userMenu) {
-        userMenu.onclick = (e) => { e.stopPropagation(); userMenu.classList.toggle('active'); };
-        document.addEventListener('click', () => userMenu.classList.remove('active'));
+    const userTrigger = document.getElementById('userMenuTrigger');
+    const userDropdown = document.getElementById('userDropdown');
+    if (userTrigger && typeof userDropdown?.showPopover === 'function') {
+        userTrigger.setAttribute('popovertarget', 'userDropdown');
+        userDropdown.addEventListener('beforetoggle', event => {
+            if (event.newState !== 'open') return;
+            const rect = userTrigger.getBoundingClientRect();
+            userDropdown.style.setProperty('--account-top', (rect.bottom + 8) + 'px');
+            userDropdown.style.setProperty('--account-right', Math.max(8, innerWidth - rect.right) + 'px');
+        });
+        userDropdown.addEventListener('toggle', event => userTrigger.setAttribute('aria-expanded', String(event.newState === 'open')));
+    } else if (userTrigger && userMenu) {
+        const toggleAccount = open => {
+            userMenu.classList.toggle('active', open);
+            userTrigger.setAttribute('aria-expanded', String(open));
+        };
+        userTrigger.addEventListener('click', () => toggleAccount(!userMenu.classList.contains('active')));
+        document.addEventListener('click', event => { if (!userMenu.contains(event.target)) toggleAccount(false); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && userMenu.classList.contains('active')) {
+                toggleAccount(false);
+                userTrigger.focus();
+            }
+        });
     }
 
     if (window.lucide) lucide.createIcons();
@@ -411,10 +432,10 @@
 {# Selector de iconos compartido — disponible para cualquier .icn-field #}
 {% include 'admin/components/icon-picker-modal.twig' %}
 <dialog id="adminActionDialog" class="admin-action-dialog" aria-labelledby="adminActionTitle" aria-describedby="adminActionMessage">
-    <h2 id="adminActionTitle">Confirmar acción</h2>
+    <h2 id="adminActionTitle" data-default-title="{{ t('admin_dialog_default_title') }}">{{ t('admin_dialog_default_title') }}</h2>
     <p id="adminActionMessage"></p>
     <form method="dialog">
-        <label hidden>Nombre <input type="text" maxlength="120" disabled></label>
+        <label hidden data-default-label="{{ t('admin_dialog_name') }}"><span>{{ t('admin_dialog_name') }}</span> <input type="text" maxlength="120" disabled></label>
         <div class="admin-action-buttons">
             <button type="submit" class="btn btn-primary" value="confirm">Confirmar</button>
             <button type="submit" class="btn btn-outline" value="cancel" formnovalidate autofocus>Cancelar</button>
@@ -422,6 +443,10 @@
     </form>
 </dialog>
 
+<div class="admin-notifications">
+    <div id="adminAlerts" role="alert"></div>
+    <div id="adminNotices" role="status"></div>
+</div>
 {% block scripts %}{% endblock %}
 
 </body>

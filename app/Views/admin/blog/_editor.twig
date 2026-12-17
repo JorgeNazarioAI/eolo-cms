@@ -1,0 +1,52 @@
+{% set editor_groups = [
+    [['undo', 'undo', 'editor_undo'], ['redo', 'redo', 'editor_redo']],
+    [['toggleBold', 'bold', 'editor_bold'], ['toggleItalic', 'italic', 'editor_italic'],
+     ['toggleUnderline', 'underline', 'editor_underline'], ['toggleStrike', 'strikethrough', 'editor_strike'],
+     ['toggleSubscript', 'subscript', 'editor_subscript'], ['toggleSuperscript', 'superscript', 'editor_superscript']],
+    [['left', 'align-left', 'editor_align_left'], ['center', 'align-center', 'editor_align_center'],
+     ['right', 'align-right', 'editor_align_right'], ['justify', 'align-justify', 'editor_align_justify']],
+    [['h1', 'heading-1', 'editor_h1'], ['h2', 'heading-2', 'editor_h2'], ['h3', 'heading-3', 'editor_h3'],
+     ['setParagraph', 'type', 'editor_p'], ['toggleBulletList', 'list', 'editor_list_ul'],
+     ['toggleOrderedList', 'list-ordered', 'editor_list_ol'], ['toggleBlockquote', 'text-quote', 'editor_quote']],
+    [['link', 'link', 'editor_link'], ['unsetLink', 'unlink', 'editor_unlink'], ['image', 'image', 'editor_image'],
+     ['video', 'video', 'editor_video'], ['setHorizontalRule', 'minus', 'editor_hr'], ['table', 'table-2', 'blog_editor_table'],
+     ['addRowAfter', 'rows-3', 'blog_editor_row'], ['addColumnAfter', 'columns-3', 'blog_editor_column']],
+    [['clear', 'eraser', 'editor_clear'], ['source', 'code', 'editor_source']]
+] %}
+<div class="form-group">
+    <label id="blogContentLabel" for="eoloSource">{{ t('blog_editor_content') }}</label>
+    <div class="eolo-editor-container" id="blogEditor" data-url-root="{{ URLROOT }}"
+         data-media-url="{{ url('admin/media/ajax') }}" data-link="{{ t('blog_editor_link_url') }}"
+         data-video="{{ t('blog_editor_video_url') }}" data-invalid="{{ t('blog_editor_invalid_url') }}"
+         data-video-title="{{ t('editor_video') }}" data-alt-required="{{ t('blog_editor_image_alt_required') }}">
+        <div class="eolo-editor-toolbar" id="toolbar" role="toolbar" aria-label="{{ t('blog_editor_toolbar') }}" hidden>
+            {% for group in editor_groups %}
+                {% if not loop.first %}<span class="eolo-editor-divider" aria-hidden="true"></span>{% endif %}
+                {% for entry in group %}
+                    <button type="button" data-editor-command="{{ entry[0] }}" title="{{ t(entry[2]) }}"
+                            aria-label="{{ t(entry[2]) }}"><i data-lucide="{{ entry[1] }}" aria-hidden="true"></i></button>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        <div class="eolo-editor-styles" id="blogEditorStyles" hidden>
+            <label>{{ t('editor_font_family') }}
+                <select data-editor-style="setFontFamily">
+                    <option value="">—</option>
+                    {% for family in ['Inter','Arial','Verdana','Georgia','Times New Roman','Courier New','Impact','Comic Sans MS'] %}
+                        <option value="{{ family }}">{{ family }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>{{ t('editor_font_size') }}
+                <select data-editor-style="setFontSize">
+                    <option value="">—</option>
+                    {% for size in [12,14,16,18,22,28,36] %}<option value="{{ size }}px">{{ size }} px</option>{% endfor %}
+                </select>
+            </label>
+            <label>{{ t('editor_color_text') }} <input type="color" data-editor-style="setColor"></label>
+            <label>{{ t('editor_color_bg') }} <input type="color" data-editor-style="setBackgroundColor" value="#fbbf24"></label>
+        </div>
+        <div class="eolo-editor-area" id="eoloEditor" hidden></div>
+        <textarea class="eolo-editor-source" id="eoloSource" name="content" spellcheck="false">{{ post.content|default('') }}</textarea>
+    </div>
+</div>

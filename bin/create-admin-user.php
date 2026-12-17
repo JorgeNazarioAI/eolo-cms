@@ -5,42 +5,58 @@ declare(strict_types=1);
  * One-time local recovery utility for creating an administrative account.
  * CLI-only; never accepts the password as an argument and never logs it.
  */
-require_once dirname(__DIR__) . '/vendor/autoload.php';
-require_once dirname(__DIR__) . '/app/Core/helpers.php';
-require_once dirname(__DIR__) . '/config/config.php';
-
 if (PHP_SAPI !== 'cli') {
-    fwrite(STDERR, "Este comando solo puede ejecutarse desde CLI.\n");
+    http_response_code(404);
+    exit;
+}
+
+$options = getopt('', ['email:'], $firstUnused);
+if ($firstUnused !== $argc || !stream_isatty(STDIN) || !function_exists('system')) {
+    fwrite(STDERR, "Uso desde una terminal interactiva: php bin/create-admin-user.php [--email=correo@example.test]\n");
     exit(1);
 }
 
-$email = 'sorogastua@gmail.com';
-$input = fopen('php://stdin', 'r');
+$email = $options['email'] ?? null;
+if ($email === null) {
+    fwrite(STDOUT, "Correo de la cuenta: ");
+    $email = trim((string) fgets(STDIN));
+}
+if (!is_string($email) || strlen($email) > 190 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+    fwrite(STDERR, "El correo no es válido.\n");
+    exit(1);
+}
 
 fwrite(STDOUT, "Nombre completo: ");
-$name = trim((string) fgets($input));
-
-fwrite(STDOUT, "Nueva contraseña (no se mostrará): ");
-$hidden = false;
-try {
-    if (function_exists('system')) {
-        system('stty -echo');
-        $hidden = true;
-    }
-    $password = rtrim((string) fgets($input), "\r\n");
-} finally {
-    if ($hidden) system('stty echo');
-}
-fwrite(STDOUT, PHP_EOL);
-
+$name = trim((string) fgets(STDIN));
 if ($name === '' || mb_strlen($name) > 100) {
     fwrite(STDERR, "El nombre no es válido.\n");
     exit(1);
 }
-if ($password === '' || strlen($password) > 4096) {
-    fwrite(STDERR, "La contraseña no es válida.\n");
+
+system('stty -echo', $terminalStatus);
+if ($terminalStatus !== 0) {
+    fwrite(STDERR, "No se pudo ocultar la entrada de contraseña.\n");
     exit(1);
 }
+try {
+    fwrite(STDOUT, "Contraseña definitiva de la cuenta: ");
+    $password = rtrim((string) fgets(STDIN), "\r\n");
+    fwrite(STDOUT, "\nConfirma la contraseña: ");
+    $confirmation = rtrim((string) fgets(STDIN), "\r\n");
+} finally {
+    system('stty echo');
+    fwrite(STDOUT, PHP_EOL);
+}
+
+if ($password === '' || strlen($password) > 72 || str_contains($password, "\0") || !hash_equals($password, $confirmation)) {
+    fwrite(STDERR, "La contraseña debe coincidir y tener hasta 72 bytes.\n");
+    exit(1);
+}
+unset($confirmation);
+
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__) . '/app/Core/helpers.php';
+require_once dirname(__DIR__) . '/config/config.php';
 
 $errors = (new \App\Services\PasswordPolicyService())->validate($password, $email);
 if ($errors) {
@@ -67,7 +83,7 @@ try {
     $insert = $pdo->prepare(
         'INSERT INTO users (name, email, password_hash, role, status) VALUES (?, ?, ?, \'SUPER_ADMIN\', \'ACTIVE\')'
     );
-    $insert->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+    $insert->execute([$name, $email, \App\Core\Security::hashPassword($password)]);
     $id = (int) $pdo->lastInsertId();
 
     $audit = $pdo->prepare(

@@ -23,8 +23,8 @@ class HomeController extends Controller
         $page = $pageModel->getBySlug('inicio');
 
         if ($page && $page->status === 'PUBLISHED') {
-            $presenter = new \App\Core\SectionPresenter();
-            $sections  = $presenter->present($pageModel->getSections($page->id) ?: []);
+            $presenter = new \App\Core\PageCompositionPresenter();
+            $sections  = $presenter->present($pageModel->getSections($page->id, false) ?: []);
 
             $this->twig('pages/dynamic', $this->frontendLayoutData([
                 'title'            => $page->meta_title ?: ($page->title . ' | ' . SITENAME),
@@ -54,18 +54,6 @@ class HomeController extends Controller
         $settingsModel = new \App\Models\SettingsModel();
         $maintenance = $settingsModel->get('maintenance');
 
-        if (!$maintenance) {
-            $maintenance = (object) [
-                'message'     => 'Nuestro sitio web se encuentra actualmente en mantenimiento. Pronto estaremos de vuelta.',
-                'bypass_user' => '',
-                'bypass_pass' => '',
-            ];
-        }
-
-        // The settings editor stores this message HTML-escaped. Pass plain
-        // text to Twig so nl2br_safe can escape it once at render time.
-        $maintenance->message = htmlspecialchars_decode((string) ($maintenance->message ?? ''), ENT_QUOTES);
-
         // Inherit the main logo (Identidad Visual → Logo Principal) and resolve
         // it to an absolute URL here, mirroring Controller::frontendLayoutData.
         // The template renders {{ site_logo }} directly (NOT through asset(),
@@ -77,7 +65,8 @@ class HomeController extends Controller
             : URLROOT . '/imag/logo-eolo-web-dark.svg';
 
         $this->twig('maintenance', [
-            'maintenance'   => $maintenance,
+            'maintenance'   => \App\Services\MaintenanceAccess::view($maintenance),
+            'bypass_configured' => \App\Services\MaintenanceAccess::stamp($maintenance) !== null,
             'site_logo'     => $siteLogo,
             'request_error' => $_GET['error'] ?? null,
         ]);
@@ -99,30 +88,23 @@ class HomeController extends Controller
                 exit;
             }
 
-            $user = (string)($_POST['user'] ?? '');
-            $pass = (string)($_POST['pass'] ?? '');
+            $user = $_POST['user'] ?? '';
+            $pass = $_POST['pass'] ?? '';
+            $maintenance = (new \App\Models\SettingsModel())->get('maintenance');
 
-            $settingsModel = new \App\Models\SettingsModel();
-            $maintenance = $settingsModel->get('maintenance');
-
-            if ($maintenance && !empty($maintenance->bypass_user)) {
-                $expectedUser = (string)$maintenance->bypass_user;
-                $expectedPass = (string)$maintenance->bypass_pass;
-
-                // Constant-time compare to mitigate timing attacks
-                $userOk = hash_equals($expectedUser, $user);
-                $passOk = hash_equals($expectedPass, $pass);
-
-                if ($userOk && $passOk) {
-                    \App\Core\Security::clearRateLimit('maint_' . $ip);
-                    session_regenerate_id(true);
-                    $_SESSION['maintenance_authorized'] = true;
-                    header('Location: ' . URLROOT . '/');
+            if (is_string($user) && is_string($pass) && !empty($maintenance->enabled)
+                && \App\Services\MaintenanceAccess::matches($maintenance, $user, $pass)) {
+                \App\Core\Security::clearRateLimit('maint_' . $ip);
+                if (!session_regenerate_id(true)) {
+                    header('Location: ' . URLROOT . '/?error=1', true, 303);
                     exit;
                 }
+                $_SESSION['maintenance_authorized'] = \App\Services\MaintenanceAccess::stamp($maintenance);
+                header('Location: ' . URLROOT . '/', true, 303);
+                exit;
             }
 
-            app_log('Maintenance bypass failed', ['ip' => $ip, 'user' => $user]);
+            app_log('Maintenance bypass failed', ['ip' => $ip]);
         }
 
         header('Location: ' . URLROOT . '/?error=1');

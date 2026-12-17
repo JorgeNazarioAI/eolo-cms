@@ -49,14 +49,13 @@ if ($integritySecret !== null && (!extension_loaded('sodium') || $secret === fal
 }
 $publicKey = $secret === null ? '' : base64_encode(sodium_crypto_sign_publickey_from_secretkey($secret));
 
-$sampleConfig = file_get_contents($root . '/config/config.sample.php');
-$installer = file_get_contents($root . '/eolo-setup/index.php');
-if (!preg_match("/define\\('CMS_VERSION',\\s*'([0-9]+(?:\\.[0-9]+){1,2})'\\)/", (string) $sampleConfig, $versionMatch)
-    || !str_contains((string) $installer, "const EOLO_INSTALLER_VERSION = '{$versionMatch[1]}';")) {
-    fwrite(STDERR, "[ERROR] La versión de config.sample.php debe coincidir con la del instalador.\n");
+require_once $root . '/app/Core/CmsVersion.php';
+require_once __DIR__ . '/PackageArchivePermissions.php';
+$version = \App\Core\CmsVersion::release();
+if (!\App\Core\CmsVersion::isValid($version)) {
+    fwrite(STDERR, "[ERROR] La versión de distribución no es válida.\n");
     exit(1);
 }
-$version = $versionMatch[1];
 $suffix = $protected ? '-protegido' : '';
 $zipPath = $distDir . '/eolo-cms-' . $version . $suffix . '.zip';
 $latestZip = $distDir . '/eolo-cms' . $suffix . '.zip';
@@ -74,29 +73,19 @@ foreach (['eolo-setup/checks.php', 'eolo-setup/lang.php', 'eolo-setup/installer.
 // quedan fuera aunque se añadan al checkout antes de generar otro paquete.
 $releasePaths = [
     '.htaccess', '.user.ini', 'index.php', 'composer.json', 'composer.lock',
-    'LICENSE', 'NOTICE', ...$installationGuides,
+    'LICENSE', 'NOTICE', 'CHANGELOG.md', ...$installationGuides,
     'app', 'apps', 'bin', 'config', 'css', 'database', 'docs', 'eolo-setup',
     'imag', 'js', 'migrations', 'scripts', 'storage', 'uploads', 'vendor',
 ];
 
 // Rutas relativas a $root, excluidas por completo del paquete.
 $excludeDirs = [
-    'storage/cache', 'storage/logs', 'storage/backups', 'storage/templates',
-    'vendor/phpunit',
-    // Demo App: reference only, never shipped.
-    'apps/hello-world',
+    'storage/cache', 'storage/logs', 'storage/backups', 'storage/templates', 'app/Release',
+    'vendor/phpunit', 'apps/hello-world',
 ];
 
-// Extra Apps to leave out of the package, e.g.:
-//   EOLO_PACKAGE_EXCLUDE_APPS=eolo-crm,eolo-speed php scripts/package.php
-foreach (array_filter(array_map('trim', explode(',', (string) getenv('EOLO_PACKAGE_EXCLUDE_APPS')))) as $appToExclude) {
-    if (preg_match('/^[a-z0-9-]+$/', $appToExclude)) {
-        $excludeDirs[] = 'apps/' . $appToExclude;
-    }
-}
-
 $excludeFiles = [
-    'database/seed.sql', 'database/setup.php',
+    'database/schema.sql', 'database/seed.sql', 'database/setup.php',
     'database/make_current_template.php', 'database/brand_current_template.php',
     'database/refresh_nissan_350z_template.php',
     'config/config.php',
@@ -114,6 +103,7 @@ $excludeFiles = [
     'storage/keys/encryption.key',
     'storage/security/baseline.json',
     'storage/security/last-scan.json',
+    'storage/update.lock', 'storage/update.lock.guard',
     // Manifest firmado de DESARROLLO (bin/integrity-sign.php + clave de
     // tools/dev-integrity-signing/). Un build real lo regenera con la
     // clave de producción como parte del pipeline (paso "manifest" más
@@ -230,8 +220,7 @@ $packageItems = static function () use ($root, $releasePaths, $excludeDirs, $exc
         new RecursiveCallbackFilterIterator(
             new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
             static function (SplFileInfo $item) use ($root, $releasePaths, $excludeDirs, $excludeFiles, $excludeNamePatterns): bool {
-                // Normalise separators: on Windows getPathname() returns "\".
-                $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
+                $path = substr($item->getPathname(), strlen($root) + 1);
                 return !$item->isLink() && in_array(explode('/', $path, 2)[0], $releasePaths, true)
                     && !shouldExclude($path, $excludeDirs, $excludeFiles, $excludeNamePatterns);
             }
@@ -259,8 +248,7 @@ if ($ionCubeEncoderPath !== null) {
         @rmdir($temporary);
     });
     foreach ($packageItems() as $item) {
-        // ZIP entries must use "/" (the loop above only normalised the filter).
-        $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
+        $path = substr($item->getPathname(), strlen($root) + 1);
         if (!$item->isFile() || !$encodePath($path)) continue;
         $destination = $sourceRoot . '/' . $path;
         $directory = dirname($destination);
@@ -296,12 +284,16 @@ register_shutdown_function(static function () use ($zipTemp): void {
 $fileCount = 0;
 $encodedCount = 0;
 $hashes = [];
+$addedDirectories = [];
 foreach ($packageItems() as $item) {
-    // ZIP entries must use "/" even on Windows.
-    $path = str_replace('\\', '/', substr($item->getPathname(), strlen($root) + 1));
+    $path = substr($item->getPathname(), strlen($root) + 1);
     if (isInsideUploadsButNotHtaccess($path, $emptyButKeepHtaccess)) continue;
     if ($item->isDir()) {
-        $zip->addEmptyDir($path);
+        if (!$zip->addEmptyDir($path) || !PackageArchivePermissions::apply($zip, $path, true)) {
+            fwrite(STDERR, "[ERROR] No se pudo normalizar el modo del directorio $path.\n");
+            exit(1);
+        }
+        $addedDirectories[rtrim($path, '/')] = true;
         continue;
     }
 
@@ -332,6 +324,10 @@ foreach ($packageItems() as $item) {
         fwrite(STDERR, "[ERROR] No se pudo añadir $path al paquete.\n");
         exit(1);
     }
+    if (!PackageArchivePermissions::apply($zip, $path, false)) {
+        fwrite(STDERR, "[ERROR] No se pudo normalizar el modo del archivo $path.\n");
+        exit(1);
+    }
     if ($secret !== null) $hashes[$path] = $hash;
     $fileCount++;
 }
@@ -339,7 +335,8 @@ foreach ($packageItems() as $item) {
 if ($encryptedRoot !== null) {
     $marker = 'storage/security/ioncube-build.flag';
     $markerContent = json_encode(['php_files' => $encodedCount], JSON_THROW_ON_ERROR);
-    if ($encodedCount === 0 || !$zip->addFromString($marker, $markerContent)) {
+    if ($encodedCount === 0 || !$zip->addFromString($marker, $markerContent)
+        || !PackageArchivePermissions::apply($zip, $marker, false)) {
         fwrite(STDERR, "[ERROR] No se pudo registrar el cifrado del paquete.\n");
         exit(1);
     }
@@ -353,16 +350,57 @@ if ($secret !== null) {
     $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
     $payload['signature'] = base64_encode(sodium_crypto_sign_detached(json_encode($payload, $flags), $secret));
     sodium_memzero($secret);
-    if (!$zip->addFromString('storage/security/release-manifest.json', json_encode($payload, $flags | JSON_PRETTY_PRINT))) {
+    $manifestPath = 'storage/security/release-manifest.json';
+    if (!$zip->addFromString($manifestPath, json_encode($payload, $flags | JSON_PRETTY_PRINT))
+        || !PackageArchivePermissions::apply($zip, $manifestPath, false)) {
         fwrite(STDERR, "[ERROR] No se pudo añadir el manifiesto firmado.\n");
         exit(1);
     }
 }
 
-foreach ($ensureEmptyDirs as $dir) {
-    $zip->addEmptyDir($dir);
+/** Validate the signature and the bytes actually stored in the completed ZIP. */
+function verifyReleaseZip(string $zipPath, string $publicKey, string $version): bool
+{
+    $zip = new ZipArchive();
+    if ($zip->open($zipPath) !== true) return false;
+    try {
+        $manifest = json_decode((string) $zip->getFromName('storage/security/release-manifest.json'), true);
+        $public = base64_decode($publicKey, true);
+        $sig = base64_decode((string) ($manifest['signature'] ?? ''), true);
+        $files = $manifest['files'] ?? null;
+        if ($public === false || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES
+            || !is_array($files) || ($manifest['version'] ?? null) !== $version) {
+            return false;
+        }
+        ksort($files);
+        $signed = json_encode(['files' => $files, 'version' => $version], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        if (!sodium_crypto_sign_verify_detached($sig, $signed, $public)) return false;
+        foreach ($files as $path => $hash) {
+            $resource = $zip->getStream($path);
+            if ($resource === false) return false;
+            $digest = hash_init('sha256');
+            $read = hash_update_stream($digest, $resource);
+            fclose($resource);
+            if ($read === false || !hash_equals($hash, hash_final($digest))) return false;
+        }
+        return true;
+    } finally {
+        $zip->close();
+    }
 }
-$zipCreated = $zip->close() && chmod($zipTemp, 0644) && rename($zipTemp, $zipPath);
+
+foreach ($ensureEmptyDirs as $dir) {
+    if (isset($addedDirectories[$dir])) continue;
+    if (!$zip->addEmptyDir($dir) || !PackageArchivePermissions::apply($zip, $dir, true)) {
+        fwrite(STDERR, "[ERROR] No se pudo asegurar el directorio $dir en el paquete.\n");
+        exit(1);
+    }
+    $addedDirectories[$dir] = true;
+}
+$zipCreated = $zip->close()
+    && ($publicKey === '' || verifyReleaseZip($zipTemp, $publicKey, $version))
+    && chmod($zipTemp, 0644)
+    && rename($zipTemp, $zipPath);
 
 // Restaura las dependencias de dev (PHPUnit, etc.) para que el checkout local
 // quede como estaba antes de empaquetar.

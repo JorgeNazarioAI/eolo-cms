@@ -38,6 +38,31 @@ class MailService
         $this->settings = $settingsModel->get('smtp');
     }
 
+    public static function encryptionMode(mixed $settings): string
+    {
+        $settings = (array) $settings;
+        $mode = array_key_exists('encryption', $settings) ? $settings['encryption'] : ($settings['secure'] ?? null);
+        $mode = is_string($mode) ? strtolower(trim($mode)) : '';
+        return in_array($mode, ['tls', 'ssl', 'none'], true) ? $mode : 'tls';
+    }
+
+    public static function configureSmtpTransport(PHPMailer $mail, object $settings): void
+    {
+        $mode = self::encryptionMode($settings);
+        $mail->isSMTP();
+        $mail->Host = (string) $settings->host;
+        $mail->SMTPAuth = (bool) ($settings->auth ?? true);
+        $mail->Username = (string) ($settings->user ?? '');
+        $mail->Password = (string) ($settings->pass ?? '');
+        $mail->SMTPSecure = match ($mode) {
+            'ssl' => PHPMailer::ENCRYPTION_SMTPS,
+            'none' => '',
+            default => PHPMailer::ENCRYPTION_STARTTLS,
+        };
+        $mail->SMTPAutoTLS = $mode !== 'none';
+        $mail->Port = (int) ($settings->port ?? ($mode === 'ssl' ? 465 : 587));
+    }
+
     public function send($to, $subject, $body, $fromName = SITENAME)
     {
         $mail = new PHPMailer(true);
@@ -46,13 +71,7 @@ class MailService
         try {
             if ($this->settings && !empty($this->settings->host)) {
                 $provider = 'smtp';
-                $mail->isSMTP();
-                $mail->Host       = $this->settings->host;
-                $mail->SMTPAuth   = true;
-                $mail->Username   = $this->settings->user;
-                $mail->Password   = $this->settings->pass;
-                $mail->SMTPSecure = $this->settings->encryption === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
-                $mail->Port       = $this->settings->port;
+                self::configureSmtpTransport($mail, $this->settings);
                 $mail->CharSet    = 'UTF-8';
             } else {
                 $mail->isMail();
@@ -72,9 +91,12 @@ class MailService
             return $result;
 
         } catch (\Exception $e) {
-            $errorMsg = $mail->ErrorInfo ?: $e->getMessage();
-            error_log("Mail Error: " . $errorMsg);
-            (new \App\Models\MailLogModel())->log($to, $subject, 'failed', $errorMsg, ['body_preview' => substr(strip_tags($body), 0, 200)], $provider);
+            // Transport diagnostics and message bodies may contain credentials or reset links.
+            $errorMsg = $e instanceof \PHPMailer\PHPMailer\Exception
+                ? 'Mail delivery rejected by the configured transport or message validation.'
+                : 'Unexpected mail delivery error.';
+            error_log('Mail error (' . $provider . '): ' . $errorMsg);
+            (new \App\Models\MailLogModel())->log($to, $subject, 'failed', $errorMsg, null, $provider);
             return false;
         }
     }

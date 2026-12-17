@@ -2,13 +2,13 @@
 
 {% block content %}
 <div class="page-header">
-    <h1 style="margin:0;">Formularios</h1>
+    <h1 style="margin:0;">{{ t('forms_title') }}</h1>
     <div style="display: flex; gap: 8px;">
         <a href="{{ url('admin/forms/trash') }}" class="btn btn-outline">
-            <i data-lucide="trash" class="u-icon-14"></i> Papelera
+            <i data-lucide="trash" style="width:14px;"></i> {{ t('forms_trash_link') }}
         </a>
         <a href="{{ url('admin/forms/create') }}" class="btn btn-primary" style="background: var(--brand-orange);">
-            <i data-lucide="plus" class="u-icon-14"></i> Nuevo formulario
+            <i data-lucide="plus" style="width:14px;"></i> {{ t('forms_new_button') }}
         </a>
     </div>
 </div>
@@ -23,19 +23,19 @@
     {% if forms is empty %}
         <div style="text-align:center; padding: 50px 20px; color: var(--text-muted);">
             <i data-lucide="layout" style="width:36px;"></i>
-            <p style="margin-top: 12px;">No hay formularios todavía.</p>
-            <p style="font-size: 13px;">Crea el primero para empezar a recibir respuestas.</p>
+            <p style="margin-top: 12px;">{{ t('forms_empty') }}</p>
+            <p style="font-size: 13px;">{{ t('forms_empty_help') }}</p>
         </div>
     {% else %}
     <table style="width:100%; border-collapse: collapse;">
         <thead>
-            <tr style="background:var(--bg-light); border-bottom: 1px solid var(--border-color);">
-                <th scope="col" style="padding: 12px; text-align: left;">Formulario</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Campos</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Respuestas</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Nuevas</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Estado</th>
-                <th scope="col" style="padding: 12px; text-align: right;">Acciones</th>
+            <tr style="background:#f8fafc; border-bottom: 1px solid var(--border-color);">
+                <th style="padding: 12px; text-align: left;">{{ t('forms_col_form') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_fields') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_responses') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_new') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_status') }}</th>
+                <th style="padding: 12px; text-align: right;">{{ t('forms_col_actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -54,21 +54,21 @@
                     </td>
                     <td style="padding: 12px; text-align: center;">
                         {% if f.is_enabled %}
-                            <span class="tag" style="background:#d1fae5; color:#065f46;">Activo</span>
+                            <span class="tag" style="background:#d1fae5; color:#065f46;">{{ t('forms_active') }}</span>
                         {% else %}
-                            <span class="tag" style="background:#fee2e2; color:#991b1b;">Inactivo</span>
+                            <span class="tag" style="background:#fee2e2; color:#991b1b;">{{ t('forms_inactive') }}</span>
                         {% endif %}
                     </td>
                     <td style="padding: 12px; text-align: right;">
                         {# min-height 36px keeps inline buttons usable on touch
                            devices (WCAG 2.5.5 — target size 24px minimum,
                            we use 36px for a friendlier target). #}
-                        <a href="{{ url('admin/forms/edit/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Editar</a>
-                        <a href="{{ url('admin/forms/submissions/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">Respuestas</a>
-                        <form method="POST" action="{{ url('admin/forms/delete/' ~ f.id) }}"
-                              data-confirm-submit="¿Archivar este formulario? Las respuestas se mantienen." class="u-inline">
+                        <a href="{{ url('admin/forms/edit/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">{{ t('forms_edit') }}</a>
+                        <a href="{{ url('admin/forms/submissions/' ~ f.id) }}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; min-height: 36px; display: inline-flex; align-items: center;">{{ t('forms_answers') }}</a>
+                        <form method="POST" action="{{ url('admin/forms/delete/' ~ f.id) }}" style="display:inline;"
+                              data-confirm-submit="{{ t('forms_archive_confirm') }}">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-outline" aria-label="Archivar formulario"
+                            <button type="submit" class="btn btn-outline" aria-label="{{ t('forms_archive_aria') }}"
                                     style="padding: 6px 12px; font-size: 12px; min-height: 36px; border-color: #ef4444; color: #ef4444; display: inline-flex; align-items: center;">
                                 <i data-lucide="trash-2" style="width:13px;"></i>
                             </button>

@@ -1,0 +1,18 @@
+{% set lang = app.lang|default('es') %}
+{% set title = {'es':'Horario de atención','en':'Business hours','pt':'Horário de atendimento'}[lang]|default('Horario de atención') %}
+<section class="eolo-hours" aria-label="{{ title }}">
+    <div class="container">
+        <h2>{{ section.content.title|default(title) }}</h2>
+        <dl>
+            {% for row in section.content.days|default([]) %}
+                <div class="eolo-hours__row">
+                    <dt>{{ row.day|default('') }}</dt>
+                    <dd>{% if row.closed|default(false) %}
+                        {{ {'es':'Cerrado','en':'Closed','pt':'Fechado'}[lang]|default('Cerrado') }}
+                    {% else %}{{ row.open|default('') }}{% if row.open|default('') and row.close|default('') %}–{% endif %}{{ row.close|default('') }}{% endif %}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+        {% if section.content.note|default('') %}<p>{{ section.content.note }}</p>{% endif %}
+    </div>
+</section>

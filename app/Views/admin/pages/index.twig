@@ -69,8 +69,8 @@
         .order-controls {
             display: flex;
             align-items: center;
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 3px 8px;
             gap: 8px;
@@ -86,7 +86,7 @@
             background: none;
             border: none;
             cursor: pointer;
-            color: var(--text-muted);
+            color: #94a3b8;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -133,7 +133,7 @@
         .order-number {
             font-size: 13px;
             font-weight: 800;
-            color: var(--text-main);
+            color: #1e293b;
             min-width: 18px;
             text-align: center;
         }
@@ -167,7 +167,7 @@
         .page-title-link {
             font-weight: 800;
             font-size: 14px;
-            color: var(--text-main);
+            color: #1e293b;
             text-decoration: none;
             letter-spacing: 0.5px;
             transition: color 0.2s;
@@ -213,9 +213,9 @@
         .slug-pill {
             font-family: monospace;
             font-size: 13px;
-            color: var(--text-muted);
-            background: var(--bg-light);
-            border: 1px dashed var(--border-color);
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
             padding: 4px 10px;
             border-radius: 6px;
             letter-spacing: 0.2px;
@@ -223,7 +223,7 @@
         [data-theme="dark"] .slug-pill {
             background: rgba(255, 255, 255, 0.02);
             border-color: rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
+            color: #94a3b8;
         }
 
         /* Status Badge Pill with fixed width */
@@ -299,7 +299,7 @@
             border: none;
             cursor: pointer;
             transition: all 0.2s ease;
-            color: var(--text-muted);
+            color: #94a3b8;
             text-decoration: none;
             padding: 0;
         }
@@ -307,13 +307,33 @@
             width: 16px;
             height: 16px;
         }
+        @media (max-width: 720px) {
+            .pages-column-headings { display: none !important; }
+            .page-row-card {
+                display: grid;
+                grid-template-columns: auto auto minmax(0, 1fr);
+                gap: 8px 12px;
+            }
+            .page-row-card :is(.title-container, .slug-container, .status-container, .actions-container) {
+                width: auto;
+                min-width: 0;
+                max-width: 100%;
+            }
+            .page-row-card :is(.slug-container, .status-container, .actions-container) { grid-column: 1 / -1; }
+            .page-row-card :is(.page-title-link, .slug-pill) { white-space: normal; overflow-wrap: anywhere; }
+            .page-row-card .page-meta-sub { flex-wrap: wrap; }
+            .page-row-card .actions-container { justify-content: flex-start; flex-wrap: wrap; }
+            .page-row-card .action-icon-btn { width: 44px; height: 44px; }
+            .pages-header-actions, .pages-bulk-actions { flex-wrap: wrap; }
+            .search-container { width: 100%; }
+        }
         .action-icon-btn.view:hover {
             color: var(--brand-orange);
             background: rgba(212, 117, 47, 0.08);
         }
         .action-icon-btn.edit:hover {
-            color: var(--text-main);
-            background: var(--bg-light);
+            color: #1e293b;
+            background: #f1f5f9;
         }
         [data-theme="dark"] .action-icon-btn.edit:hover {
             color: #f1f5f9;
@@ -365,10 +385,10 @@
         <div style="display: flex; align-items: center; gap: 10px;">
             <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></span>
             <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: var(--text-main);">{{ t('pages_manager') }}</h1>
-            <i data-lucide="help-circle" style="width: 18px; height: 18px; color: var(--text-muted); cursor: pointer; margin-left: 2px;" data-tooltip="{{ t('pages_manager_tooltip') }}"></i>
+            <i data-lucide="help-circle" style="width: 18px; height: 18px; color: #94a3b8; cursor: pointer; margin-left: 2px;" data-tooltip="{{ t('pages_manager_tooltip') }}"></i>
         </div>
         
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div class="pages-header-actions" style="display: flex; gap: 10px; align-items: center;">
             <a href="{{ url('admin/pages/trash') }}" class="btn btn-outline" style="border: 1px solid var(--border-color); background: var(--white); color: var(--text-main); font-weight: 600; font-size: 14px; border-radius: 8px; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow);">
                 <i data-lucide="trash" style="width: 16px; height: 16px;"></i> {{ t('view_trash') }}
             </a>
@@ -387,8 +407,8 @@
                 <input type="checkbox" id="pagesSelectAll" style="width: 16px; height: 16px; accent-color: var(--brand-orange); cursor: pointer;">
                 <span>{{ t('select_all') }}</span>
             </label>
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <select name="action" id="pagesBulkAction" style="padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white); color: var(--text-main); font-weight: 500; cursor: pointer; outline: none; transition: border-color 0.2s;">
+            <div class="pages-bulk-actions" style="display: flex; align-items: center; gap: 6px;">
+                <select name="action" id="pagesBulkAction" aria-label="{{ t('bulk_actions') }}" style="padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white); color: var(--text-main); font-weight: 500; cursor: pointer; outline: none; transition: border-color 0.2s;">
                     <option value="">{{ t('bulk_actions') }}</option>
                     <option value="trash">{{ t('move_to_trash') }}</option>
                     <option value="duplicate">{{ t('duplicate_pages') }}</option>
@@ -402,15 +422,15 @@
         </form>
 
         <!-- Search Right -->
-        <div class="search-container" style="position: relative; min-width: 300px;">
+        <div class="search-container" style="position: relative; min-width: min(300px, 100%);">
             <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none;"></i>
-            <input type="text" id="pageSearch" placeholder="{{ t('search_by_title_slug') }}"
+            <input type="text" id="pageSearch" aria-label="{{ t('search_by_title_slug') }}" placeholder="{{ t('search_by_title_slug') }}"
                    style="width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--white); color: var(--text-main); outline: none; transition: border-color 0.2s, box-shadow 0.2s;">
         </div>
     </div>
 
     <!-- Headers matching columns width and exact card padding offset -->
-    <div style="display: flex; align-items: center; padding: 10px 21px 10px 24px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; gap: 15px;">
+    <div class="pages-column-headings" style="display: flex; align-items: center; padding: 10px 21px 10px 24px; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; gap: 15px;">
         <div style="width: 150px; flex-shrink: 0;">{{ t('col_order') }}</div>
         <div style="width: 24px; flex-shrink: 0; display: flex; justify-content: center;"></div>
         <div style="flex: 1.5; min-width: 0;">{{ t('col_label') }}</div>
@@ -431,11 +451,11 @@
                     </span>
                     
                     <div class="order-controls">
-                        <button type="button" class="order-btn btn-up" data-tooltip="{{ t('move_up') }}"{% if loop.first %} disabled{% endif %}>
+                        <button type="button" class="order-btn btn-up" data-tooltip="{{ t('move_up') }}" aria-label="{{ t('move_up') }} · {{ page.title }}"{% if loop.first %} disabled{% endif %}>
                             <i data-lucide="chevron-up" style="width: 14px; height: 14px;"></i>
                         </button>
                         <span class="order-number">{{ loop.index }}</span>
-                        <button type="button" class="order-btn btn-down" data-tooltip="{{ t('move_down') }}"{% if loop.last %} disabled{% endif %}>
+                        <button type="button" class="order-btn btn-down" data-tooltip="{{ t('move_down') }}" aria-label="{{ t('move_down') }} · {{ page.title }}"{% if loop.last %} disabled{% endif %}>
                             <i data-lucide="chevron-down" style="width: 14px; height: 14px;"></i>
                         </button>
                     </div>
@@ -444,7 +464,7 @@
                 <!-- Checkbox -->
                 <div class="checkbox-container" style="width: 24px;">
                     <input type="checkbox" name="ids[]" value="{{ page.id }}"
-                           class="pages-row-check" form="pagesBulkForm">
+                           class="pages-row-check" form="pagesBulkForm" aria-label="{{ page.title }}">
                 </div>
 
                 <!-- Label / Title info -->
@@ -487,23 +507,23 @@
                 <!-- Actions -->
                 <div class="actions-container">
                     <a href="{{ URLROOT ~ (page.public_path|default('/' ~ page.slug)) }}" target="_blank" rel="noopener noreferrer"
-                       class="action-icon-btn view" data-tooltip="{{ t('view_public_page') }}">
+                       class="action-icon-btn view" data-tooltip="{{ t('view_public_page') }}" aria-label="{{ t('view_public_page') }} · {{ page.title }}">
                         <i data-lucide="external-link"></i>
                     </a>
                     <a href="{{ url('admin/pages/edit/' ~ page.id) }}" 
-                       class="action-icon-btn edit" data-tooltip="{{ t('edit_content_sections') }}">
+                       class="action-icon-btn edit" data-tooltip="{{ t('edit_content_sections') }}" aria-label="{{ t('edit_content_sections') }} · {{ page.title }}">
                         <i data-lucide="edit"></i>
                     </a>
                     <form method="POST" action="{{ url('admin/pages/duplicate/' ~ page.id) }}" style="display:inline; margin:0;">
                         {{ csrf_field() }}
-                        <button type="submit" class="action-icon-btn copy" data-tooltip="{{ t('duplicate_page_tooltip') }}">
+                        <button type="submit" class="action-icon-btn copy" data-tooltip="{{ t('duplicate_page_tooltip') }}" aria-label="{{ t('duplicate_page_tooltip') }} · {{ page.title }}">
                             <i data-lucide="copy"></i>
                         </button>
                     </form>
                     <form method="POST" action="{{ url('admin/pages/delete/' ~ page.id) }}" style="display:inline; margin:0;"
                           data-confirm-submit="{{ t('confirm_move_page_trash') }}">
                         {{ csrf_field() }}
-                        <button type="submit" class="action-icon-btn delete" data-tooltip="{{ t('move_to_trash') }}">
+                        <button type="submit" class="action-icon-btn delete" data-tooltip="{{ t('move_to_trash') }}" aria-label="{{ t('move_to_trash') }} · {{ page.title }}">
                             <i data-lucide="trash-2"></i>
                         </button>
                     </form>

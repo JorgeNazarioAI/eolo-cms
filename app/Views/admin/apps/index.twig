@@ -56,13 +56,24 @@
     </div>
 </div>
 
+<div style="display:flex;justify-content:flex-end;margin:-8px 0 18px">
+    <a class="btn btn-outline" href="{{ url('admin/apps/catalog') }}"><i data-lucide="shield-check" style="width:16px"></i> Catálogo revisado</a>
+</div>
+
 {% if flash %}
     <div class="seo-callout" style="margin-bottom:22px;
-        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:var(--feedback-success-text);
-        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:var(--feedback-danger-text);
-        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:var(--feedback-warn-text);{% endif %}">
+        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
+        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
+        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
         <strong>{{ flash.msg }}</strong>
     </div>
+{% endif %}
+
+{% if section_diagnostics|default([]) is not empty %}
+    <section class="seo-callout" role="status" aria-live="polite" aria-labelledby="app-section-diagnostics-title">
+        <h2 id="app-section-diagnostics-title">Avisos del registro de secciones</h2>
+        <ul>{% for item in section_diagnostics %}<li>{{ item.app }} / {{ item.name }}: {{ item.reason }}</li>{% endfor %}</ul>
+    </section>
 {% endif %}
 
 {% if apps is empty %}
@@ -100,12 +111,16 @@
                     {% endif %}
 
                     {% if not a.installed %}
-                        <form class="inline" action="{{ url('admin/apps/install/' ~ a.slug) }}" method="POST">
-                            {{ csrf_field() }}
-                            <button type="submit" class="btn btn-primary app-btn" {{ not a.compatible ? 'disabled' }}>
-                                <i data-lucide="download" style="width:15px;"></i> Instalar
-                            </button>
-                        </form>
+                        {% if a.installable_from_disk %}
+                            <form class="inline" action="{{ url('admin/apps/install/' ~ a.slug) }}" method="POST">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-primary app-btn" {{ not a.compatible ? 'disabled' }}>
+                                    <i data-lucide="download" style="width:15px;"></i> Instalar
+                                </button>
+                            </form>
+                        {% else %}
+                            <span role="note">Instálala desde el catálogo firmado.</span>
+                        {% endif %}
                     {% else %}
                         {% if a.active %}
                             <form class="inline" action="{{ url('admin/apps/deactivate/' ~ a.slug) }}" method="POST">
@@ -128,10 +143,20 @@
                         </a>
 
                         {% if not a.active %}
+                            {% set uses = section_dependencies[a.slug]|default({}) %}
+                            {% if section_dependencies is not defined or section_dependencies is null %}
+                                <p role="status">No se pudieron comprobar las dependencias de secciones.</p>
+                            {% elseif uses %}
+                                <p role="status">Se conservan {{ uses.sections|default(0) }} secciones guardadas,
+                                    {{ uses.drafts|default(0) }} instancias en borradores y {{ uses.reusable_sections|default(0) }}
+                                    componentes de biblioteca. Vuelve a instalar y activar la App para editarlos.</p>
+                            {% endif %}
                             <form class="inline" action="{{ url('admin/apps/uninstall/' ~ a.slug) }}" method="POST"
-                                  data-confirm-submit="¿Desinstalar «{{ a.name }}»? Se eliminará su registro, sus ajustes y las tablas que tenga declaradas.">
+                                  data-confirm-submit="¿Retirar «{{ a.name }}» del CMS? Sin marcar la casilla se conservarán sus datos.">
                                 {{ csrf_field() }}
-                                <button type="submit" class="btn btn-outline app-btn app-btn--danger">Desinstalar</button>
+                                <label><input type="checkbox" name="delete_app_data" value="1">
+                                    Borrar también los datos propios. Esta opción ejecuta la limpieza de la App y no se puede deshacer sin una copia.</label>
+                                <button type="submit" class="btn btn-outline app-btn app-btn--danger">Retirar App</button>
                             </form>
                         {% endif %}
                     {% endif %}

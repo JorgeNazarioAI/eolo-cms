@@ -1,0 +1,39 @@
+{% extends "admin/layout/base.twig" %}
+{% block content %}
+<section class="admin-container" style="max-width:920px;margin:0 auto;padding:24px">
+  <header style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div><h1>{{ t('consent_measurement_title') }}</h1><p>{{ t('consent_measurement_intro') }}</p></div>
+    <a class="btn btn-outline" href="{{ url('admin/apps/eolo-consent') }}">{{ t('consent_title') }}</a>
+  </header>
+  {% if flash %}<p role="status" class="alert alert-{{ flash.type == 'error' ? 'danger' : 'success' }}">{{ flash.msg }}</p>{% endif %}
+  {% for warning in warnings %}<p role="status" aria-live="polite" class="alert alert-warning">{{ warning }}</p>{% endfor %}
+  <div class="card" style="padding:22px;margin:18px 0">
+    <h2>{{ t('consent_measurement_sources') }}</h2>
+    <p>{{ t('consent_measurement_migration_note') }}</p>
+    <dl><dt>{{ t('consent_ga4_seo') }}</dt><dd>{{ legacy.ga4_id ?: t('consent_not_configured') }}</dd><dt>{{ t('consent_pixel_seo') }}</dt><dd>{{ legacy.pixel_id ?: t('consent_not_configured') }}</dd></dl>
+    <p>{{ t('consent_active_source') }}: <strong>{{ cfg.measurement_mode == 'central' ? t('consent_source_central') : t('consent_source_legacy') }}</strong></p>
+  </div>
+  <form method="post" action="{{ url('admin/apps/eolo-consent/measurement/save') }}" class="card" style="padding:22px">
+    {{ csrf_field() }}
+    <input type="hidden" name="version" value="{{ version }}">
+    <fieldset><legend>{{ t('consent_active_source') }}</legend>
+      <label><input type="radio" name="measurement_mode" value="legacy" {{ cfg.measurement_mode == 'legacy' ? 'checked' }}> {{ t('consent_keep_seo_ids') }}</label><br>
+      <label><input type="radio" name="measurement_mode" value="central" {{ cfg.measurement_mode == 'central' ? 'checked' }}> {{ t('consent_use_central_measurement') }}</label>
+    </fieldset>
+    <fieldset style="margin-top:20px"><legend>Google Analytics 4</legend>
+      <label for="ga4_id">{{ t('consent_measurement_id') }}</label>
+      <input id="ga4_id" name="ga4_id" value="{{ cfg.measurement_mode == 'central' ? cfg.ga4_id : legacy.ga4_id }}" placeholder="G-XXXXXXXXXX" pattern="G-[A-Z0-9]{4,20}" maxlength="22" autocomplete="off">
+      <label><input type="checkbox" name="ga4_enabled" value="1" {{ cfg.measurement_mode == 'central' and cfg.ga4_enabled ? 'checked' }}> {{ t('consent_enable_ga4') }}</label>
+      <p>{{ t('consent_test_ids_note') }}</p>
+    </fieldset>
+    <fieldset style="margin-top:20px"><legend>Meta Pixel</legend>
+      <label for="pixel_id">{{ t('consent_pixel_id') }}</label>
+      <input id="pixel_id" name="pixel_id" value="{{ cfg.measurement_mode == 'central' ? cfg.pixel_id : legacy.pixel_id }}" inputmode="numeric" pattern="[0-9]{6,20}" maxlength="20" autocomplete="off">
+      <label><input type="checkbox" name="pixel_enabled" value="1" {{ cfg.measurement_mode == 'central' and cfg.pixel_enabled ? 'checked' }}> {{ t('consent_enable_pixel') }}</label>
+    </fieldset>
+    <p role="note">{{ t('consent_measurement_limitations') }}</p>
+    {% if warnings|length %}<label><input type="checkbox" name="gtm_ack" value="1"> {{ t('consent_gtm_ack') }}</label>{% endif %}
+    <button class="btn btn-primary" type="submit">{{ t('consent_save_measurement') }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,99 +1,55 @@
-# Actualización de Eolo CMS 2.0.0 → 2.0.1 en cPanel
+# Actualización de Eolo Web CMS 2.5 a 2.6.0-RC1 en cPanel
 
-Esta guía corresponde al paquete incremental `eolo-cms-update-2.0.1.zip`.
-El paquete completo `eolo-cms.zip` es únicamente para una instalación nueva.
+El ZIP incremental se aplica desde **Backend → Sistema → Actualización del sistema**. El ZIP completo incluye el instalador para una base vacía. Los paquetes se generan con dos claves separadas, una para firmar la distribución y otra para autenticar el ZIP incremental. Para una versión 2.5 cuyo catálogo solo acepte números, la vía de evaluación del candidato es la carga manual del ZIP firmado.
 
-## Recomendación para el sitio del cliente
+## Preparación
 
-Usa la actualización desde **Backend → Actualización del sistema**. El
-actualizador del CMS valida el ZIP, toma un snapshot, activa mantenimiento,
-aplica los archivos de forma compatible con cPanel y revierte el proceso si
-falla. No sobrescribas manualmente `public_html` mientras el sitio está activo.
+1. Comprueba PHP 8.3 o 8.4 y las extensiones del instalador, incluido `pdo_mysql`, `mbstring`, `fileinfo`, `zip`, `sodium` y `openssl`.
+2. Crea un respaldo de cPanel con los archivos y MySQL. Comprueba también cómo recuperar la clave de cifrado privada y las copias de medios de esta instalación.
+3. Obtén el ZIP incremental de la publicación junto a su SHA-256 y firma Ed25519. Comprueba la huella de la clave pública de actualizaciones a través del mantenedor.
+4. Usa una cuenta `SUPER_ADMIN` en HTTPS y comprueba que la carpeta de almacenamiento temporal y el directorio del CMS tienen espacio suficiente para el respaldo y el ZIP.
 
-## 1. Comprobaciones previas
+## Aplicar el paquete incremental
 
-1. Confirma que el sitio funciona en HTTPS y que puedes entrar con una cuenta
-   `SUPER_ADMIN`.
-2. En cPanel verifica PHP **8.2 o superior**, `pdo_mysql`, `mbstring`, `openssl`,
-   `zip` y `sodium`.
-3. Haz dos respaldos independientes:
-   - **cPanel → Backup**: copia de archivos del sitio y exportación de MySQL.
-   - Si el hosting lo permite, descarga también `uploads/`.
-4. Comprueba que la base de datos y el usuario del sitio están disponibles.
-   No cambies `config/config.php`: contiene la conexión y la URL del cliente.
-
-## 2. Preparar la actualización
-
-1. Descarga el ZIP oficial `eolo-cms-update-2.0.1.zip` con el SHA-256 y la firma Ed25519 publicados
-   junto con la versión.
-2. No vuelvas a comprimirlo, no lo extraigas y no lo subas por File Manager a
-   `public_html`: el formulario de actualización necesita recibir el ZIP.
-3. Si el sitio todavía muestra una app antigua **Eolo Login Security**, entra
-   en **Backend → Apps** y pulsa **Desinstalar**. La desinstalación de la app no
-   elimina las protecciones del núcleo del login.
-
-## 3. Ejecutar desde el backend
-
-1. Entra en **Backend → Sistema → Actualización del sistema**.
-2. Si el formulario indica que la carga está deshabilitada, habilita
-   temporalmente en `config/config.php`:
+1. Habilita la carga durante la ventana de mantenimiento en `config/config.php`. Mantén las constantes de la instalación y su clave pública de integridad.
 
    ```php
    define('CMS_ALLOW_UPDATE_UPLOAD', true);
-   define('CMS_UPDATE_PUBLIC_KEY', 'CLAVE_PUBLICA_OFICIAL_BASE64');
+   define('CMS_UPDATE_PUBLIC_KEY', 'BASE64_DE_LA_CLAVE_PUBLICA_VERIFICADA');
    ```
 
-   Obtén la clave pública del canal de confianza del mantenedor y verifícala
-   antes de configurarla. Consérvala para las siguientes actualizaciones.
+2. Selecciona el ZIP incremental original. Copia el digest SHA-256 hexadecimal y la firma Ed25519 Base64 en sus campos respectivos.
+3. Revisa el resultado del panel. El proceso valida el digest y la firma antes de extraer y aplicar, guarda un punto de restauración, migra el esquema y registra la versión instalada.
+4. En **Acerca de**, comprueba la versión. En **Seguridad** revisa el manifiesto firmado del núcleo y el resultado de la actualización. Si el panel ofrece archivos `.new-system` o `.htaccess.dist`, revisa el diff de las personalizaciones que requieren integración.
 
-   Hazlo solo durante la actualización y vuelve a dejarlo en `false` o
-   elimínalo al terminar.
-3. Selecciona `eolo-cms-update-2.0.1.zip`.
-4. Pega el SHA-256 oficial completo, sin espacios.
-5. Pega la firma Ed25519 oficial en Base64. El panel verifica integridad y autenticidad por separado antes de aplicar el ZIP.
-6. Ejecuta la actualización una sola vez y espera el resultado. No cierres la
-   ventana mientras el sitio esté en mantenimiento.
+Si el actualizador presenta `.htaccess.dist`, incorpora en ensayo las reglas de directorios privados, Apps y medios antes de trasladarlas al sitio. Comprueba que una ruta administrativa legítima, una URL amigable y los recursos estáticos sigan respondiendo. Verifica también que un archivo testigo privado devuelva 403.
+5. Comprueba el acceso, el sitio público, una redirección, un formulario y un artículo en el panel. Al terminar, ajusta `CMS_ALLOW_UPDATE_UPLOAD` a `false`.
+6. Si gestionas Composer directamente en el alojamiento, revisa la pareja de archivos `app/Release/composer.json` y `app/Release/composer.lock` que dejó el incremental antes del próximo `composer install`. Úsalos como referencia para actualizar los archivos de Composer de la raíz. El ZIP ya lleva las dependencias de ejecución de la publicación.
 
-El paquete actualiza el núcleo del login sin MFA/TOTP, sesiones, auditoría,
-layout administrativo, estilos del panel y archivos públicos incluidos en la
-versión. `config/config.php`, `uploads/` y las personalizaciones protegidas no
-se sobrescriben.
+## Esquema y recuperación
 
-### Preparación por el mantenedor
+El instalador aplica `eolo-setup/installer.sql` seguido de `eolo-setup/builder-schema.sql`. La actualización aplica el segundo como `update.sql` y registra su SHA-256 en `schema_migrations` una vez que MySQL confirma todas las sentencias.
 
-Firma el ZIP definitivo con `php bin/update-sign.php sign paquete.zip @clave-privada`
-en el entorno de publicación. Publica el SHA-256 y la firma junto al archivo.
-Verifica el ZIP distribuido con `php bin/update-sign.php verify paquete.zip FIRMA CLAVE_PUBLICA`.
-Mantén la clave privada fuera del servidor CMS. Los ZIP anteriores también requieren
-firma en esta versión del actualizador.
+Las operaciones DDL de MySQL pueden confirmar cambios de inmediato. El bloqueo de la base evita dos migraciones simultáneas. Las incorporaciones de 2.6.0-RC1 comprueban si la columna del blog ya existe, conservan el valor SMTP cifrado y crean la tabla de borradores con `IF NOT EXISTS`. Tras un error, revisa el resultado de la restauración y comprueba el estado del esquema antes de reintentar. Si falla la restauración automática, usa el respaldo de cPanel.
 
-## 4. Verificación posterior
+## Tareas programadas
 
-1. Abre **Backend → Acerca de** y confirma la versión `2.0.1`.
-2. Cierra sesión y vuelve a iniciar sesión con la contraseña exacta.
-3. Abre el menú lateral y confirma que Logout no tiene un recuadro blanco.
-4. Revisa la página pública, imágenes, formularios y URLs principales.
-5. Revisa **Auditoría** y el log del hosting por errores de PHP o MySQL.
-6. Deshabilita la carga de actualizaciones en `config/config.php`.
-7. Borra cualquier ZIP temporal que hayas subido a File Manager. El ZIP de
-   actualización guardado por el CMS en `storage/backups/` puede conservarse
-   como evidencia o respaldo según la política del cliente.
+- Ejecuta `php app/Commands/composer-audit.php` al desplegar y a diario desde el PHP CLI del hosting con Composer disponible. El panel muestra el resultado guardado. Comprueba que el proceso PHP web pueda leer `storage/cache/composer-audit.json`.
+- Ejecuta `php app/Commands/audit-retention.php` a diario si se configuró un período de retención. Con cero días se conserva el registro.
+- Tras activar HTTPS detrás de un proxy que sobrescribe el protocolo reenviado, registra la IP del par inmediato en `CMS_TRUSTED_HTTPS_PROXIES`. `CMS_HSTS_MAX_AGE` acepta segundos entre 0 y 63072000 y usa 300 por defecto. Comprueba el encabezado final en el navegador o en el proxy.
+- Para cuentas de administrador en CLI usa `php bin/create-admin-user.php --email=persona@example.test` desde una terminal interactiva. Se introduce allí la contraseña definitiva. En una instalación antigua, si identificas una cuenta de demostración, confirma primero que el propietario conserva una cuenta activa y rota o desactiva la cuenta de demostración.
 
-## 5. Si falla
+## Preparar la publicación
 
-- Si el SHA-256 no coincide, no fuerces el proceso: descarga nuevamente el ZIP.
-- Si aparece un error durante la aplicación, conserva el mensaje y el nombre
-  del snapshot. El actualizador intenta restaurarlo automáticamente.
-- Si el sitio queda en mantenimiento, no borres archivos. Revisa permisos de
-  `storage/`, el log de PHP y el snapshot antes de actuar.
-- Si no tienes acceso al backend, usa el respaldo completo y solicita al
-  proveedor una ventana de mantenimiento. La sustitución manual de carpetas
-  no debe ser el primer recurso.
+Genera el ZIP completo con `php scripts/package.php` en una copia de compilación. Establece `EOLO_INTEGRITY_SECRET_KEY_FILE` con la clave de firma en un directorio privado. El empaquetador valida la firma y los hashes del ZIP terminado.
 
-## Instalación desde cero
+Con `EOLO_UPDATE_SECRET_KEY_FILE` apuntando a la otra clave, genera el incremental desde el completo firmado.
 
-Solo usa `eolo-cms.zip` si el sitio está realmente vacío o si decidiste crear
-una instalación nueva. Crea una base de datos nueva, sube y extrae el paquete
-en la raíz pública (`public_html` o el docroot del dominio), crea
-`config/install.enable` y ejecuta `/eolo-setup/`. No borres la base anterior
-hasta confirmar que no contiene información que deba conservarse.
+```sh
+php scripts/package-update.php \
+  --source=dist/eolo-cms-2.6.0-RC1.zip \
+  --output=dist/eolo-cms-update-2.6.0-RC1.zip \
+  --minimum=2.5
+```
+
+Para una publicación autorizada, reúne el ZIP con sus archivos `.sha256` y `.sig` después de validar la instalación nueva, la actualización de una 2.5 de prueba y la restauración. Custodia las claves privadas en el entorno de firma.

@@ -53,7 +53,7 @@ class FormsController extends BaseAdminController
         $items = $this->forms->listForms();
         $this->twig('admin/forms/index', $this->adminLayoutData([
             'active_key' => 'forms',
-            'title'      => 'Formularios',
+            'title'      => __('forms_title'),
             'forms'      => $items,
             'flash'      => $this->flash(),
         ]));
@@ -65,7 +65,7 @@ class FormsController extends BaseAdminController
     {
         $this->twig('admin/forms/create', $this->adminLayoutData([
             'active_key' => 'forms',
-            'title'      => 'Nuevo formulario',
+            'title'      => __('forms_new_title'),
             'form'       => null,
         ]));
     }
@@ -80,10 +80,10 @@ class FormsController extends BaseAdminController
         if ($title === '') {
             if ($isAjax) {
                 header('Content-Type: application/json');
-                echo json_encode(['ok' => false, 'error' => 'El título es obligatorio.']);
+                echo json_encode(['ok' => false, 'error' => __('forms_error_required_title')]);
                 exit;
             }
-            $this->redirectFlash('error', 'El título es obligatorio.', $id ? '/admin/forms/edit/' . $id : '/admin/forms/create');
+            $this->redirectFlash('error', __('forms_error_required_title'), $id ? '/admin/forms/edit/' . $id : '/admin/forms/create');
         }
 
         // Sanitize before persisting — drops bad hex, non-YouTube/Vimeo URLs,
@@ -97,7 +97,7 @@ class FormsController extends BaseAdminController
             'title'           => $title,
             'description'     => trim((string) ($_POST['description'] ?? '')),
             'recipients'      => $this->sanitizeRecipients((string) ($_POST['recipients'] ?? '')),
-            'success_message' => trim((string) ($_POST['success_message'] ?? '¡Gracias! Hemos recibido tu mensaje.')),
+            'success_message' => trim((string) ($_POST['success_message'] ?? __('forms_success_default'))),
             'email_notify'    => !empty($_POST['email_notify']),
             'is_enabled'      => !empty($_POST['is_enabled']),
             'retention_days'  => max(0, min(3650, (int) ($_POST['retention_days'] ?? 365))),
@@ -110,10 +110,10 @@ class FormsController extends BaseAdminController
                 if (!$existing) {
                     if ($isAjax) {
                         header('Content-Type: application/json');
-                        echo json_encode(['ok' => false, 'error' => 'Formulario no encontrado.']);
+                        echo json_encode(['ok' => false, 'error' => __('forms_error_not_found')]);
                         exit;
                     }
-                    $this->redirectFlash('error', 'Formulario no encontrado.', '/admin/forms');
+                    $this->redirectFlash('error', __('forms_error_not_found'), '/admin/forms');
                 }
                 if (isset($_POST['slug'])) {
                     $data['slug'] = $this->forms->generateUniqueSlug((string) $_POST['slug'], $id);
@@ -125,25 +125,27 @@ class FormsController extends BaseAdminController
                     header('Content-Type: application/json');
                     echo json_encode([
                         'ok' => true, 
-                        'message' => 'Configuración guardada.',
+                        'message' => __('forms_save_config'),
                         'slug' => $data['slug'] ?? $existing->slug
                     ]);
                     exit;
                 }
-                $this->redirectFlash('success', 'Formulario actualizado.', '/admin/forms/edit/' . $id);
+                $this->redirectFlash('success', __('forms_success_updated'), '/admin/forms/edit/' . $id);
             } else {
                 $data['slug'] = $this->forms->generateUniqueSlug($title);
                 $newId = $this->forms->createForm($data);
                 $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_CREATE', 'custom_forms', $newId, ['title' => $title, 'slug' => $data['slug']]);
-                $this->redirectFlash('success', 'Formulario creado. Ahora añade los campos.', '/admin/forms/edit/' . $newId);
+                $this->redirectFlash('success', __('forms_success_created'), '/admin/forms/edit/' . $newId);
             }
         } catch (\Throwable $e) {
             if ($isAjax) {
                 header('Content-Type: application/json');
-                echo json_encode(['ok' => false, 'error' => 'Error al guardar: ' . $e->getMessage()]);
+                app_log('[forms] save failed: ' . $e->getMessage());
+                echo json_encode(['ok' => false, 'error' => __('forms_error_save')]);
                 exit;
             }
-            $this->redirectFlash('error', 'Error al guardar: ' . $e->getMessage(), '/admin/forms');
+            app_log('[forms] save failed: ' . $e->getMessage());
+            $this->redirectFlash('error', __('forms_error_save'), '/admin/forms');
         }
     }
 
@@ -153,7 +155,7 @@ class FormsController extends BaseAdminController
     {
         $form = $this->forms->findById((int) $id);
         if (!$form) {
-            $this->redirectFlash('error', 'Formulario no encontrado.', '/admin/forms');
+            $this->redirectFlash('error', __('forms_error_not_found'), '/admin/forms');
         }
         $fields = $this->forms->listFields((int) $id);
         $submissionCount = $this->forms->countSubmissions((int) $id);
@@ -164,7 +166,7 @@ class FormsController extends BaseAdminController
 
         $this->twig('admin/forms/edit', $this->adminLayoutData([
             'active_key'       => 'forms',
-            'title'            => 'Editar: ' . $form->title,
+            'title'            => sprintf(__('forms_edit_title'), $form->title),
             'form'             => $form,
             'fields'           => $fields,
             'field_types'      => FormFieldRules::availableTypes(),
@@ -182,7 +184,7 @@ class FormsController extends BaseAdminController
         if (!$form) {
             http_response_code(404);
             header('Content-Type: application/json');
-            echo json_encode(['ok' => false, 'error' => 'not_found']);
+            echo json_encode(['ok' => false, 'code' => 'not_found', 'error' => __('forms_error_not_found')]);
             exit;
         }
         // Builder posts a JSON array under `fields`.
@@ -191,7 +193,7 @@ class FormsController extends BaseAdminController
         if (!is_array($fields)) {
             http_response_code(400);
             header('Content-Type: application/json');
-            echo json_encode(['ok' => false, 'error' => 'bad_payload']);
+            echo json_encode(['ok' => false, 'code' => 'bad_payload', 'error' => __('forms_error_invalid_fields')]);
             exit;
         }
 
@@ -202,7 +204,7 @@ class FormsController extends BaseAdminController
             $type  = (string) ($f['field_type'] ?? 'text');
             if (!isset(FormFieldRules::availableTypes()[$type])) $type = 'text';
             $label = trim((string) ($f['label'] ?? ''));
-            if ($label === '') $label = 'Campo ' . ($i + 1);
+            if ($label === '') $label = sprintf(__('forms_field_default_label'), $i + 1);
             $key = (string) ($f['field_key'] ?? '');
             if ($key === '') $key = self::slugifyKey($label);
             if (isset($usedKeys[$key])) $key = $key . '_' . ($i + 1);
@@ -230,7 +232,8 @@ class FormsController extends BaseAdminController
         } catch (\Throwable $e) {
             http_response_code(500);
             header('Content-Type: application/json');
-            echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+            app_log('[forms] field save failed: ' . $e->getMessage(), ['form_id' => (int) $id]);
+            echo json_encode(['ok' => false, 'error' => __('forms_error_fields_save')]);
             exit;
         }
     }
@@ -242,11 +245,11 @@ class FormsController extends BaseAdminController
         $this->requirePost();
         $form = $this->forms->findById((int) $id);
         if (!$form) {
-            $this->redirectFlash('error', 'Formulario no encontrado.', '/admin/forms');
+            $this->redirectFlash('error', __('forms_error_not_found'), '/admin/forms');
         }
         $this->forms->softDeleteForm((int) $id);
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_DELETE', 'custom_forms', (int) $id);
-        $this->redirectFlash('success', 'Formulario archivado.', '/admin/forms');
+        $this->redirectFlash('success', __('forms_success_archived'), '/admin/forms');
     }
 
     // ─── Trash (papelera) ──────────────────────────────────────────────────
@@ -256,7 +259,7 @@ class FormsController extends BaseAdminController
         $items = $this->forms->listTrash();
         $this->twig('admin/forms/trash', $this->adminLayoutData([
             'active_key' => 'forms',
-            'title'      => 'Papelera de formularios',
+            'title'      => __('forms_trash_title'),
             'forms'      => $items,
             'flash'      => $this->flash(),
         ]));
@@ -267,7 +270,7 @@ class FormsController extends BaseAdminController
         $this->requirePost();
         $this->forms->restoreForm((int) $id);
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_RESTORE', 'custom_forms', (int) $id);
-        $this->redirectFlash('success', 'Formulario restaurado.', '/admin/forms/trash');
+        $this->redirectFlash('success', __('forms_success_restored'), '/admin/forms/trash');
     }
 
     public function permanentDelete($id)
@@ -276,7 +279,7 @@ class FormsController extends BaseAdminController
         $this->requireRole('SUPER_ADMIN');
         $this->forms->permanentDeleteForm((int) $id);
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_PERMANENT_DELETE', 'custom_forms', (int) $id);
-        $this->redirectFlash('success', 'Formulario eliminado permanentemente.', '/admin/forms/trash');
+        $this->redirectFlash('success', __('forms_success_deleted'), '/admin/forms/trash');
     }
 
     // ─── Inbox ─────────────────────────────────────────────────────────────
@@ -285,7 +288,7 @@ class FormsController extends BaseAdminController
     {
         $form = $this->forms->findById((int) $id);
         if (!$form) {
-            $this->redirectFlash('error', 'Formulario no encontrado.', '/admin/forms');
+            $this->redirectFlash('error', __('forms_error_not_found'), '/admin/forms');
         }
         $status = (string) ($_GET['status'] ?? '');
         $search = trim((string) ($_GET['q'] ?? ''));
@@ -304,7 +307,7 @@ class FormsController extends BaseAdminController
 
         $this->twig('admin/forms/submissions', $this->adminLayoutData([
             'active_key' => 'forms',
-            'title'      => 'Respuestas: ' . $form->title,
+            'title'      => sprintf(__('forms_responses_title'), $form->title),
             'form'       => $form,
             'fields'     => $fields,
             'rows'       => $rows,
@@ -322,10 +325,10 @@ class FormsController extends BaseAdminController
         $this->requirePost();
         $status = (string) ($_POST['status'] ?? '');
         if (!in_array($status, ['new', 'read', 'replied', 'spam'], true)) {
-            $this->redirectFlash('error', 'Estado inválido.', '/admin/forms/submissions/' . (int) $id);
+            $this->redirectFlash('error', __('forms_error_invalid_status'), '/admin/forms/submissions/' . (int) $id);
         }
         $this->forms->setSubmissionStatus((int) $sub, $status);
-        $this->redirectFlash('success', 'Estado actualizado.', '/admin/forms/submissions/' . (int) $id);
+        $this->redirectFlash('success', __('forms_success_status_updated'), '/admin/forms/submissions/' . (int) $id);
     }
 
     public function submissionDelete($id, $sub)
@@ -333,7 +336,7 @@ class FormsController extends BaseAdminController
         $this->requirePost();
         $this->forms->deleteSubmission((int) $sub);
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_SUBMISSION_DELETE', 'custom_form_submissions', (int) $sub);
-        $this->redirectFlash('success', 'Respuesta borrada.', '/admin/forms/submissions/' . (int) $id);
+        $this->redirectFlash('success', __('forms_success_response_deleted'), '/admin/forms/submissions/' . (int) $id);
     }
 
     public function retrySubmission($id, $sub)
@@ -346,7 +349,7 @@ class FormsController extends BaseAdminController
             $ok = false;
         }
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_EMAIL_RETRY', 'custom_form_submissions', (int) $sub, ['ok' => $ok]);
-        $this->redirectFlash($ok ? 'success' : 'error', $ok ? 'Notificación enviada.' : 'El envío no se confirmó. Consulta su estado e intentos en la lista.', '/admin/forms/submissions/' . (int) $id);
+        $this->redirectFlash($ok ? 'success' : 'error', $ok ? __('forms_success_mail_sent') : __('forms_error_mail_unconfirmed'), '/admin/forms/submissions/' . (int) $id);
     }
 
     // ─── Export CSV ────────────────────────────────────────────────────────
@@ -354,7 +357,7 @@ class FormsController extends BaseAdminController
     public function export($id)
     {
         $form = $this->forms->findById((int) $id);
-        if (!$form) { http_response_code(404); die('Formulario no encontrado.'); }
+        if (!$form) { http_response_code(404); die(__('forms_error_export_not_found')); }
 
         $fields = $this->forms->listFields((int) $id);
         $rows   = $this->forms->listSubmissions((int) $id, 0, 10000, '', ''); // cap at 10k
@@ -397,7 +400,7 @@ class FormsController extends BaseAdminController
         $this->requireRole('SUPER_ADMIN');
         $n = $this->forms->purgeOldSubmissions();
         $this->auditModel->log($_SESSION['user_id'] ?? null, 'FORM_PURGE', 'custom_form_submissions', null, ['deleted' => $n]);
-        $this->redirectFlash('success', "Purgadas $n respuestas antiguas.", '/admin/forms');
+        $this->redirectFlash('success', sprintf(__('forms_purged_count'), $n), '/admin/forms');
     }
 
     // ─── Helpers ───────────────────────────────────────────────────────────

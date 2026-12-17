@@ -40,9 +40,18 @@ final class ConsentApp extends AbstractApp
         $admin = 'App\Apps\EoloConsent\Controllers\ConsentAdminController';
         $ctx->router->add('admin/apps/eolo-consent',      $admin . '@index');
         $ctx->router->add('admin/apps/eolo-consent/save', $admin . '@save');
+        $ctx->router->add('admin/apps/eolo-consent/measurement', $admin . '@measurement');
+        $ctx->router->add('admin/apps/eolo-consent/measurement/save', $admin . '@saveMeasurement');
+        $ctx->sidebarItem([
+            'key' => 'app.eolo-measurement', 'label' => 'Medición', 'icon' => 'chart-no-axes-combined',
+            'url' => $ctx->url('admin/apps/eolo-consent/measurement'),
+            'tooltip' => 'Configuración de GA4, Meta Pixel y consentimiento',
+        ]);
 
         // ── Frontend: inject the banner before </body> ───────────────────
         $ctx->hooks->addFilter('body.end', function (string $html) use ($ctx): string {
+            $route = trim((string) ($_GET['url'] ?? ''), '/');
+            if (str_starts_with($route, 'admin/')) return $html;
             $cfg = ConsentSettings::sanitize($ctx->settings());
             if (!$cfg['enabled']) {
                 return $html;
@@ -53,16 +62,15 @@ final class ConsentApp extends AbstractApp
             // first-load HTML contains no analytics/marketing beacon.
             try {
                 $seo = (new SettingsModel())->get('seo');
-                $ga = !empty($seo->ga4_id) && preg_match('/^G-[A-Z0-9]{4,20}$/', (string) $seo->ga4_id)
-                    ? (string) $seo->ga4_id : '';
-                $pixel = !empty($seo->pixel_id) && preg_match('/^[0-9]{6,20}$/', (string) $seo->pixel_id)
-                    ? (string) $seo->pixel_id : '';
+                $ids = ConsentSettings::effectiveMeasurement($cfg, $seo);
+                $ga = $ids['ga4_id'];
+                $pixel = $ids['pixel_id'];
                 if ($ga !== '' && !str_contains($cfg['analytics_scripts'], $ga)) {
                     $cfg['analytics_scripts'] .= '<script async src="https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga) . '"></script>'
-                        . '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",' . json_encode($ga) . ');</script>';
+                        . '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});gtag("consent","update",{analytics_storage:"granted"});gtag("js",new Date());gtag("config",' . json_encode($ga) . ');</script>';
                 }
                 if ($pixel !== '' && !str_contains($cfg['marketing_scripts'], $pixel)) {
-                    $cfg['marketing_scripts'] .= '<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",' . json_encode($pixel) . ');fbq("track","PageView");</script>';
+                    $cfg['marketing_scripts'] .= '<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("consent","grant");fbq("init",' . json_encode($pixel) . ');fbq("track","PageView");</script>';
                 }
             } catch (\Throwable $e) {
                 app_log('[consent] built-in tracking lookup failed: ' . $e->getMessage());

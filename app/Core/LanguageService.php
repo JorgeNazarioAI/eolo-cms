@@ -21,6 +21,9 @@ class LanguageService
 
     public static function init($lang = 'es')
     {
+        $available = self::getAvailableLanguages();
+        $lang = is_string($lang) && array_key_exists($lang, $available) ? $lang : self::$fallbackLang;
+        self::$translations = [];
         self::$currentLang = $lang;
         self::loadTranslations($lang);
         if ($lang !== self::$fallbackLang) {
@@ -92,5 +95,10 @@ class LanguageService
             'en' => 'English',
             'pt' => 'Português'
         ];
+    }
+
+    public static function isAvailable(string $lang): bool
+    {
+        return array_key_exists($lang, self::getAvailableLanguages());
     }
 }

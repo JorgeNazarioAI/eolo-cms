@@ -15,15 +15,14 @@ namespace App\Core;
 
 class CacheService
 {
-    // Ignore legacy HTML entries, which can contain stale nonces, CSRF tokens
-    // or markup rendered before the text fields were escaped.
-    private const PAGE_KEY_PREFIX = 'public_html_v2:';
+    // Invalidate earlier HTML so cached pages receive the updated brand header.
+    private const PAGE_KEY_PREFIX = 'public_html_v5:';
 
     private $cacheDir;
 
     public function __construct()
     {
-        $this->cacheDir = APPROOT . '/storage/cache/pages/';
+        $this->cacheDir = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/cache/pages/';
         if (!is_dir($this->cacheDir)) {
             mkdir($this->cacheDir, 0755, true);
         }
@@ -67,8 +66,9 @@ class CacheService
     {
         $file = $this->cacheDir . md5($key) . '.cache';
         
-        if (file_exists($file) && (filemtime($file) + $ttl) > time()) {
-            return file_get_contents($file);
+        $modified = @filemtime($file);
+        if ($modified !== false && ($modified + $ttl) > time()) {
+            return @file_get_contents($file);
         }
         
         return false;
@@ -77,7 +77,26 @@ class CacheService
     public function set($key, $content)
     {
         $file = $this->cacheDir . md5($key) . '.cache';
-        return file_put_contents($file, $content);
+        // Write on the same filesystem so readers only see a complete entry.
+        $temporary = @tempnam($this->cacheDir, '.pending-');
+        if ($temporary === false) {
+            return false;
+        }
+        try {
+            if (realpath(dirname($temporary)) !== realpath($this->cacheDir)) {
+                return false;
+            }
+            $written = @file_put_contents($temporary, $content);
+            if ($written !== strlen($content) || !@rename($temporary, $file)) {
+                return false;
+            }
+
+            return $written;
+        } finally {
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
+        }
     }
 
     public function delete($key)

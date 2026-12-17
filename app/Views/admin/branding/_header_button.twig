@@ -1,0 +1,109 @@
+{% from 'admin/branding/index.twig' import color_row %}
+{% set hs = menu_style %}
+{% set right_type = hs.right_element_type|default((hs.cta_enabled is not defined or hs.cta_enabled) ? 'button' : 'none') %}
+{% set cta_style = hs.cta_style|default('solid') %}
+{% set automatic = distribution.auto|default('0') == '1' %}
+{% set desktop_states = { trans: 'menu_btn_trans_', scrolled: 'menu_btn_' } %}
+<details id="brandingButtonDesign" class="bm-header-more brand-header-button">
+    <summary>Configurar botón de la cabecera</summary>
+    <div class="bm-header-more-content">
+        <div class="bm-header-heading">
+            <button type="button" class="btn btn-outline" data-brand-menu-preview data-brand-button-preview
+                    aria-controls="brandingPreview" aria-expanded="false">
+                <i data-lucide="eye" aria-hidden="true"></i> Ver botón en la cabecera
+            </button>
+        </div>
+        <div class="bm-header-field">
+            <label for="rightElementType">Qué mostrar en la cabecera</label>
+            <select id="rightElementType" name="right_element_type" form="brandingButtonForm" aria-describedby="brandButtonLocation">
+                {% for value, label in {button:'Botón principal', phone:'Teléfono', social:'Redes sociales', none:'Ningún elemento'} %}
+                    <option value="{{ value }}" {{ right_type == value ? 'selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <p id="brandButtonLocation" class="bm-header-help"></p>
+        </div>
+        <div class="bm-header-field" data-brand-button-element="phone" {{ right_type != 'phone' ? 'hidden' }}>
+            <label for="bm-header_phone">Teléfono que se muestra</label>
+            <input id="bm-header_phone" name="header_phone" type="tel" value="{{ hs.header_phone|default('') }}" form="brandingButtonForm">
+        </div>
+        <p class="bm-header-help" data-brand-button-element="social" {{ right_type != 'social' ? 'hidden' }}>Usa los perfiles de redes sociales configurados en el pie de página.</p>
+        <div data-brand-button-element="button" {{ right_type != 'button' ? 'hidden' }}>
+            <div class="bm-header-fields">
+                <div class="bm-header-field">
+                    <label for="bm-cta_text">Texto del botón</label>
+                    <input id="bm-cta_text" name="cta_text" type="text" value="{{ hs.cta_text ?? 'Contacto' }}" form="brandingButtonForm">
+                </div>
+                <div class="bm-header-field">
+                    <label for="bm-cta_url">Enlace que abre</label>
+                    <input id="bm-cta_url" name="cta_url" type="text" value="{{ hs.cta_url ?? '/solicitar-informacion' }}" form="brandingButtonForm">
+                </div>
+            </div>
+            <fieldset class="brand-button-shapes">
+                <legend>Forma del botón</legend>
+                {% for shape, label in {solid:'Con relleno', outline:'Solo contorno'} %}
+                    <label class="brand-button-shape">
+                        <input type="radio" name="cta_style" value="{{ shape }}" {{ cta_style == shape ? 'checked' }} form="brandingButtonForm">
+                        <span>{{ label }}</span>
+                        <span class="brand-button-sample is-{{ shape }}" aria-hidden="true">Contacto</span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+            <div class="bm-header-fields">
+                <div class="bm-header-field">
+                    <label for="ctaRadiusSelect">Esquinas del botón</label>
+                    <select id="ctaRadiusSelect" name="cta_border_radius" form="brandingButtonForm">
+                        {% for value, label in {'0px':'Rectas','4px':'Poco redondeadas (4 px)','8px':'Redondeadas (8 px)','12px':'Muy redondeadas (12 px)','30px':'Cápsula (30 px)'} %}
+                            <option value="{{ value }}" {{ hs.cta_border_radius|default('4px') == value ? 'selected' }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="bm-header-field" data-brand-button-outline {{ cta_style != 'outline' ? 'hidden' }}>
+                    <label for="brandButtonBorderWidth">Grosor del contorno</label>
+                    <select id="brandButtonBorderWidth" name="cta_border_width" form="brandingButtonForm">
+                        {% for width in [1, 2, 3] %}
+                            <option value="{{ width }}px" {{ hs.cta_border_width|default('1px') == (width ~ 'px') ? 'selected' }}>{{ width }} px</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="brand-menu-color-mode">
+                <div role="status">
+                    <strong data-brand-button-mode>{{ automatic ? 'Colores automáticos de la marca' : 'Colores personalizados' }}</strong>
+                    <p data-brand-button-auto {{ automatic ? '' : 'hidden' }}>Estos colores se actualizan al guardar la paleta en Marca.</p>
+                    <p data-brand-button-pending hidden>Al guardar en modo manual, se desactivarán los colores automáticos también en las otras pestañas.</p>
+                </div>
+                <button type="button" class="btn btn-outline js-btn-unlock-manual" data-brand-button-personalize {{ automatic ? '' : 'hidden' }}>Personalizar colores</button>
+                <button type="button" class="btn btn-outline" data-brand-button-undo hidden>Mantener colores automáticos</button>
+            </div>
+            <div class="brand-menu-state-switch" role="group" aria-label="Aspecto del botón según el momento">
+                {% for state, label in {trans:'Al abrir la portada', scrolled:'Al bajar por la página', mobile:'Menú móvil abierto'} %}
+                    <button type="button" data-brand-button-state="{{ state }}" aria-controls="brand-button-{{ state }}"
+                            aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+            <p class="bm-header-help" data-brand-button-outline {{ cta_style != 'outline' ? 'hidden' }}>El color del contorno también se usa para el texto en reposo y para el relleno al pasar el cursor en escritorio.</p>
+            {% for state, prefix in desktop_states %}
+                <div id="brand-button-{{ state }}" data-brand-button-panel="{{ state }}" {{ not loop.first ? 'hidden' }}>
+                    <div data-brand-button-label="Fondo del botón|Color del contorno">
+                        {{ color_row(prefix ~ 'bg', cta_style == 'outline' ? 'Color del contorno' : 'Fondo del botón', palette[prefix ~ 'bg']|default(defaults[prefix ~ 'bg']), prefix ~ 'text', null, null) }}
+                    </div>
+                    <div data-brand-button-label="Color del texto|Color del texto al pasar el cursor">
+                        {{ color_row(prefix ~ 'text', cta_style == 'outline' ? 'Color del texto al pasar el cursor' : 'Color del texto', palette[prefix ~ 'text']|default(defaults[prefix ~ 'text']), null, null, null) }}
+                    </div>
+                    <div data-brand-button-solid {{ cta_style != 'solid' ? 'hidden' }}>
+                        {{ color_row(prefix ~ 'hover_bg', 'Fondo al pasar el cursor', palette[prefix ~ 'hover_bg']|default(defaults[prefix ~ 'hover_bg']), prefix ~ 'text', null, null) }}
+                    </div>
+                </div>
+            {% endfor %}
+            <div id="brand-button-mobile" data-brand-button-panel="mobile" hidden>
+                <p class="bm-header-help">En el menú móvil, el botón tiene fondo transparente y toma el color del texto y del borde de los enlaces del panel. Conserva las esquinas elegidas aquí.</p>
+                <a href="#brandMenuAppearanceTitle" data-brand-button-mobile-colors>Ver colores del menú móvil</a>
+            </div>
+        </div>
+        <div class="bm-header-actions">
+            <button type="submit" class="btn btn-primary" id="saveBrandingButton" form="brandingButtonForm">Guardar botón de cabecera</button>
+            <p id="brandingButtonStatus" class="branding-menu-save-status" role="status"></p>
+        </div>
+    </div>
+</details>

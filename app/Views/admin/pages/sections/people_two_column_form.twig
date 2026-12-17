@@ -14,7 +14,7 @@
             </div>
             <div class="media-picker-controls">
                 <div class="form-group" style="margin-bottom:15px;">
-                    <label>Imagen Izquierda <small class="u-muted">(Rec: 600×600px cuadrada)</small></label>
+                    <label>Imagen Izquierda <small style="color:#888;font-weight:normal;">(Rec: 600×600px cuadrada)</small></label>
                     <select name="content[left_media_id]" class="media-picker"
                             data-target="ptc-preview-{{ sid }}" data-kind="cover">
                         <option value="">— Sin imagen —</option>
@@ -26,8 +26,8 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group u-mb-0">
-                    <label>Video URL <small class="u-muted">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Video URL <small style="color:#888;font-weight:normal;">(YouTube o Vimeo. Reemplazará la imagen)</small></label>
                     <input type="text" name="content[video_url]" value="{{ content.video_url|default('') }}" placeholder="Ej: https://www.youtube.com/watch?v=...">
                 </div>
             </div>
@@ -57,30 +57,37 @@
         <div class="form-group">
             <label>Subtítulo Principal (H2)</label>
             <input type="text" name="content[right_h2]" value="{{ content.right_h2|default('') }}" placeholder="Ej: Nuestro Equipo">
+            {% include 'admin/pages/sections/_heading_controls.twig' with {heading_level: settings.title_level|default('h2'), heading_size: settings.title_size|default('normal')} only %}
+            <label class="eolo-inline-color">Color del título <input type="color" name="settings[title_color]" value="{{ settings.title_color matches '/^#[0-9a-fA-F]{6}$/' ? settings.title_color : '#1f2937' }}"></label>
         </div>
     </div>
 
-    <div class="form-group">
-        <label>Texto Lead (Resumen destacado)</label>
-        <textarea name="content[right_lead]" style="height:70px;font-weight:600;">{{ content.right_lead|default('') }}</textarea>
-    </div>
+    <label class="eolo-inline-color">Color base del texto <input type="color" name="settings[body_color]" value="{{ settings.body_color matches '/^#[0-9a-fA-F]{6}$/' ? settings.body_color : '#4b5563' }}"></label>
+    {% include 'admin/pages/sections/_rich_text_editor.twig' with {
+        editor_id: 'people-lead-' ~ sid, editor_name: 'content[right_lead]',
+        editor_format_name: 'content[right_lead_format]', editor_label: 'Texto destacado / resumen',
+        editor_value: content.right_lead|default(''), editor_format: content.right_lead_format|default(''),
+        editor_levels: [3], editor_height: '110px'
+    } only %}
 
-    <div class="form-group">
-        <label>Cuerpo / Descripción Detalle</label>
-        <textarea name="content[right_body]" style="height:120px;">{{ content.right_body|default('') }}</textarea>
-    </div>
+    {% include 'admin/pages/sections/_rich_text_editor.twig' with {
+        editor_id: 'people-body-' ~ sid, editor_name: 'content[right_body]',
+        editor_format_name: 'content[right_body_format]', editor_label: 'Cuerpo / descripción detallada',
+        editor_value: content.right_body|default(''), editor_format: content.right_body_format|default(''),
+        editor_levels: [3], editor_height: '150px'
+    } only %}
 
-    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-top:8px;">
-        <h5 style="margin-bottom:12px;color:var(--text-main);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
-            <i data-lucide="list" class="u-icon-14"></i> Bullets / Puntos clave
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-top:8px;">
+        <h5 style="margin-bottom:12px;color:var(--brand-navy);font-size:13px;text-transform:uppercase;letter-spacing:.8px;">
+            <i data-lucide="list" style="width:14px;"></i> Bullets / Puntos clave
         </h5>
         <div class="form-row-2">
-            <div class="form-group u-mb-0">
-                <label>Bullets Columna Izquierda <small class="u-muted">(uno por línea)</small></label>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Bullets Columna Izquierda <small style="color:#888;font-weight:normal;">(uno por línea)</small></label>
                 <textarea name="content[bullets_left_raw]" style="height:90px;">{{ section.bullets_left|join("\n") }}</textarea>
             </div>
-            <div class="form-group u-mb-0">
-                <label>Bullets Columna Derecha <small class="u-muted">(uno por línea)</small></label>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Bullets Columna Derecha <small style="color:#888;font-weight:normal;">(uno por línea)</small></label>
                 <textarea name="content[bullets_right_raw]" style="height:90px;">{{ section.bullets_right|join("\n") }}</textarea>
             </div>
         </div>

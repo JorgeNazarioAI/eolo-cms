@@ -22,9 +22,9 @@ $sectionId = $section->id;
         </div>
     </div>
 
-    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
+    <div style="background:#f0f4f8;border-radius:8px;padding:20px;margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-            <strong style="color:var(--text-main);">Tarjetas <small style="font-weight:normal;color:#888;">(Máximo 6 — se guarda solo si el título no está vacío)</small></strong>
+            <strong style="color:var(--brand-navy);">Tarjetas <small style="font-weight:normal;color:#888;">(Máximo 6 — se guarda solo si el título no está vacío)</small></strong>
         </div>
 
         <?php for ($i = 0; $i < 6; $i++):
@@ -39,7 +39,7 @@ $sectionId = $section->id;
                     <label style="font-size:12px;margin-bottom:4px;display:block;">Icono de la Tarjeta (Identificador)</label>
                     <input type="text" name="content[cards][<?php echo $i; ?>][icon]"
                            value="<?php echo htmlspecialchars($card->icon ?? ''); ?>"
-                           placeholder="Ej: box, fa:solid:house" style="font-size:13px;padding:8px;border:1px solid var(--border-color);border-radius:4px;width:100%;">
+                           placeholder="Ej: box, fa:solid:house" style="font-size:13px;padding:8px;border:1px solid #ddd;border-radius:4px;width:100%;">
                     <p style="font-size:11px;color:#888;margin-top:4px;">Introduce el nombre del icono del catálogo (ej. <code>box</code> para Lucide o <code>fa:solid:house</code> para Font Awesome).</p>
                 </div>
 
@@ -56,7 +56,7 @@ $sectionId = $section->id;
                                 ? $card->accent : '';
                         ?>
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <select class="js-accent-mode" style="font-size:13px;padding:8px;border:1px solid var(--border-color);border-radius:4px;background:var(--white);">
+                            <select class="js-accent-mode" style="font-size:13px;padding:8px;border:1px solid #ddd;border-radius:4px;background:white;">
                                 <option value="global" <?= $accentHex === '' ? 'selected' : '' ?>>Color de la marca</option>
                                 <option value="custom" <?= $accentHex !== '' ? 'selected' : '' ?>>Personalizado</option>
                             </select>
@@ -81,7 +81,7 @@ $sectionId = $section->id;
     <!-- CTA -->
     <div class="form-row-2">
         <div class="form-group">
-            <label>Texto CTA Final <small class="u-muted">(Opcional)</small></label>
+            <label>Texto CTA Final <small style="color:#888;font-weight:normal;">(Opcional)</small></label>
             <input type="text" name="content[cta_text]" value="<?php echo htmlspecialchars($content->cta_text ?? ''); ?>">
         </div>
         <div class="form-group">

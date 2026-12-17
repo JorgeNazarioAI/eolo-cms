@@ -70,7 +70,7 @@ class SeoAdminController extends BaseAdminController
                 usort($items, fn ($a, $b) => $a['score'] <=> $b['score']);
 
                 $appData += [
-                    'title'        => 'Centro SEO',
+                    'title'        => \App\Core\LanguageService::translate('seo_app_center'),
                     'seo_items'    => $items,
                     'seo_total'    => $total,
                     'seo_avg'      => $avg,
@@ -86,7 +86,7 @@ class SeoAdminController extends BaseAdminController
             case 'local':
                 $local = SeoLocal::sanitize($settings->get('seo_local'));
                 $appData += [
-                    'title'          => 'SEO Local',
+                    'title'          => \App\Core\LanguageService::translate('seo_local_title'),
                     'local'          => $local,
                     'business_types' => SeoLocal::BUSINESS_TYPES,
                 ];
@@ -95,7 +95,7 @@ class SeoAdminController extends BaseAdminController
             case 'keywords':
                 $keywordModel = new SeoKeywordModel();
                 $appData += [
-                    'title'           => 'Palabras clave',
+                    'title'           => \App\Core\LanguageService::translate('seo_keywords_title'),
                     'keywords'        => $keywordModel->getAll(),
                     'cannibalization' => $keywordModel->cannibalization(),
                     'intents'         => SeoKeywordModel::INTENTS,
@@ -114,7 +114,7 @@ class SeoAdminController extends BaseAdminController
                     'site_logo_dark'  => '',
                 ];
                 $appData += [
-                    'title' => 'Configuración Global SEO',
+                    'title' => \App\Core\LanguageService::translate('seo_app_global'),
                     'seo'   => $seo,
                 ];
                 break;
@@ -122,14 +122,14 @@ class SeoAdminController extends BaseAdminController
             case 'redirects':
                 $redirectModel = new RedirectModel();
                 $appData += [
-                    'title'     => 'Redirecciones',
+                    'title'     => \App\Core\LanguageService::translate('redirects'),
                     'redirects' => $redirectModel->getAll(),
                 ];
                 break;
 
             case '404':
                 $appData += [
-                    'title' => 'Errores 404',
+                    'title' => \App\Core\LanguageService::translate('seo_404_title'),
                     'logs'  => $log404->getAll(true),
                 ];
                 break;
@@ -163,7 +163,7 @@ class SeoAdminController extends BaseAdminController
             }
             $res = $this->analyzer->analyze($analysisInput);
             $this->persistScore('page', (int) $p->id, $res['score']);
-            $out[] = $this->row('page', $p->id, $title, $p->slug, URLROOT . '/admin/pages/edit/' . $p->id,
+            $out[] = $this->row('page', $p->id, $title, $p->slug,
                 $res, $title === '', $desc === '', ($meta->robots_index ?? 1) == 0);
         }
         return $out;
@@ -186,13 +186,13 @@ class SeoAdminController extends BaseAdminController
                 'content_html'     => (string) ($p->content ?? ''),
             ]);
             $this->persistScore('post', (int) $p->id, $res['score']);
-            $out[] = $this->row('post', $p->id, $title, $p->slug, URLROOT . '/admin/blog/edit/' . $p->id,
+            $out[] = $this->row('post', $p->id, $title, $p->slug,
                 $res, ($meta->meta_title ?? '') === '', $desc === '', ($meta->robots_index ?? 1) == 0);
         }
         return $out;
     }
 
-    private function row(string $type, $id, string $title, string $slug, string $editUrl, array $res, bool $noTitle, bool $noDesc, bool $noindex): array
+    private function row(string $type, $id, string $title, string $slug, array $res, bool $noTitle, bool $noDesc, bool $noindex): array
     {
         $top = '';
         foreach ($res['checks'] as $c) {
@@ -200,7 +200,7 @@ class SeoAdminController extends BaseAdminController
         }
         return [
             'type' => $type, 'id' => (int) $id, 'title' => $title, 'slug' => $slug,
-            'edit_url' => $editUrl, 'score' => $res['score'], 'band' => $res['band'],
+            'score' => $res['score'], 'band' => $res['band'],
             'top_issue' => $top, 'no_title' => $noTitle, 'no_desc' => $noDesc, 'noindex' => $noindex,
         ];
     }
@@ -260,9 +260,11 @@ class SeoAdminController extends BaseAdminController
         $kind = $_GET['flash_kind'] ?? ($_GET['success'] ?? null ? 'success' : ($_GET['error'] ?? null ? 'error' : null));
         $msg = (string) ($_GET['flash_msg'] ?? '');
         if ($kind === 'success' && $msg === '') {
-            $msg = 'Cambios guardados correctamente.';
+            $msg = \App\Core\LanguageService::translate('seo_app_saved');
         } elseif ($kind === 'error' && $msg === '') {
-            $msg = 'Ha ocurrido un error al guardar los cambios.';
+            $msg = ($_GET['error'] ?? '') === 'empty'
+                ? \App\Core\LanguageService::translate('seo_keywords_empty_error')
+                : \App\Core\LanguageService::translate('seo_app_save_failed');
         }
         if (!$kind) return null;
         return [

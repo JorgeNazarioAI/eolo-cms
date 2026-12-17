@@ -7,19 +7,19 @@
 {% block content %}
 <div class="seo-page-head">
     <div>
-        <h1><i data-lucide="settings"></i> Ajustes — {{ app.name }}</h1>
-        <p>Configuración de la App <strong>{{ app.name }}</strong> (v{{ app.version }}).</p>
+        <h1><i data-lucide="settings"></i> {{ t('app_settings_heading') }} — {{ app.name }}</h1>
+        <p>{{ t('app_settings_intro') }} <strong>{{ app.name }}</strong> (v{{ app.version }}).</p>
     </div>
     <a href="{{ url('admin/apps') }}" class="btn btn-outline" style="padding:8px 16px;">
-        <i data-lucide="arrow-left" style="width:15px;"></i> Volver a Apps
+        <i data-lucide="arrow-left" style="width:15px;"></i> {{ t('app_settings_back') }}
     </a>
 </div>
 
 {% if flash %}
     <div class="seo-callout" style="margin-bottom:22px;
-        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:var(--feedback-success-text);
-        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:var(--feedback-danger-text);
-        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:var(--feedback-warn-text);{% endif %}">
+        {% if flash.kind == 'success' %}background:rgba(16,185,129,.12); border-left-color:#10b981; color:#065f46;
+        {% elseif flash.kind == 'error' %}background:rgba(239,68,68,.12); border-left-color:#ef4444; color:#991b1b;
+        {% else %}background:rgba(245,158,11,.12); border-left-color:#f59e0b; color:#92400e;{% endif %}">
         <strong>{{ flash.msg }}</strong>
     </div>
 {% endif %}
@@ -34,7 +34,7 @@
     <div class="seo-glass-card">
         <div class="seo-empty">
             <i data-lucide="sliders"></i>
-            <p>Esta App no expone ajustes configurables.</p>
+            <p>{{ t('app_settings_unavailable') }}</p>
         </div>
     </div>
 {% endif %}

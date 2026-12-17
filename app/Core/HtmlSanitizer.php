@@ -43,7 +43,7 @@ class HtmlSanitizer
         $config = HTMLPurifier_Config::createDefault();
 
         // Compiled definition cache lives in storage/, not in vendor/
-        $cacheDir = APPROOT . '/storage/cache/htmlpurifier';
+        $cacheDir = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/cache/htmlpurifier';
         if (!is_dir($cacheDir)) {
             @mkdir($cacheDir, 0755, true);
         }
@@ -56,25 +56,27 @@ class HtmlSanitizer
         $config->set('AutoFormat.AutoParagraph', false);
         $config->set('AutoFormat.RemoveEmpty', true);
 
-        // Allow a useful but conservative subset of tags/attributes.
-        // Only elements/attributes HTMLPurifier actually supports: listing
-        // unsupported ones (mark, figure, figcaption, iframe allow*) emitted
-        // E_USER_WARNING on the first (uncached) definition build.
+        $config->set('HTML.DefinitionID', 'eolo-rich-content');
+        $config->set('HTML.DefinitionRev', 1);
+        $config->set('CSS.AllowedProperties', ['color', 'background-color', 'font-family', 'font-size', 'text-align']);
         $config->set('HTML.Allowed',
-            'p,br,hr,'
-          . 'h1,h2,h3,h4,h5,h6,'
-          . 'strong,b,em,i,u,s,small,sub,sup,'
-          . 'ul,ol,li,'
+            'p[style],br,hr,'
+          . 'h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],'
+          . 'strong,b,em,i,u,s,small,sub,sup,mark,'
+          . 'ul,ol[start],li,'
           . 'blockquote,pre,code,'
           . 'a[href|title|target|rel],'
           . 'img[src|alt|title|width|height],'
-          . 'table,thead,tbody,tr,th,td,'
-          . 'iframe[src|width|height|frameborder|title],'
-          . 'span,div'
+          . 'table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan],'
+          . 'figure,figcaption,'
+          . 'iframe[src|width|height|frameborder|allowfullscreen|loading|title],'
+          . 'span[style],div[style]'
         );
 
         // Force safe link behaviour
-        $config->set('HTML.TargetBlank', false); // we add rel ourselves
+        $config->set('HTML.TargetBlank', false);
+        $config->set('HTML.TargetNoopener', true);
+        $config->set('HTML.TargetNoreferrer', true);
         $config->set('Attr.AllowedFrameTargets', ['_blank', '_self']);
         $config->set('HTML.Nofollow', true);
         $config->set('Attr.AllowedRel', ['nofollow', 'noopener', 'noreferrer']);
@@ -88,6 +90,14 @@ class HtmlSanitizer
         // Disallow inline event handlers and javascript: URIs (default, but explicit)
         $config->set('URI.DisableExternalResources', false);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
+
+        if ($definition = $config->maybeGetRawHTMLDefinition()) {
+            $definition->addElement('figure', 'Block', 'Flow', 'Common');
+            $definition->addElement('figcaption', 'Block', 'Inline', 'Common');
+            $definition->addElement('mark', 'Inline', 'Inline', 'Common');
+            $definition->addAttribute('iframe', 'allowfullscreen', 'Bool');
+            $definition->addAttribute('iframe', 'loading', 'Enum#eager,lazy');
+        }
 
         return self::$instance = new HTMLPurifier($config);
     }

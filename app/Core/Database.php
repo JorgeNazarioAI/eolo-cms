@@ -45,6 +45,9 @@ class Database
         catch (PDOException $e) {
             $this->error = $e->getMessage();
             app_log("Database Connection Error: " . $this->error);
+            if (PHP_SAPI === 'cli') {
+                throw new \RuntimeException('No se pudo conectar con MySQL.', 0, $e);
+            }
             if (APP_DEBUG) {
                 die("Error de conexión: " . $this->error);
             }

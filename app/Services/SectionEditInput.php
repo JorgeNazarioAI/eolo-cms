@@ -18,6 +18,7 @@ final readonly class SectionEditInput
         public array $content,
         public array $settings,
         public string $scope,
+        public ?string $revisionKind = null,
     ) {
     }
 }

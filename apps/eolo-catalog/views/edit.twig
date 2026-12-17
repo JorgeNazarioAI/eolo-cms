@@ -1,0 +1,86 @@
+{% extends 'admin/layout/base.twig' %}
+{% macro field(name,label,value,errors,type='text',help='') %}
+<label>{{ label }}<input id="{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value }}" {{ name == 'title' ? 'required maxlength="200"' }} aria-describedby="error-{{ name }}">
+{% if help %}<small>{{ help }}</small>{% endif %}
+<small id="error-{{ name }}" role="alert">{{ errors[name]|default('') }}</small></label>
+{% endmacro %}
+{% block head_extra %}
+{% include '@app_eolo_catalog/admin_head.twig' %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/assistant.css') }}">
+<link rel="stylesheet" href="{{ asset('css/page-editor-media.css') }}">
+<script defer src="{{ asset('js/admin/media-files.js') }}"></script>
+<script defer src="{{ asset('js/admin/page-editor-media.js') }}"></script>
+<script defer src="{{ asset('apps/eolo-catalog/assets/admin.js') }}"></script>
+<script defer src="{{ asset('apps/eolo-editorial-assistant/assets/editor.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="ec-admin" id="catalogEditor" data-url-root="{{ URLROOT }}" data-media-url="{{ url('admin/media/browse') }}" data-image-limit="{{ config.image_limit }}">
+<a href="{{ url('admin/apps/eolo-catalog') }}">Volver al catálogo</a>
+<h1>{{ title }}</h1>
+{% if errors %}<p role="alert">Revisa los campos indicados. La versión guardada sigue disponible.</p>{% endif %}
+<nav class="ec-editor-nav" aria-label="Formulario de producto">{% for anchor,label in {information:'Información',images:'Imágenes',variants:'Tamaños y colores',publication:'Publicación'} %}<a href="#{{ anchor }}">{{ label }}</a>{% endfor %}</nav>
+<form class="ec-form" id="catalogProductForm" method="post" action="{{ url('admin/apps/eolo-catalog/save/' ~ id) }}">
+{{ csrf_field() }}<input type="hidden" name="version" value="{{ row.version|default(0) }}">
+<div class="ec-save"><button class="btn btn-outline" type="submit" name="intent" value="save">Guardar borrador</button>{% if errors.publication|default('') %}<span id="catalogDraftStatus" class="ec-save-error" role="alert">{{ errors.publication }}</span>{% elseif notice|default('') %}<span id="catalogDraftStatus" role="status">{{ notice }}</span>{% elseif errors %}<span id="catalogDraftStatus" class="ec-save-error" role="alert">Revisa los campos señalados.</span>{% elseif row and row.state == 'published' %}<span id="catalogDraftStatus" role="status">Publicado. Los cambios nuevos se guardan como borrador hasta volver a publicar.</span>{% elseif row and row.state == 'archived' %}<span id="catalogDraftStatus" role="status">Archivado. Publica de nuevo para mostrarlo.</span>{% elseif row %}<span id="catalogDraftStatus" role="status">Borrador guardado. Aún no aparece en el catálogo público.</span>{% else %}<span id="catalogDraftStatus" role="status">Sin guardar.</span>{% endif %}{% if row %}<a href="{{ url('admin/apps/eolo-catalog/preview/' ~ id) }}" target="_blank" rel="noopener">Vista previa guardada</a><input type="hidden" name="confirm_publish" value="0" data-publication-confirm><span class="ec-publish-scope">Publicar guardará esta ficha y actualizará las páginas vinculadas.</span><button class="btn btn-primary" type="submit" name="intent" value="publish">Publicar producto</button>{% endif %}</div>
+<section id="information"><h2>Información</h2>
+{{ _self.field('title','Título',product.title,errors) }}
+<label>Descripción breve<textarea name="summary" maxlength="500" rows="3">{{ product.summary }}</textarea></label>
+<label>Descripción detallada<textarea name="description" maxlength="20000" rows="8">{{ product.description }}</textarea></label>
+<label>Categoría<select name="category_uuid"><option value="">Sin categoría</option>{% for category in categories %}<option value="{{ category.uuid }}" {{ product.category_uuid == category.uuid ? 'selected' }}>{{ category.name }}</option>{% endfor %}</select><small role="alert">{{ errors.category_uuid|default('') }}</small></label>
+<div class="ec-form-grid"><label>Nueva categoría<input id="catalogNewCategory" maxlength="120" placeholder="Ej. Accesorios"></label><button type="button" class="btn btn-outline" id="catalogCreateCategory">Crear categoría</button></div><p id="catalogCategoryStatus" role="status"></p>
+<label>Características<textarea name="features" rows="4" placeholder="Material, medidas, contenido del paquete">{{ product.features }}</textarea></label>
+<label>Disponibilidad<select name="availability">{% for value,label in availability %}<option value="{{ value }}" {{ product.availability == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select><small role="alert">{{ errors.availability|default('') }}</small></label>
+<div class="ec-form-grid">
+<label>Precio<select name="price_mode" id="catalogPriceMode">{% for value,label in {show:'Mostrar precio',inquiry:'Consultar precio',hide:'Ocultar precio'} %}<option value="{{ value }}" {{ product.price_mode == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select><small id="catalogPriceModeHint" aria-live="polite"></small><small role="alert">{{ errors.price_mode|default('') }}</small></label>
+{{ _self.field('amount','Importe',product.amount,errors,'text','Ej. 149.90. Cero es un precio válido. Se conserva al ocultarlo.') }}
+<label>Moneda<select name="currency">{% for currency in currencies %}<option {{ product.currency == currency ? 'selected' }}>{{ currency }}</option>{% endfor %}</select><small role="alert">{{ errors.currency|default('') }}</small></label>
+</div>
+<details><summary>Acción de contacto propia</summary><p>Los campos vacíos heredan el canal general del catálogo.</p>
+{{ _self.field('contact_label','Etiqueta del botón',product.contact_label,errors) }}
+{{ _self.field('contact_url','Destino',product.contact_url,errors,'text','https, una ruta del sitio, mailto o tel.') }}
+</details>
+</section>
+<section id="images"><h2>Imágenes</h2><p>La primera imagen es la portada. Quitarla de esta ficha conserva el archivo en la biblioteca.</p>
+<p id="catalogImageCount" role="status"></p><small role="alert">{{ errors.images|default('') }}</small>
+<div id="catalogImages">
+{% for image in product.images %}
+<div class="ec-image-row" data-image-row data-id="{{ image.media_id }}">
+<img src="{{ media[image.media_id].thumb_url|default(media[image.media_id].url|default('')) starts with '/' ? URLROOT : '' }}{{ media[image.media_id].thumb_url|default(media[image.media_id].url|default('')) }}" width="80" height="80" alt="">
+<input type="hidden" data-image-id name="images[{{ loop.index0 }}][media_id]" value="{{ image.media_id }}">
+<label>Texto alternativo<input data-image-alt name="images[{{ loop.index0 }}][alt]" value="{{ image.alt }}" maxlength="255"></label>
+<div class="ec-actions"><button type="button" data-up>Subir</button><button type="button" data-down>Bajar</button><button type="button" data-replace>Reemplazar</button><button type="button" data-remove>Quitar</button></div>
+</div>
+{% endfor %}
+</div>
+<button type="button" class="btn btn-outline" id="catalogAddImages">Seleccionar imágenes de la biblioteca</button>
+</section>
+<section id="variants"><h2>Tamaños y colores</h2>
+<label class="ec-check"><input type="checkbox" name="has_variants" value="1" id="catalogHasVariants" {{ product.has_variants ? 'checked' }}>Este producto tiene variantes</label>
+<div id="catalogVariantPanel" {{ not product.has_variants ? 'hidden' }}>
+<p>Añade solamente las combinaciones que existen. Un importe vacío o una disponibilidad heredada usa el valor del producto.</p>
+<small role="alert">{{ errors.variants|default('') }}</small>
+<div id="catalogVariants">
+{% for variant in product.variants %}
+{% include '@app_eolo_catalog/variant.twig' with {variant:variant,index:loop.index0,availability:availability} only %}
+{% endfor %}
+</div>
+<button type="button" class="btn btn-outline" id="catalogAddVariant">Añadir combinación</button>
+</div>
+</section>
+<section><h2>Destacar</h2><label class="ec-check"><input type="checkbox" name="featured" value="1" {{ product.featured ? 'checked' }}>Incluir en productos destacados</label></section>
+</form>
+<template id="catalogVariantTemplate">{% include '@app_eolo_catalog/variant.twig' with {variant:{},index:0,availability:availability} only %}</template>
+<section id="publication" class="ec-editor-section"><h2>Publicación</h2>
+<p>Publicar guarda los cambios de este formulario y actualiza el producto en las fichas y páginas que lo usan.</p>
+{% if row %}
+<p>Estado {{ {draft:'Borrador',published:'Publicado',archived:'Archivado'}[row.state] }}.</p>
+<details><summary>Páginas y bloques que pueden incluirlo</summary>
+{% if usages %}<ul>{% for name in usages %}<li>{{ name }}</li>{% endfor %}</ul>{% else %}<p>Sin referencias detectadas. Las selecciones por categoría o destacados pueden cambiar al publicar.</p>{% endif %}
+<p>La revisión incluye referencias publicadas, borradores y bloques globales.</p></details>
+{% if row.state != 'archived' %}<form class="ec-form" method="post" action="{{ url('admin/apps/eolo-catalog/archive/' ~ id) }}">{{ csrf_field() }}<input type="hidden" name="version" value="{{ row.version }}">
+<label class="ec-check"><input type="checkbox" name="confirm" value="1" required>Archivar y retirar este producto de las páginas públicas.</label><button class="btn btn-outline" data-publication-button>Archivar producto</button></form>{% endif %}
+{% else %}<p>Guarda el borrador para abrir su vista previa y publicarlo.</p>{% endif %}
+</section>
+</div>
+{% include 'admin/components/media-picker.twig' %}
+{% endblock %}

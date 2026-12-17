@@ -2,72 +2,80 @@
 
 {% block head_extra %}
 <style nonce="{{ csp_nonce() }}">
-    .config-container { display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap; }
-    .config-sidebar { width: 240px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .config-container { display: flex; gap: 30px; align-items: flex-start; }
+    .config-sidebar { width: 240px; display: flex; flex-direction: column; gap: 5px; }
     .config-tab {
         background: transparent; border: none; padding: 15px 20px; border-radius: 8px;
         text-align: left; font-weight: 600; color: var(--text-muted); cursor: pointer;
         transition: all 0.2s; display: flex; align-items: center; gap: 12px;
     }
     .config-tab i { width: 18px; }
-    .config-tab:hover { background: var(--bg-light); color: var(--text-main); }
-    .config-tab.active { background: var(--white); box-shadow: var(--shadow); color: var(--brand-orange); border: 1px solid var(--border-color); }
-    .config-content { flex: 1; min-width: 0; }
+    .config-tab:hover { background: #f1f5f9; color: var(--text-main); }
+    .config-tab.active { background: white; box-shadow: var(--shadow); color: var(--brand-orange); border: 1px solid var(--border-color); }
+    .config-content { flex: 1; }
+    .config-language-notice { display:flex; align-items:flex-start; gap:10px; margin:0 0 20px; padding:14px 16px; border:1px solid; border-radius:8px; font-size:14px; line-height:1.5; }
+    .config-language-notice svg { width:18px; height:18px; flex:none; margin-top:1px; }
+    .config-language-notice.is-success { color:#146c43; background:#f0fdf4; border-color:#bbf7d0; }
+    .config-language-notice.is-error { color:#a32820; background:#fff7f6; border-color:#fecaca; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); }
     .form-control {
-        width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;
-        font-size: 14px; color: var(--text-main); transition: border-color 0.2s; background: var(--white);
-        box-sizing: border-box; min-width: 0;
+        width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+        font-size: 14px; color: var(--text-main); transition: border-color 0.2s; background: white;
     }
     .form-control:focus { outline: none; border-color: var(--brand-orange); }
-
-    /* Stack the sidebar on narrow screens instead of squeezing the content. */
-    @media (max-width: 900px) {
-        .config-container { flex-direction: column; gap: 16px; }
-        .config-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
-        .config-tab { flex: 1 1 auto; justify-content: center; padding: 10px 14px; }
-        .config-content { width: 100%; }
-    }
 </style>
 {% endblock %}
 
 {% block content %}
+    {% set language_config_error = app.query.error|default('') in ['language_global', 'language_user', 'language_invalid'] %}
+    {% set selected_config_tab = 'general' %}
+    {% if language_config_error or app.query.success|default('') == 'language' %}{% set selected_config_tab = 'idioma' %}{% endif %}
+    {% if app.query.tab|default('') in ['general', 'idioma', 'preferencias'] %}{% set selected_config_tab = app.query.tab %}{% endif %}
     <div class="page-header">
         <h1><i data-lucide="settings" style="vertical-align: middle; margin-right: 10px;"></i> {{ t('settings') }}</h1>
     </div>
 
-    {% if app.query.success is defined %}
+    {% if app.query.success|default('') == 'language' %}
+        <div class="config-language-notice is-success" role="status"><i data-lucide="circle-check" aria-hidden="true"></i> {{ t('language_preferences_saved') }}</div>
+    {% elseif app.query.success is defined %}
         <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #10b981; display: flex; align-items: center; gap: 10px;">
             <i data-lucide="check-circle" style="width: 20px;"></i> Configuración guardada exitosamente.
         </div>
     {% endif %}
+    {% if app.query.error|default('') == 'language_global' %}
+        <div class="config-language-notice is-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i> {{ t('language_save_global_failed') }}</div>
+    {% elseif app.query.error|default('') == 'language_user' %}
+        <div class="config-language-notice is-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i> {{ t('language_save_user_failed') }}</div>
+    {% elseif app.query.error|default('') == 'language_invalid' %}
+        <div class="config-language-notice is-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i> {{ t('language_invalid_selection') }}</div>
+    {% endif %}
 
     <div class="config-container">
         <div class="config-sidebar">
-            <button type="button" class="config-tab active js-config-tab" data-tab="general">
+            <button type="button" class="config-tab {{ selected_config_tab == 'general' ? 'active' }} js-config-tab" data-tab="general">
                 <i data-lucide="monitor"></i> {{ t('general') }}
             </button>
-            <button type="button" class="config-tab js-config-tab" data-tab="idioma">
+            <button type="button" class="config-tab {{ selected_config_tab == 'idioma' ? 'active' }} js-config-tab" data-tab="idioma">
                 <i data-lucide="languages"></i> {{ t('language') }}
             </button>
-            <button type="button" class="config-tab js-config-tab" data-tab="preferencias">
+            <button type="button" class="config-tab {{ selected_config_tab == 'preferencias' ? 'active' }} js-config-tab" data-tab="preferencias">
                 <i data-lucide="sliders"></i> {{ t('panel_preferences') }}
             </button>
         </div>
 
         <div class="config-content">
-            <div id="tab-general" class="tab-pane active">
+            <div id="tab-general" class="tab-pane {{ selected_config_tab == 'general' ? 'active' }}">
                 <div class="card">
                     <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="info" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> {{ t('general') }}</h3>
                     <form action="{{ url('admin/config/update-general') }}" method="POST">
                         {{ csrf_field() }}
-                        <div class="form-group u-mb-20">
+                        <div class="form-group" style="margin-bottom: 20px;">
                             <label>{{ t('site_name') }}</label>
                             <input type="text" name="site_name" value="{{ general.site_name|default('') }}" required class="form-control">
                         </div>
-                        <div class="form-group u-mb-20">
+                        <div class="form-group" style="margin-bottom: 20px;">
                             <label>{{ t('main_url') }}</label>
                             <input type="url" name="site_url" value="{{ general.site_url|default('') }}" required class="form-control">
                         </div>
@@ -98,12 +106,12 @@
                 </div>
             </div>
 
-            <div id="tab-idioma" class="tab-pane">
+            <div id="tab-idioma" class="tab-pane {{ selected_config_tab == 'idioma' ? 'active' }}">
                 <div class="card">
                     <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="languages" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> {{ t('language') }}</h3>
                     <form action="{{ url('admin/config/update-language') }}" method="POST">
                         {{ csrf_field() }}
-                        <div class="form-group u-mb-20">
+                        <div class="form-group" style="margin-bottom: 20px;">
                             <label>{{ t('language_global') }}</label>
                             <select name="default_lang" class="form-control">
                                 {% for code, name in available_langs %}
@@ -118,7 +126,7 @@
                                     <option value="{{ code }}" {{ user_lang == code ? 'selected' }}>{{ name }}</option>
                                 {% endfor %}
                             </select>
-                            <small style="color: var(--text-muted); margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
+                            <small style="color: #666; margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
                         </div>
 
                         <div style="text-align: right; margin-bottom: 40px;">
@@ -126,17 +134,17 @@
                         </div>
                     </form>
 
-                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 30px;">
+                    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 30px;">
 
-                    <h4 class="u-mb-15">{{ t('import_translations') }} / {{ t('export_translations') }}</h4>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <h4 style="margin-bottom: 15px;">{{ t('import_translations') }} / {{ t('export_translations') }}</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                         <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                             <div style="display: flex; flex-direction: column; gap: 10px;">
                                 <a href="{{ url('admin/config/translations/download-template') }}" class="btn btn-outline" style="justify-content: center;">
                                     <i data-lucide="download"></i> {{ t('download_template') }}
                                 </a>
-                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                                    <select id="export_lang" class="form-control" style="flex: 1 1 160px;">
+                                <div style="display: flex; gap: 10px;">
+                                    <select id="export_lang" class="form-control" style="flex: 1;">
                                         {% for code, name in available_langs %}
                                             <option value="{{ code }}">{{ name }}</option>
                                         {% endfor %}
@@ -150,8 +158,8 @@
                         <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                             <form action="{{ url('admin/config/translations/import') }}" method="POST" enctype="multipart/form-data">
                                 {{ csrf_field() }}
-                                <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-                                    <select name="lang" class="form-control" style="flex: 1 1 160px;">
+                                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                    <select name="lang" class="form-control" style="flex: 1;">
                                         {% for code, name in available_langs %}
                                             <option value="{{ code }}">{{ name }}</option>
                                         {% endfor %}
@@ -168,10 +176,10 @@
                         </div>
                     </div>
                     <div style="text-align: center; margin-top: 20px;">
-                        <form method="POST" action="{{ url('admin/config/translations/restore') }}" data-confirm-submit="¿Estás seguro? Las traducciones actuales se sobreescribirán" class="u-inline">
+                        <form method="POST" action="{{ url('admin/config/translations/restore') }}" style="display:inline;" data-confirm-submit="¿Estás seguro? Las traducciones actuales se sobreescribirán">
                             {{ csrf_field() }}
                             <input type="hidden" name="lang" value="es">
-                            <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:var(--text-muted); font-size:13px; text-decoration:none;">
+                            <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#666; font-size:13px; text-decoration:none;">
                                 <i data-lucide="rotate-ccw" style="width: 14px; vertical-align: middle;"></i> {{ t('restore_defaults') }}
                             </button>
                         </form>
@@ -179,7 +187,7 @@
                 </div>
             </div>
 
-            <div id="tab-preferencias" class="tab-pane">
+            <div id="tab-preferencias" class="tab-pane {{ selected_config_tab == 'preferencias' ? 'active' }}">
                 <div class="card">
                     <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="sliders" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> {{ t('panel_preferences') }}</h3>
                     <form action="{{ url('admin/config/update-ui') }}" method="POST">

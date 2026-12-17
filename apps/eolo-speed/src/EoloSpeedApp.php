@@ -61,6 +61,7 @@ final class EoloSpeedApp extends AbstractApp
         $ctx->hooks->addAction('page.saved', $purgeOnChange);
         $ctx->hooks->addAction('post.saved', $purgeOnChange);
         $ctx->hooks->addAction('media.uploaded', $purgeOnChange);
+        $ctx->hooks->addAction('measurement.updated', fn () => $this->cache($ctx)->purgeAll());
     }
 
     public function onInstall(AppContext $ctx): void

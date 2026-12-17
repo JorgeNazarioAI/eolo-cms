@@ -1,0 +1,38 @@
+{% set lang = app.lang|default('es') %}
+{% set labels = {
+    'es': {'title':'Título','day':'Día','open':'Apertura','close':'Cierre','closed':'Cerrado','note':'Nota','add':'Añadir día','remove':'Quitar día','up':'Subir','down':'Bajar'},
+    'en': {'title':'Title','day':'Day','open':'Opens','close':'Closes','closed':'Closed','note':'Note','add':'Add day','remove':'Remove day','up':'Move up','down':'Move down'},
+    'pt': {'title':'Título','day':'Dia','open':'Abertura','close':'Fechamento','closed':'Fechado','note':'Observação','add':'Adicionar dia','remove':'Remover dia','up':'Subir','down':'Descer'}
+}[lang]|default({'title':'Título','day':'Día','open':'Apertura','close':'Cierre','closed':'Cerrado','note':'Nota','add':'Añadir día','remove':'Quitar día','up':'Subir','down':'Bajar'}) %}
+<fieldset class="eolo-hours-editor" data-eolo-hours-editor>
+    <legend>{{ labels.day }} — {{ section.type_label }}</legend>
+    <label>{{ labels.title }}<input name="content[title]" value="{{ section.content.title|default('') }}" maxlength="100"></label>
+    <div data-hours-rows>
+        {% for row in section.content.days|default([]) %}
+            <div class="eolo-hours-row" draggable="true">
+                <span class="eolo-hours-handle" aria-hidden="true">⠿</span>
+                <label>{{ labels.day }}<input name="content[days][{{ loop.index0 }}][day]" value="{{ row.day|default('') }}" maxlength="20" required></label>
+                <label>{{ labels.open }}<input type="time" name="content[days][{{ loop.index0 }}][open]" value="{{ row.open|default('') }}"></label>
+                <label>{{ labels.close }}<input type="time" name="content[days][{{ loop.index0 }}][close]" value="{{ row.close|default('') }}"></label>
+                <label><input type="checkbox" name="content[days][{{ loop.index0 }}][closed]" value="1" {{ row.closed|default(false) ? 'checked' }}>{{ labels.closed }}</label>
+                <button type="button" class="btn btn-outline-secondary" data-hours-up aria-label="{{ labels.up }}">↑</button>
+                <button type="button" class="btn btn-outline-secondary" data-hours-down aria-label="{{ labels.down }}">↓</button>
+                <button type="button" class="btn btn-outline-secondary" data-hours-remove>{{ labels.remove }}</button>
+            </div>
+        {% endfor %}
+    </div>
+    <button type="button" class="btn btn-outline-secondary" data-hours-add>{{ labels.add }}</button>
+    <label>{{ labels.note }}<textarea name="content[note]" maxlength="300">{{ section.content.note|default('') }}</textarea></label>
+<template data-hours-row-template>
+    <div class="eolo-hours-row" draggable="true">
+        <span class="eolo-hours-handle" aria-hidden="true">⠿</span>
+        <label>{{ labels.day }}<input data-name="day" maxlength="20" required></label>
+        <label>{{ labels.open }}<input type="time" data-name="open"></label>
+        <label>{{ labels.close }}<input type="time" data-name="close"></label>
+        <label><input type="checkbox" data-name="closed" value="1">{{ labels.closed }}</label>
+        <button type="button" class="btn btn-outline-secondary" data-hours-up aria-label="{{ labels.up }}">↑</button>
+        <button type="button" class="btn btn-outline-secondary" data-hours-down aria-label="{{ labels.down }}">↓</button>
+        <button type="button" class="btn btn-outline-secondary" data-hours-remove>{{ labels.remove }}</button>
+    </div>
+</template>
+</fieldset>

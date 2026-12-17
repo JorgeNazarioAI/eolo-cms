@@ -48,6 +48,8 @@
                 if (src) img.src = src;
                 else img.removeAttribute('src');
             }
+            card.dataset.selection = src;
+            document.dispatchEvent(new Event('brand-image-selection'));
             preview.hidden = !src;
             remove.hidden = !src;
         }
@@ -60,6 +62,9 @@
             error.textContent = status.textContent = tip.textContent = '';
             deletion.value = original && !src ? '1' : '0';
             restore.hidden = src === original;
+            if (deletion.value === '1' && card.dataset.field.endsWith('_mobile')) {
+                status.textContent = 'Retirada pendiente. Se usará el logo ' + (card.dataset.field.includes('_dark') ? 'principal' : 'alternativo') + ' habitual.';
+            }
             display(src);
             URL.revokeObjectURL(objectUrl);
             objectUrl = '';
@@ -115,7 +120,7 @@
                     if (scales.some(scale => scale * Math.min(w, h) < 16)) tips.push('La marca se verá pequeña. Prueba una variante más compacta.');
                     if (transparentMargin(img)) tips.push('Recorta el margen transparente para aprovechar el espacio.');
                 }
-                status.textContent = details.join(' · ');
+                status.textContent = 'Selección pendiente: ' + file.name + ' · ' + details.join(' · ');
                 tip.textContent = tips.length ? 'Sugerencia: ' + tips.join(' ') : '';
                 input.setCustomValidity('');
                 input.removeAttribute('aria-invalid');

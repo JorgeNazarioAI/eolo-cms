@@ -148,7 +148,7 @@ class MenuController extends BaseAdminController
 
         $this->twig('admin/menu/index', $this->adminLayoutData([
             'active_key'     => 'menu',
-            'title'          => $isTrash ? 'Papelera de Menú' : 'Gestor de Menú',
+            'title'          => \App\Core\LanguageService::translate($isTrash ? 'menu_trash_heading' : 'menu_manager_heading'),
             'top_level'      => $tree,
             'parent_options' => $parentOptions,
             'pages'          => $pages,
@@ -236,6 +236,19 @@ class MenuController extends BaseAdminController
         $this->requireRole('EDITOR');
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $settingsModel = new \App\Models\SettingsModel();
+            $mobile = array_intersect_key($_POST, \App\Services\MobileLogo::DEFAULTS);
+            if ($mobile) {
+                $this->requireRole('CLIENT_ADMIN');
+                $errors = \App\Services\MobileLogo::errors($mobile);
+                if ($errors) {
+                    $message = implode(' ', $errors);
+                    if ($this->wantsJson()) $this->json(['status' => 'error', 'message' => $message, 'errors' => $errors], 422);
+                    $_SESSION['branding_menu_notice'] = ['error' => true, 'message' => $message, 'errors' => $errors];
+                    header('Location: ' . URLROOT . '/admin/branding?tab=menu', true, 303);
+                    exit;
+                }
+                $mobile = array_intersect_key(\App\Services\MobileLogo::settings($mobile), $mobile);
+            }
             // Colors live in brand_colors (managed in /admin/branding).
             // Only the header's behavior/content fields are kept here.
             $data = [
@@ -245,24 +258,10 @@ class MenuController extends BaseAdminController
                 // gradient mode bg_opacity is the TOP opacity and
                 // bg_opacity_bottom the BOTTOM one.
                 'bg_style'          => in_array($_POST['bg_style'] ?? 'solid', ['solid', 'gradient'], true)
-                                      ? $_POST['bg_style'] : 'solid',
+                                      ? ($_POST['bg_style'] ?? 'solid') : 'solid',
                 'bg_opacity_bottom' => max(0, min(100, (int) ($_POST['bg_opacity_bottom'] ?? 0))),
                 'transition_speed' => preg_match('/^[0-9]+(\.[0-9]+)?(s|ms)$/', $_POST['transition_speed'] ?? '')
                                       ? $_POST['transition_speed'] : '0.3s',
-                'cta_enabled'      => isset($_POST['cta_enabled']) ? 1 : 0,
-                'cta_text'         => trim($_POST['cta_text'] ?? 'Contacto'),
-                'cta_url'          => trim($_POST['cta_url']  ?? '/solicitar-informacion'),
-                // Right-side header element: button (CTA) | phone | social | none.
-                // Whitelisted to keep raw POST out of the inline <style> block.
-                'right_element_type' => in_array($_POST['right_element_type'] ?? 'button', ['button', 'phone', 'social', 'none'], true)
-                                      ? $_POST['right_element_type'] : 'button',
-                'cta_style'        => in_array($_POST['cta_style'] ?? 'solid', ['solid', 'outline'], true)
-                                      ? $_POST['cta_style'] : 'solid',
-                'cta_border_radius' => in_array($_POST['cta_border_radius'] ?? '4px', ['0px', '4px', '8px', '12px', '30px'], true)
-                                      ? $_POST['cta_border_radius'] : '4px',
-                'cta_border_width' => in_array($_POST['cta_border_width'] ?? '1px', ['1px', '2px', '3px'], true)
-                                      ? $_POST['cta_border_width'] : '1px',
-                'header_phone'     => trim(strip_tags($_POST['header_phone'] ?? '')),
             ];
 
             // ── Extended (Davana-style) multi-layer header ──────────────────
@@ -277,13 +276,13 @@ class MenuController extends BaseAdminController
                 $url = trim((string) ($url ?? ''));
                 if ($url === '') return '';
                 // Allow site-relative paths and anchors as-is; prefix bare hosts.
-                if (preg_match('#^(https?://|/|#|mailto:|tel:)#i', $url)) return $url;
+                if (preg_match('~^(https?://|/|#|mailto:|tel:)~i', $url)) return $url;
                 return 'https://' . $url;
             };
 
             $data += [
                 'header_layout' => in_array($_POST['header_layout'] ?? 'classic', ['classic', 'extended'], true)
-                                 ? $_POST['header_layout'] : 'classic',
+                                 ? ($_POST['header_layout'] ?? 'classic') : 'classic',
 
                 'top_bar_enabled'       => isset($_POST['top_bar_enabled']) ? 1 : 0,
                 'top_bar_schedule_text' => $text($_POST['top_bar_schedule_text'] ?? ''),
@@ -302,11 +301,11 @@ class MenuController extends BaseAdminController
                 'contact_card2_text'    => $text($_POST['contact_card2_text'] ?? ''),
                 'contact_card2_icon'    => $icon($_POST['contact_card2_icon'] ?? ''),
 
-                // Middle bar logo presentation. Size clamped to 40–150px so the
+                // Middle bar logo presentation. Size clamped to 16–150px so the
                 // raw value can be injected straight into the inline <style>.
-                'extended_logo_size'      => max(40, min(150, (int) ($_POST['extended_logo_size'] ?? 40))),
+                'extended_logo_size'      => max(16, min(150, (int) ($_POST['extended_logo_size'] ?? 40))),
                 'extended_logo_alignment' => in_array($_POST['extended_logo_alignment'] ?? 'left', ['left', 'center'], true)
-                                           ? $_POST['extended_logo_alignment'] : 'left',
+                                           ? ($_POST['extended_logo_alignment'] ?? 'left') : 'left',
                 'extended_transparent_hero' => isset($_POST['extended_transparent_hero']) ? 1 : 0,
 
                 'bottom_bar_extra_text'     => $text($_POST['bottom_bar_extra_text'] ?? ''),
@@ -316,19 +315,56 @@ class MenuController extends BaseAdminController
                 // Scroll behavior — whitelisted; drives the public header's
                 // data-scroll-behavior attribute (pure-CSS, no raw POST in markup).
                 'extended_scroll_behavior'  => in_array($_POST['extended_scroll_behavior'] ?? 'sticky_navigation_only', ['sticky_navigation_only', 'sticky_all', 'sticky_middle_navigation'], true)
-                                             ? $_POST['extended_scroll_behavior'] : 'sticky_navigation_only',
+                                             ? ($_POST['extended_scroll_behavior'] ?? 'sticky_navigation_only') : 'sticky_navigation_only',
             ];
 
-            $settingsModel->set('menu_style', $data);
-            (new \App\Core\CacheService())->clearAll();
-            $this->auditModel->log($this->currentUser->id, 'UPDATE_MENU_STYLE', 'settings', null, $data);
-            // Return to the page that hosted the modal. The "Ajustes del Header"
-            // tool now lives in the branding editor (Menú tab); the menu manager
-            // keeps working as the default for back-compat.
-            $dest = ($_POST['redirect_to'] ?? 'menu') === 'branding'
-                  ? '/admin/branding?tab=menu&success=1'
-                  : '/admin/menu?success=1';
-            header('Location: ' . URLROOT . $dest);
+            $fromBranding = ($_POST['redirect_to'] ?? 'menu') === 'branding';
+            $headerOnly = $fromBranding && ($_POST['settings_scope'] ?? '') === 'header';
+            $newDraftVersion = null;
+            try {
+                if (!$headerOnly) {
+                    $data += \App\Core\BrandingPresenter::sanitizeHeaderButton($_POST);
+                }
+                $data += $mobile;
+                if ($headerOnly) {
+                    $workflow = new \App\Services\DesignSystemWorkflow($settingsModel);
+                    $snapshot = $workflow->currentSnapshot();
+                    $proposal = $workflow->state()['draft']['proposal'] ?? $snapshot;
+                    $sizeChanged = $data['extended_logo_size'] !== (int) ($proposal['brand_header_settings']['extended_logo_size'] ?? 40);
+                    if ($sizeChanged || ($_POST['logo_sizing_enabled'] ?? '') === '1') {
+                        $data += \App\Services\HeaderLogoSize::parse($_POST);
+                    }
+                    $proposal['brand_header_settings'] = array_replace(
+                        $proposal['brand_header_settings'],
+                        array_intersect_key($data, array_flip(\App\Services\DesignSystemWorkflow::headerSettingsKeys()))
+                    );
+                    $result = $workflow->saveDraft(
+                        $proposal,
+                        (string) ($_POST['branding_palette_version'] ?? ''),
+                        (string) ($_POST['branding_draft_version'] ?? ''),
+                        (int) $this->currentUser->id
+                    );
+                    if (!$result['ok']) throw new \DomainException('branding_conflict');
+                    $newDraftVersion = (string) $result['draft']['version'];
+                } elseif (!$settingsModel->patch('menu_style', $data)) {
+                    throw new \RuntimeException('Could not save menu_style');
+                }
+            } catch (\Throwable $error) {
+                app_log('[menu] ' . $error->getMessage());
+                $message = \App\Core\LanguageService::translate(
+                    $error instanceof \DomainException ? 'menu_header_save_conflict' : 'menu_header_save_failed'
+                );
+                if ($this->wantsJson()) $this->json(['status' => 'error', 'message' => $message], $error instanceof \DomainException ? 409 : 500);
+                if ($fromBranding) $_SESSION['branding_menu_notice'] = ['error' => true, 'message' => $message];
+                header('Location: ' . URLROOT . ($fromBranding ? '/admin/branding?tab=menu' : '/admin/menu?error=save'), true, 303);
+                exit;
+            }
+            if (!$headerOnly) (new \App\Core\CacheService())->clearAll();
+            $this->auditModel->log($this->currentUser->id, $headerOnly ? 'SAVE_HEADER_DESIGN_DRAFT' : 'UPDATE_MENU_STYLE', 'settings', null, $data);
+            $message = \App\Core\LanguageService::translate($headerOnly ? 'menu_header_draft_saved' : 'menu_header_design_saved');
+            if ($this->wantsJson()) $this->json(['status' => 'success', 'message' => $message, 'draft_version' => $newDraftVersion]);
+            if ($fromBranding) $_SESSION['branding_menu_notice'] = ['message' => $message];
+            header('Location: ' . URLROOT . ($fromBranding ? '/admin/branding?tab=menu' : '/admin/menu?success=1'), true, 303);
             exit;
         }
     }

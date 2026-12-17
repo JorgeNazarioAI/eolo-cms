@@ -83,7 +83,13 @@ class UserModel
 
     public function hasPermission($role, $requiredRole)
     {
-        return $this->getRoleLevel($role) >= $this->getRoleLevel($requiredRole);
+        return self::roleAllows((string) $role, (string) $requiredRole);
+    }
+
+    public static function roleAllows(string $role, string $requiredRole): bool
+    {
+        $levels = self::getRoles();
+        return isset($levels[$role], $levels[$requiredRole]) && $levels[$role] >= $levels[$requiredRole];
     }
 
     /**

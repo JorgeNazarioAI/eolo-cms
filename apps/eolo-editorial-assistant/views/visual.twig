@@ -1,0 +1,272 @@
+{% extends 'admin/layout/base.twig' %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/assistant.css') }}">
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/visual.css') }}">
+<script defer src="{{ asset('apps/eolo-editorial-assistant/assets/visual.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="eolo-visual-home">
+    <header class="eolo-visual-heading">
+        <p class="eolo-editorial-eyebrow">Modo de ensayo local</p>
+        <h1>Identidad visual y secciones</h1>
+        <p>Prepara alternativas revisables. La identidad se guarda como borrador de diseño y las secciones como borradores de página.</p>
+        <a href="{{ url('admin/apps/editorial-assistant') }}">← Volver al Asistente editorial</a>
+    </header>
+
+    {% if flash %}
+        <div class="eolo-visual-alert eolo-visual-alert--{{ flash.kind }}" role="status">{{ flash.msg }}</div>
+    {% endif %}
+
+    <section class="eolo-visual-card" aria-labelledby="visual-privacy-title">
+        <h2 id="visual-privacy-title">Datos y límites del piloto</h2>
+        <ul>
+            <li>Se usa <strong>mock-visual-v1</strong>, que funciona localmente y no envía solicitudes a Internet. El coste estimado es USD 0.</li>
+            <li>El adaptador recibe el encargo confirmado (sector, objetivo, público, idioma, tono y restricciones), el título/tipo/campos de destino y, si lo autorizas, una paleta extraída localmente. No recibe IDs internos, contenido existente, formularios, usuarios, secretos ni rutas de archivos.</li>
+            <li>Solo se usan las imágenes activas que marques. El adaptador local recibe sus nombres y textos alternativos, pero no los bytes, rutas ni IDs internos. Si eliges un logo, su paleta se calcula localmente.</li>
+            <li>Las propuestas se cifran en el servidor y caducan a los 30 días. Se conserva solo lo necesario para revisar y deshacer.</li>
+            <li>La cuota comparte el límite del asistente: 20 solicitudes diarias por usuario y 200 mensuales por sitio. Ninguna acción publica.</li>
+        </ul>
+        <p class="eolo-visual-warning">Los textos generados están marcados como ficticios. Completa y verifica los datos antes de publicar.</p>
+    </section>
+
+    <section class="eolo-visual-card" aria-labelledby="visual-request-title">
+        <h2 id="visual-request-title">1. Describe el encargo</h2>
+        <p>Confirma el sector, objetivo, público, idioma, tono y restricciones. Elige hasta tres páginas para preparar cambios de borrador.</p>
+        <form action="{{ generate_url }}" method="post" class="eolo-visual-request-form" data-visual-request data-cancel-url="{{ cancel_url }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="request_nonce" value="{{ request_nonce }}">
+            <div class="eolo-visual-grid">
+                <label>Sector
+                    <input name="sector" maxlength="120" required placeholder="Ej.: cafetería, salud, educación">
+                </label>
+                <label>Objetivo
+                    <input name="objective" maxlength="500" required placeholder="¿Qué debe comunicar o conseguir el sitio?">
+                </label>
+                <label>Público
+                    <input name="audience" maxlength="240" placeholder="¿A quién se dirige?">
+                </label>
+                <label>Idioma
+                    <select name="language">
+                        <option value="es">Español</option><option value="en">English</option><option value="pt">Português</option>
+                    </select>
+                </label>
+                <label>Tono
+                    <select name="tone">
+                        <option value="neutral">Neutro</option><option value="formal">Formal</option><option value="warm">Cercano</option><option value="direct">Directo</option>
+                    </select>
+                </label>
+                <label class="eolo-visual-wide">Restricciones de marca
+                    <textarea name="brand_constraints" maxlength="500" rows="2" placeholder="Colores o palabras que deben evitarse, si aplica"></textarea>
+                </label>
+                <fieldset class="eolo-visual-wide">
+                    <legend>Páginas destino (1 a 3)</legend>
+                    <div class="eolo-visual-check-list">
+                        {% for page in pages %}
+                            <label><input type="checkbox" name="page_ids[]" value="{{ page.id }}"> <span>{{ page.title }}</span></label>
+                        {% else %}
+                            <p>No hay páginas disponibles para el ensayo.</p>
+                        {% endfor %}
+                    </div>
+                    <small>El lote añade una sección compatible o propone texto para una sección elegible. Las secciones globales vinculadas se dejan intactas.</small>
+                </fieldset>
+                <fieldset class="eolo-visual-wide">
+                    <legend>Secciones deseadas (1 a 3 tipos)</legend>
+                    <p class="eolo-visual-disclosure">Elige tipos registrados y revisa su orden antes de guardarlos. Los bloques globales vinculados de la Biblioteca se conservan intactos y no se editan desde este flujo.</p>
+                    <div class="eolo-visual-check-list">
+                        {% for section in section_types %}
+                            <label><input type="checkbox" name="section_types[]" value="{{ section.value }}"> <span>{{ section.label }}</span></label>
+                        {% else %}
+                            <p>No hay tipos de sección compatibles registrados.</p>
+                        {% endfor %}
+                    </div>
+                    <small>Se prepara una operación por combinación de página y tipo elegido, hasta nueve. Si ya existe una sección editable de ese tipo, se propone actualizarla; si no, se añade una nueva.</small>
+                </fieldset>
+                <fieldset class="eolo-visual-wide">
+                    <legend>Medios autorizados (opcional)</legend>
+                    <div class="eolo-visual-check-list eolo-visual-media-list">
+                        {% for item in media %}
+                            <label><input type="checkbox" name="media_ids[]" value="{{ item.id }}" data-media-id="{{ item.id }}">
+                                {% if item.url %}<img src="{{ item.url }}" alt="" loading="lazy">{% endif %}
+                                <span>{{ item.title }}</span>
+                            </label>
+                        {% else %}
+                            <p>No hay imágenes activas en la biblioteca.</p>
+                        {% endfor %}
+                    </div>
+                    <label class="eolo-visual-logo">Logo para extraer una paleta local
+                        <select name="logo_media_id" data-logo-select>
+                            <option value="">No seleccionar logo</option>
+                            {% for item in media %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}
+                        </select>
+                    </label>
+                </fieldset>
+            </div>
+            <p class="eolo-visual-disclosure">Antes de generar, verifica el encargo y las páginas elegidas. No se envían datos de páginas ni imágenes a un proveedor externo.</p>
+            <div class="eolo-visual-request-actions">
+                <button class="btn btn-primary" type="submit" data-visual-generate>Generar propuesta local</button>
+                <button class="btn btn-outline" type="button" data-visual-cancel hidden>Cancelar generación</button>
+            </div>
+            <p data-visual-status role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    {% if proposal %}
+        <section class="eolo-visual-card" aria-labelledby="visual-review-title">
+            <h2 id="visual-review-title">2. Revisa la propuesta</h2>
+            <p>Alternativas de <strong>{{ proposal.provider }}</strong> / <strong>{{ proposal.model }}</strong>. Preparación local: {{ proposal.generation_ms }} ms. Coste estimado: USD {{ proposal.estimated_cost_usd|number_format(2, '.', ',') }}.</p>
+            {% for warning in proposal.warnings %}<p class="eolo-visual-warning">{{ warning }}</p>{% endfor %}
+            <div class="eolo-visual-width-controls" role="group" aria-label="Ancho de vista previa">
+                <span>Vista previa local</span>
+                <button type="button" data-preview-size="390" aria-pressed="true">390 px</button>
+                <button type="button" data-preview-size="768" aria-pressed="false">768 px</button>
+                <button type="button" data-preview-size="1440" aria-pressed="false">1440 px</button>
+            </div>
+            <div class="eolo-visual-width-controls" role="group" aria-label="Tipo de página de vista previa">
+                <span>Composición</span>
+                <button type="button" data-preview-mode="home" aria-pressed="true">Portada</button>
+                <button type="button" data-preview-mode="internal" aria-pressed="false">Página interna</button>
+            </div>
+            {% set first_variant = proposal.identity_variants|first %}
+            <div class="eolo-visual-preview" data-visual-preview style="--preview-width:390px;--preview-bg:{{ first_variant.changes['brand_colors.bg_body']|default('#f8fbff') }};--preview-surface:{{ first_variant.changes['brand_colors.bg_section']|default('#fff') }};--preview-primary:{{ first_variant.changes['brand_colors.primary']|default('#0d47a1') }};--preview-text:{{ first_variant.changes['brand_colors.text_body']|default('#1a202c') }};">
+                <div class="eolo-visual-preview-header"><span>Eolo · Vista previa</span><span>Inicio&nbsp;&nbsp; Servicios&nbsp;&nbsp; Contacto</span></div>
+                <div class="eolo-visual-preview-body">
+                    <p class="eolo-visual-preview-label" data-preview-mode-label>Portada · Ejemplo</p>
+                    {% if proposal.section_operations|first %}
+                        {% set preview_op = proposal.section_operations|first %}
+                        {% for field, value in preview_op.after_content %}
+                            {% if field in ['h1', 'left_title', 'title'] %}<h3>{{ value }}</h3>{% elseif field != 'cta_text' %}<p>{{ value }}</p>{% endif %}
+                        {% endfor %}
+                        {% if preview_op.after_content.cta_text|default('') %}<span class="eolo-visual-preview-button">{{ preview_op.after_content.cta_text }}</span>{% endif %}
+                    {% else %}
+                        <p>La propuesta visual no incluye secciones.</p>
+                    {% endif %}
+                </div>
+                <footer class="eolo-visual-preview-footer">Pie de página de ejemplo · verifica datos de contacto y enlaces antes de publicar.</footer>
+                <small>Simulación privada de diseño; no es una página publicada.</small>
+            </div>
+
+            <div class="eolo-visual-variants">
+                {% for variant in proposal.identity_variants %}
+                    <article class="eolo-visual-variant">
+                        <h3>{{ variant.label }}</h3>
+                        <button type="button" class="eolo-visual-preview-choice" data-preview-variant
+                            data-primary="{{ variant.changes['brand_colors.primary'] }}"
+                            data-background="{{ variant.changes['brand_colors.bg_body'] }}"
+                            data-surface="{{ variant.changes['brand_colors.bg_section'] }}"
+                            data-text="{{ variant.changes['brand_colors.text_body'] }}">Vista previa de esta alternativa</button>
+                        {% if variant.warnings %}<ul class="eolo-visual-warning">{% for warning in variant.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+                        <div class="eolo-visual-token-list">
+                            {% for path, value in variant.changes %}
+                                <label class="eolo-visual-token">
+                                    <input type="radio" name="identity_selection[{{ path }}]" value="{{ variant.id }}|{{ path }}" form="visual-identity-form">
+                                    {% if path starts with 'brand_colors.' %}<span class="eolo-visual-swatch" style="background-color:{{ value }}"></span>{% endif %}
+                                    <span><code>{{ path }}</code><strong>{{ value }}</strong></span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            {% if can_stage_identity %}
+                <form id="visual-identity-form" action="{{ stage_identity_url }}" method="post" class="eolo-visual-apply-form">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="proposal_id" value="{{ proposal_id }}">
+                    <p>Los botones eligen como máximo un valor por token. Los tokens sin seleccionar conservan el borrador actual.</p>
+                    {% if proposal._identity_status == 'done' %}
+                        <p class="eolo-visual-complete">La identidad seleccionada ya se guardó como borrador.</p>
+                    {% else %}
+                        <button type="submit" class="btn btn-outline">Guardar tokens elegidos como borrador de identidad</button>
+                    {% endif %}
+                    <a href="{{ url('admin/branding') }}">Revisar el borrador en Identidad Visual</a>
+                </form>
+            {% else %}
+                <p>Guardar identidad requiere permiso CLIENT_ADMIN. Puedes revisar las secciones con el permiso de edición.</p>
+            {% endif %}
+
+            <form action="{{ apply_url }}" method="post" class="eolo-visual-apply-form">
+                {{ csrf_field() }}
+                <input type="hidden" name="proposal_id" value="{{ proposal_id }}">
+                <h3>Secciones de página</h3>
+                <p>Acepta, edita o deja sin marcar cada operación. La aplicación guarda el lote completo en borradores con control de versión.</p>
+                {% for operation in proposal.section_operations %}
+                    <fieldset class="eolo-visual-operation" data-operation-card data-page-id="{{ operation.page_id }}">
+                        <legend><label><input type="checkbox" name="operation_ids[]" value="{{ operation.id }}">
+                            {{ operation.page_title }} · {{ operation.kind == 'add' ? 'Añadir' : 'Actualizar' }} {{ operation.type }}</label></legend>
+                        {% if operation.after_content['cta_text'] is defined %}
+                            {% if operation.kind == 'add' %}
+                                <p class="eolo-visual-warning">Destino del enlace pendiente: completa y verifica la URL en el editor de la página antes de publicar.</p>
+                            {% else %}
+                                <p class="eolo-visual-warning">El destino actual del enlace se conserva. Revísalo en el editor de la página antes de publicar.</p>
+                            {% endif %}
+                        {% endif %}
+                        <div class="eolo-visual-operation-order" role="group" aria-label="Orden de la propuesta para {{ operation.page_title }}">
+                            <span>Orden de propuesta</span>
+                            <button type="button" data-operation-move="up" aria-label="Subir esta operación">↑</button>
+                            <button type="button" data-operation-move="down" aria-label="Bajar esta operación">↓</button>
+                        </div>
+                        {% for warning in operation.warnings %}<p class="eolo-visual-warning">{{ warning }}</p>{% endfor %}
+                        <div class="eolo-visual-diff">
+                            {% for field, after in operation.after_content %}
+                                {% if field in operation.proposal_media_fields|default([]) %}
+                                    <label>{{ field|replace({'_':' '}) }}
+                                        <select name="edits[{{ operation.id }}][{{ field }}]">
+                                            <option value="__KEEP__">Conservar imagen actual</option>
+                                            <option value="" {% if after is null or after == '' %}selected{% endif %}>Sin imagen</option>
+                                            {% for item in proposal_media %}<option value="{{ item.id }}" {% if after == item.id %}selected{% endif %}>{{ item.title }}</option>{% endfor %}
+                                            {% if field in operation.unavailable_media_fields|default([]) %}<option value="{{ after }}" selected>La imagen seleccionada ya no está disponible</option>{% endif %}
+                                        </select>
+                                    </label>
+                                {% else %}
+                                    <label>{{ field|replace({'_':' '}) }}
+                                        <textarea name="edits[{{ operation.id }}][{{ field }}]" rows="3">{{ after }}</textarea>
+                                    </label>
+                                {% endif %}
+                                <details><summary>Ver valor anterior</summary><pre>{{ operation.before_content[field]|default('(sin valor)') }}</pre></details>
+                            {% endfor %}
+                            {% for field in operation.proposal_media_fields|default([]) %}
+                                {% if field not in operation.after_content %}
+                                    <label>{{ field|replace({'_':' '}) }}
+                                        <select name="edits[{{ operation.id }}][{{ field }}]">
+                                            <option value="__KEEP__" selected>Conservar imagen actual</option>
+                                            <option value="">Sin imagen</option>
+                                            {% for item in proposal_media %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}
+                                        </select>
+                                    </label>
+                                    <details><summary>Ver valor anterior</summary><pre>{{ operation.before_content[field]|default('(sin valor)') }}</pre></details>
+                                {% endif %}
+                            {% endfor %}
+                            {% for field, after in operation.after_settings %}
+                                <label>{{ field|replace({'_':' '}) }}
+                                    <input type="text" inputmode="decimal" name="settings[{{ operation.id }}][{{ field }}]" value="{{ after }}" maxlength="80">
+                                </label>
+                                <details><summary>Ver valor anterior</summary><pre>{{ operation.before_settings[field]|default('(sin valor)') }}</pre></details>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% else %}
+                    <p>No hay operaciones de sección para revisar.</p>
+                {% endfor %}
+                {% if proposal._sections_status == 'done' %}
+                    <p class="eolo-visual-complete">Las secciones seleccionadas ya se guardaron en el borrador.</p>
+                {% elseif proposal.section_operations %}
+                    <button type="submit" class="btn btn-primary">Aplicar secciones seleccionadas al borrador</button>
+                {% endif %}
+                <p><strong>Publicación:</strong> esta pantalla no publica. El editor debe revisar y publicar desde el flujo habitual.</p>
+            </form>
+        </section>
+    {% endif %}
+
+    {% if batch %}
+        <section class="eolo-visual-card" aria-labelledby="visual-undo-title">
+            <h2 id="visual-undo-title">Recuperar el lote aplicado</h2>
+            <p>La reversión comprueba los campos tocados. Si editaste esos mismos campos después, se detendrá sin aplicar una reversión parcial. Cambiar el orden de secciones se conserva.</p>
+            <form action="{{ undo_url }}" method="post">
+                {{ csrf_field() }}
+                <input type="hidden" name="batch_id" value="{{ batch_id }}">
+                <button type="submit" class="btn btn-outline">Deshacer lote completo</button>
+            </form>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

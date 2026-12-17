@@ -62,6 +62,8 @@ function eoloInstallerDictionary(): array
             'step_admin'        => 'Administrador',
             'step_confirm'      => 'Confirmar',
             'step_done'         => '¡Listo!',
+            'bundled_apps_notice' => 'Apps propias instaladas: %d. Apps con errores de instalación: %d. Las Apps instaladas quedan inactivas hasta que un administrador las active.',
+            'bundled_apps_unavailable' => 'La instalación del CMS terminó, pero no se pudo completar el registro automático de Apps. Revisa el registro del servidor antes de activarlas.',
 
             'lang_heading' => 'Elige tu idioma',
             'lang_lead'    => 'Podrás cambiarlo más adelante desde el Paso de Ajustes.',
@@ -192,6 +194,8 @@ function eoloInstallerDictionary(): array
             'step_admin'        => 'Admin',
             'step_confirm'      => 'Confirm',
             'step_done'         => 'Done!',
+            'bundled_apps_notice' => 'First-party Apps installed: %d. Apps with installation errors: %d. Installed Apps remain inactive until an administrator activates them.',
+            'bundled_apps_unavailable' => 'CMS installation finished, but automatic App registration could not be completed. Check the server log before activating Apps.',
 
             'lang_heading' => 'Choose your language',
             'lang_lead'    => 'You can change it later in the Settings step.',
@@ -322,6 +326,8 @@ function eoloInstallerDictionary(): array
             'step_admin'        => 'Administrador',
             'step_confirm'      => 'Confirmar',
             'step_done'         => 'Pronto!',
+            'bundled_apps_notice' => 'Apps próprias instaladas: %d. Apps com erros de instalação: %d. As Apps instaladas permanecem inativas até que um administrador as ative.',
+            'bundled_apps_unavailable' => 'A instalação do CMS foi concluída, mas não foi possível registrar as Apps automaticamente. Verifique o log do servidor antes de ativá-las.',
 
             'lang_heading' => 'Escolha seu idioma',
             'lang_lead'    => 'Você pode alterá-lo depois na etapa de Configurações.',

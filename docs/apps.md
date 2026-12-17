@@ -1,13 +1,16 @@
 # Apps (plugins) — Guía para desarrolladores
 
+Para el contrato de secciones estructuradas de Apps, consulta la [guía del SDK de secciones](app-sections-sdk.md). El adaptador `registerRichContentSection()` descrito más abajo se conserva para Apps existentes.
+
 El sistema de **Apps** permite extender Eolo Web sin tocar el núcleo del CMS. Una
 App puede añadir páginas de administración, rutas públicas, engancharse a
 eventos del core e instalar sus propias tablas.
 
-> **v1 — apps internas curadas.** Las Apps viven en el repositorio bajo `/apps`.
-> El panel solo las instala, activa, configura y desactiva. No se suben ZIP de
-> terceros. La gestión está restringida a **SUPER_ADMIN** porque una App ejecuta
-> PHP con todos los privilegios de la plataforma.
+> **Apps internas y catálogo firmado.** Las Apps curadas siguen disponibles
+> desde `/apps`. El catálogo local firmado permite instalar paquetes revisados
+> desde `storage/app-catalog/packages`, con controles de versión, requisitos,
+> firma, hashes y tamaño. La gestión está restringida a **SUPER_ADMIN** porque
+> una App ejecuta PHP con los permisos del proceso del CMS.
 
 ---
 
@@ -62,7 +65,7 @@ apps/
 | `icon`         |   | Nombre de icono [Lucide](https://lucide.dev). Por defecto `puzzle`. |
 | `requires.cms` |   | Restricción de versión: `*`, `>=1.0`, `>1`, `<=2`, `<2`, o exacta. |
 | `entry`        | ✔ | Clase bootstrap; debe vivir bajo `App\Apps\<StudlySlug>\`. |
-| `capabilities` |   | Solo informativo/documental en v1. |
+| `capabilities` |   | Declara extensiones disponibles; `builder.sections` se exige para registrar tipos del constructor. |
 
 ---
 
@@ -105,9 +108,29 @@ final class MiAppApp extends AbstractApp
 | `onDeactivate` | Al desactivar. |
 | `onUninstall`  | Al desinstalar. Limpieza opcional (las tablas **no** se borran solas). |
 
-> **Aislamiento defensivo.** Si `register()` lanza una excepción, el
-> `AppManager` desactiva la App automáticamente y lo registra en el log — el
-> panel nunca se cae por una App rota.
+> **Recuperación defensiva, no sandbox.** Si `register()` lanza una excepción,
+> el `AppManager` desactiva la App automáticamente y lo registra en el log. Los
+> descriptores de sección inválidos se aíslan por registro y se muestran en Apps.
+> Todo el PHP de la App se ejecuta dentro del mismo proceso y permisos del CMS.
+
+### Retención de datos al desinstalar
+
+Desinstalar conserva por defecto las tablas y ajustes de la App. La pantalla
+requiere marcar una confirmación explícita para ejecutar `onUninstall()` y
+eliminar datos propios. Activar o desactivar una App conserva ambos. El panel
+guarda los ajustes al quitar la fila de instalación para recuperarlos al volver
+a instalar el mismo slug.
+
+### Catálogo firmado de ensayo
+
+La guía operativa del formato, claves, límites, aprobación, revocación y
+recuperación está en [`apps-catalog.md`](apps-catalog.md). La clave pública del
+catálogo se configura por separado como `CMS_APP_CATALOG_PUBLIC_KEY`. Cada
+editor firma el hash del ZIP con su clave Ed25519. Las claves privadas se
+mantienen fuera del CMS y se entregan a las herramientas mediante variables de
+entorno. La firma acredita integridad y procedencia dentro de la confianza
+configurada, pero no demuestra que el código sea seguro. No existe aislamiento
+de PHP para Apps.
 
 ---
 
@@ -314,3 +337,6 @@ cuatro puntos de extensión y sirve de plantilla copia-pega:
 | `app/Models/AppModel.php`        | Persistencia de la tabla `apps`. |
 | `app/Controllers/Admin/AppsController.php` | UI de administración. |
 | `database/migrate_apps.php`      | Crea la tabla `apps`. |
+# Medición y consentimiento
+
+La App Eolo Consent ofrece la pantalla **Medición** para los IDs estructurados de GA4 y Meta Pixel. La migración conserva los IDs SEO para permitir reversión. Revisa [Medición y consentimiento](medicion-y-consentimiento.md), en especial la propiedad de etiquetas cuando existe GTM.

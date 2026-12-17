@@ -1,0 +1,12 @@
+{
+  "slug": "eolo-editorial-assistant",
+  "name": "Asistente editorial",
+  "version": "1.2.0",
+  "description": "Prepara propuestas revisables de contenido, identidad visual, secciones y sitios guiados en borradores del CMS.",
+  "author": "Eolo",
+  "icon": "sparkles",
+  "requires": { "cms": ">=2.8.0-RC1" },
+  "entry": "App\\Apps\\EditorialAssistant\\EditorialAssistantApp",
+  "capabilities": ["admin"],
+  "section_api": "1.0"
+}

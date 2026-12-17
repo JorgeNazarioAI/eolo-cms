@@ -294,21 +294,14 @@ class MediaController extends BaseAdminController
             return MediaStoreResult::fail('too_large', 'El archivo es demasiado grande (máximo 5MB).');
         }
 
-        $sanitizedMarkup = null;
-        $widthPx = $heightPx = null;
-
-        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
-            $imageInfo = @getimagesize($file['tmp_name']);
-            if (!$imageInfo) {
-                return MediaStoreResult::fail('invalid_image', 'No se pudo leer la imagen. Vuelve a exportarla.');
-            }
-            // Keep the intrinsic size: stored in the DB and used to build the
-            // WebP variant below (tmp_name no longer exists after the move).
-            $widthPx  = (int) $imageInfo[0];
-            $heightPx = (int) $imageInfo[1];
+        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)
+            && !@getimagesize($file['tmp_name'])) {
+            return MediaStoreResult::fail('invalid_image', 'No se pudo leer la imagen. Vuelve a exportarla.');
         }
 
         // ── SVG sanitization (icon kind only — D5) ──────────────────────
+        $sanitizedMarkup = null;
+        $widthPx = $heightPx = null;
         if ($mime === 'image/svg+xml') {
             $raw = file_get_contents($file['tmp_name']);
             if (!is_string($raw)) {
@@ -329,7 +322,9 @@ class MediaController extends BaseAdminController
             // Overwrite the temp file with sanitized bytes so what lands on
             // disk is the canonical, safe version. No raw user SVG ever
             // touches /uploads/.
-            file_put_contents($file['tmp_name'], $sanitizedMarkup);
+            if (file_put_contents($file['tmp_name'], $sanitizedMarkup) !== strlen($sanitizedMarkup)) {
+                return MediaStoreResult::fail('write_failed', 'No se pudo guardar el SVG saneado.');
+            }
             $size = strlen($sanitizedMarkup);
         }
 
@@ -337,15 +332,26 @@ class MediaController extends BaseAdminController
         $publicDir = defined('PUBLICROOT') ? PUBLICROOT : (is_dir(APPROOT . "/public") ? APPROOT . "/public" : APPROOT);
         $uploadsDir = $publicDir . "/uploads/";
         $thumbDir   = $uploadsDir . "thumbs/";
-        if (!is_dir($uploadsDir)) mkdir($uploadsDir, 0755, true);
-        if (!is_dir($thumbDir)) mkdir($thumbDir, 0755, true);
+        foreach ([$uploadsDir, $thumbDir] as $directory) {
+            if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
+                app_log('[media] upload directory unavailable: ' . $directory);
+                return MediaStoreResult::fail('directory_unavailable', 'No se pudo preparar la carpeta pública de medios.');
+            }
+            if (!self::setPublicMediaDirectoryPermissions($directory)) {
+                app_log('[media] upload directory permissions unavailable: ' . $directory);
+                return MediaStoreResult::fail('directory_unwritable', 'La carpeta de medios no permite guardar archivos de forma segura.');
+            }
+        }
 
         // Videos land in a private raw/ dir first; the worker reads them, writes
         // the compressed MP4 into /uploads, then deletes the raw original.
         $isVideo = ($kind === 'video');
         if ($isVideo) {
             $targetDir = $uploadsDir . "raw/";
-            if (!is_dir($targetDir)) mkdir($targetDir, 0755, true);
+            if (!is_dir($targetDir) && !@mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+                app_log('[media] private raw directory unavailable: ' . $targetDir);
+                return MediaStoreResult::fail('directory_unavailable', 'No se pudo preparar la carpeta privada de video.');
+            }
             // Block public access to raw uploads (uploads/ itself is web-served).
             // Covers both Apache 2.4 (mod_authz_core) and 2.2-style hosts
             // (mod_access_compat) so a missing module doesn't leave this open
@@ -381,23 +387,21 @@ class MediaController extends BaseAdminController
                 'Error al guardar el archivo. Verifique permisos de uploads.');
         }
 
+        // PHP's uploaded temporary file can retain restrictive mode bits after
+        // move_uploaded_file(). Normalize public file readability before a DB
+        // row or thumbnail can point at it. Private raw video is never exposed.
+        if (!$isVideo && !self::setPublicMediaPermissions($targetFile)) {
+            @unlink($targetFile);
+            app_log('[media] could not set public read permissions: ' . $targetFile);
+            return MediaStoreResult::fail('permissions_failed', 'No se pudieron asignar permisos de lectura al archivo.');
+        }
+
         // ── Thumbnail (raster images only) ──────────────────────────────
         $thumbUrl = null;
         if (str_contains($mime, 'image') && !str_contains($mime, 'svg')) {
             $thumbFilename = 'thumb_' . $filename;
             if ($this->generateThumbnail($targetFile, $thumbDir . $thumbFilename, $mime)) {
                 $thumbUrl = '/uploads/thumbs/' . $thumbFilename;
-            }
-        }
-
-        // ── WebP variant (raster images only) ───────────────────────────
-        // Same dimensions as the original but much lighter. The original is
-        // kept as fallback; the presenter serves this one when present.
-        $webpUrl = null;
-        if (!$isVideo && in_array($mime, ['image/jpeg', 'image/png'], true)) {
-            $webpFilename = pathinfo($filename, PATHINFO_FILENAME) . '.webp';
-            if ($this->generateWebpVariant($targetFile, $uploadsDir . $webpFilename, $mime, (int) $widthPx, (int) $heightPx)) {
-                $webpUrl = '/uploads/' . $webpFilename;
             }
         }
 
@@ -408,9 +412,6 @@ class MediaController extends BaseAdminController
             'file_path'         => $targetFile,
             'url'               => $relativeUrl,
             'thumb_url'         => $thumbUrl,
-            'webp_url'          => $webpUrl,
-            'width'             => $widthPx ?: null,
-            'height'            => $heightPx ?: null,
             'alt'               => $alt !== '' ? $alt : $title,
             'title'             => $title,
             'mime'              => $mime,
@@ -424,7 +425,6 @@ class MediaController extends BaseAdminController
         if (!$mediaId) {
             @unlink($targetFile);
             if ($thumbUrl) @unlink($publicDir . $thumbUrl);
-            if ($webpUrl) @unlink($publicDir . $webpUrl);
             return MediaStoreResult::fail('db_insert_failed', 'No se pudo registrar el archivo.');
         }
 
@@ -443,6 +443,30 @@ class MediaController extends BaseAdminController
             'width_px'         => $widthPx,
             'height_px'        => $heightPx,
         ]);
+    }
+
+    /** Public media must be readable by Apache and must never be executable. */
+    public static function setPublicMediaPermissions(string $path, ?callable $chmod = null): bool
+    {
+        $chmod ??= static fn(string $file, int $mode): bool => @chmod($file, $mode);
+        if (!is_file($path) || !$chmod($path, 0644)) {
+            return false;
+        }
+        clearstatcache(true, $path);
+        $permissions = @fileperms($path);
+        return $permissions !== false && ($permissions & 0777) === 0644 && is_readable($path);
+    }
+
+    /** Public upload directories are traversable but never world-writable. */
+    public static function setPublicMediaDirectoryPermissions(string $path, ?callable $chmod = null): bool
+    {
+        $chmod ??= static fn(string $directory, int $mode): bool => @chmod($directory, $mode);
+        if (!is_dir($path) || !$chmod($path, 0755)) {
+            return false;
+        }
+        clearstatcache(true, $path);
+        $permissions = @fileperms($path);
+        return $permissions !== false && ($permissions & 0777) === 0755 && is_writable($path);
     }
 
     /** User-friendly message for each SanitizeResult::reject reason. */
@@ -489,54 +513,23 @@ class MediaController extends BaseAdminController
 
         imagecopyresampled($tmp_img, $src_img, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
 
-        switch ($mime) {
-            case 'image/jpeg': imagejpeg($tmp_img, $dest, 85); break;
-            case 'image/png': imagepng($tmp_img, $dest); break;
-            case 'image/gif': imagegif($tmp_img, $dest); break;
-            case 'image/webp': imagewebp($tmp_img, $dest, 85); break;
-        }
+        $written = match ($mime) {
+            'image/jpeg' => imagejpeg($tmp_img, $dest, 85),
+            'image/png' => imagepng($tmp_img, $dest),
+            'image/gif' => imagegif($tmp_img, $dest),
+            'image/webp' => imagewebp($tmp_img, $dest, 85),
+            default => false,
+        };
 
         imagedestroy($tmp_img);
         imagedestroy($src_img);
-        return true;
-    }
-
-    /**
-     * Generate a WebP copy of a raster image at the same dimensions.
-     *
-     * Degrades silently (returns false) when GD/WebP is unavailable, the
-     * image is too large to decode safely, or encoding fails, so the caller
-     * simply keeps the original.
-     */
-    private function generateWebpVariant(string $source, string $dest, string $mime, int $width, int $height): bool
-    {
-        if (!extension_loaded('gd') || !function_exists('imagewebp')) return false;
-        // Same 16 MP ceiling as the branding uploader: avoid decoding a
-        // decompression bomb into memory.
-        if ($width < 1 || $height < 1 || $width * $height > 16_000_000) return false;
-
-        switch ($mime) {
-            case 'image/jpeg': $src = @imagecreatefromjpeg($source); break;
-            case 'image/png':  $src = @imagecreatefrompng($source);  break;
-            default: return false;
-        }
-        if (!$src) return false;
-
-        $dst = imagecreatetruecolor($width, $height);
-        if (!$dst) {
-            imagedestroy($src);
+        if (!$written || !self::setPublicMediaPermissions($dest)) {
+            @unlink($dest);
+            if (!$written) app_log('[media] thumbnail write failed: ' . $dest);
+            else app_log('[media] could not set thumbnail read permissions: ' . $dest);
             return false;
         }
-        // Preserve transparency for PNG sources.
-        imagealphablending($dst, false);
-        imagesavealpha($dst, true);
-        imagecopy($dst, $src, 0, 0, 0, 0, $width, $height);
-        $ok = imagewebp($dst, $dest, 82);
-        imagedestroy($dst);
-        imagedestroy($src);
-
-        if (!$ok && is_file($dest)) @unlink($dest);
-        return (bool) $ok;
+        return true;
     }
 
     /**
@@ -665,7 +658,7 @@ class MediaController extends BaseAdminController
 
         $file = $this->mediaModel->findById($id);
         if ($file && !empty($file->deleted_at)) {
-            $ids = $this->unusedMediaIds([$file], '/admin/media/trash', [], allowHistorical: true);
+            $ids = $this->unusedMediaIds([$file], '/admin/media/trash');
             $this->purgeTrash($ids, 'DELETE_MEDIA_PERMANENT');
         }
         header('Location: ' . URLROOT . '/admin/media/trash?deleted=1');
@@ -682,7 +675,7 @@ class MediaController extends BaseAdminController
         $files = $ids ? $this->mediaModel->findByIds($ids) : [];
 
         $trash = array_filter($files, static fn ($file) => !empty($file->deleted_at));
-        $ids = $this->unusedMediaIds($trash, '/admin/media/trash', [], allowHistorical: true);
+        $ids = $this->unusedMediaIds($trash, '/admin/media/trash');
         $this->purgeTrash($ids, 'DELETE_MEDIA_PERMANENT_BULK');
         header('Location: ' . URLROOT . '/admin/media/trash?deleted=1');
         exit;
@@ -695,7 +688,7 @@ class MediaController extends BaseAdminController
         $this->requireRole('EDITOR');
 
         $files = $this->mediaModel->getTrashed('all') ?: [];
-        $ids = $this->unusedMediaIds($files, '/admin/media/trash', [], allowHistorical: true);
+        $ids = $this->unusedMediaIds($files, '/admin/media/trash');
         $this->purgeTrash($ids, 'EMPTY_MEDIA_TRASH');
         header('Location: ' . URLROOT . '/admin/media/trash?emptied=1');
         exit;
@@ -739,21 +732,10 @@ class MediaController extends BaseAdminController
         }
 
         // Moving to trash keeps the file on disk for historical revisions.
-        // Historical references never block permanently deleting a file: a
-        // restored revision whose image is gone simply renders without it.
-        // Live references (sections, drafts, settings, apps…) still block.
+        // Permanent deletion still checks every reference, including history.
         $blocking = $allowHistorical ? array_map($this->referencesBlockingTrash(...), $usage) : $usage;
-        $blocked = array_filter($blocking);
-        if ($blocked) {
-            // Tell the admin WHERE it is used instead of a generic error.
-            $labels = [];
-            foreach ($blocked as $references) {
-                foreach ($references as $reference) $labels[$reference] = true;
-            }
-            $this->redirectMedia($returnTo, $context + [
-                'error'   => 'media_used',
-                'used_in' => mb_substr(implode(', ', array_keys($labels)), 0, 250),
-            ]);
+        if (array_filter($blocking)) {
+            $this->redirectMedia($returnTo, $context + ['error' => 'media_used']);
         }
         return array_keys($usage);
     }

@@ -1,0 +1,11 @@
+{% if section.catalog_products %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-catalog/assets/catalog.css') }}">
+<section class="section ec-catalog {{ leading_section|default(false) ? 'ec-leading' }} {{ section.custom_class }}" style="{{ section.padding_style }}{{ section.bg_style }}{% if section.catalog_bg_color %};background-color:{{ section.catalog_bg_color }}{% endif %}{% if section.catalog_title_color %};--ec-title:{{ section.catalog_title_color }}{% endif %}{% if section.catalog_body_color %};--ec-body:{{ section.catalog_body_color }}{% endif %}{% if section.catalog_button_color %};--ec-button:{{ section.catalog_button_color }}{% endif %}">
+    <div class="container">
+        {% if section.content.title %}<h2>{{ section.content.title }}</h2>{% endif %}
+        {% if section.content.description %}<p class="ec-intro">{{ section.content.description }}</p>{% endif %}
+        {% include '@app_eolo_catalog/cards.twig' with {products:section.catalog_products, options:section.settings} only %}
+        {% if section.settings.show_all %}<a class="btn btn-primary" href="{{ section.catalog_url }}">Ver todo el catálogo</a>{% endif %}
+    </div>
+</section>
+{% endif %}

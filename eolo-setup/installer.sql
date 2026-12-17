@@ -21,6 +21,7 @@ CREATE TABLE users (
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('SUPER_ADMIN', 'CLIENT_ADMIN', 'EDITOR', 'VIEWER') DEFAULT 'EDITOR',
+    language CHAR(2) DEFAULT NULL,
     status ENUM('ACTIVE', 'INACTIVE', 'BANNED') DEFAULT 'ACTIVE',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_user_email (email)
@@ -83,6 +84,8 @@ CREATE TABLE page_working_versions (
 CREATE TABLE sections (
     id INT AUTO_INCREMENT PRIMARY KEY,
     page_id INT NOT NULL,
+    parent_section_id INT NULL,
+    parent_slot VARCHAR(16) NULL,
     title VARCHAR(200),
     type VARCHAR(64) NOT NULL,
     sort_order INT DEFAULT 0,
@@ -93,7 +96,52 @@ CREATE TABLE sections (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL DEFAULT NULL,
     FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE,
-    INDEX idx_section_page_order (page_id, sort_order)
+    INDEX idx_section_page_order (page_id, sort_order),
+    INDEX idx_section_composition_order (page_id, parent_section_id, parent_slot, sort_order, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE page_composition_history (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    page_id INT NOT NULL,
+    operation_id CHAR(36) NOT NULL,
+    user_id INT NULL,
+    before_json LONGTEXT NOT NULL,
+    after_json LONGTEXT NOT NULL,
+    undone_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_page_composition_operation (page_id, operation_id),
+    KEY idx_page_composition_history (page_id, id, undone_at),
+    CONSTRAINT fk_page_composition_history_page FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE page_composition_templates (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    category VARCHAR(80) NOT NULL DEFAULT 'general',
+    description VARCHAR(500) NOT NULL DEFAULT '',
+    schema_version SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    version INT UNSIGNED NOT NULL DEFAULT 1,
+    composition_json JSON NOT NULL,
+    archived_at DATETIME NULL,
+    created_by INT NULL,
+    updated_by INT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_composition_template_listing (archived_at, category, name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE page_composition_template_versions (
+    template_id BIGINT UNSIGNED NOT NULL,
+    version INT UNSIGNED NOT NULL,
+    schema_version SMALLINT UNSIGNED NOT NULL,
+    composition_json JSON NOT NULL,
+    created_by INT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (template_id, version),
+    KEY idx_composition_template_version_date (created_at),
+    CONSTRAINT fk_composition_template_version FOREIGN KEY (template_id) REFERENCES page_composition_templates(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Media Folders Table
@@ -169,6 +217,20 @@ CREATE TABLE mail_logs (
 CREATE TABLE settings (
     `key` VARCHAR(50) PRIMARY KEY,
     `value` LONGTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Installed Apps registry. Bundled Apps are registered inactive by the
+-- installer after config.php is created; existing sites use migrate_apps.php.
+CREATE TABLE IF NOT EXISTS apps (
+    slug         VARCHAR(100) NOT NULL,
+    name         VARCHAR(150) NOT NULL,
+    version      VARCHAR(20)  NOT NULL DEFAULT '0.0.0',
+    status       ENUM('active','inactive') NOT NULL DEFAULT 'inactive',
+    settings     JSON NULL,
+    installed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (slug),
+    KEY ix_apps_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Nav Menus Table
@@ -299,6 +361,6 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('seo', '{"meta_title": "Eolo Web CMS", "meta_desc": "Galería del Nissan 350Z.", "ga4_id": "", "pixel_id": "", "og_image": "/imag/logo-eolo-web-white.svg", "favicon": "/imag/favicon.png"}'),
 ('footer', '{"company_text": "Nissan 350Z | Galería de referencia.", "contact": {"email": "", "phone": "", "address": ""}, "social": {"linkedin": "", "x": "", "instagram": "", "facebook": "", "youtube": "", "tiktok": ""}, "sections": {"column1": {"title": "Empresa", "links": []}, "column2": {"title": "Soporte", "links": []}}}'),
 ('whatsapp', '{"enabled": false, "number": "", "message": "Hola, me gustaría información.", "position": "right", "button_text": "WhatsApp", "appearance_delay": 2}'),
-('smtp', '{"host": "", "port": "587", "user": "", "pass": "", "auth": true, "secure": "tls", "from_email": "", "from_name": "Eolo Web"}'),
+('smtp', '{"host": "", "port": "587", "user": "", "pass": "", "auth": true, "encryption": "tls", "from_email": "", "from_name": "Eolo Web"}'),
 ('maintenance', '{"enabled": false, "message": "Sitio en mantenimiento.", "bypass_user": "", "bypass_pass": ""}'),
 ('brand_colors', '{"primary":"#0d47a1","secondary":"#1c2234","accent":"#20c997","bg_body":"#f8fbff","bg_section":"#ffffff","bg_card":"#ffffff","border":"#e2e8f0","text_body":"#1a202c","text_muted":"#5a6a82","text_heading":"#1a202c","link":"#0d47a1","link_hover":"#20c997","btn_primary_bg":"#0d47a1","btn_primary_text":"#ffffff","btn_primary_hover_bg":"#0a3a82","btn_secondary_bg":"#ffffff","btn_secondary_text":"#0d47a1","btn_secondary_hover_bg":"#f1f5f9","footer_bg":"#0d47a1","footer_text":"#e6e7ea","footer_btn_bg":"#20c997","footer_btn_hover":"#17a589"}');

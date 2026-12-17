@@ -1,4 +1,4 @@
-# Manual de instalación de Eolo CMS 2.5 en cPanel
+# Manual de instalación de Eolo Web CMS 2.6.0-RC1 en cPanel
 
 > El ZIP incluye las guías para el cliente en [español](../LEEME-INSTALACION.md),
 > [inglés](../INSTALLATION-GUIDE.md) y [portugués](../GUIA-DE-INSTALACAO.md).
@@ -17,7 +17,7 @@ Selecciona PHP 8.3 o superior para el sitio y sus tareas CLI.
 6. Anota los datos: Nombre DB, Usuario DB, Password, Host (generalmente `localhost`).
 
 ## 2. Subida de Archivos
-1. Descarga el ZIP de Eolo CMS 2.5 para cPanel de la carpeta `dist/`.
+1. Obtén el ZIP de Eolo Web CMS 2.6.0-RC1 generado en la carpeta `dist/` del entorno de compilación.
 2. Dentro de cPanel, ve al **Administrador de Archivos**.
 3. Navega a la carpeta `public_html` (o la carpeta de tu subdominio).
 4. Sube el archivo ZIP.
@@ -66,7 +66,8 @@ No uses `777`. Después de finalizar la instalación, puedes dejar
    5. Crea la cuenta de administrador principal.
    6. Revisa el resumen, acepta la política de uso e instala. El asistente crea
       las tablas, los datos iniciales y `config/config.php` con `CMS_VERSION`
-      en `2.5`, `PHP_CLI_PATH` y las rutas de FFmpeg.
+      en `2.6.0-RC1`, `PHP_CLI_PATH` y las rutas de FFmpeg. El asistente lee
+      la versión de `app/VERSION`, que también usa el empaquetador.
    7. Abre el sitio o el panel de administración.
 
 ## 5. Post-Instalación (Seguridad)
@@ -88,3 +89,9 @@ No uses `777`. Después de finalizar la instalación, puedes dejar
   `eolo-setup/` tengan permisos `755` y que pertenezcan al usuario de cPanel.
 - **No puede escribir config.php**: revisa que `config/` sea escribible por el
   usuario del hosting; normalmente `755` es suficiente. No uses `777`.
+
+## Clave privada en subdirectorios
+
+Antes de instalar en un subdirectorio, verifica que el usuario PHP pueda escribir en una ruta privada fuera de la raíz pública. Si el servidor utiliza una raíz con nombre personalizado y el primer acceso falla indicando que el directorio de cifrado es público, configura `EOLO_ENCRYPTION_KEY_DIR` con una ruta absoluta cuyo directorio padre exista y sea privado. Usa el mismo valor para las peticiones web y las tareas CLI. Conserva el directorio con permisos 700 y la clave con 600 cuando el sistema de archivos lo permita. En una instalación existente, conserva la clave que cifra los datos y verifica que el nuevo destino use esa misma clave antes de cambiar la configuración.
+
+En MAMP con MySQL en un puerto no estándar, el asistente usa `localhost` con el socket de MySQL configurado en PHP. La conexión TCP del asistente usa el puerto predeterminado y el archivo generado registra 3306. Comprueba el socket o la configuración de conexión resultante antes del primer acceso.

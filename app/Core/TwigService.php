@@ -57,7 +57,7 @@ class TwigService
 
         $loader = new FilesystemLoader(APPROOT . '/app/Views');
 
-        $cachePath = APPROOT . '/storage/cache/twig';
+        $cachePath = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/cache/twig';
         if (!is_dir($cachePath)) {
             @mkdir($cachePath, 0755, true);
         }
@@ -89,8 +89,11 @@ class TwigService
         // Static globals — these never change at runtime.
         $env->addGlobal('URLROOT',     defined('URLROOT')     ? URLROOT     : '');
         $env->addGlobal('SITENAME',    defined('SITENAME')    ? SITENAME    : 'Eolo');
-        $env->addGlobal('CMS_VERSION', defined('CMS_VERSION') ? CMS_VERSION : '');
-        $env->addGlobal('section_templates', SectionSchema::publicTemplates());
+        $env->addGlobal('CMS_VERSION', CmsVersion::installed());
+        $env->addFunction(new TwigFunction('section_templates', SectionSchema::publicTemplates(...)));
+        $env->addFunction(new TwigFunction('section_editor_templates', SectionSchema::editorTemplates(...)));
+        $env->addFunction(new TwigFunction('responsive_design_fields', ResponsiveDesign::fields(...)));
+        $env->addFunction(new TwigFunction('section_resources', SectionSchema::pageResources(...)));
 
         // Dynamic `app.*` global — re-evaluated on every render so $_GET,
         // session changes and flash payloads are picked up live.
@@ -114,8 +117,12 @@ class TwigService
             $ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
             $isStatic = in_array($ext, ['css', 'js'], true);
             if ($isStatic) {
-                $ver = @filemtime(APPROOT . '/' . $rel);
-                if ($ver !== false && $ver !== null) {
+                $root = defined('PUBLICROOT') ? PUBLICROOT : APPROOT;
+                $ver = @filemtime($root . '/' . $rel);
+                if ($ver === false && $root !== APPROOT) {
+                    $ver = @filemtime(APPROOT . '/' . $rel);
+                }
+                if ($ver !== false) {
                     return $base . '/' . $rel . '?v=' . $ver;
                 }
             }
@@ -155,6 +162,15 @@ class TwigService
 
         $env->addFilter(new TwigFilter('nl2br_safe', function (?string $text): string {
             return nl2br(e($text), false);
+        }, ['is_safe' => ['html']]));
+
+        // Rich fields opt in with an explicit format marker. Legacy text keeps
+        // its escaped line-break rendering until an editor change is saved.
+        $env->addFilter(new TwigFilter('rich_text', function (?string $text, ?string $format = null): string {
+            if ($format === 'html') {
+                return HtmlSanitizer::clean((string) $text);
+            }
+            return nl2br(e($text ?? ''), false);
         }, ['is_safe' => ['html']]));
 
         // json_decode — symmetrical to Twig's built-in json_encode. Used by

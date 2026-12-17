@@ -5,14 +5,14 @@
         <h1><i data-lucide="mail" style="vertical-align:middle; margin-right:8px;"></i> Logs de Correo</h1>
         <div style="display:flex; gap:10px;">
             <a href="{{ url('admin/settings/smtp') }}" class="btn btn-outline">← Config SMTP</a>
-            <form action="{{ url('admin/mail-logs/test') }}" method="POST" class="u-inline">
+            <form action="{{ url('admin/mail-logs/test') }}" method="POST" style="display:inline;">
                 {{ csrf_field() }}
                 <div style="display:flex; gap:8px; align-items:center;">
                     <input type="email" name="test_email" placeholder="correo@destino.com" class="input"
                            style="width:200px; padding:8px 12px; font-size:13px;"
                            value="{{ current_user.email|default('') }}">
                     <button type="submit" class="btn btn-primary">
-                        <i data-lucide="send" class="u-icon-14"></i> Enviar prueba
+                        <i data-lucide="send" style="width:14px;"></i> Enviar prueba
                     </button>
                 </div>
             </form>
@@ -46,25 +46,25 @@
         <input type="date" name="date_to" class="input" style="padding:8px 12px; font-size:13px;"
                value="{{ filters.date_to|default('') }}">
         <button type="submit" class="btn btn-primary" style="padding:8px 16px;">
-            <i data-lucide="search" class="u-icon-14"></i> Filtrar
+            <i data-lucide="search" style="width:14px;"></i> Filtrar
         </button>
         <a href="{{ url('admin/mail-logs') }}" class="btn btn-outline" style="padding:8px 16px;">Reset</a>
     </form>
 
     <div class="card" style="padding:0; overflow:hidden;">
         {% if logs is empty %}
-            <div style="padding:60px; text-align:center; color:var(--text-muted);">
+            <div style="padding:60px; text-align:center; color:#94a3b8;">
                 <i data-lucide="inbox" style="width:48px; height:48px; opacity:0.2; display:block; margin:0 auto 16px;"></i>
                 <p>No hay registros de correo todavía.</p>
             </div>
         {% else %}
             <table style="width:100%; border-collapse:collapse;">
                 <thead>
-                    <tr style="background:var(--bg-light); border-bottom:2px solid var(--border-color);">
+                    <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0;">
                         {% for h in ['Estado','Destinatario','Asunto','Proveedor','Error','Fecha'] %}
-                            <th scope="col" style="padding:12px 16px;
+                            <th style="padding:12px 16px;
                                        text-align:{{ loop.first ? 'left' : (loop.last ? 'right' : (loop.index == 4 ? 'center' : 'left')) }};
-                                       font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">
+                                       font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">
                                 {{ h }}
                             </th>
                         {% endfor %}
@@ -73,7 +73,7 @@
                 <tbody>
                     {% for log in logs %}
                         {% set failed = log.status == 'failed' %}
-                        <tr style="border-bottom:1px solid var(--border-color); background:{{ failed ? '#fffbfb' : '' }};">
+                        <tr style="border-bottom:1px solid #f1f5f9; background:{{ failed ? '#fffbfb' : '' }};">
                             <td style="padding:12px 16px;">
                                 <span style="background:{{ failed ? '#fef2f2' : '#f0fdf4' }};
                                              color:{{ failed ? '#ef4444' : '#16a34a' }};
@@ -82,11 +82,11 @@
                                     {{ failed ? '✗' : '✓' }} {{ log.status|capitalize }}
                                 </span>
                             </td>
-                            <td style="padding:12px 16px; font-size:13px; color:var(--text-main);">{{ log.to_email }}</td>
-                            <td style="padding:12px 16px; font-size:13px; color:var(--text-muted); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <td style="padding:12px 16px; font-size:13px; color:var(--brand-navy);">{{ log.to_email }}</td>
+                            <td style="padding:12px 16px; font-size:13px; color:#64748b; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                 {{ log.subject }}
                             </td>
-                            <td style="padding:12px 16px; text-align:center; font-size:12px; color:var(--text-muted);">
+                            <td style="padding:12px 16px; text-align:center; font-size:12px; color:#94a3b8;">
                                 {{ log.provider|upper }}
                             </td>
                             <td style="padding:12px 16px; font-size:12px; color:#ef4444; max-width:240px;">
@@ -96,7 +96,7 @@
                                     </span>
                                 {% endif %}
                             </td>
-                            <td style="padding:12px 16px; text-align:right; font-size:12px; color:var(--text-muted); white-space:nowrap;">
+                            <td style="padding:12px 16px; text-align:right; font-size:12px; color:#94a3b8; white-space:nowrap;">
                                 {{ log.created_at|date('d/m/Y H:i') }}
                             </td>
                         </tr>

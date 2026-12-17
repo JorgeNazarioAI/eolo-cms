@@ -1,4 +1,4 @@
-# Guía de instalación de Eolo CMS 2.6
+# Guía de instalación de Eolo Web CMS 2.6.0-RC1
 
 [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUIDE.md) · [Português](GUIA-DE-INSTALACAO.md)
 
@@ -38,7 +38,7 @@ Instalación en hosting compartido (cPanel / Apache / Linux). ~10 minutos.
 1. En **cPanel → File Manager**, entra a la carpeta pública:
    - Dominio principal → `public_html`
    - Subdominio o carpeta → la carpeta que corresponda
-2. Sube el ZIP de **Eolo CMS 2.6**. El paquete es para una instalación nueva en una base de datos vacía.
+2. Sube el ZIP de **Eolo Web CMS 2.6.0-RC1**. El paquete es para una instalación nueva en una base de datos vacía.
 3. Selecciónalo y pulsa **Extract** (Extraer).
 4. Borra el `.zip` después de extraer.
 
@@ -89,27 +89,6 @@ Apache bloquea el acceso directo a los archivos auxiliares del asistente, inclui
 `eolo-setup/installer.sql`, `eolo-setup/builder-schema.sql` y `eolo-setup/checks.php`.
 
 Tu panel de administración queda en: `https://tu-dominio.com/admin`
-
----
-
-## 6. Instalación con Docker (alternativa)
-
-Si prefieres Docker en lugar de cPanel:
-
-1. Copia `.env.example` a `.env` y ajusta contraseñas y puerto.
-2. Prepara las carpetas persistentes:
-   ```bash
-   mkdir -p keys uploads/thumbs storage/{cache,logs,backups,templates}
-   sudo chown -R 33:33 config uploads storage keys
-   ```
-3. Levanta los contenedores:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Crea `config/install.enable` (`touch config/install.enable`) y abre `http://localhost:8080/eolo-setup/`; en el asistente usa el host `db` con los datos del `.env`. El archivo se borra solo al terminar.
-5. Comprueba que `config/config.php` tiene el `URLROOT` correcto.
-
-Guía completa (healthchecks, ffmpeg opcional para vídeo, HTTPS con proxy y backups): [`docs/DOCKER.md`](docs/DOCKER.md).
 
 ---
 

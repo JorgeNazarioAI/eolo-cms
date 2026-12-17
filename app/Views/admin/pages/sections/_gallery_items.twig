@@ -2,7 +2,7 @@
     {% set prefix = 'content[' ~ collection ~ '][' ~ index ~ ']' %}
     {% set field = 'pb-' ~ sid ~ '-' ~ collection ~ '-' ~ index %}
     <li class="pb-gallery-item">
-        <div class="pb-gallery-row">
+        {% if collection != 'plans' %}<div class="pb-gallery-row">
             <img class="pb-gallery-thumb" {% if item.preview_url %}src="{{ root ~ item.preview_url }}"{% else %}hidden{% endif %} alt="">
             <input type="hidden" data-gallery-id name="{{ prefix }}[media_id]" value="{{ item.media_id }}">
             <span data-gallery-no-image {% if item.preview_url %}hidden{% endif %}>{{ item.media_id ? 'Imagen no disponible' : 'Sin imagen' }}</span>
@@ -10,7 +10,7 @@
                 <button type="button" class="btn btn-outline" data-gallery-replace>{{ item.media_id ? 'Cambiar imagen' : 'Elegir imagen' }}</button>
                 <button type="button" class="btn btn-outline" data-gallery-remove>Quitar elemento</button>
             </div>
-        </div>
+        </div>{% else %}<input type="hidden" data-gallery-id name="{{ prefix }}[media_id]" value="">{% endif %}
         {% if collection == 'images' %}
             <label for="{{ field }}-caption">Pie de foto (opcional)</label>
             <input id="{{ field }}-caption" type="text" name="{{ prefix }}[caption]" value="{{ item.caption }}" placeholder="Descripción breve">
@@ -25,15 +25,27 @@
                     <input id="{{ field }}-url" type="text" name="{{ prefix }}[url]" value="{{ item.url }}" placeholder="https://...">
                 </div>
             </div>
+        {% elseif collection == 'plans' %}
+            <div class="form-row-2"><div><label for="{{ field }}-name">Nombre del plan</label><input id="{{ field }}-name" type="text" name="{{ prefix }}[name]" value="{{ item.name|default('') }}" maxlength="120"></div>
+            <div><label for="{{ field }}-price">Precio (usa 0 para gratuito; vacío para cotización)</label><input id="{{ field }}-price" type="text" inputmode="decimal" name="{{ prefix }}[price]" value="{{ item.price|default('') }}" placeholder="0"></div></div>
+            <div class="form-row-2"><div><label for="{{ field }}-currency">Moneda ISO (opcional)</label><input id="{{ field }}-currency" name="{{ prefix }}[currency]" value="{{ item.currency|default('') }}" maxlength="3" placeholder="USD"></div><div><label for="{{ field }}-period">Periodo de cobro</label><input id="{{ field }}-period" name="{{ prefix }}[billing_period]" value="{{ item.billing_period|default('') }}" maxlength="80" placeholder="Mensual"></div></div>
+            <label for="{{ field }}-description">Descripción</label><input id="{{ field }}-description" name="{{ prefix }}[description]" value="{{ item.description|default('') }}" maxlength="240">
+            <label for="{{ field }}-features">Prestaciones (una por línea, máximo 20)</label><textarea id="{{ field }}-features" name="{{ prefix }}[features]" rows="4">{{ item.features|default('') }}</textarea>
+            <div class="form-row-2"><div><label for="{{ field }}-cta">Texto del botón</label><input id="{{ field }}-cta" name="{{ prefix }}[cta_text]" value="{{ item.cta_text|default('') }}" maxlength="100"></div><div><label for="{{ field }}-url">Destino del botón</label><input id="{{ field }}-url" type="url" name="{{ prefix }}[cta_url]" value="{{ item.cta_url|default('') }}"></div></div>
+            <label><input type="checkbox" name="{{ prefix }}[quote_only]" value="1" {{ item.quote_only|default(false) ? 'checked' }}> Contactar para cotización</label>
+            <label><input type="checkbox" name="{{ prefix }}[featured]" value="1" {{ item.featured|default(false) ? 'checked' }}> Destacar este plan</label>
+            <label for="{{ field }}-note">Nota o condición comercial</label><input id="{{ field }}-note" name="{{ prefix }}[note]" value="{{ item.note|default('') }}" maxlength="240">
         {% else %}
             <div class="form-group">
                 <label for="{{ field }}-title">Nombre del producto</label>
                 <input id="{{ field }}-title" type="text" name="{{ prefix }}[title]" value="{{ item.title }}" placeholder="Ej: Laptop Pro 14">
             </div>
-            <div class="form-group">
-                <label for="{{ field }}-description">Descripción (opcional)</label>
-                <textarea id="{{ field }}-description" name="{{ prefix }}[description]" rows="2">{{ item.description }}</textarea>
-            </div>
+            {% include 'admin/pages/sections/_rich_text_editor.twig' with {
+                editor_id: field ~ '-description', editor_name: prefix ~ '[description]',
+                editor_format_name: prefix ~ '[description_format]', editor_label: 'Descripción (opcional)',
+                editor_value: item.description|default(''), editor_format: item.description_format|default(''),
+                editor_levels: [3], editor_height: '100px'
+            } only %}
             <div class="form-row-2">
                 <div class="form-group">
                     <label for="{{ field }}-price">Precio</label>
@@ -64,9 +76,9 @@
         {% endfor %}
     </ol>
     <div class="pb-gallery-actions">
-        <button type="button" class="btn btn-outline" data-gallery-add {{ items|length >= limit ? 'disabled' }}>Elegir imágenes</button>
-        {% if collection == 'products' %}
-            <button type="button" class="btn btn-outline" data-gallery-add-empty {{ items|length >= limit ? 'disabled' }}>Añadir producto sin imagen</button>
+        {% if collection != 'plans' %}<button type="button" class="btn btn-outline" data-gallery-add {{ items|length >= limit ? 'disabled' }}>Elegir imágenes</button>{% endif %}
+        {% if collection == 'products' or collection == 'plans' %}
+            <button type="button" class="btn btn-outline" data-gallery-add-empty {{ items|length >= limit ? 'disabled' }}>Añadir {{ collection == 'plans' ? 'plan' : 'producto sin imagen' }}</button>
         {% endif %}
         <span data-gallery-count role="status">{{ items|length }} de {{ limit }} elementos</span>
     </div>

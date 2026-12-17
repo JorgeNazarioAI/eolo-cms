@@ -36,9 +36,11 @@
 
             <div class="split-text" {{ section.anim_attr|raw }}
                  style="text-align: {{ section.alignment }};">
-                <h2 class="section-h2">{{ section.content.left_title|default('Título Sección') }}</h2>
-                <div class="split-body">
-                    {{ section.content.left_body|default('')|nl2br_safe }}
+                {% if section.show_title is not defined or section.show_title %}
+                    <{{ section.title_level|default('h2') }} class="section-h2 section-title-size--{{ section.title_size|default('normal') }}"{% if section.title_color %} style="color: {{ section.title_color }};"{% endif %}>{{ section.content.left_title|default('Título Sección') }}</{{ section.title_level|default('h2') }}>
+                {% endif %}
+                <div class="split-body eolo-rich-content section-body-size--{{ section.body_size|default('normal') }}"{% if section.body_color %} style="color: {{ section.body_color }};"{% endif %}>
+                    {{ section.content.left_body|default('')|rich_text(section.content.left_body_format|default('')) }}
                 </div>
                 {% if section.content.left_link_text|default('') %}
                     <div style="margin-top: 30px;

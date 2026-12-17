@@ -21,7 +21,7 @@ class WhatsAppAdminController extends BaseAdminController
 
         $this->twig('@app_eolo_whatsapp/settings', $this->adminLayoutData([
             'active_key'  => 'app.eolo-whatsapp',
-            'title'       => 'Botón WhatsApp',
+            'title'       => \App\Core\LanguageService::translate('whatsapp_title'),
             'cfg'         => $cfg,
             'timezones'   => \DateTimeZone::listIdentifiers(),
             'days'        => WhatsAppSettings::DAYS,
@@ -92,7 +92,7 @@ class WhatsAppAdminController extends BaseAdminController
         // old core updateWhatsapp behaviour).
         (new \App\Core\CacheService())->clearAll();
 
-        $_SESSION['eolo_wa_flash'] = ['msg' => 'Configuración guardada.', 'type' => 'ok'];
+        $_SESSION['eolo_wa_flash'] = ['msg' => \App\Core\LanguageService::translate('whatsapp_saved'), 'type' => 'ok'];
         header('Location: ' . URLROOT . '/admin/apps/eolo-whatsapp');
         exit;
     }

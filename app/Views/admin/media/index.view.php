@@ -3,10 +3,10 @@
 <div class="page-header">
     <div>
         <h1><?= e($data['title']) ?></h1>
-        <p style="color: var(--text-muted); font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
+        <p style="color: #666; font-size: 14px;">Administra imágenes, videos y documentos para tu sitio.</p>
     </div>
     <div style="display: flex; gap: 10px;">
-        <button id="showFolderBtn" class="btn btn-outline" style="border-color: var(--text-main); color: var(--text-main);">+ Nueva Carpeta</button>
+        <button id="showFolderBtn" class="btn btn-outline" style="border-color: var(--brand-navy); color: var(--brand-navy);">+ Nueva Carpeta</button>
         <button id="showUploadBtn" class="btn btn-primary" style="background: var(--brand-orange);">+ Subir Archivo</button>
     </div>
 </div>
@@ -30,7 +30,7 @@
         <h3 style="margin: 0;">Subir Nuevo Recurso</h3>
         <div style="background: #fff3e0; border: 1px solid #ffe0b2; padding: 10px 15px; border-radius: 8px; max-width: 400px; font-size: 13px; color: #6d4c41;">
             <div style="display: flex; gap: 8px; align-items: center; font-weight: 700; margin-bottom: 5px; color: var(--brand-orange);">
-                <i data-lucide="info" class="u-icon-16"></i> Mejores Prácticas
+                <i data-lucide="info" style="width: 16px;"></i> Mejores Prácticas
             </div>
             <ul style="margin: 0; padding-left: 18px;">
                 <li><strong>Tamaño Máximo:</strong> 5MB por archivo.</li>
@@ -64,8 +64,8 @@
 
 <!-- Breadcrumbs & Navigation -->
 <div style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 14px;">
-    <a href="<?php echo URLROOT; ?>/admin/media" style="color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 5px;">
-        <i data-lucide="home" class="u-icon-16"></i> Raíz
+    <a href="<?php echo URLROOT; ?>/admin/media" style="color: var(--brand-navy); text-decoration: none; display: flex; align-items: center; gap: 5px;">
+        <i data-lucide="home" style="width: 16px;"></i> Raíz
     </a>
     <?php if ($data['current_folder_obj']): ?>
         <i data-lucide="chevron-right" style="width: 14px; color: #999;"></i>
@@ -83,7 +83,7 @@
                 <span style="font-weight: 600; font-size: 14px;"><?= e($folder->name) ?></span>
             </div>
             <button type="button" onclick="event.stopPropagation(); postWithCsrf('<?php echo URLROOT; ?>/admin/media/deleteFolder/<?php echo (int)$folder->id; ?>', '¿Borrar carpeta?')" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; opacity:0.3;" title="Borrar carpeta">
-                <i data-lucide="x-circle" class="u-icon-16"></i>
+                <i data-lucide="x-circle" style="width: 16px;"></i>
             </button>
         </div>
     <?php endforeach; ?>
@@ -91,11 +91,11 @@
 <?php endif; ?>
 
 <!-- Search & Filter Bar -->
-<div class="card" style="padding: 15px; margin-bottom: 20px; background: var(--bg-light);">
+<div class="card" style="padding: 15px; margin-bottom: 20px; background: #fafafa;">
     <form action="<?php echo URLROOT; ?>/admin/media" method="GET" style="display: flex; gap: 10px;">
         <div style="flex-grow: 1; position: relative;">
             <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; color: #999;"></i>
-            <input type="text" name="search" value="<?php echo htmlspecialchars($data['search'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Buscar por título o etiqueta alt..." style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid var(--border-color); border-radius: 6px;">
+            <input type="text" name="search" value="<?php echo htmlspecialchars($data['search'], ENT_QUOTES, 'UTF-8'); ?>" placeholder="Buscar por título o etiqueta alt..." style="width: 100%; padding: 10px 10px 10px 40px; border: 1px solid #ddd; border-radius: 6px;">
         </div>
         <button type="submit" class="btn btn-primary" style="background: var(--brand-navy);">Filtrar</button>
         <?php if (!empty($data['search'])): ?>
@@ -105,14 +105,14 @@
 </div>
 
 <?php if (empty($data['files'])): ?>
-    <div style="text-align: center; padding: 60px; background: var(--bg-light); border: 2px dashed var(--border-color); border-radius: 8px;">
+    <div style="text-align: center; padding: 60px; background: #fefefe; border: 2px dashed #ddd; border-radius: 8px;">
         <i data-lucide="image" style="width: 48px; height: 48px; color: #ccc; margin-bottom: 15px;"></i>
-        <p style="color: var(--text-muted);">Esta carpeta está vacía.</p>
+        <p style="color: #666;">Esta carpeta está vacía.</p>
     </div>
 <?php else: ?>
     <div class="media-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
         <?php foreach ($data['files'] as $file): ?>
-            <div class="card media-item" style="padding: 0; position: relative; overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.2s;">
+            <div class="card media-item" style="padding: 0; position: relative; overflow: hidden; border: 1px solid #eee; transition: transform 0.2s;">
                 <div style="height: 150px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                     <?php if (strpos($file->mime, 'image') !== false): ?>
                         <img src="<?= e(URLROOT . (!empty($file->thumb_url) ? $file->thumb_url : $file->url)) ?>" alt="<?= e($file->alt) ?>" style="width: 100%; height: 100%; object-fit: cover;">
@@ -130,13 +130,13 @@
                         </button>
 
                         <button onclick='openMoveModal(<?= (int)$file->id ?>, <?= json_encode($file->title) ?>)' class="btn btn-outline" style="padding: 6px; font-size: 10px; color: var(--brand-orange); border-color: #ffe0b2;" title="Mover a carpeta">
-                            <i data-lucide="folder-input" class="u-icon-14"></i>
+                            <i data-lucide="folder-input" style="width: 14px;"></i>
                         </button>
 
                         <form action="<?php echo URLROOT; ?>/admin/media/delete/<?= (int)$file->id ?>" method="POST" onsubmit="return confirm('¿Eliminar archivo?');">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-outline" style="padding: 6px; color: #ef4444; border-color: #fecaca; background: #fef2f2; width: 100%;">
-                                <i data-lucide="trash-2" class="u-icon-14"></i>
+                                <i data-lucide="trash-2" style="width: 14px;"></i>
                             </button>
                         </form>
                     </div>

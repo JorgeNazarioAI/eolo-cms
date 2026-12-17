@@ -29,12 +29,12 @@ use App\Models\PageModel;
 class PageSeoRenderer
 {
     private PageModel $pages;
-    private SectionPresenter $presenter;
+    private PageCompositionPresenter $presenter;
 
-    public function __construct(?PageModel $pages = null, ?SectionPresenter $presenter = null)
+    public function __construct(?PageModel $pages = null, ?PageCompositionPresenter $presenter = null)
     {
         $this->pages     = $pages ?? new PageModel();
-        $this->presenter = $presenter ?? new SectionPresenter();
+        $this->presenter = $presenter ?? new PageCompositionPresenter();
     }
 
     /**
@@ -44,9 +44,9 @@ class PageSeoRenderer
     public function htmlForPage(int $pageId): string
     {
         try {
-            $sections = $this->presenter->present(
-                $this->pages->getSections($pageId) ?: []
-            );
+            $sections = PageCompositionPresenter::flatten($this->presenter->present(
+                $this->pages->getSections($pageId, false) ?: []
+            ));
             if (!$sections) return '';
             return trim(TwigService::env()->render('pages/_sections_seo.twig', [
                 'sections' => $sections,

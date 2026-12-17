@@ -1,0 +1,44 @@
+{# value is the existing HEX fallback. A linked color can have a newer HEX. #}
+{% set hex = value|default('') %}
+{% set active_colors = colors|default([])|filter(color => not color.archived|default(false)) %}
+{% set ref = reference|default('') %}
+{% set linked = color_index[ref]|default(null) %}
+{% set mode = ref ? 'library' : (hex ? 'custom' : 'theme') %}
+{% set control_id = 'section-' ~ section_id ~ '-' ~ field %}
+{% set pattern = field == 'background_color' ? '#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})' : '#[0-9a-fA-F]{6}' %}
+{% if field == 'background_color' and hex matches '/^#(?:[0-9a-fA-F]{5}|[0-9a-fA-F]{7})$/' %}
+    {% set pattern = pattern ~ '|' ~ hex %}
+{% endif %}
+<div class="form-group pb-text-color" data-text-color="{{ field }}" data-color-label="{{ label }}">
+    <label for="{{ control_id }}-mode">{{ label }}</label>
+    <select id="{{ control_id }}-mode" data-text-color-mode aria-controls="{{ control_id }}-custom {{ control_id }}-library">
+        <option value="theme"{{ mode == 'theme' ? ' selected' : '' }}>Usar color del tema</option>
+        {% if active_colors or ref %}
+            <option value="library"{{ mode == 'library' ? ' selected' : '' }}>Elegir de la biblioteca</option>
+        {% endif %}
+        <option value="custom"{{ mode == 'custom' ? ' selected' : '' }}>Personalizar</option>
+    </select>
+    <div id="{{ control_id }}-library" class="pb-text-color-library" data-text-color-library{% if mode != 'library' %} hidden{% endif %}>
+        <span class="pb-color-swatch" data-color-swatch aria-hidden="true"></span>
+        <select id="{{ control_id }}-choice" data-text-color-choice aria-label="Biblioteca para {{ label|lower }}"{% if mode == 'library' %} required{% endif %}>
+            <option value="" disabled{{ ref ? '' : ' selected' }}>Selecciona un color</option>
+            {% for color in active_colors %}
+                <option value="{{ color.id }}" data-color-hex="{{ color.hex }}"{{ color.id == ref ? ' selected' : '' }}>{{ color.name }} · {{ color.hex|upper }}</option>
+            {% endfor %}
+            {% if ref and (not linked or linked.archived|default(false)) %}
+                <option value="{{ ref }}" data-retained-color data-color-hex="{{ linked.hex|default(hex) }}" selected>
+                    {{ linked ? linked.name ~ ' · Archivado' : 'Color vinculado no disponible' }}
+                    {% if linked.hex|default(hex) %} · {{ linked.hex|default(hex)|upper }}{% endif %}
+                </option>
+            {% endif %}
+        </select>
+    </div>
+    <input type="hidden" name="settings[color_refs][{{ field }}]" data-text-color-reference value="{{ ref }}">
+    <div id="{{ control_id }}-custom" class="pb-text-color-custom" data-text-color-custom{% if mode != 'custom' %} hidden{% endif %}>
+        <input type="color" data-text-color-picker value="{{ hex matches '/^#[0-9a-fA-F]{6}$/' ? hex : initial_color }}" aria-label="Elegir {{ label|lower }}">
+        <input type="text" name="settings[{{ field }}]" data-text-color-value
+               value="{{ hex }}" pattern="{{ pattern }}" placeholder="#RRGGBB"
+               aria-label="Hexadecimal para {{ label|lower }}" autocomplete="off" spellcheck="false"
+               {% if mode == 'custom' %}required{% else %}readonly{% endif %}>
+    </div>
+</div>

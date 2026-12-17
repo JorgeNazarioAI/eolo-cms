@@ -95,11 +95,11 @@
     <table class="seo-table">
         <thead>
             <tr>
-                <th scope="col" style="width: 70px; text-align: center;">Salud</th>
-                <th scope="col">Contenido</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">Principal Recomendación</th>
-                <th scope="col" style="width: 100px; text-align: right;">Acción</th>
+                <th style="width: 70px; text-align: center;">Salud</th>
+                <th>Contenido</th>
+                <th>Tipo</th>
+                <th>Principal Recomendación</th>
+                <th style="width: 100px; text-align: right;">Acción</th>
             </tr>
         </thead>
         <tbody>
@@ -167,7 +167,7 @@
             btn.classList.add('active');
             var filterVal = btn.getAttribute('data-filter');
             btn.style.background = filterVal === 'all' ? 'var(--text-main)' : colors[filterVal];
-            btn.style.color = filterVal === 'all' ? 'var(--bg-light)' : '#fff';
+            btn.style.color = '#fff';
 
             var visible = 0;
             rows.forEach(function(row) {

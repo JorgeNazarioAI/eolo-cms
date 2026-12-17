@@ -1,0 +1,9 @@
+.catalog-section-editor{min-width:0}
+.catalog-section-editor label{display:grid;gap:6px;margin-block:12px}
+.catalog-section-editor label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px}
+.catalog-section-editor :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;max-width:100%;font:inherit;padding:10px;border:1px solid var(--border-color,#94a3b8);border-radius:6px}
+.catalog-section-editor [data-catalog-results]{display:flex;gap:8px;flex-wrap:wrap;max-height:220px;overflow:auto;padding:6px}
+.catalog-section-editor [data-catalog-selected]{padding-left:22px}
+.catalog-section-editor [data-catalog-selected] li{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;padding:12px;border:1px solid var(--border-color,#94a3b8);overflow-wrap:anywhere}
+.catalog-section-editor [data-catalog-selected] span{flex:1 1 170px}
+.catalog-section-editor [hidden]{display:none}

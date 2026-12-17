@@ -9,8 +9,9 @@
 // App Constants
 define('APPROOT', dirname(dirname(__FILE__)));
 define('URLROOT', 'http://localhost');
-define('SITENAME', 'Eolo CMS');
-define('CMS_VERSION', '2.6');
+define('SITENAME', 'Eolo Web CMS');
+require_once APPROOT . '/app/Core/CmsVersion.php';
+define('CMS_VERSION', \App\Core\CmsVersion::release());
 // Runtime contract: PHP 8.3+ (see composer.json and installer checks).
 
 // DB Constants
@@ -34,12 +35,16 @@ define('FFPROBE_PATH', '/usr/bin/ffprobe');
 // Cookie Secure detrás de un proxy TLS que sobrescribe X-Forwarded-Proto.
 // Indica las IP exactas del par inmediato visible como REMOTE_ADDR.
 // define('CMS_TRUSTED_HTTPS_PROXIES', ['192.0.2.10']);
+// HSTS in seconds, emitted on HTTPS. 0 clears the application's policy.
+// define('CMS_HSTS_MAX_AGE', 300);
 
 // Clave de cifrado: variable de entorno EOLO_ENCRYPTION_KEY o directorio privado.
 // define('EOLO_ENCRYPTION_KEY_DIR', '/home/cuenta/eolo-keys');
 
 // El panel exige el SHA-256 y una firma Ed25519 de la publicación.
 // define('CMS_UPDATE_PUBLIC_KEY', 'BASE64_ED25519_PUBLIC_KEY');
+// The Apps catalog uses an independent trust key. Never reuse the CMS updater key.
+// define('CMS_APP_CATALOG_PUBLIC_KEY', 'BASE64_ED25519_PUBLIC_KEY');
 // define('CMS_ALLOW_UPDATE_UPLOAD', true);
 
 // ── Licensing (optional) ────────────────────────────────────────────────────
@@ -58,3 +63,6 @@ define('FFPROBE_PATH', '/usr/bin/ffprobe');
 // independent of the client-writable local baseline. See
 // tools/dev-integrity-signing/README.md and bin/integrity-sign.php.
 // define('CMS_INTEGRITY_PUBLIC_KEY', 'BASE64_ED25519_PUBLIC_KEY');
+
+// Optional browser origins for a published form slug. No paths or trailing slash.
+// define('CMS_HEADLESS_FORM_ORIGINS', ['contacto' => ['https://app.example.test']]);

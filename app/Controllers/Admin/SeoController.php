@@ -17,6 +17,7 @@ use App\Core\SeoAnalyzer;
 use App\Models\BlogModel;
 use App\Models\PageModel;
 use App\Models\SeoMetaModel;
+use App\Services\SeoSchemaValidator;
 
 /**
  * SEO dashboard — admin-only overview of the site's on-page SEO health.
@@ -94,9 +95,10 @@ class SeoController extends BaseAdminController
     private function analyzePages(): array
     {
         $out = [];
-        foreach ($this->pages->getAll() as $p) {
-            if (($p->status ?? '') !== 'PUBLISHED') continue;
-            $meta  = $this->seo->get('page', (int) $p->id);
+        $pages = array_filter($this->pages->getAll() ?: [], static fn ($page) => ($page->status ?? '') === 'PUBLISHED');
+        $metadata = $this->seo->getMany('page', array_column($pages, 'id'));
+        foreach ($pages as $p) {
+            $meta = $metadata[(int) $p->id] ?? null;
             // seo_meta is the source of truth; fall back to the (mirrored) page
             // columns and finally the page title.
             $title = ($meta->meta_title ?? '') ?: ($p->meta_title ?: $p->title);
@@ -118,7 +120,9 @@ class SeoController extends BaseAdminController
                 $analysisInput['content_text'] = $this->assemblePageText((int) $p->id);
             }
             $res = $this->analyzer->analyze($analysisInput);
-            $this->persistScore('page', (int) $p->id, $res['score']);
+            if ($meta !== null && ($meta->score === null || (int) $meta->score !== $res['score'])) {
+                $this->persistScore('page', (int) $p->id, $res['score']);
+            }
             $out[] = $this->row('page', $p->id, $title, $p->slug, URLROOT . '/admin/pages/edit/' . $p->id,
                 $res, $title === '', $desc === '', ($meta->robots_index ?? 1) == 0);
         }
@@ -129,8 +133,10 @@ class SeoController extends BaseAdminController
     private function analyzePosts(): array
     {
         $out = [];
-        foreach ($this->posts->getAll(['status' => 'published', 'limit' => 100]) as $p) {
-            $meta  = $this->seo->get('post', (int) $p->id);
+        $posts = $this->posts->getAll(['status' => 'published', 'limit' => 100]) ?: [];
+        $metadata = $this->seo->getMany('post', array_column($posts, 'id'));
+        foreach ($posts as $p) {
+            $meta = $metadata[(int) $p->id] ?? null;
             $title = $meta->meta_title ?? $p->title;
             $desc  = (string) ($meta->meta_description ?? $p->excerpt ?? '');
             $res = $this->analyzer->analyze([
@@ -142,7 +148,9 @@ class SeoController extends BaseAdminController
                 'robots_index'     => $meta->robots_index ?? 1,
                 'content_html'     => (string) ($p->content ?? ''),
             ]);
-            $this->persistScore('post', (int) $p->id, $res['score']);
+            if ($meta !== null && ($meta->score === null || (int) $meta->score !== $res['score'])) {
+                $this->persistScore('post', (int) $p->id, $res['score']);
+            }
             $out[] = $this->row('post', $p->id, $title, $p->slug, URLROOT . '/admin/blog/edit/' . $p->id,
                 $res, ($meta->meta_title ?? '') === '', $desc === '', ($meta->robots_index ?? 1) == 0);
         }
@@ -234,7 +242,14 @@ class SeoController extends BaseAdminController
             echo json_encode(['error' => 'POST only']);
             exit;
         }
+        if (function_exists('csrf_check') && !csrf_check($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => __('auth_invalid_csrf')]);
+            exit;
+        }
 
+        $entityType = (string) ($_POST['entity_type'] ?? '');
         $data = [
             'title'            => trim((string) ($_POST['title'] ?? '')),
             'meta_description' => trim((string) ($_POST['meta_description'] ?? '')),
@@ -245,6 +260,10 @@ class SeoController extends BaseAdminController
             'content_html'     => trim((string) ($_POST['content_html'] ?? '')),
             'content_text'     => trim((string) ($_POST['content_text'] ?? '')),
         ];
+        if ($entityType === 'post') {
+            $data['template_h1'] = trim((string) ($_POST['template_h1'] ?? ''));
+            $data['content_text'] = trim((string) ($_POST['excerpt'] ?? ''));
+        }
 
         // For pages the editor has no content field in the DOM — compile the
         // section HTML server-side so the live widget audits H1/ALT/links too.
@@ -254,9 +273,142 @@ class SeoController extends BaseAdminController
         }
 
         $result = $this->analyzer->analyze($data);
+        foreach ($result['checks'] as &$check) {
+            $labelKey = 'seo_check_' . $check['id'] . '_label';
+            $messageKey = 'seo_check_' . $check['id'] . ($check['status'] === 'good' ? '_good' : '_issue');
+            $label = __($labelKey);
+            $message = __($messageKey);
+            if ($label !== $labelKey) $check['label'] = $label;
+            if ($message !== $messageKey) $check['message'] = $message;
+        }
+        unset($check);
+        $bandKey = 'seo_band_' . $result['band'];
+        $result['band_label'] = __($bandKey) !== $bandKey ? __($bandKey) : $result['band'];
 
         header('Content-Type: application/json');
         echo json_encode($result);
+        exit;
+    }
+
+    /** Validate custom JSON-LD without saving it. */
+    public function validateSchema(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['error' => __('form_method')]);
+            exit;
+        }
+        if (function_exists('csrf_check') && !csrf_check($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            echo json_encode(['error' => __('auth_invalid_csrf')]);
+            exit;
+        }
+        $errors = SeoSchemaValidator::validate(
+            (string) ($_POST['schema'] ?? ''),
+            (string) ($_POST['entity_type'] ?? '') === 'post'
+        );
+        if ($errors !== []) http_response_code(422);
+        echo json_encode(['ok' => $errors === [], 'errors' => $errors], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** Build an editable meta description from the current article text. */
+    public function suggestBlogMeta(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['error' => __('form_method')]);
+            exit;
+        }
+        if (function_exists('csrf_check') && !csrf_check($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            echo json_encode(['error' => __('auth_invalid_csrf')]);
+            exit;
+        }
+
+        $text = trim((string) ($_POST['excerpt'] ?? ''));
+        if ($text === '') $text = (string) ($_POST['content_html'] ?? '');
+        $description = $this->buildMetaDescription(
+            $text,
+            trim((string) ($_POST['focus_keyword'] ?? '')),
+            trim((string) ($_POST['title'] ?? ''))
+        );
+        echo json_encode(['description' => $description], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** Return matching published metadata and a short list of related articles. */
+    public function postInsights(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['error' => __('form_method')]);
+            exit;
+        }
+        if (function_exists('csrf_check') && !csrf_check($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            echo json_encode(['error' => __('auth_invalid_csrf')]);
+            exit;
+        }
+
+        $postId = max(0, (int) ($_POST['post_id'] ?? 0));
+        $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
+        $metaDescription = trim((string) ($_POST['meta_description'] ?? ''));
+        $pdo = self::pdo();
+        $statement = $pdo->prepare(
+            "SELECT p.id, p.title, p.slug, s.meta_title, s.meta_description
+               FROM blog_posts p
+               JOIN seo_meta s ON s.entity_type = 'post' AND s.entity_id = p.id
+              WHERE p.status = 'published' AND p.deleted_at IS NULL AND p.id <> :post_id
+                AND ((:title_enabled = 1 AND s.meta_title = :search_title)
+                  OR (:description_enabled = 1 AND s.meta_description = :search_description))
+              LIMIT 12"
+        );
+        $statement->execute([
+            ':post_id' => $postId,
+            ':title_enabled' => $metaTitle === '' ? 0 : 1,
+            ':search_title' => $metaTitle,
+            ':description_enabled' => $metaDescription === '' ? 0 : 1,
+            ':search_description' => $metaDescription,
+        ]);
+        $duplicates = [];
+        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $duplicates[] = [
+                'title' => (string) $row['title'],
+                'url' => URLROOT . '/admin/blog/edit/' . (int) $row['id'],
+                'same_title' => $metaTitle !== '' && $row['meta_title'] === $metaTitle,
+                'same_description' => $metaDescription !== '' && $row['meta_description'] === $metaDescription,
+            ];
+        }
+
+        $text = mb_strtolower(trim((string) ($_POST['focus_keyword'] ?? '') . ' ' . (string) ($_POST['title'] ?? '')));
+        preg_match_all('/[\p{L}\p{N}]{4,}/u', $text, $matches);
+        $stopWords = ['para', 'como', 'desde', 'este', 'esta', 'sobre', 'entre', 'cuando', 'donde', 'conoce'];
+        $terms = array_values(array_unique(array_diff($matches[0] ?? [], $stopWords)));
+        $related = [];
+        foreach ($this->posts->getAll(['status' => 'published', 'limit' => 50]) as $post) {
+            if ((int) $post->id === $postId) continue;
+            $candidate = mb_strtolower(strip_tags((string) $post->title . ' ' . (string) ($post->excerpt ?? '')));
+            $score = 0;
+            foreach ($terms as $term) {
+                if (mb_strpos($candidate, $term) !== false) $score++;
+            }
+            if ($score > 0) {
+                $related[] = [
+                    'title' => (string) $post->title,
+                    'url' => URLROOT . '/blog/' . rawurlencode((string) $post->slug),
+                    'score' => $score,
+                ];
+            }
+        }
+        usort($related, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+        echo json_encode([
+            'duplicates' => $duplicates,
+            'related' => array_slice($related, 0, 5),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
 

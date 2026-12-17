@@ -14,6 +14,7 @@
 namespace App\Core\Apps;
 
 use App\Core\Database;
+use App\Core\CmsVersion;
 use App\Core\Router;
 use App\Models\AppModel;
 
@@ -34,18 +35,30 @@ use App\Models\AppModel;
 final class AppManager
 {
     public const APPS_DIR = '/apps';
+    /** First-party Apps shipped in the CMS 3.0 distribution. */
+    public const DEFAULT_BUNDLED_APPS = [
+        'eolo-catalog', 'eolo-consent', 'eolo-crm', 'eolo-editorial-assistant', 'eolo-indexnow',
+        'eolo-schedule', 'eolo-seo', 'eolo-sitemap', 'eolo-speed', 'eolo-whatsapp',
+    ];
+    /** Apps shipped in the reviewed CMS tree may use the local lifecycle route. */
+    private const CURATED_DISK_APPS = [
+        'eolo-catalog', 'eolo-consent', 'eolo-crm', 'eolo-editorial-assistant', 'eolo-indexnow', 'eolo-schedule',
+        'eolo-seo', 'eolo-sitemap', 'eolo-speed', 'eolo-whatsapp', 'hello-world',
+    ];
 
     private string $appsRoot;
     private AppModel $model;
+    private AppPackageVerifier $packageVerifier;
 
     /** Registered autoload roots: namespace-prefix => src dir. */
     private static array $autoloadMap = [];
     private static bool $autoloaderRegistered = false;
 
-    public function __construct(?AppModel $model = null)
+    public function __construct(?AppModel $model = null, ?string $appsRoot = null, ?AppPackageVerifier $packageVerifier = null)
     {
-        $this->appsRoot = (defined('APPROOT') ? APPROOT : dirname(__DIR__, 3)) . self::APPS_DIR;
+        $this->appsRoot = rtrim($appsRoot ?? ((defined('APPROOT') ? APPROOT : dirname(__DIR__, 3)) . self::APPS_DIR), '/\\');
         $this->model    = $model ?? new AppModel();
+        $this->packageVerifier = $packageVerifier ?? new AppPackageVerifier();
     }
 
     // ── Discovery ────────────────────────────────────────────────────────
@@ -110,12 +123,7 @@ final class AppManager
             'entry'        => $entry,
             'requires'     => is_array($data['requires'] ?? null) ? $data['requires'] : [],
             'capabilities' => is_array($data['capabilities'] ?? null) ? $data['capabilities'] : [],
-            // Optional: declared setting keys (filters what saveSettings stores).
-            'settings'     => is_array($data['settings'] ?? null) ? $data['settings'] : null,
-            // Optional: tables the App owns, dropped on uninstall.
-            'tables'       => is_array($data['tables'] ?? null)
-                ? array_values(array_filter($data['tables'], 'is_string'))
-                : [],
+            'section_api'  => is_string($data['section_api'] ?? null) ? trim($data['section_api']) : '',
             'path'         => $this->appsRoot . '/' . $slug,
         ];
     }
@@ -127,8 +135,7 @@ final class AppManager
         if (!$constraint) {
             return true;
         }
-        $cms = defined('CMS_VERSION') && CMS_VERSION ? CMS_VERSION : '0.0.0';
-        return $this->versionSatisfies($cms, (string) $constraint);
+        return $this->versionSatisfies(CmsVersion::installed(), (string) $constraint);
     }
 
     /** Minimal semver check: supports "*", ">=x", ">x", "<=x", "<x", exact. */
@@ -138,15 +145,14 @@ final class AppManager
         if ($constraint === '' || $constraint === '*') {
             return true;
         }
-        if (preg_match('/^(>=|<=|>|<)?\s*([0-9][0-9.]*)$/', $constraint, $m)) {
+        if (preg_match('/^(>=|<=|>|<)?\s*(.+)$/D', $constraint, $m) && CmsVersion::isValid($m[2])) {
             $op  = $m[1] ?: '>=';
-            $ver = $m[2];
+            $comparison = CmsVersion::compare($version, $m[2]);
             return match ($op) {
-                '>='    => version_compare($version, $ver, '>='),
-                '>'     => version_compare($version, $ver, '>'),
-                '<='    => version_compare($version, $ver, '<='),
-                '<'     => version_compare($version, $ver, '<'),
-                default => version_compare($version, $ver, '>='),
+                '>' => $comparison > 0,
+                '<=' => $comparison <= 0,
+                '<' => $comparison < 0,
+                default => $comparison >= 0,
             };
         }
         return true; // unparseable constraint → don't block
@@ -234,10 +240,35 @@ final class AppManager
      * index.php before dispatch. An App that throws during register() is
      * auto-deactivated and logged so the panel stays usable.
      */
-    public function boot(Router $router, HookManager $hooks): void
+    public function boot(Router $router, HookManager $hooks, bool $deactivateOnFailure = true): void
     {
+        \App\Core\SectionSchema::unregisterAppSections();
         $manifests = $this->discover();
-        foreach ($this->model->activeSlugs() as $slug) {
+        $activeSlugs = $this->model->activeSlugs();
+        $packageInstalls = $this->model->packageInstallations();
+        $revoked = [];
+        if ($packageInstalls) {
+            try {
+                $catalog = $this->packageVerifier->readCatalog()['payload'];
+                foreach ($catalog['releases'] as $release) {
+                    if (($release['status'] ?? '') === 'revoked') $revoked[$release['slug'] . '@' . $release['version']] = true;
+                }
+            } catch (\Throwable $error) {
+                // Existing verified installs remain available if the local revocation file is unavailable.
+                app_log('[apps] signed revocation list unavailable: ' . $error->getMessage());
+            }
+        }
+        sort($activeSlugs, SORT_STRING);
+        $revocationChanged = false;
+        foreach ($activeSlugs as $slug) {
+            $installedPackage = $packageInstalls[$slug] ?? null;
+            if ($installedPackage && isset($revoked[$slug . '@' . $installedPackage->version])) {
+                $this->model->setStatus($slug, 'inactive');
+                \App\Core\SectionSchema::unregisterAppSections($slug);
+                app_log('[apps] revoked package deactivated and preserved: ' . $slug . '@' . $installedPackage->version);
+                $revocationChanged = true;
+                continue;
+            }
             $manifest = $manifests[$slug] ?? null;
             if ($manifest === null) {
                 // Active in DB but files are gone — skip quietly.
@@ -248,15 +279,15 @@ final class AppManager
                 if ($app === null) {
                     continue;
                 }
-                $routerBefore = $router->snapshot();
-                $hooksBefore  = $hooks->snapshot();
                 $app->register($this->makeContext($manifest, $router, $hooks));
-                $this->enforceCapabilities($manifest, $router, $hooks, $routerBefore, $hooksBefore);
             } catch (\Throwable $e) {
+                \App\Core\SectionSchema::unregisterAppSections($slug);
+                if (!$deactivateOnFailure) throw $e;
                 app_log('[apps] "' . $slug . '" register() failed, auto-deactivating: ' . $e->getMessage());
                 $this->model->setStatus($slug, 'inactive');
             }
         }
+        if ($revocationChanged) (new \App\Core\CacheService())->clearAll();
     }
 
     // ── Lifecycle (admin actions) ────────────────────────────────────────
@@ -269,9 +300,43 @@ final class AppManager
      */
     public function install(string $slug, Router $router, HookManager $hooks): array
     {
+        return $this->installFromSource($slug, $router, $hooks, false);
+    }
+
+    /** Catalog path for packages that passed signature and content validation. */
+    public function installVerifiedPackage(string $slug, Router $router, HookManager $hooks): array
+    {
+        return $this->installFromSource($slug, $router, $hooks, true);
+    }
+
+    public function canInstallFromDisk(string $slug): bool
+    {
+        return in_array($slug, self::CURATED_DISK_APPS, true);
+    }
+
+    /** Install bundled first-party Apps once and leave each one inactive. */
+    public function installBundledApps(Router $router, HookManager $hooks): array
+    {
+        $results = [];
+        foreach (self::DEFAULT_BUNDLED_APPS as $slug) {
+            if ($this->model->isInstalled($slug)) {
+                $results[$slug] = ['ok' => true, 'state' => 'preserved'];
+                continue;
+            }
+            [$ok, $message] = $this->install($slug, $router, $hooks);
+            $results[$slug] = ['ok' => $ok, 'state' => $ok ? 'installed_inactive' : 'failed', 'message' => $message];
+        }
+        return $results;
+    }
+
+    private function installFromSource(string $slug, Router $router, HookManager $hooks, bool $verifiedPackage): array
+    {
         $manifest = $this->discover()[$slug] ?? null;
         if ($manifest === null) {
             return [false, 'App no encontrada en disco.'];
+        }
+        if (!$verifiedPackage && !$this->canInstallFromDisk($slug)) {
+            return [false, 'Las Apps externas deben instalarse desde el catálogo firmado.'];
         }
         if (!$this->meetsRequirements($manifest)) {
             return [false, 'Esta App requiere una versión distinta del CMS.'];
@@ -280,21 +345,39 @@ final class AppManager
             return [false, 'La App ya está instalada.'];
         }
 
+        $recorded = false;
         try {
-            if (in_array('tables', $manifest['capabilities'], true)) {
-                $this->runMigrations($manifest);
-            } elseif (is_dir($manifest['path'] . '/migrations')) {
-                app_log('[apps] "' . $slug . '" trae migraciones pero no declara la capacidad "tables"; se omiten.');
-            }
+            $this->runMigrations($manifest);
             $this->model->install($slug, $manifest['name'], $manifest['version']);
+            $recorded = true;
             $app = $this->instantiate($manifest);
-            if ($app !== null) {
-                $app->onInstall($this->makeContext($manifest, $router, $hooks));
-            }
+            if ($app === null) throw new \RuntimeException('No se pudo cargar la clase de entrada de la App.');
+            $app->onInstall($this->makeContext($manifest, $router, $hooks));
             return [true, 'App instalada correctamente.'];
         } catch (\Throwable $e) {
+            if ($recorded) $this->model->uninstall($slug);
             app_log('[apps] install "' . $slug . '" failed: ' . $e->getMessage());
             return [false, 'Error al instalar: ' . $e->getMessage()];
+        }
+    }
+
+    /** Update a trusted package while preserving install status and settings. */
+    public function upgrade(string $slug, Router $router, HookManager $hooks, array $baselineMigrations = []): array
+    {
+        $manifest = $this->discover()[$slug] ?? null;
+        $installed = $this->model->find($slug);
+        if ($manifest === null || !$installed) return [false, 'La App instalada o su manifiesto no están disponibles.'];
+        if (!$this->meetsRequirements($manifest)) return [false, 'Esta App requiere una versión distinta del CMS.'];
+        if (version_compare($manifest['version'], (string) $installed->version, '<=')) return [false, 'La versión propuesta no es posterior a la instalada.'];
+        try {
+            $this->runMigrations($manifest, $baselineMigrations);
+            $this->model->install($slug, $manifest['name'], $manifest['version']);
+            \App\Core\SectionSchema::unregisterAppSections($slug);
+            (new \App\Core\CacheService())->clearAll();
+            return [true, 'App actualizada. Los ajustes y el estado de activación se conservaron.'];
+        } catch (\Throwable $e) {
+            app_log('[apps] upgrade "' . $slug . '" failed: ' . $e->getMessage());
+            return [false, 'Error al actualizar: ' . $e->getMessage()];
         }
     }
 
@@ -305,11 +388,21 @@ final class AppManager
             return [false, 'App no instalada.'];
         }
         try {
+            $package = $this->model->packageInfo($slug);
+            if ($package) {
+                $catalog = $this->packageVerifier->readCatalog()['payload'];
+                foreach ($catalog['releases'] as $release) {
+                    if (($release['slug'] ?? '') === $slug && ($release['version'] ?? '') === $package->version && ($release['status'] ?? '') === 'revoked') {
+                        return [false, 'Esta versión fue revocada. El código y los datos se conservan, pero no se puede reactivar.'];
+                    }
+                }
+            }
             $this->model->setStatus($slug, 'active');
             $app = $this->instantiate($manifest);
             if ($app !== null) {
                 $app->onActivate($this->makeContext($manifest, $router, $hooks));
             }
+            (new \App\Core\CacheService())->clearAll();
             return [true, 'App activada.'];
         } catch (\Throwable $e) {
             $this->model->setStatus($slug, 'inactive');
@@ -332,35 +425,42 @@ final class AppManager
                 }
             }
             $this->model->setStatus($slug, 'inactive');
+            \App\Core\SectionSchema::unregisterAppSections($slug);
+            (new \App\Core\CacheService())->clearAll();
             return [true, 'App desactivada.'];
         } catch (\Throwable $e) {
             $this->model->setStatus($slug, 'inactive');
+            \App\Core\SectionSchema::unregisterAppSections($slug);
+            (new \App\Core\CacheService())->clearAll();
             app_log('[apps] deactivate "' . $slug . '" failed: ' . $e->getMessage());
             return [true, 'App desactivada (con avisos).'];
         }
     }
 
-    public function uninstall(string $slug, Router $router, HookManager $hooks): array
+    public function uninstall(string $slug, Router $router, HookManager $hooks, bool $deleteData = false): array
     {
         if (!$this->model->isInstalled($slug)) {
             return [false, 'App no instalada.'];
         }
         $manifest = $this->discover()[$slug] ?? null;
         try {
-            if ($manifest !== null) {
+            if ($deleteData && $manifest === null) throw new \RuntimeException('No se puede borrar datos sin el código revisado de la App.');
+            if ($deleteData && $manifest !== null) {
                 $app = $this->instantiate($manifest);
-                if ($app !== null) {
-                    $app->onUninstall($this->makeContext($manifest, $router, $hooks));
-                }
+                if ($app === null) throw new \RuntimeException('No se pudo cargar la limpieza de datos de la App.');
+                $app->onUninstall($this->makeContext($manifest, $router, $hooks));
             }
-            $this->model->uninstall($slug);
-            $this->dropDeclaredTables($manifest);
-            try {
-                (new \App\Core\CacheService())->clearAll();
-            } catch (\Throwable $e) {
-                app_log('[apps] cache clear failed after uninstall: ' . $e->getMessage());
+            if ($deleteData) {
+                try {
+                    $pdo = Database::getInstance()->getPdo();
+                    $stmt = $pdo->prepare('DELETE FROM app_migrations WHERE app_slug=?');
+                    $stmt->execute([$slug]);
+                } catch (\PDOException $ignored) { /* Older releases may not track App migrations. */ }
             }
-            return [true, 'App desinstalada.'];
+            $this->model->uninstall($slug, !$deleteData);
+            \App\Core\SectionSchema::unregisterAppSections($slug);
+            (new \App\Core\CacheService())->clearAll();
+            return [true, $deleteData ? 'App desinstalada y datos propios eliminados.' : 'App retirada. La configuración y los datos propios se conservaron.'];
         } catch (\Throwable $e) {
             app_log('[apps] uninstall "' . $slug . '" failed: ' . $e->getMessage());
             return [false, 'Error al desinstalar: ' . $e->getMessage()];
@@ -368,76 +468,47 @@ final class AppManager
     }
 
     /** Run every migrations/*.php closure for an App against the shared PDO. */
-    private function runMigrations(array $manifest): void
+    private function runMigrations(array $manifest, array $baselineMigrations = []): void
     {
         $dir = $manifest['path'] . '/migrations';
         if (!is_dir($dir)) {
             return;
         }
         $pdo = Database::getInstance()->getPdo();
+        $pdo->exec('CREATE TABLE IF NOT EXISTS app_migrations ('
+            . 'app_slug VARCHAR(100) NOT NULL, migration VARCHAR(190) NOT NULL, sha256 CHAR(64) NOT NULL, '
+            . 'applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (app_slug, migration)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        foreach ($baselineMigrations as $name => $hash) {
+            if (!is_string($name) || !is_string($hash) || !preg_match('/\A[a-f0-9]{64}\z/', $hash)) {
+                throw new \RuntimeException('Referencia de migración anterior inválida.');
+            }
+            $insert = $pdo->prepare('INSERT IGNORE INTO app_migrations (app_slug,migration,sha256) VALUES (?,?,?)');
+            $insert->execute([$manifest['slug'], $name, $hash]);
+        }
         $files = glob($dir . '/*.php') ?: [];
         sort($files);
         foreach ($files as $file) {
+            if (is_link($file) || !is_file($file) || !str_starts_with((string) realpath($file), (string) realpath($dir) . DIRECTORY_SEPARATOR)) {
+                throw new \RuntimeException('Ruta de migración de App no permitida.');
+            }
+            $name = basename($file);
+            $hash = hash_file('sha256', $file);
+            $check = $pdo->prepare('SELECT sha256 FROM app_migrations WHERE app_slug=? AND migration=?');
+            $check->execute([$manifest['slug'], $name]);
+            $appliedHash = $check->fetchColumn();
+            if (is_string($appliedHash)) {
+                if (!hash_equals($appliedHash, $hash)) throw new \RuntimeException('Una migración aplicada fue alterada. Añade una migración nueva en lugar de modificarla.');
+                continue;
+            }
             $migration = require $file;
             if (is_callable($migration)) {
                 $migration($pdo);
             } else {
-                app_log('[apps] migration did not return a closure: ' . basename($file));
+                throw new \RuntimeException('La migración ' . $name . ' no devolvió una función.');
             }
-        }
-    }
-
-    /**
-     * An App may only touch the extension points it declares in app.json:
-     * admin routes need "admin", any other route needs "frontend", hook
-     * listeners need "hooks" (the admin sidebar is covered by "admin") and
-     * migrations need "tables". Violations are rolled back and the App is
-     * auto-deactivated by boot().
-     */
-    private function enforceCapabilities(array $manifest, Router $router, HookManager $hooks, array $routerBefore, array $hooksBefore): void
-    {
-        $caps = $manifest['capabilities'];
-        $violations = [];
-
-        $routerAfter = $router->snapshot();
-        $newRoutes = array_slice($routerAfter['rawRoutes'], count($routerBefore['rawRoutes']));
-        foreach ($newRoutes as $route) {
-            $first = strtolower(explode('/', trim((string) $route, '/'))[0] ?? '');
-            $needed = $first === 'admin' ? 'admin' : 'frontend';
-            if (!in_array($needed, $caps, true)) {
-                $violations[] = 'ruta "' . $route . '" sin capacidad "' . $needed . '"';
-            }
-        }
-
-        $hooksAfter = $hooks->snapshot();
-        foreach ($hooksAfter as $hook => $listeners) {
-            if (($hooksBefore[$hook] ?? null) === $listeners) continue;
-            if (in_array('hooks', $caps, true)) continue;
-            if ($hook === 'admin.sidebar.sections' && in_array('admin', $caps, true)) continue;
-            $violations[] = 'hook "' . $hook . '" sin capacidad "hooks"';
-        }
-
-        if ($violations) {
-            $router->restore($routerBefore);
-            $hooks->restore($hooksBefore);
-            throw new \RuntimeException('Capacidades no declaradas: ' . implode('; ', $violations));
-        }
-    }
-
-    /** Drop the tables an App declares in app.json (uninstall cleanup). */
-    private function dropDeclaredTables(?array $manifest): void
-    {
-        if ($manifest === null || empty($manifest['tables'])) {
-            return;
-        }
-        $pdo = Database::getInstance()->getPdo();
-        foreach ($manifest['tables'] as $table) {
-            if (!is_string($table) || !preg_match('/^[a-z][a-z0-9_]{0,63}$/', $table)) continue;
-            try {
-                $pdo->exec('DROP TABLE IF EXISTS `' . $table . '`');
-            } catch (\Throwable $e) {
-                app_log('[apps] no se pudo borrar la tabla ' . $table . ': ' . $e->getMessage());
-            }
+            $insert = $pdo->prepare('INSERT INTO app_migrations (app_slug,migration,sha256) VALUES (?,?,?)');
+            $insert->execute([$manifest['slug'], $name, $hash]);
         }
     }
 
@@ -458,6 +529,7 @@ final class AppManager
                 'installed' => isset($status[$slug]),
                 'active'    => ($status[$slug] ?? '') === 'active',
                 'compatible'=> $this->meetsRequirements($m),
+                'installable_from_disk' => $this->canInstallFromDisk($slug),
             ];
         }
         usort($rows, static fn($a, $b) => strcasecmp($a['name'], $b['name']));

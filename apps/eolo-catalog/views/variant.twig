@@ -1,0 +1,10 @@
+<fieldset class="ec-variant-row" data-variant-row>
+<legend>Combinación <span data-variant-number>{{ index+1 }}</span></legend>
+<div class="ec-form-grid">
+{% for key,label in {size:'Tamaño',color:'Nombre del color',swatch:'Muestra de color (opcional)',sku:'SKU (opcional)',amount:'Importe propio (vacío hereda)'} %}
+<label>{{ label }}<input name="variants[{{ index }}][{{ key }}]" data-variant-field="{{ key }}" value="{{ attribute(variant,key)|default('') }}" placeholder="{{ key == 'size' ? 'S, M o 40 × 60 cm' : (key == 'swatch' ? '#135DA8' : '') }}"></label>
+{% endfor %}
+<label>Disponibilidad<select name="variants[{{ index }}][availability]" data-variant-field="availability"><option value="">Heredar del producto</option>{% for value,label in availability %}<option value="{{ value }}" {{ variant.availability|default('') == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Imagen<select name="variants[{{ index }}][media_id]" data-variant-field="media_id" data-selected="{{ variant.media_id|default(0) }}"><option value="">Heredar portada</option></select></label>
+</div><button type="button" data-remove-variant>Quitar combinación</button>
+</fieldset>

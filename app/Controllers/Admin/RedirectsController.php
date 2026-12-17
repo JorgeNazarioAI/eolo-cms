@@ -38,7 +38,7 @@ class RedirectsController extends BaseAdminController
 
         $this->twig('admin/settings/notfound', $this->adminLayoutData([
             'active_key' => 'seo.404',
-            'title'      => 'Errores 404',
+            'title'      => \App\Core\LanguageService::translate('seo_404_title'),
             'logs'       => $this->log404->getAll(true),
         ]));
     }
@@ -92,7 +92,7 @@ class RedirectsController extends BaseAdminController
 
         $this->twig('admin/settings/redirects', $this->adminLayoutData([
             'active_key' => 'redirects',
-            'title'      => 'Redirecciones',
+            'title'      => \App\Core\LanguageService::translate('redirects'),
             'redirects'  => $this->redirectModel->getAll(),
         ]));
     }
@@ -147,37 +147,61 @@ class RedirectsController extends BaseAdminController
     public function edit($id)
     {
         $this->requireRole('EDITOR');
-        $redirect = $this->redirectModel->findById($id);
+        $back = (new \App\Models\AppModel())->isActive('eolo-seo')
+            ? 'admin/apps/eolo-seo?tab=redirects' : 'admin/redirects';
+        $redirect = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false
+            ? $this->redirectModel->findById((int) $id) : false;
         if (!$redirect) {
-            header('Location: ' . URLROOT . '/admin/redirects');
+            header('Location: ' . URLROOT . '/' . $back, true, 303);
             exit;
         }
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $fromPath = trim($_POST['from_path'] ?? '');
-            $toUrl    = trim($_POST['to_url'] ?? '');
-            $code     = intval($_POST['status_code'] ?? 301);
-            if (!in_array($code, [301, 302])) $code = 301;
+        $error = null;
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $from = is_string($_POST['from_path'] ?? null) ? trim($_POST['from_path']) : '';
+            $to = is_string($_POST['to_url'] ?? null) ? trim($_POST['to_url']) : '';
+            $code = ($_POST['status_code'] ?? '') === '302' ? 302 : 301;
+            $redirect->from_path = $from;
+            $redirect->to_url = $to;
+            $redirect->status_code = $code;
 
-            $this->redirectModel->update($id, [
-                'from_path'   => $fromPath,
-                'to_url'      => $toUrl,
-                'status_code' => $code,
-                'is_enabled'  => $redirect->is_enabled,
-            ]);
-            $this->auditModel->log($this->currentUser->id, 'redirect_update', 'redirects', $id);
-            
-            $okRedirect = (new \App\Models\AppModel())->isActive('eolo-seo')
-                ? '/admin/apps/eolo-seo?tab=redirects'
-                : '/admin/redirects';
-            header('Location: ' . URLROOT . $okRedirect);
-            exit;
+            if ($from === '' || $from[0] !== '/' || str_starts_with($from, '//')
+                || mb_strlen($from) > 255 || preg_match('/[\x00-\x20\x7f]/', $from) || str_contains($from, chr(92))) {
+                $error = \App\Core\LanguageService::translate('seo_redirect_edit_invalid_from');
+            } elseif (!self::validRedirectDestination($to)) {
+                $error = \App\Core\LanguageService::translate('seo_redirect_edit_invalid_to');
+            } elseif (!$this->redirectModel->update($id, (array) $redirect)) {
+                $error = \App\Core\LanguageService::translate('seo_redirect_edit_save_failed');
+            } else {
+                $this->auditModel->log($this->currentUser->id, 'redirect_update', 'redirects', $id);
+                header('Location: ' . URLROOT . '/' . $back, true, 303);
+                exit;
+            }
         }
 
-        $this->view('admin/settings/redirects_edit', [
-            'title'    => 'Editar Redirección',
-            'redirect' => $redirect,
-        ]);
+        if ($error !== null) {
+            http_response_code(422);
+        }
+        $this->twig('admin/settings/redirects_edit', $this->adminLayoutData([
+            'active_key' => 'redirects',
+            'title'      => \App\Core\LanguageService::translate('seo_redirect_edit_title'),
+            'redirect'   => $redirect,
+            'back'       => $back,
+            'error'      => $error,
+        ]));
+    }
+
+    private static function validRedirectDestination(string $url): bool
+    {
+        if ($url === '' || mb_strlen($url) > 255 || preg_match('/[\x00-\x20\x7f]/', $url) || str_contains($url, chr(92))) {
+            return false;
+        }
+        if ($url[0] === '/') {
+            return !str_starts_with($url, '//');
+        }
+        $parts = parse_url($url);
+        return is_array($parts) && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
     }
 
     public function toggle($id)

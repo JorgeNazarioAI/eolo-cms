@@ -1,0 +1,95 @@
+.brand-library {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+    min-width: 0;
+}
+.brand-library [hidden] { display: none !important; }
+.brand-library [data-library-editor] { display: grid; gap: 12px; }
+.brand-library-heading h4, .brand-library-impact h5 { margin: 0 0 6px; font-size: 1rem; }
+.brand-library-heading p, .brand-library-help, .brand-library-impact p, .brand-library-status {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .82rem;
+    line-height: 1.45;
+}
+.brand-library-group, .brand-library-impact {
+    min-width: 0;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    padding: 12px;
+}
+.brand-library-group > summary, .brand-library-usage > summary {
+    cursor: pointer;
+    font-weight: 650;
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+}
+.brand-library-group[open] > summary { margin-bottom: 8px; }
+.brand-library-group .brand-library-help { margin: 0 0 8px; }
+.brand-library-list { display: grid; gap: 10px; margin: 12px 0; }
+.brand-library-item { display: grid; gap: 9px; padding: 10px; min-width: 0; background: var(--white); border: 1px solid var(--border-color); border-radius: 7px; }
+.brand-library-item-head, .brand-library-color-fields, .brand-library-order, .brand-library-actions {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.brand-library-item-head > .brand-library-field { flex: 1 1 180px; }
+.brand-library-archived {
+    align-self: center;
+    color: var(--text-muted);
+    font-size: .75rem;
+    line-height: 1.3;
+    font-weight: 650;
+}
+.brand-library-color-fields > .brand-library-field:nth-child(2) { flex: 0 1 120px; }
+.brand-library-usage { font-size: .78rem; color: var(--text-muted); }
+.brand-library-usage ul, .brand-library-impact ul { margin: 4px 0 0; padding-inline-start: 18px; }
+.brand-library-impact li { margin-block: 4px; font-size: .82rem; overflow-wrap: anywhere; }
+.brand-library-grid {
+    display: grid;
+    gap: 9px 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.brand-library-assignments { display: grid; gap: 14px; }
+.brand-library-assignment-group { margin: 0; padding: 8px 10px 10px; min-width: 0; border: 1px solid var(--border-color); border-radius: 7px; }
+.brand-library-assignment-group > legend { padding: 0 4px; font-size: .78rem; font-weight: 650; }
+.brand-library-field { display: grid; gap: 4px; min-width: 0; }
+.brand-library-field > span { font-size: .78rem; font-weight: 650; overflow-wrap: anywhere; }
+.brand-library-field .input {
+    min-width: 0;
+    min-height: 42px;
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px;
+    background: var(--white);
+    color: var(--text-main);
+}
+.brand-library input[type="color"] {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    width: 46px;
+    height: 42px;
+    padding: 3px;
+    cursor: pointer;
+}
+.brand-library .btn { min-height: 40px; }
+.brand-library-actions > .btn { max-width: 100%; white-space: normal; }
+.brand-library-order .btn { min-width: 40px; justify-content: center; padding-inline: 8px; }
+.brand-library .btn:disabled { opacity: .55; cursor: default; }
+.brand-library-field .brand-library-field-error { color: #be4141; }
+.brand-library-field [aria-invalid="true"] { border-color: #be4141; }
+.brand-library-preview { display: grid; justify-items: start; gap: 7px; min-width: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 7px; }
+.brand-library-preview p { margin: 0; font-size: .82rem; }
+.brand-library-preview-link { font-size: .82rem; text-decoration: underline; text-underline-offset: 2px; }
+.brand-library-preview-button { font-size: .82rem; padding: 6px 10px; border-radius: 5px; font-weight: 650; }
+.brand-library-status, .brand-library-impact, .brand-library-notice { overflow-wrap: anywhere; }
+.brand-library-notice { margin: 0; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 7px; }
+.brand-library-notice.is-error { border-color: #d24b4b; }
+.brand-library :is(button, input, select, summary):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }

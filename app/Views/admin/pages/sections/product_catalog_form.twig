@@ -1,0 +1,107 @@
+{% set content=section.content %}
+{% set settings=section.settings %}
+{% set sid=section.id %}
+<div class="section-form-block catalog-section-editor" data-catalog-section data-search-url="{{ url('admin/apps/eolo-catalog/search') }}">
+{% if not section.catalog_active %}
+    <p role="status">La fuente Catálogo de productos está inactiva. Sus referencias se conservarán. Activa la app para revisar los productos.</p>
+{% endif %}
+<label>Título<input name="content[title]" value="{{ content.title|default('') }}" maxlength="200"></label>
+<label>Descripción<textarea name="content[description]" rows="3" maxlength="1500">{{ content.description|default('') }}</textarea></label>
+<label>Fuente<select name="content[source]" data-catalog-source>
+{% for value,label in {manual:'Selección manual',category:'Una categoría',featured:'Productos destacados'} %}<option value="{{ value }}" {{ content.source|default('manual') == value ? 'selected' }}>{{ label }}</option>{% endfor %}
+</select></label>
+<div data-catalog-manual>
+<label>Buscar productos publicados<input type="search" data-catalog-search placeholder="Nombre del producto" {{ not section.catalog_active ? 'disabled' }}></label>
+<div data-catalog-results>
+{% for product in section.catalog_options %}<button type="button" class="btn btn-outline" data-catalog-add="{{ product.uuid }}" data-title="{{ product.title }}">{{ product.title }}</button>{% endfor %}
+</div>
+<p>Seleccionados en el orden de presentación</p>
+<input type="hidden" name="content[product_refs][]" value="">
+<ol data-catalog-selected>
+{% set selected_products=section.catalog_selected|default({}) %}
+{% for ref in content.product_refs|default([]) %}
+{% set product=selected_products[ref]|default(section.catalog_options|filter(p=>p.uuid == ref)|first) %}
+<li data-ref="{{ ref }}"><input type="hidden" name="content[product_refs][]" value="{{ ref }}"><span>{{ product.title|default('Referencia ausente · ' ~ ref) }}{% if product.state|default('') == 'draft' %} · Borrador no publicado{% endif %}</span>
+<button type="button" data-catalog-up aria-label="Subir producto">↑</button><button type="button" data-catalog-down aria-label="Bajar producto">↓</button><button type="button" data-catalog-remove>Quitar</button></li>
+{% endfor %}
+</ol>
+<p data-catalog-empty {{ content.product_refs|default([]) ? 'hidden' }}>Selecciona al menos un producto. Una selección vacía omite el bloque público.</p>
+</div>
+<label data-catalog-category>Categoría<select name="content[category_ref]"><option value="">Elige una categoría</option>
+{% for category in section.catalog_categories %}<option value="{{ category.uuid }}" {{ content.category_ref|default('') == category.uuid ? 'selected' }}>{{ category.name }}</option>{% endfor %}
+{% if content.category_ref|default('') and not section.catalog_categories[content.category_ref]|default(null) %}<option value="{{ content.category_ref }}" selected>Categoría ausente</option>{% endif %}
+</select></label>
+<label>Orden para categorías y destacados<select name="settings[order]">{% for value,label in {newest:'Más recientes',oldest:'Más antiguos',title:'Nombre'} %}<option value="{{ value }}" {{ settings.order|default('newest') == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Máximo de tarjetas visibles<input name="settings[limit]" type="number" min="1" max="48" value="{{ settings.limit|default(12) }}"></label>
+{% for spec in [['show_prices','Mostrar precios',true],['show_summary','Mostrar descripción breve',true],['show_all','Mostrar enlace a todo el catálogo',false]] %}
+{% set key=spec[0] %}{% set label=spec[1] %}{% set initial=spec[2] %}
+<label><input type="checkbox" name="settings[{{ key }}]" value="1" {{ (attribute(settings,key) is defined ? attribute(settings,key) : initial) ? 'checked' }}>{{ label }}</label>
+{% endfor %}
+<div data-editor-group="design">
+<p>El diseño base se define en <a href="{{ url('admin/branding?tab=catalog') }}" target="_blank" rel="noopener">Identidad visual → Catálogo</a>. Estos controles personalizan este bloque.</p>
+<label><input type="checkbox" name="settings[inherit_catalog_design]" value="1" data-catalog-inherit {{ settings.inherit_catalog_design|default(false) ? 'checked' }}>Usar el diseño de Identidad visual</label>
+<div class="form-row-2">
+{% for spec in [['mobile','Móvil',1],['tablet','Tableta',2],['desktop','Escritorio',3]] %}
+{% set device=spec[0] %}{% set label=spec[1] %}{% set initial=spec[2] %}
+<label>Columnas en {{ label|lower }}<select name="settings[columns_{{ device }}]">{% for number in 1..(device == 'mobile' ? 2 : (device == 'tablet' ? 3 : 6)) %}<option value="{{ number }}" {{ attribute(settings,'columns_' ~ device)|default(initial) == number ? 'selected' }}>{{ number }}</option>{% endfor %}</select></label>
+{% endfor %}
+{% for spec in [
+['density','Densidad',{normal:'Normal',compact:'Compacta',spacious:'Amplia'},'normal'],
+['gap','Separación',{small:'Pequeña',medium:'Media',large:'Grande'},'medium'],
+['ratio','Proporción de imagen',{'1/1':'Cuadrada 1:1','4/3':'Horizontal 4:3','3/4':'Vertical 3:4'},'1/1'],
+['fit','Ajuste de imagen',{contain:'Mostrar completa',cover:'Llenar con recorte'},'contain'],
+['action','Acción de tarjeta',{detail:'Ver producto',contact:'Contacto del producto'},'detail']
+] %}
+{% set key=spec[0] %}{% set label=spec[1] %}{% set choices=spec[2] %}{% set initial=spec[3] %}
+<label>{{ label }}<select name="settings[{{ key }}]">{% for value,title in choices %}<option value="{{ value }}" {{ attribute(settings,key)|default(initial) == value ? 'selected' }}>{{ title }}</option>{% endfor %}</select></label>
+{% endfor %}
+</div>
+<p>La cuadrícula reduce las columnas cuando el bloque tiene poco espacio.</p>
+{% set colors=color_library.colors|default([]) %}
+{% set color_index={} %}
+{% for color in colors %}{% set color_index=color_index|merge({(color.id):color}) %}{% endfor %}
+        {% set supported_roles = { background_color: 'Fondo', title_color: 'Título', body_color: 'Descripción' } %}
+        {% set available_palettes = [] %}
+        {% for palette in color_library.palettes|default([]) %}
+            {% set palette_roles = {} %}
+            {% for role in supported_roles|keys %}
+                {% set color = color_index[palette.roles[role]|default('')]|default(null) %}
+                {% if color and not color.archived|default(false) %}
+                    {% set palette_roles = palette_roles|merge({ (role): { id: color.id, name: color.name, hex: color.hex } }) %}
+                {% endif %}
+            {% endfor %}
+            {% if palette_roles %}
+                {% set available_palettes = available_palettes|merge([{id: palette.id, name: palette.name, roles: palette_roles}]) %}
+            {% endif %}
+        {% endfor %}
+        {% if available_palettes %}
+            <div class="form-group pb-palette-options">
+                <label for="tc-palette-{{ sid }}">Aplicar paleta</label>
+                <select id="tc-palette-{{ sid }}" data-palette-choice aria-describedby="tc-palette-help-{{ sid }}">
+                    <option value="">Elige una combinación</option>
+                    {% for palette in available_palettes %}
+                        <option value="{{ palette.id }}" data-palette-roles="{{ palette.roles|json_encode }}">{{ palette.name }}</option>
+                    {% endfor %}
+                </select>
+                <p id="tc-palette-help-{{ sid }}">Revisa la combinación antes de aplicarla a esta sección.</p>
+                <div data-palette-preview hidden>
+                    <div class="pb-palette-sample" data-palette-sample>
+                        <strong data-palette-sample-title>Título de ejemplo</strong>
+                        <p data-palette-sample-body>Así se verá el texto sobre el fondo.</p>
+                    </div>
+                    <p data-palette-contrast hidden></p>
+                    <p>Campos que cambiarán</p>
+                    <ul class="pb-palette-summary" data-palette-summary aria-live="polite"></ul>
+                    <button type="button" class="pb-color-shortcut" data-palette-apply disabled>Aplicar a esta sección</button>
+                </div>
+            </div>
+        {% else %}
+            <p class="pb-palette-empty">Las paletas que crees en Identidad visual aparecerán aquí cuando tengan colores para esta sección.</p>
+        {% endif %}
+{% for key,label in {background_color:'Fondo',title_color:'Título',body_color:'Descripción'} %}
+{% include 'admin/pages/sections/_text_color.twig' with {section_id:sid,field:key,label:label,value:attribute(settings,key)|default(''),initial_color:'#172334',colors:colors,color_index:color_index,reference:settings.color_refs[key]|default('')} only %}
+{% endfor %}
+<label>Color del botón (vacío usa el tema)<input name="settings[button_color]" value="{{ settings.button_color|default('') }}" pattern="#[a-fA-F0-9]{6}" placeholder="#135DA8"></label>
+</div>
+</div>
+{% include 'admin/pages/sections/_animations_settings.twig' with { skip_section_background: true } %}

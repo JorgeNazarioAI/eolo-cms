@@ -1,0 +1,58 @@
+{# Shared lazy-mounted Tiptap field. The textarea remains the form value and fallback. #}
+{% set editor_id = editor_id|default('rich-' ~ random()) %}
+{% set editor_label = editor_label|default('Texto') %}
+{% set editor_levels = editor_levels|default([2, 3]) %}
+{% set editor_source = editor_source|default(false) %}
+{% set editor_full = editor_full|default(false) %}
+{% set editor_height = editor_height|default('150px') %}
+<div class="form-group eolo-section-rich-field" data-section-rich-editor
+     data-heading-levels="{{ editor_levels|json_encode|e('html_attr') }}"
+     data-source-mode="{{ editor_source ? '1' : '0' }}">
+    <label id="{{ editor_id }}-label" for="{{ editor_id }}-source">{{ editor_label }}</label>
+    <div class="eolo-editor-container eolo-section-editor">
+        <div class="eolo-editor-toolbar" data-rich-toolbar role="toolbar" aria-label="Formato de {{ editor_label }}" hidden>
+            <button type="button" data-rich-command="toggleBold" aria-label="Negrita" title="Negrita">B</button>
+            <button type="button" data-rich-command="toggleItalic" aria-label="Cursiva" title="Cursiva"><em>I</em></button>
+            <button type="button" data-rich-command="toggleUnderline" aria-label="Subrayado" title="Subrayado"><u>U</u></button>
+            {% for level in editor_levels %}
+                <button type="button" data-rich-command="h{{ level }}" aria-label="Encabezado H{{ level }}" title="Encabezado H{{ level }}">H{{ level }}</button>
+            {% endfor %}
+            <button type="button" data-rich-command="setParagraph" aria-label="Párrafo" title="Párrafo">P</button>
+            <button type="button" data-rich-command="toggleBulletList" aria-label="Lista con viñetas" title="Lista con viñetas">•≡</button>
+            <button type="button" data-rich-command="toggleOrderedList" aria-label="Lista numerada" title="Lista numerada">1≡</button>
+            <button type="button" data-rich-command="link" aria-label="Insertar enlace" title="Insertar enlace">↗</button>
+            <button type="button" data-rich-command="unsetLink" aria-label="Quitar enlace" title="Quitar enlace">↗×</button>
+            {% if editor_full %}
+                <button type="button" data-rich-command="image" aria-label="Insertar imagen" title="Insertar imagen">▧</button>
+                <button type="button" data-rich-command="video" aria-label="Insertar video" title="Insertar video">▶</button>
+                <button type="button" data-rich-command="table" aria-label="Insertar tabla" title="Insertar tabla">▦</button>
+                <button type="button" data-rich-command="addRowAfter" aria-label="Añadir fila" title="Añadir fila">+↕</button>
+                <button type="button" data-rich-command="addColumnAfter" aria-label="Añadir columna" title="Añadir columna">+↔</button>
+            {% endif %}
+            <button type="button" data-rich-command="clear" aria-label="Limpiar formato" title="Limpiar formato">Tx</button>
+            {% if editor_source %}<button type="button" data-rich-command="source" aria-label="Ver HTML" title="Ver HTML">&lt;/&gt;</button>{% endif %}
+        </div>
+        <div class="eolo-editor-styles" data-rich-styles hidden>
+            <label>Tipo de letra
+                <select data-rich-style="setFontFamily" aria-label="Tipo de letra">
+                    <option value="">Heredada</option>
+                    {% for family in ['Inter','Arial','Verdana','Georgia','Times New Roman'] %}<option value="{{ family }}">{{ family }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Tamaño visual
+                <select data-rich-style="setFontSize" aria-label="Tamaño del texto">
+                    <option value="">Heredado</option>
+                    {% for size in [12,14,16,18,22,28,36] %}<option value="{{ size }}px">{{ size }} px</option>{% endfor %}
+                </select>
+            </label>
+            <label>Color del texto <input type="color" data-rich-style="setColor" aria-label="Color del texto" value="#1f2937"></label>
+            <label>Resaltado <input type="color" data-rich-style="setBackgroundColor" aria-label="Color de resaltado" value="#fbbf24"></label>
+        </div>
+        <div class="eolo-editor-area" data-rich-canvas role="textbox" aria-multiline="true"
+             aria-labelledby="{{ editor_id }}-label" style="min-height:{{ editor_height }}" hidden></div>
+        <textarea class="eolo-editor-source" id="{{ editor_id }}-source" data-rich-source
+                  name="{{ editor_name }}" style="min-height:{{ editor_height }};height:{{ editor_height }}"
+                  aria-labelledby="{{ editor_id }}-label">{{ editor_value|default('') }}</textarea>
+        <input type="hidden" data-rich-format name="{{ editor_format_name }}" value="{{ editor_format|default('') }}">
+    </div>
+</div>

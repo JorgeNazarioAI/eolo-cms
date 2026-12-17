@@ -23,7 +23,8 @@
  * 6 Confirmar, 7 ¡Listo!
  */
 
-const EOLO_INSTALLER_VERSION = '2.6';
+// Readable before the installer can check for ionCube Loader.
+define('EOLO_INSTALLER_VERSION', trim((string) file_get_contents(dirname(__DIR__) . '/app/VERSION')));
 const EOLO_DEFAULT_SITE_NAME = 'Eolo CMS';
 
 /**
@@ -372,6 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     deny404();
                 }
 
+                $schemaLock = null;
                 try {
                     // 1. Autoloader fallback (para usar App\Core\BrandingPresenter aun sin vendor/)
                     $corePath        = dirname(__DIR__);
@@ -391,9 +393,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // 2. Conexión
                     $dsn = "mysql:host={$_SESSION['db_host']};dbname={$_SESSION['db_name']};charset=utf8mb4";
                     $pdo = new PDO($dsn, $_SESSION['db_user'], $_SESSION['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                    $schemaLock = \App\Services\SchemaMigrations::acquire($pdo);
                     if ($pdo->query('SHOW TABLES')->fetchColumn() !== false) {
                         unset($_SESSION['db_validated']);
                         $_SESSION['db_not_empty'] = true;
+                        \App\Services\SchemaMigrations::release($pdo, $schemaLock);
                         fclose($activation);
                         header('Location: ?step=3', true, 303);
                         exit;
@@ -401,9 +405,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // 3. Importar esquema + seed
                     foreach (['installer.sql', 'builder-schema.sql'] as $schema) {
-                        $statement = $pdo->query(file_get_contents(__DIR__ . '/' . $schema));
-                        while ($statement->nextRowset()) {
-                            // Drain results so errors in later SQL statements are reported.
+                        $sql = file_get_contents(__DIR__ . '/' . $schema);
+                        if ($sql === false) {
+                            throw new RuntimeException('Could not read the installation schema.');
+                        }
+                        if ($schema === 'builder-schema.sql') {
+                            \App\Services\SchemaMigrations::applyOnce($pdo, $sql);
+                        } else {
+                            \App\Services\SchemaMigrations::execute($pdo, $sql);
                         }
                     }
 
@@ -502,6 +511,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new RuntimeException('Could not publish config.php.');
                     }
 
+                    // Install the first-party Apps shipped with the package
+                    // using their normal lifecycle. They remain inactive so
+                    // setup never starts external integrations on its own.
+                    try {
+                        require_once $configPathTop;
+                        $appManager = new \App\Core\Apps\AppManager();
+                        $appResults = $appManager->installBundledApps(
+                            new \App\Core\Router(),
+                            \App\Core\Apps\HookManager::instance()
+                        );
+                        $installedCount = count(array_filter($appResults, static fn($result) => ($result['state'] ?? '') === 'installed_inactive'));
+                        $failedCount = count(array_filter($appResults, static fn($result) => !($result['ok'] ?? false)));
+                        $_SESSION['bundled_apps_notice'] = sprintf(__t('bundled_apps_notice'), $installedCount, $failedCount);
+                        if ($failedCount > 0) {
+                            foreach ($appResults as $slug => $result) {
+                                if (!($result['ok'] ?? false)) {
+                                    error_log('[eolo-setup] bundled App install failed: ' . $slug . ' — ' . ($result['message'] ?? 'unknown error'));
+                                }
+                            }
+                        }
+                    } catch (Throwable $appsError) {
+                        error_log('[eolo-setup] bundled Apps initialization failed: ' . $appsError->getMessage());
+                        $_SESSION['bundled_apps_notice'] = __t('bundled_apps_unavailable');
+                    }
+
                     // 9. Desactivar la Capa 2 (activación manual): sin este archivo,
                     // el instalador vuelve a responder 404 aunque alguien lo reactive
                     // sin saber que config.php ya existe (Capa 3 lo cubriría igual).
@@ -513,6 +547,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     error_log('Eolo setup: ' . $e->getMessage());
                     $error = __t('error_install_failed');
                 } finally {
+                    if ($schemaLock !== null) {
+                        \App\Services\SchemaMigrations::release($pdo, $schemaLock);
+                    }
                     fclose($activation);
                 }
             }
@@ -808,9 +845,7 @@ $stepMeta = [
         <p class="lead"><?php echo e(__t('settings_lead')); ?></p>
         <?php
             $protocol = 'http://';
-            if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                || (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)
-                || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) {
+            if (in_array(strtolower((string) ($_SERVER['HTTPS'] ?? '')), ['on', '1'], true)) {
                 $protocol = 'https://';
             }
             // HTTP_HOST (no SERVER_NAME) es intencional aquí: a diferencia de
@@ -942,6 +977,9 @@ $stepMeta = [
         <div class="alert" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;">
             <?php echo __t('done_alert'); ?>
         </div>
+        <?php if (!empty($_SESSION['bundled_apps_notice'])): ?>
+            <div class="alert alert-info" role="status"><?php echo e($_SESSION['bundled_apps_notice']); unset($_SESSION['bundled_apps_notice']); ?></div>
+        <?php endif; ?>
         <div class="grid2">
             <a href="<?php echo e($_SESSION['app_url'] ?? '/'); ?>" target="_blank" class="btn" style="background:var(--navy)"><?php echo e(__t('btn_view_site')); ?></a>
             <a href="<?php echo e($_SESSION['app_url'] ?? ''); ?>/admin" target="_blank" class="btn"><?php echo e(__t('btn_admin_panel')); ?></a>

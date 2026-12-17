@@ -1,0 +1,105 @@
+<section class="brand-library" id="brand-color-library" aria-labelledby="brandColorLibraryTitle"
+         data-roles="{{ color_library_roles|default({})|json_encode|e('html_attr') }}"
+         data-global-options="{{ color_library_global_options|default({})|json_encode|e('html_attr') }}"
+         data-usage="{{ color_library_usage|default({})|json_encode|e('html_attr') }}"
+         data-base-colors="{{ color_library_base_colors|default(palette|default({}))|json_encode|e('html_attr') }}">
+    <header class="brand-library-heading">
+        <h4 id="brandColorLibraryTitle">Biblioteca de marca</h4>
+        <p>Guarda colores y combinaciones para usarlos al diseñar secciones o asignarlos al tema del sitio.</p>
+    </header>
+
+    {% if color_library_notice.message|default('') %}
+        <p class="brand-library-notice{{ color_library_notice.error|default(false) ? ' is-error' }}"
+           role="{{ color_library_notice.error|default(false) ? 'alert' : 'status' }}">{{ color_library_notice.message }}</p>
+    {% endif %}
+
+    <noscript>Activa JavaScript para editar la biblioteca de marca.</noscript>
+
+    <div data-library-editor hidden>
+        <details class="brand-library-group" open>
+            <summary>Colores de la biblioteca</summary>
+            <p class="brand-library-help">Un color archivado sigue funcionando donde ya se usa y se retira de las nuevas selecciones.</p>
+            <div class="brand-library-list" data-library-colors></div>
+            <button type="button" class="btn btn-outline" data-library-action="add-color">Añadir color</button>
+        </details>
+
+        <details class="brand-library-group">
+            <summary>Paletas de apoyo</summary>
+            <p class="brand-library-help">Arma una combinación para aplicarla en una sección. Los campos sin asignar quedan disponibles para ajustarlos después.</p>
+            <div class="brand-library-list" data-library-palettes></div>
+            <button type="button" class="btn btn-outline" data-library-action="add-palette">Añadir paleta</button>
+        </details>
+
+        <details class="brand-library-group">
+            <summary>Asignaciones al sitio</summary>
+            <p class="brand-library-help">Vincula un color a un elemento del tema. La asignación tiene prioridad sobre la distribución automática para ese elemento.</p>
+            <div class="brand-library-assignments" data-library-assignments></div>
+        </details>
+
+        <div class="brand-library-impact" aria-labelledby="brandLibraryImpactTitle">
+            <h5 id="brandLibraryImpactTitle">Cambios previstos en el sitio</h5>
+            <p data-library-impact-empty>Sin cambios de color globales.</p>
+            <ul data-library-impact></ul>
+        </div>
+
+        <div class="brand-library-actions">
+            <button type="submit" form="brandingColorLibraryForm" class="btn btn-primary">Guardar biblioteca y asignaciones</button>
+            <span class="brand-library-status" role="status" data-library-status></span>
+        </div>
+    </div>
+
+    <template data-library-color-template>
+        <article class="brand-library-item" data-library-color>
+            <div class="brand-library-item-head">
+                <label class="brand-library-field">
+                    <span>Nombre del color</span>
+                    <input class="input" data-color-name type="text" maxlength="64" form="brandingColorLibraryForm" required>
+                    <span class="brand-library-field-error" data-library-field-error hidden></span>
+                </label>
+                <span class="brand-library-archived" data-color-archived hidden>Archivado</span>
+                <div class="brand-library-order">
+                    <button type="button" class="btn btn-outline" data-library-action="up" aria-label="Mover color hacia arriba">↑</button>
+                    <button type="button" class="btn btn-outline" data-library-action="down" aria-label="Mover color hacia abajo">↓</button>
+                </div>
+            </div>
+            <details class="brand-library-usage" data-color-usage>
+                <summary></summary>
+                <ul></ul>
+            </details>
+            <div class="brand-library-color-fields">
+                <label class="brand-library-field">
+                    <span>Muestra</span>
+                    <input type="color" data-color-swatch form="brandingColorLibraryForm">
+                </label>
+                <label class="brand-library-field">
+                    <span>Hexadecimal</span>
+                    <input class="input" type="text" data-color-hex maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#155AA6" autocomplete="off" spellcheck="false" form="brandingColorLibraryForm" required>
+                    <span class="brand-library-field-error" data-library-field-error hidden></span>
+                </label>
+                <button type="button" class="btn btn-outline" data-library-action="archive"></button>
+            </div>
+            <p class="brand-library-help" role="status" data-archive-notice hidden></p>
+        </article>
+    </template>
+
+    <template data-library-palette-template>
+        <article class="brand-library-item brand-library-palette" data-library-palette>
+            <div class="brand-library-item-head">
+                <label class="brand-library-field">
+                    <span>Nombre de la paleta</span>
+                    <input type="text" class="input" data-palette-name maxlength="64" form="brandingColorLibraryForm" required>
+                    <span class="brand-library-field-error" data-library-field-error hidden></span>
+                </label>
+                <button type="button" class="btn btn-outline" data-library-action="remove-palette">Quitar paleta</button>
+            </div>
+            <div class="brand-library-grid" data-palette-roles></div>
+            <div class="brand-library-preview" data-palette-preview aria-label="Vista previa de la paleta">
+                <strong>Título de ejemplo</strong>
+                <p>Descripción de una sección del sitio.</p>
+                <span class="brand-library-preview-link">Enlace de ejemplo</span>
+                <span class="brand-library-preview-button">Botón de ejemplo</span>
+            </div>
+            <p class="brand-library-help" data-palette-contrast></p>
+        </article>
+    </template>
+</section>

@@ -66,7 +66,12 @@ try {
             CREATE TABLE reusable_sections (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 name VARCHAR(150) NOT NULL,
-                type ENUM('header','hero','two_column','cards_grid','people_two_column','news_grid','footer','rich_content','contact_form','banner_cta','custom_form','logo_carousel','image_gallery') NOT NULL,
+                type ENUM('header','hero','two_column','cards_grid','people_two_column','news_grid','footer','rich_content','contact_form','banner_cta','custom_form','logo_carousel','image_gallery','product_gallery','pricing_table') NOT NULL,
+                category VARCHAR(80) NOT NULL DEFAULT 'general',
+                description VARCHAR(500) NOT NULL DEFAULT '',
+                thumbnail_media_id INT NULL,
+                archived_at DATETIME NULL,
+                version INT UNSIGNED NOT NULL DEFAULT 1,
                 settings_json JSON,
                 content_json JSON,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

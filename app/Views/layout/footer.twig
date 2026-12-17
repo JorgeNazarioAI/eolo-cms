@@ -6,9 +6,11 @@
     <div class="container">
         <div class="footer-grid">
             <div class="footer-info">
-                <div class="footer-logo">
-                    <img src="{{ footer.logo }}" alt="{{ SITENAME }}" width="160" height="40">
-                </div>
+                {% if footer.logo %}
+                    <div class="footer-logo" style="--footer-logo-desktop: {{ footer.logo_desktop_width|default(280) }}px; --footer-logo-mobile: {{ footer.logo_mobile_width|default(220) }}px;">
+                        <img src="{{ footer.logo }}" alt="{{ SITENAME }}">
+                    </div>
+                {% endif %}
                 <p>{{ footer.company_text }}</p>
             </div>
 

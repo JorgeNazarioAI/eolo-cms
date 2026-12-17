@@ -15,6 +15,9 @@
       - id    (opcional):    id del input oculto, para que código JS externo
                              pueda rellenarlo (p. ej. un modal poblado por JS).
 
+      - form_id (opcional): formulario propietario para controles externos.
+      - field_label (opcional): contexto accesible del botón del icono.
+
     El modal compartido (icon-picker-modal.twig, incluido una vez en el
     layout) y js/icon-picker.js se encargan del resto. Funciona aunque haya
     varios en una misma página.
@@ -24,8 +27,9 @@
 {% set icon_value = value|default('') %}
 <div class="icn-field" data-icn-field>
     <input type="hidden" name="{{ name }}" value="{{ icon_value }}" class="icn-field-input"
+           {% if form_id is defined %}form="{{ form_id }}"{% endif %}
            {% if id is defined and id %}id="{{ id }}"{% endif %}>
-    <button type="button" class="icn-field-btn" data-icon-picker-open>
+    <button type="button" class="icn-field-btn" data-icon-picker-open{% if field_label is defined %} aria-label="Elegir icono · {{ field_label }}"{% endif %}>
         <span class="icn-field-preview {{ icon_value ? '' : 'is-empty' }}">{{ icon(icon_value) }}</span>
         <span class="icn-field-label">{{ icon_value ?: 'Elegir icono' }}</span>
     </button>

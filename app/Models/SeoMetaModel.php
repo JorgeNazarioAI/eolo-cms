@@ -51,6 +51,26 @@ class SeoMetaModel
         return $row ?: null;
     }
 
+    /** @return array<int,object> Rows indexed by entity ID. */
+    public function getMany(string $type, array $ids): array
+    {
+        $rows = [];
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        foreach (array_chunk($ids, 250) as $batch) {
+            $placeholders = implode(',', array_fill(0, count($batch), '?'));
+            $this->db->query("SELECT * FROM seo_meta WHERE entity_type = ? AND entity_id IN ($placeholders)");
+            $this->db->bind(1, $type);
+            foreach ($batch as $index => $id) {
+                $this->db->bind($index + 2, $id);
+            }
+            foreach ($this->db->resultSet() ?: [] as $row) {
+                $rows[(int) $row->entity_id] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
     /**
      * Insert or update the row. $d is the sanitized array from fromPost().
      * Returns true on success.
@@ -60,8 +80,8 @@ class SeoMetaModel
         $this->db->query(
             "INSERT INTO seo_meta
                 (entity_type, entity_id, meta_title, meta_description, canonical_url,
-                 focus_keyword, og_title, og_description, og_image, robots_index, robots_follow, schema_json)
-             VALUES (:t, :i, :mt, :md, :cu, :fk, :ot, :od, :oi, :ri, :rf, :sj)
+                 focus_keyword, og_title, og_description, og_image, robots_index, robots_follow, schema_json, sitemap_exclude)
+             VALUES (:t, :i, :mt, :md, :cu, :fk, :ot, :od, :oi, :ri, :rf, :sj, COALESCE(:sxi, 0))
              ON DUPLICATE KEY UPDATE
                 meta_title       = VALUES(meta_title),
                 meta_description = VALUES(meta_description),
@@ -72,7 +92,8 @@ class SeoMetaModel
                 og_image         = VALUES(og_image),
                 robots_index     = VALUES(robots_index),
                 robots_follow    = VALUES(robots_follow),
-                schema_json      = VALUES(schema_json)"
+                schema_json      = VALUES(schema_json),
+                sitemap_exclude = COALESCE(:sxu, sitemap_exclude)"
         );
         $this->db->bind(':t',  $type);
         $this->db->bind(':i',  $id);
@@ -86,6 +107,8 @@ class SeoMetaModel
         $this->db->bind(':ri', $d['robots_index']);
         $this->db->bind(':rf', $d['robots_follow']);
         $this->db->bind(':sj', $d['schema_json']);
+        $this->db->bind(':sxi', $d['sitemap_exclude']);
+        $this->db->bind(':sxu', $d['sitemap_exclude']);
         return $this->db->execute();
     }
 
@@ -124,6 +147,9 @@ class SeoMetaModel
             // noindex/nofollow checkboxes invert the stored index/follow flags.
             'robots_index'     => empty($post['seo_meta_noindex'])  ? 1 : 0,
             'robots_follow'    => empty($post['seo_meta_nofollow']) ? 1 : 0,
+            'sitemap_exclude'  => array_key_exists('seo_meta_sitemap_exclude', $post)
+                ? (empty($post['seo_meta_sitemap_exclude']) ? 0 : 1)
+                : null,
             // Custom JSON-LD — stored only if it parses as valid JSON, so the
             // public head never emits a broken <script type="ld+json">.
             'schema_json'      => self::validJsonOrNull((string) ($post['seo_meta_schema'] ?? '')),
@@ -165,7 +191,11 @@ class SeoMetaModel
 
         if (!empty($seo->og_title))       $out['og_title']       = $seo->og_title;
         if (!empty($seo->og_description)) $out['og_description'] = $seo->og_description;
-        if (!empty($seo->og_image))       $out['og_image']       = URLROOT . $seo->og_image;
+        if (!empty($seo->og_image)) {
+            $out['og_image'] = preg_match('#^https?://#i', (string) $seo->og_image)
+                ? (string) $seo->og_image
+                : URLROOT . '/' . ltrim((string) $seo->og_image, '/');
+        }
 
         return $out;
     }

@@ -58,7 +58,7 @@
                {% if subheading_color %}style="color: {{ subheading_color }};"{% endif %}>{{ subheading }}</p>
         {% endif %}
 
-        <form method="POST" action="{{ url('form/' ~ form.slug ~ '/submit') }}" class="eolo-form">
+        <form method="POST" action="{{ url('form/' ~ form.slug ~ '/submit') }}" class="eolo-form" novalidate>
             <input type="hidden" name="csrf_token" value="{{ csrf }}">
             <input type="hidden" name="form_t" value="{{ form_t }}">
             <input type="hidden" name="submission_token" value="{{ submission_token|default('') }}">
@@ -80,13 +80,13 @@
                 <div class="eolo-form-field{% if f.field_type == 'consent' %} eolo-consent-field{% endif %}">
                     {% if f.field_type != 'consent' and f.field_type != 'checkbox' and f.field_type != 'static_text' %}
                         <label for="f-{{ f.id }}" class="eolo-form-label">
-                            {{ f.label }}{% if f.is_required %} <span class="eolo-form-required" aria-label="obligatorio">*</span>{% endif %}
+                            {{ f.label }}{% if f.is_required %} <span class="eolo-form-required" aria-label="{{ t('form_required') }}">*</span>{% endif %}
                         </label>
                     {% endif %}
 
                     {% if f.field_type == 'static_text' %}
                         {% set text_opts = f.options_json ? f.options_json|json_decode : {} %}
-                        <div class="eolo-form-static-text" style="color: {{ text_opts.color|default('var(--text-body, #333333)') }}; font-size: {{ text_opts.font_size|default('16') }}px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px;">{{ f.label }}</div>
+                        <div class="eolo-form-static-text" style="color: {{ text_opts.color|default('#333333') }}; font-size: {{ text_opts.font_size|default('16') }}px; white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px;">{{ f.label }}</div>
 
                     {% elseif f.field_type == 'textarea' %}
                         <textarea id="f-{{ f.id }}" name="fields[{{ f.field_key }}]" rows="4"
@@ -100,7 +100,7 @@
                                 class="form-control"
                                 {% if f.is_required %}required{% endif %}
                                 {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
-                            <option value="" disabled selected>{{ f.placeholder ?: 'Selecciona…' }}</option>
+                            <option value="" disabled selected>{{ f.placeholder ?: t('form_choose_option') }}</option>
                             {% if f.options_json %}{% for opt in f.options_json|json_decode %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}{% endif %}
                         </select>
 
@@ -140,7 +140,7 @@
                         <label class="eolo-form-option eolo-form-consent">
                             <input type="checkbox" name="fields[{{ f.field_key }}]" value="1" required
                                    {% if help_id %}aria-describedby="{{ help_id }}"{% endif %}>
-                            <span>{{ f.label }} <span class="eolo-form-required" aria-label="obligatorio">*</span></span>
+                            <span>{{ f.label }} <span class="eolo-form-required" aria-label="{{ t('form_required') }}">*</span></span>
                         </label>
 
                     {% else %}
@@ -159,76 +159,7 @@
                 {% endif %}
             {% endfor %}
 
-            <button type="submit" class="btn btn-primary">Enviar</button>
+            <button type="submit" class="btn btn-primary">{{ t('form_submit') }}</button>
         </form>
     </div>
 </div>
-<script nonce="{{ csp_nonce() }}">
-(function () {
-    if (window.__eoloFormA11yInit) return;
-    window.__eoloFormA11yInit = true;
-
-    // One polite live region per page: announces an error when it appears.
-    var announcer = document.createElement('div');
-    announcer.setAttribute('aria-live', 'polite');
-    announcer.className = 'visually-hidden';
-    document.body.appendChild(announcer);
-
-    var timer, uid = 0;
-    var messages = new WeakMap();
-
-    function announce(el) {
-        var label = el.labels && el.labels[0] ? el.labels[0].textContent.trim() : '';
-        clearTimeout(timer);
-        announcer.textContent = '';
-        timer = setTimeout(function () {
-            announcer.textContent = (label ? label + ': ' : '') + (el.validationMessage || '');
-        }, 500);
-    }
-
-    // List the error in aria-describedby only while it is shown, and keep
-    // any other ids (e.g. help text) already referenced by the field.
-    function linkError(el, error) {
-        var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
-            return id && (!error || id !== error.id);
-        });
-        if (error) ids.push(error.id);
-        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
-        else el.removeAttribute('aria-describedby');
-    }
-
-    function sync(el, say) {
-        if (!el.matches || !el.matches('input, select, textarea')) return;
-        var invalid = el.matches(':user-invalid');
-        var isChoice = el.type === 'radio' || el.type === 'checkbox';
-        var error = messages.get(el) || null;
-
-        el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
-
-        if (invalid && !isChoice) {
-            if (!error) {
-                error = document.createElement('p');
-                error.className = 'eolo-form-error';
-                error.id = 'eolo-error-' + (++uid);
-                el.insertAdjacentElement('afterend', error);
-                messages.set(el, error);
-            }
-            error.textContent = el.validationMessage;
-            linkError(el, error);
-        } else {
-            if (error) { error.remove(); messages.delete(el); }
-            linkError(el, null);
-        }
-        if (invalid && say) announce(el);
-    }
-
-    document.querySelectorAll('.eolo-form input, .eolo-form select, .eolo-form textarea').forEach(function (el) {
-        sync(el);
-    });
-    document.addEventListener('blur', function (e) { sync(e.target, true); }, true);
-    document.addEventListener('input', function (e) { sync(e.target); });
-    document.addEventListener('change', function (e) { sync(e.target, true); }, true);
-    // 'invalid' doesn't bubble; a capture listener still sees it on submit.
-    document.addEventListener('invalid', function (e) { sync(e.target); }, true);
-})();
-</script>

@@ -72,7 +72,7 @@
     </div>
 {% else %}
 <div class="crm-board"
-     data-update-url="{{ url('admin/apps/eolo-crm/update-status') }}"
+     data-order-error="{{ t('crm_order_error') }}" data-update-url="{{ url('admin/apps/eolo-crm/update-status') }}"
      data-lead-url="{{ url('admin/apps/eolo-crm/lead') }}"
      data-csrf="{{ csrf_token() }}">
     {% for col in columns %}
@@ -86,14 +86,14 @@
             {% if colValue > 0 %}<div class="crm-col__sum">{{ money.m(colValue, cur) }}</div>{% endif %}
             <div class="crm-col__body" data-dropzone>
                 {% for lead in grouped[col.key] %}
-                    <article class="crm-card" draggable="true" data-id="{{ lead.id }}" style="--accent: {{ col.color }};">
+                    <article class="crm-card" data-id="{{ lead.id }}" style="--accent: {{ col.color }};">
                         <div class="crm-card__top">
                             <span class="crm-card__avatar">{{ k.initials(lead.client_name ?: lead.title) }}</span>
                             <div class="crm-card__head">
                                 <div class="crm-card__title">{{ lead.title }}</div>
                                 {% if lead.client_name %}<div class="crm-card__name">{{ lead.client_name }}</div>{% endif %}
                             </div>
-                            <span class="crm-card__grip" title="Arrastrar"><i data-lucide="grip-vertical"></i></span>
+                            <button type="button" class="crm-card__grip" title="{{ t('crm_reorder_lead') }}" aria-label="{{ t('crm_reorder_lead') }}"><i data-lucide="grip-vertical" aria-hidden="true"></i></button>
                         </div>
                         {% if lead.client_email or lead.client_phone %}
                         <div class="crm-card__metas">
@@ -140,6 +140,7 @@
     </div>
 </div>
 
+<script src="{{ asset('js/admin-sortable.js') }}" defer></script>
 <script nonce="{{ csp_nonce() }}" src="{{ url('apps/eolo-crm/assets/crm.js') }}" defer></script>
 <script nonce="{{ csp_nonce() }}">if (window.lucide) lucide.createIcons();</script>
 {% endblock %}

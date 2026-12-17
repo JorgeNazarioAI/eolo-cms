@@ -43,10 +43,15 @@ final class PageRevisionService
         $sectionStmt->execute([$pageId]);
         $sections = $sectionStmt->fetchAll(\PDO::FETCH_ASSOC);
         if ($sections && $pdo->query("SHOW TABLES LIKE 'reusable_sections'")->fetchColumn()) {
+            $reusable = new \App\Models\ReusableSectionModel();
             $blocks = [];
-            foreach ((new \App\Models\ReusableSectionModel())->getAll() as $block) $blocks[$block->id] = (array) $block;
+            foreach ($reusable->getAll() as $block) $blocks[$block->id] = (array) $block;
+            $snapshots = $reusable->snapshotsForSections($sections);
             foreach ($sections as &$section) {
-                $block = $blocks[$section['reusable_id'] ?? 0] ?? null;
+                $pinnedVersion = (int) ($section['reusable_version'] ?? 0);
+                $block = $pinnedVersion > 0
+                    ? ($snapshots[((int) $section['reusable_id']) . ':' . $pinnedVersion] ?? null)
+                    : ($blocks[$section['reusable_id'] ?? 0] ?? null);
                 if ($block) self::attachGlobal($section, $block);
                 else self::detachGlobal($section);
             }
@@ -159,10 +164,43 @@ final class PageRevisionService
     /** Working rows keep live section IDs; new sections use page-local negative IDs. */
     public function working(int $pageId): array
     {
+        return $this->savedWorking($pageId) ?? $this->capture($pageId);
+    }
+
+    public function savedWorking(int $pageId): ?array
+    {
         $stmt = $this->db->getPdo()->prepare('SELECT payload_json FROM page_working_versions WHERE page_id=?');
         $stmt->execute([$pageId]);
         $json = $stmt->fetchColumn();
-        return $json === false ? $this->capture($pageId) : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        return $json === false ? null : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /** List each page whose current working version contains deleted sections. */
+    public function sectionTrashPages(): array
+    {
+        $rows = $this->db->getPdo()->query(
+            'SELECT p.id, p.title, w.payload_json,
+                CASE WHEN w.page_id IS NULL THEN (
+                    SELECT COUNT(*) FROM sections s WHERE s.page_id = p.id AND s.deleted_at IS NOT NULL
+                ) ELSE 0 END AS deleted_count
+             FROM pages p LEFT JOIN page_working_versions w ON w.page_id = p.id
+             WHERE p.deleted_at IS NULL
+             ORDER BY p.title, p.id'
+        );
+        $pages = [];
+        foreach ($rows->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $count = (int) $row['deleted_count'];
+            $title = $row['title'];
+            if ($row['payload_json'] !== null) {
+                $working = json_decode($row['payload_json'], true, 512, JSON_THROW_ON_ERROR);
+                $title = $working['page']['title'] ?? $title;
+                foreach ($working['sections'] ?? [] as $section) {
+                    if (!empty($section['deleted_at'])) $count++;
+                }
+            }
+            if ($count) $pages[] = ['id' => (int) $row['id'], 'title' => $title, 'count' => $count];
+        }
+        return $pages;
     }
 
     public function sectionObjects(array $draft, bool $deleted = false, bool $enabledOnly = false): array
@@ -178,7 +216,7 @@ final class PageRevisionService
         return $rows;
     }
 
-    public function mutateWorking(int $pageId, int $userId, int $version, callable $change, ?string $revisionKind = null): array
+    public function mutateWorking(int $pageId, int $userId, int $version, callable $change, ?string $revisionKind = null, ?callable $transactionalHook = null): array
     {
         $pdo = $this->db->getPdo();
         try {
@@ -193,6 +231,7 @@ final class PageRevisionService
                 ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json)');
             $stmt->execute([$pageId, json_encode($draft, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
             if ($revisionKind !== null) $this->insertRevision($pageId, $userId, $version + 1, $revisionKind, $draft);
+            if ($transactionalHook !== null) $transactionalHook($draft, $result, $version + 1, $pdo);
             $pdo->commit();
             return ['ok' => true, 'version' => $version + 1, 'value' => $result];
         } catch (\DomainException $e) {
@@ -205,6 +244,59 @@ final class PageRevisionService
         }
     }
 
+    /**
+     * Apply a bounded visual batch to several private working copies in one
+     * transaction. Pages are claimed in ID order so concurrent batches use a
+     * stable lock order. The callback receives (&$draft, $pageId) once per
+     * page. Any conflict or exception rolls back every page and revision.
+     *
+     * @param array<int,int> $expectedVersions page ID => edit_version
+     */
+    public function mutateWorkingBatch(array $expectedVersions, int $userId, callable $change, string $revisionKind = 'manual'): array
+    {
+        $versions = [];
+        foreach ($expectedVersions as $pageId => $version) {
+            $pageId = filter_var($pageId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $version = filter_var($version, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($pageId === false || $version === false) return ['ok' => false, 'message' => 'La versión de una página no es válida.', 'code' => 422];
+            $versions[(int) $pageId] = (int) $version;
+        }
+        if (!$versions || count($versions) > 3) return ['ok' => false, 'message' => 'El lote debe incluir entre una y tres páginas.', 'code' => 422];
+        ksort($versions, SORT_NUMERIC);
+
+        $pdo = $this->db->getPdo();
+        try {
+            $pdo->beginTransaction();
+            foreach ($versions as $pageId => $version) {
+                if (!$this->claimVersion($pageId, $version)) {
+                    $pdo->rollBack();
+                    return ['ok' => false, 'conflict' => true, 'page_id' => $pageId];
+                }
+            }
+
+            $values = [];
+            foreach ($versions as $pageId => $version) {
+                $draft = $this->working($pageId);
+                if (!$draft) throw new \DomainException('Una de las páginas ya no está disponible.');
+                $values[$pageId] = $change($draft, $pageId);
+                $stmt = $pdo->prepare('INSERT INTO page_working_versions (page_id,payload_json) VALUES (?,?)
+                    ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json)');
+                $stmt->execute([$pageId, json_encode($draft, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+                $this->insertRevision($pageId, $userId, $version + 1, $revisionKind, $draft);
+            }
+
+            $pdo->commit();
+            return ['ok' => true, 'versions' => array_map(static fn (int $v): int => $v + 1, $versions), 'values' => $values];
+        } catch (\DomainException $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            return ['ok' => false, 'message' => $error->getMessage(), 'code' => 422];
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            app_log('[pages] visual batch save failed: ' . $error->getMessage(), ['page_ids' => array_keys($versions)]);
+            return ['ok' => false];
+        }
+    }
+
     public static function globalHash(array $row): string
     {
         return hash('sha256', ($row['content_json'] ?? '') . "\0" . ($row['settings_json'] ?? ''));
@@ -212,7 +304,8 @@ final class PageRevisionService
 
     public static function attachGlobal(array &$row, array $block): void
     {
-        $row['reusable_id'] = (int) $block['id'];
+        $row['reusable_id'] = (int) ($block['id'] ?? $block['reusable_id'] ?? 0);
+        $row['reusable_version'] = (int) ($block['version'] ?? 1);
         $row['reusable_name'] = $block['name'];
         $row['content_json'] = $block['content_json'];
         $row['settings_json'] = $block['settings_json'];
@@ -223,6 +316,7 @@ final class PageRevisionService
     public static function detachGlobal(array &$row): void
     {
         $row['reusable_id'] = null;
+        $row['reusable_version'] = null;
         unset($row['reusable_name'], $row['global_hash'], $row['global_pending']);
     }
 
@@ -230,6 +324,56 @@ final class PageRevisionService
     {
         $stmt = $this->db->getPdo()->prepare('INSERT INTO page_revisions (page_id,user_id,version,kind,payload_json) VALUES (?,?,?,?,?)');
         $stmt->execute([$pageId, $userId, $version, $kind, json_encode($draft, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+    }
+
+    /** Return the visible section heading level plus headings inside rich fields. */
+    private function sectionHeadingLevels(array $section, array $content, array $settings): array
+    {
+        $type = \App\Core\SectionSchema::canonicalType((string) ($section['type'] ?? ''));
+        $field = match ($type) {
+            'hero', 'hero_animated', 'cinematic_hero' => 'h1',
+            'two_column' => 'left_title',
+            'people_two_column' => 'right_h2',
+            'banner_cta' => 'h2',
+            'custom_form' => 'heading',
+            default => 'title',
+        };
+        $hasHeading = is_string($content[$field] ?? null) && trim($content[$field]) !== '';
+        if ($type === 'two_column' && !\App\Core\SectionSchema::showsTitle($settings['show_title'] ?? null)) {
+            $hasHeading = false;
+        }
+        if ($type === 'rich_content') $hasHeading = false;
+
+        $levels = [];
+        if ($hasHeading) {
+            $level = (string) ($settings['title_level'] ?? '');
+            if (!in_array($level, ['h1', 'h2', 'h3'], true)) {
+                $level = in_array($type, ['hero', 'hero_animated', 'cinematic_hero'], true) ? 'h1' : 'h2';
+            }
+            $levels[] = (int) substr($level, 1);
+        }
+
+        $collect = static function (array $fields) use (&$collect, &$levels, $type): void {
+            foreach ($fields as $key => $value) {
+                if (is_array($value)) {
+                    $collect($value);
+                    continue;
+                }
+                if (!is_string($key) || !is_string($value)) continue;
+                $html = null;
+                if (str_ends_with($key, '_format') && $value === 'html') {
+                    $name = substr($key, 0, -7);
+                    if (is_string($fields[$name] ?? null)) $html = $fields[$name];
+                } elseif ($type === 'rich_content' && $key === 'html') {
+                    $html = $value;
+                }
+                if ($html !== null && preg_match_all('/<h([1-6])(?:\s|>)/i', \App\Core\HtmlSanitizer::clean($html), $matches)) {
+                    foreach ($matches[1] as $heading) $levels[] = (int) $heading;
+                }
+            }
+        };
+        $collect($content);
+        return $levels;
     }
 
     /** Summarize the saved draft using local data only. */
@@ -245,12 +389,14 @@ final class PageRevisionService
         if (empty($draft['seo']['meta_description']) && empty($draft['page']['meta_desc'])) {
             $warnings[] = 'La página no tiene una descripción SEO propia.';
         }
+        $headingLevels = [];
         foreach ($sections as $section) {
             $label = trim((string) ($section['title'] ?? '')) ?: $section['type'];
             $content = json_decode($section['content_json'] ?? '{}', true);
             $settings = json_decode($section['settings_json'] ?? '{}', true);
             $content = is_array($content) ? $content : [];
             $settings = is_array($settings) ? $settings : [];
+            $headingLevels = array_merge($headingLevels, $this->sectionHeadingLevels($section, $content, $settings));
             [, , $errors] = \App\Core\SectionSchema::validate($section['type'], $content, $settings);
             foreach ($errors as $error) $warnings[] = $label . ' — ' . $error;
             $hasUnfinishedLink = false;
@@ -264,6 +410,17 @@ final class PageRevisionService
                 foreach (\App\Core\SectionMedia::idsFrom($fields) as $id) $mediaIds[$id] = true;
             }
             if ($hasUnfinishedLink) $warnings[] = $label . ' — hay un enlace sin destino.';
+        }
+        $h1Count = count(array_filter($headingLevels, static fn (int $level): bool => $level === 1));
+        if ($h1Count === 0) $warnings[] = 'SEO — No se detectó un H1 principal. Añade uno en el título de la portada o en Contenido libre.';
+        if ($h1Count > 1) $warnings[] = 'SEO — Se detectaron varios H1. Revisa cuál debe ser el título principal de la página.';
+        $previousLevel = null;
+        foreach ($headingLevels as $level) {
+            if ($previousLevel !== null && $level > $previousLevel + 1) {
+                $warnings[] = 'SEO — La jerarquía de encabezados salta de H' . $previousLevel . ' a H' . $level . '. Revisa la estructura.';
+                break;
+            }
+            $previousLevel = $level;
         }
         foreach ($draft['sections'] as $section) {
             // A disabled section can still publish changes to a shared block.
@@ -315,6 +472,19 @@ final class PageRevisionService
             }
 
             $draft = $this->working($pageId);
+            $hasCompositionColumn = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'parent_section_id'")->fetchColumn();
+            $hasComposition = false;
+            foreach ($draft['sections'] ?? [] as $section) {
+                if (empty($section['deleted_at']) && ((string) ($section['type'] ?? '') === \App\Core\PageCompositionContract::ROW_TYPE
+                    || !empty($section['parent_section_id']))) {
+                    $hasComposition = true;
+                    break;
+                }
+            }
+            if ($hasComposition && !$hasCompositionColumn) {
+                throw new \DomainException('La base no tiene instalada la migración de composición; el borrador se conserva sin publicar.');
+            }
+            (new PageCompositionService())->assertValid($draft['sections'] ?? []);
             $data = $draft['page'];
             $data['_edit_version'] = $version;
             // Use the same clock/timezone as getBySlug() and the scheduler.
@@ -326,7 +496,7 @@ final class PageRevisionService
             $data['status'] = $data['publish_at'] > $now ? 'SCHEDULED' : 'PUBLISHED';
 
             $this->insertRevision($pageId, $userId, $version, 'manual', $this->capture($pageId));
-            $affected = $this->publishGlobals($draft['sections'], $pageId);
+            $affected = $this->publishGlobals($draft['sections'], $pageId, $userId);
             $model = new \App\Models\PageModel();
             $result = $model->updateBundle($pageId, $data, $draft['seo'] ?? [], $draft['category_ids'] ?? [], true);
             if (!$result['ok']) throw new \RuntimeException('Page bundle could not be written.');
@@ -356,7 +526,7 @@ final class PageRevisionService
     }
 
     /** Keep references shared; validate the version of each reviewed global. */
-    private function publishGlobals(array &$sections, int $pageId): array
+    private function publishGlobals(array &$sections, int $pageId, int $userId): array
     {
         $pdo = $this->db->getPdo();
         $library = [];
@@ -369,13 +539,16 @@ final class PageRevisionService
         }
         ksort($library);
         $affected = [];
+        $versioned = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'reusable_version'")->fetchColumn()
+            && (bool) $pdo->query("SHOW TABLES LIKE 'reusable_component_versions'")->fetchColumn();
         foreach ($library as $id => $refs) {
             $stmt = $pdo->prepare('SELECT * FROM reusable_sections WHERE id=? FOR UPDATE');
             $stmt->execute([$id]);
             $current = $stmt->fetch(\PDO::FETCH_ASSOC);
             foreach ($refs as $key) {
                 $row = $sections[$key];
-                if (!$current || self::globalHash($current) !== ($row['global_hash'] ?? '')) {
+                $intentionallyPinned = $versioned && empty($row['global_pending']) && (int) ($row['reusable_version'] ?? 0) > 0;
+                if (!$current || (!$intentionallyPinned && self::globalHash($current) !== ($row['global_hash'] ?? ''))) {
                     if (!empty($row['deleted_at'])) {
                         self::detachGlobal($sections[$key]);
                         continue;
@@ -385,15 +558,40 @@ final class PageRevisionService
             }
             if (!isset($pending[$id])) continue;
             $row = $pending[$id];
-            $pdo->prepare('UPDATE reusable_sections SET content_json=?, settings_json=? WHERE id=?')
-                ->execute([$row['content_json'], $row['settings_json'], $id]);
+            if ($versioned) {
+                $newVersion = (int) ($current['version'] ?? 1) + 1;
+                $pdo->prepare('UPDATE reusable_sections SET content_json=?, settings_json=?, version=? WHERE id=?')
+                    ->execute([$row['content_json'], $row['settings_json'], $newVersion, $id]);
+                $pdo->prepare('INSERT INTO reusable_component_versions (reusable_id,version,name,type,category,description,thumbnail_media_id,content_json,settings_json,created_at) SELECT id,?,name,type,category,description,thumbnail_media_id,?,?,NOW() FROM reusable_sections WHERE id=?')
+                    ->execute([$newVersion, $row['content_json'], $row['settings_json'], $id]);
+                $pdo->prepare('UPDATE sections SET reusable_version=? WHERE reusable_id=?')->execute([$newVersion, $id]);
+                $published = array_replace($current, [
+                    'content_json' => $row['content_json'], 'settings_json' => $row['settings_json'], 'version' => $newVersion,
+                ]);
+                foreach ($refs as $key) {
+                    $sections[$key]['reusable_version'] = $newVersion;
+                    self::attachGlobal($sections[$key], $published);
+                }
+            } else {
+                $pdo->prepare('UPDATE reusable_sections SET content_json=?, settings_json=? WHERE id=?')
+                    ->execute([$row['content_json'], $row['settings_json'], $id]);
+            }
             $refsStmt = $pdo->prepare('SELECT DISTINCT page_id FROM sections WHERE reusable_id=? AND page_id<>?');
             $refsStmt->execute([$id, $pageId]);
             $bump = $pdo->prepare('UPDATE pages SET edit_version=edit_version+1,updated_at=updated_at WHERE id=?');
             foreach ($refsStmt->fetchAll(\PDO::FETCH_COLUMN) as $ref) {
                 if (isset($affected[$ref])) continue;
-                $bump->execute([$ref]);
                 $affected[$ref] = (int) $ref;
+                if (!$versioned) $bump->execute([$ref]);
+            }
+        }
+        if ($versioned) {
+            $bump = $pdo->prepare('UPDATE pages SET edit_version=edit_version+1,updated_at=updated_at WHERE id=?');
+            foreach ($affected as $ref) {
+                $bump->execute([$ref]);
+                if (!$this->record((int) $ref, $userId, 'manual', false)) {
+                    throw new \RuntimeException('No se pudo guardar la revisión de una página afectada por el componente global.');
+                }
             }
         }
         return array_values($affected);
@@ -406,20 +604,58 @@ final class PageRevisionService
         $q->execute([$pageId]);
         $remaining = array_fill_keys($q->fetchAll(\PDO::FETCH_COLUMN), true);
         $hasReusable = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'reusable_id'")->fetchColumn();
+        $hasReusableVersion = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'reusable_version'")->fetchColumn();
+        $hasParentId = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'parent_section_id'")->fetchColumn();
+        $hasParentSlot = (bool) $pdo->query("SHOW COLUMNS FROM sections LIKE 'parent_slot'")->fetchColumn();
         $columns = ['title','type','sort_order','is_enabled','settings_json','content_json','deleted_at'];
         if ($hasReusable) $columns[] = 'reusable_id';
+        if ($hasReusableVersion) $columns[] = 'reusable_version';
+        if ($hasParentId) $columns[] = 'parent_section_id';
+        if ($hasParentSlot) $columns[] = 'parent_slot';
         $assignments = implode('=?,', $columns) . '=?';
         $insert = $pdo->prepare("INSERT INTO sections SET page_id=?, $assignments");
         $update = $pdo->prepare("UPDATE sections SET $assignments WHERE id=? AND page_id=?");
+        $idMap = [];
         foreach ($sections as $row) {
-            $id = (int) $row['id'];
-            $values = array_map(static fn ($key) => $row[$key] ?? null, $columns);
-            if (isset($remaining[$id])) {
-                $update->execute([...$values, $id, $pageId]);
-                unset($remaining[$id]);
-            } else {
-                $insert->execute([$pageId, ...$values]);
+            $id = (int) ($row['id'] ?? 0);
+            if ($id > 0 && isset($remaining[$id])) $idMap[(string) $id] = $id;
+        }
+        $newRows = array_values(array_filter($sections, static fn ($row) => !isset($remaining[(int) ($row['id'] ?? 0)])));
+        usort($newRows, static function (array $a, array $b): int {
+            $aDepth = empty($a['parent_section_id']) ? 0 : 1;
+            $bDepth = empty($b['parent_section_id']) ? 0 : 1;
+            return [$aDepth, (int) ($a['sort_order'] ?? 0), (int) ($a['id'] ?? 0)] <=> [$bDepth, (int) ($b['sort_order'] ?? 0), (int) ($b['id'] ?? 0)];
+        });
+        foreach ($newRows as $row) {
+            $oldId = (int) ($row['id'] ?? 0);
+            $values = [];
+            foreach ($columns as $column) {
+                $value = $row[$column] ?? null;
+                if ($column === 'parent_section_id' && $value !== null && $value !== '') {
+                    $parentKey = (string) (int) $value;
+                    $value = $idMap[$parentKey] ?? (int) $value;
+                    if ($value <= 0) throw new \DomainException('La fila padre aún no se ha podido guardar.');
+                }
+                $values[] = $value;
             }
+            $insert->execute([$pageId, ...$values]);
+            $idMap[(string) $oldId] = (int) $pdo->lastInsertId();
+        }
+        foreach ($sections as $row) {
+            $oldId = (int) ($row['id'] ?? 0);
+            if (!isset($remaining[$oldId])) continue;
+            $values = [];
+            foreach ($columns as $column) {
+                $value = $row[$column] ?? null;
+                if ($column === 'parent_section_id' && $value !== null && $value !== '') {
+                    $parentKey = (string) (int) $value;
+                    $value = $idMap[$parentKey] ?? (int) $value;
+                    if ($value <= 0) throw new \DomainException('La fila padre no pertenece a esta página.');
+                }
+                $values[] = $value;
+            }
+            $update->execute([...$values, $oldId, $pageId]);
+            unset($remaining[$oldId]);
         }
         $delete = $pdo->prepare('DELETE FROM sections WHERE id=? AND page_id=?');
         foreach (array_keys($remaining) as $id) $delete->execute([$id, $pageId]);
@@ -461,6 +697,12 @@ final class PageRevisionService
             $reusable = new \App\Models\ReusableSectionModel();
             foreach ($payload['sections'] as &$row) {
                 if (empty($row['reusable_id'])) continue;
+                $pinnedVersion = (int) ($row['reusable_version'] ?? 0);
+                $snapshot = $pinnedVersion > 0 ? $reusable->version((int) $row['reusable_id'], $pinnedVersion) : null;
+                if ($snapshot) {
+                    self::attachGlobal($row, (array) $snapshot);
+                    continue;
+                }
                 $block = $reusable->getById((int) $row['reusable_id']);
                 // Old revisions lack a fingerprint; use their stored fallback
                 // rather than publishing a newer, unreviewed global edit.

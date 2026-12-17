@@ -54,7 +54,6 @@
 /* ── Library tabs (Font Awesome / Lucide) ────────────────────────────────── */
 .icn-tabs {
     display: flex;
-    align-items: center;
     gap: 2px;
     background: var(--bg-light);
     border: 1px solid var(--border-color);
@@ -71,12 +70,6 @@
     color: var(--text-muted);
     cursor: pointer;
     transition: var(--transition);
-    /* Fixed box so the active state (shadow/background) never shifts layout. */
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 32px;
-    box-sizing: border-box;
 }
 .icn-tab.active {
     background: var(--white);
@@ -273,7 +266,7 @@
     font-size: 18px;
     width: 18px;
     height: 18px;
-    color: var(--text-main);
+    color: var(--brand-navy);
 }
 .icn-field-preview.is-empty::before {
     content: "";
@@ -338,7 +331,7 @@
     width: 32px;
     height: 32px;
     object-fit: contain;
-    color: var(--text-main);
+    color: var(--brand-navy);
 }
 .icn-cell .icn-custom-img { width: 38px; height: 38px; }
 
@@ -347,8 +340,8 @@
     margin-top: 4px;
     padding: 1px 6px;
     font-size: 9px;
-    background: rgba(245,158,11,.2);
-    color: var(--feedback-warn-text);
+    background: #fde68a;
+    color: #92400e;
     border-radius: 10px;
     line-height: 1.4;
 }
@@ -368,7 +361,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--brand-orange);
+    background: var(--brand-accent);
     color: #fff;
     border: 0;
     padding: 6px 12px;
@@ -378,7 +371,7 @@
     font-weight: 600;
     transition: background 0.2s;
 }
-.icn-custom-upload-btn:hover { background: var(--brand-orange-hover); }
+.icn-custom-upload-btn:hover { background: var(--brand-primary); }
 
 /* Nested upload modal — sits on top of the picker. */
 .icn-upload-modal { width: min(480px, calc(100% - 32px)); }
@@ -392,8 +385,8 @@
 .icn-upload-preview {
     margin-top: 8px;
     padding: 12px;
-    background: var(--bg-light);
-    border: 1px dashed var(--border-color);
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -405,13 +398,13 @@
     width: 60px;
     height: 60px;
     object-fit: contain;
-    color: var(--text-main);
+    color: var(--brand-navy);
 }
 .icn-upload-error {
     margin: 0;
     padding: 8px 12px;
-    background: rgba(239,68,68,.12);
-    color: var(--feedback-danger-text);
+    background: #fee2e2;
+    color: #991b1b;
     border-radius: 6px;
     font-size: 13px;
 }
@@ -421,7 +414,7 @@
     position: absolute;
     top: 6px;
     left: 6px;
-    background: var(--brand-orange);
+    background: var(--brand-accent);
     color: #fff;
     font-size: 10px;
     padding: 2px 8px;
@@ -448,17 +441,17 @@
     gap: 16px;
 }
 .custom-icon-tile {
-    border: 1px solid var(--border-color);
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
     padding: 14px;
-    background: var(--white);
+    background: #fff;
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 .custom-icon-preview {
     position: relative;
-    background: var(--bg-light);
+    background: #f9fafb;
     border-radius: 6px;
     padding: 18px;
     display: flex;
@@ -470,21 +463,21 @@
     max-width: 56px;
     max-height: 56px;
     object-fit: contain;
-    color: var(--text-main);
+    color: var(--brand-navy);
 }
 .custom-icon-badge {
     position: absolute;
     top: 6px;
     right: 6px;
-    background: rgba(245,158,11,.2);
-    color: var(--feedback-warn-text);
+    background: #fde68a;
+    color: #92400e;
     font-size: 9px;
     padding: 1px 6px;
     border-radius: 10px;
     font-weight: 700;
 }
-.custom-icon-meta strong { display:block; font-size:13px; color:var(--text-main); margin-bottom:2px; }
-.custom-icon-meta code   { font-size:11px; color:var(--text-muted); background:var(--bg-light); padding:1px 6px; border-radius:4px; }
+.custom-icon-meta strong { display:block; font-size:13px; color:var(--brand-navy); margin-bottom:2px; }
+.custom-icon-meta code   { font-size:11px; color:#6b7280; background:#f3f4f6; padding:1px 6px; border-radius:4px; }
 .custom-icon-actions     { display:flex; gap:6px; justify-content:flex-end; }
 .custom-icon-actions .btn-sm { padding:4px 8px; font-size:12px; }
 
@@ -500,8 +493,7 @@
     padding: 20px;
 }
 .modal.brand-icon-modal .modal-content {
-    background: var(--white);
-    color: var(--text-main);
+    background: #fff;
     border-radius: 10px;
     padding: 24px;
     width: 100%;

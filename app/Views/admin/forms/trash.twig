@@ -4,9 +4,9 @@
 <div class="page-header">
     <h1 style="margin:0;">
         <i data-lucide="trash" style="width:20px; vertical-align: middle;"></i>
-        Papelera de formularios
+        {{ t('forms_trash_title') }}
     </h1>
-    <a href="{{ url('admin/forms') }}" class="btn btn-outline">← Volver a Formularios</a>
+    <a href="{{ url('admin/forms') }}" class="btn btn-outline">← {{ t('forms_back_forms') }}</a>
 </div>
 
 {% if flash %}
@@ -17,8 +17,8 @@
 
 <div class="card" style="background: #fffbeb; border-left: 4px solid #f59e0b; margin-bottom: 18px;">
     <p style="font-size: 13px; margin: 0; color: #92400e;">
-        <strong>Restaurar</strong> devuelve el formulario a la lista activa con sus campos y respuestas intactos.
-        <strong>Eliminar permanentemente</strong> borra el formulario, sus campos y todas las respuestas (CASCADE) sin posibilidad de recuperación — solo SUPER_ADMIN.
+        <strong>{{ t('forms_restore') }}</strong> {{ t('forms_trash_restore_help') }}
+        <strong>{{ t('forms_delete') }}</strong> {{ t('forms_trash_delete_help') }}
     </p>
 </div>
 
@@ -26,17 +26,17 @@
     {% if forms is empty %}
         <div style="text-align:center; padding: 50px 20px; color: var(--text-muted);">
             <i data-lucide="trash" style="width:36px; opacity: 0.4;"></i>
-            <p style="margin-top: 12px;">La papelera está vacía.</p>
+            <p style="margin-top: 12px;">{{ t('forms_trash_empty') }}</p>
         </div>
     {% else %}
     <table style="width:100%; border-collapse: collapse;">
         <thead>
-            <tr style="background:var(--bg-light); border-bottom: 1px solid var(--border-color);">
-                <th scope="col" style="padding: 12px; text-align: left;">Formulario</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Campos</th>
-                <th scope="col" style="padding: 12px; text-align: center;">Respuestas</th>
-                <th scope="col" style="padding: 12px; text-align: left;">Archivado</th>
-                <th scope="col" style="padding: 12px; text-align: right;">Acciones</th>
+            <tr style="background:#f8fafc; border-bottom: 1px solid var(--border-color);">
+                <th style="padding: 12px; text-align: left;">{{ t('forms_col_form') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_fields') }}</th>
+                <th style="padding: 12px; text-align: center;">{{ t('forms_col_responses') }}</th>
+                <th style="padding: 12px; text-align: left;">{{ t('forms_col_archived') }}</th>
+                <th style="padding: 12px; text-align: right;">{{ t('forms_col_actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -50,18 +50,18 @@
                     <td style="padding: 12px; text-align: center;">{{ f.submission_count }}</td>
                     <td style="padding: 12px; color: var(--text-muted); font-size: 12px;">{{ f.deleted_at|date('d/m/Y H:i') }}</td>
                     <td style="padding: 12px; text-align: right;">
-                        <form method="POST" action="{{ url('admin/forms/restore/' ~ f.id) }}" class="u-inline">
+                        <form method="POST" action="{{ url('admin/forms/restore/' ~ f.id) }}" style="display:inline;">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #10b981; color: #10b981;">
-                                <i data-lucide="rotate-ccw" style="width:13px;"></i> Restaurar
+                                <i data-lucide="rotate-ccw" style="width:13px;"></i> {{ t('forms_restore') }}
                             </button>
                         </form>
                         {% if user_role == 'SUPER_ADMIN' %}
-                            <form method="POST" action="{{ url('admin/forms/permanent-delete/' ~ f.id) }}"
-                                  data-confirm-submit="¿Eliminar permanentemente &quot;{{ f.title }}&quot;? Se borrarán también sus {{ f.field_count }} campos y {{ f.submission_count }} respuestas. Esta acción NO se puede deshacer." class="u-inline">
+                            <form method="POST" action="{{ url('admin/forms/permanent-delete/' ~ f.id) }}" style="display:inline;"
+                                  data-confirm-submit="{{ t('forms_delete_permanent_confirm')|format(f.title, f.field_count, f.submission_count) }}">
                                 {{ csrf_field() }}
                                 <button type="submit" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px; border-color: #ef4444; color: #ef4444;">
-                                    <i data-lucide="trash-2" style="width:13px;"></i> Eliminar
+                                    <i data-lucide="trash-2" style="width:13px;"></i> {{ t('forms_delete') }}
                                 </button>
                             </form>
                         {% endif %}

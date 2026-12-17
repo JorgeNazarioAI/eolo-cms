@@ -3,7 +3,7 @@
 
     editor.createState = function ({
         pageForm, sectionsList, pageId, csrf, reorderUrl,
-        saveMessage, onDraftSaved, onOrderSaved, onSectionSaved,
+        labels, saveMessage, onDraftSaved, onOrderSaved, onSectionSaved,
     }) {
         let autosaveTimer;
         let autosaveBusy = false;
@@ -15,7 +15,11 @@
         const dirtySections = new Set();
         const sectionBaselines = new WeakMap();
         const fieldErrors = new WeakMap();
-        const formValue = form => JSON.stringify([...new FormData(form)].filter(([name]) =>
+        const formData = form => {
+            window.EoloSectionRichText?.sync(form);
+            return new FormData(form);
+        };
+        const formValue = form => JSON.stringify([...formData(form)].filter(([name]) =>
             !['csrf_token', 'edit_version', 'autosave_version'].includes(name)));
         let orderDirty = false;
         let draftSavedGeneration = 0;
@@ -24,27 +28,30 @@
         const settingsDirty = () => generation !== draftSavedGeneration;
 
         function clearFieldError(field) {
-            const feedback = fieldErrors.get(field);
-            if (!feedback) return;
+            const error = fieldErrors.get(field);
+            if (!error) return;
+            const {feedback, anchor} = error;
             feedback.remove();
-            field.removeAttribute('aria-invalid');
-            const descriptions = (field.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== feedback.id);
-            if (descriptions.length) field.setAttribute('aria-describedby', descriptions.join(' '));
-            else field.removeAttribute('aria-describedby');
+            const descriptions = (anchor.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== feedback.id);
+            if (descriptions.length) anchor.setAttribute('aria-describedby', descriptions.join(' '));
+            else anchor.removeAttribute('aria-describedby');
+            anchor.removeAttribute('aria-invalid');
             fieldErrors.delete(field);
         }
 
         function showFieldError(field, message) {
             clearFieldError(field);
+            const anchor = field.closest('[data-text-color]')?.querySelector('[data-text-color-library]:not([hidden]) [data-text-color-choice]') || field;
             const feedback = document.createElement('small');
             const sectionId = field.form.closest('[data-section-id]')?.dataset.sectionId || field.form.action.split('/').pop();
-            feedback.id = 'section-error-' + sectionId + '-' + field.name.replace(/[^\w-]/g, '-');
+            feedback.id = 'section-error-' + sectionId + '-' + (field.name || field.id).replace(/[^\w-]/g, '-');
             feedback.className = 'editor-field-error';
             feedback.textContent = message;
-            field.setAttribute('aria-invalid', 'true');
-            field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), feedback.id].filter(Boolean).join(' '));
-            field.insertAdjacentElement('afterend', feedback);
-            fieldErrors.set(field, feedback);
+            anchor.setAttribute('aria-invalid', 'true');
+            anchor.setAttribute('aria-describedby', [anchor.getAttribute('aria-describedby'), feedback.id].filter(Boolean).join(' '));
+            anchor.insertAdjacentElement('afterend', feedback);
+            fieldErrors.set(field, {feedback, anchor});
+            return anchor;
         }
 
         function collectPendingSections() {
@@ -60,7 +67,7 @@
 
         function scheduleAutosave() {
             generation++;
-            saveMessage('Cambios pendientes…');
+            if (!conflict) saveMessage(labels.dirty);
             armAutosave();
         }
 
@@ -74,7 +81,7 @@
             const sent = generation;
             const sentSections = sectionGeneration;
             autosaveBusy = true;
-            saveMessage('Guardando borrador privado…');
+            saveMessage(labels.saving);
             try {
                 if (sent !== savedGeneration) {
                     await ajax(pageForm.dataset.autosaveUrl, {body: new FormData(pageForm)});
@@ -87,11 +94,9 @@
                         await saveSectionForm(form, true);
                     }
                 }
-                if (sent === generation) saveMessage(dirtySections.size
-                    ? 'Completa los campos de la sección para guardar sus cambios.'
-                    : 'Autoguardado privado confirmado.');
+                if (sent === generation) saveMessage(hasPending() ? labels.dirty : labels.draft);
             } catch (err) {
-                saveMessage(err.message);
+                saveMessage(conflict ? labels.conflict : err.message + ' ' + labels.retry);
             } finally {
                 autosaveBusy = false;
                 // A late keystroke may arrive after the payload has been
@@ -114,14 +119,14 @@
                     if (forceSettings || settingsDirty()) {
                         const sent = generation;
                         if (!pageForm.reportValidity()) throw new Error('Revisa los campos obligatorios de la página.');
-                        saveMessage('Guardando borrador…');
+                        saveMessage(labels.saving);
                         data = await ajax(pageForm.action, {body: new FormData(pageForm)});
                         draftSavedGeneration = savedGeneration = sent;
                         forceSettings = false;
                         if (sent === generation && data.slug) pageForm.elements.slug.value = data.slug;
                     }
                 } while (hasPending());
-                saveMessage(data?.message || 'Borrador guardado.');
+                saveMessage(labels.draft);
                 onDraftSaved();
             })().finally(() => {
                 flushing = null;
@@ -149,7 +154,7 @@
                     if (res.status === 409 || data.status === 'conflict') {
                         conflict = true;
                         clearTimeout(autosaveTimer);
-                        saveMessage(data.message || 'Conflicto de edición.');
+                        saveMessage(labels.conflict);
                     }
                     const error = new Error(data.message || 'No se pudo confirmar el guardado.');
                     error.fields = data.errors || {};
@@ -176,13 +181,14 @@
                 sectionWrites++;
                 dirtySections.add(form);
                 try {
+                    if (!conflict) saveMessage(labels.saving);
                     let data;
                     do {
                         if (!automatic && !form.reportValidity()) throw new Error('Revisa los campos de la sección.');
                         dirtySections.delete(form);
                         const sent = formValue(form);
                         sectionBaselines.set(form, sent);
-                        data = await ajax(form.action, {body: new FormData(form)});
+                        data = await ajax(form.action, {body: formData(form)});
                         if (formValue(form) !== sent) dirtySections.add(form);
                     } while (dirtySections.has(form));
                     const refresh = onSectionSaved(form, data, automatic);
@@ -194,8 +200,8 @@
                     for (const [name, message] of Object.entries(err.fields || {})) {
                         const field = form.elements.namedItem('content[' + name + ']') || form.elements.namedItem('settings[' + name + ']');
                         if (!(field instanceof HTMLElement)) continue;
-                        showFieldError(field, message);
-                        firstError ||= field;
+                        const anchor = showFieldError(field, message);
+                        firstError ||= anchor;
                     }
                     if (!automatic && firstError) {
                         for (let details = firstError.closest('details'); details; details = details.parentElement.closest('details')) {
@@ -213,18 +219,20 @@
             return task;
         }
 
-        function persistOrder() {
-            const ids = Array.from(sectionsList.querySelectorAll('.section-id-data')).map(i => i.value);
+        function persistOrder(list = sectionsList) {
+            const ids = Array.from(list.querySelectorAll(':scope > .section-item > .section-id-data')).map(i => i.value);
             const fd = new FormData();
             ids.forEach(id => fd.append('order[]', id));
+            fd.set('parent_section_id', list.dataset.parentId || '');
+            fd.set('parent_slot', list.dataset.slot || '');
             return ajax(reorderUrl, { body: fd });
         }
 
         let orderGeneration = 0;
-        async function commitReorder() {
+        async function commitReorder(list = sectionsList) {
             const sent = ++orderGeneration;
             orderDirty = true;
-            await persistOrder();
+            await persistOrder(list);
             if (sent === orderGeneration) orderDirty = false;
             onOrderSaved();
         }
@@ -249,6 +257,7 @@
             saveSectionForm,
             trackSection,
             markSection: form => {
+                if (!conflict) saveMessage(labels.dirty);
                 dirtySections.add(form);
                 sectionGeneration++;
                 armAutosave();

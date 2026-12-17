@@ -1,0 +1,180 @@
+{% macro preview_logo(class_name, light, dark) %}
+    <img class="bp-brand-logo {{ class_name }}" src="{{ light }}" data-src-light="{{ light }}" data-src-dark="{{ dark }}" alt="{{ SITENAME }}">
+{% endmacro %}
+
+{% set logo_light = seo.site_logo_light|default('/imag/logo-eolo-web-dark.svg') %}
+{% set logo_dark = seo.site_logo_dark|default('/imag/logo-eolo-web-white.svg') %}
+{% set bp_logo_light = logo_light starts with 'http' ? logo_light : asset(logo_light) %}
+{% set bp_logo_dark = logo_dark starts with 'http' ? logo_dark : asset(logo_dark) %}
+{% set bp_menu = preview_menu|default([
+    {label: 'Inicio', active: true},
+    {label: 'Servicios', children: [{label: 'Diseño'}, {label: 'Desarrollo'}]},
+    {label: 'Contacto'}
+])|slice(0, 4) %}
+{# Preview drawer — hidden by default. Lives outside .branding-layout so
+   it can be a fixed/position overlay without disturbing the grid. #}
+<aside class="branding-preview" id="brandingPreview" data-dark-bg="{{ preview_dark_bg }}" data-dark-menu="{{ preview_dark_menu }}" data-default-dark="{{ asset('/imag/logo-eolo-web-white.svg') }}" data-default-light="{{ asset('/imag/logo-eolo-web-dark.svg') }}" aria-label="Vista previa" aria-hidden="true" inert>
+    <div class="branding-preview-header">
+        <span class="bpv-title"><i data-lucide="eye"></i> Vista previa</span>
+        <div class="bpv-devices" role="group" aria-label="Tamaño de pantalla">
+            <button type="button" class="bpv-device-btn active js-device-btn" data-device="desktop" aria-pressed="true" aria-label="Vista escritorio" data-tooltip="Escritorio">
+                <i data-lucide="monitor"></i>
+            </button>
+            <button type="button" class="bpv-device-btn js-device-btn" data-device="tablet" aria-pressed="false" aria-label="Vista tablet" data-tooltip="Tablet">
+                <i data-lucide="tablet"></i>
+            </button>
+            <button type="button" class="bpv-device-btn js-device-btn" data-device="mobile" aria-pressed="false" aria-label="Vista móvil" data-tooltip="Móvil">
+                <i data-lucide="smartphone"></i>
+            </button>
+        </div>
+        <button type="button" class="branding-preview-close" id="brandingPreviewClose" aria-label="Cerrar vista previa" data-tooltip="Cerrar (Esc)">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <div class="bpv-chrome">
+        <div class="bpv-menu-toggle" role="group" aria-label="Estado del menú en la vista previa">
+            <button type="button" class="bpv-seg js-menu-seg" data-menu="trans" aria-pressed="false">Al abrir la portada</button>
+            <button type="button" class="bpv-seg active js-menu-seg" data-menu="scrolled" aria-pressed="true">Al bajar por la página</button>
+            <button type="button" class="bpv-seg js-menu-seg" data-menu="mobile" aria-pressed="false">Menú móvil abierto</button>
+        </div>
+        <div class="bpv-button-options" id="bpvButtonOptions" hidden>
+            <div class="bpv-button-interaction" role="group" aria-label="Interacción del botón">
+                <button type="button" class="btn btn-outline" data-button-interaction="rest" aria-pressed="true">En reposo</button>
+                <button type="button" class="btn btn-outline" data-button-interaction="hover" aria-pressed="false">Al pasar el cursor</button>
+            </div>
+            <p id="bpvButtonNotice" role="status"></p>
+        </div>
+        <p id="bpLogoStatus" role="status" hidden></p>
+        <p class="bpv-sample-note">La portada usa un fondo de ejemplo. Comprueba el contraste sobre el fondo real de tu sitio.</p>
+        <div class="bpv-window device-desktop" id="bpvWindow">
+            <div class="bpv-toolbar">
+                <div class="bpv-dots">
+                    <span class="bpv-dot r"></span>
+                    <span class="bpv-dot y"></span>
+                    <span class="bpv-dot g"></span>
+                </div>
+                <div class="bpv-urlbar"><i data-lucide="lock"></i> {{ preview_host|default(SITENAME) }}</div>
+            </div>
+
+            <div class="bpv-viewport menu-scrolled" id="bpvViewport">
+                <div class="bpv-page" id="bpPreviewPage">
+                    <div class="bp-header-example">
+                        <div class="bp-ext-top" id="bpExtTop">
+                            <span class="bp-ext-top-item" id="bpExtSchedule" hidden></span>
+                            <span class="bp-ext-top-item" id="bpExtLink" hidden></span>
+                            {% if preview_social_icons %}
+                                <span class="bp-ext-top-social" id="bpExtSocial" aria-hidden="true">
+                                    {% for social_icon in preview_social_icons %}{{ icon(social_icon) }}{% endfor %}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="bp-ext-middle" id="bpExtMiddle">
+                            {{ _self.preview_logo('bp-ext-logo', bp_logo_light, bp_logo_dark) }}
+                            <div class="bp-ext-cards">
+                                {% for n in [1, 2] %}
+                                    <span class="bp-ext-card" id="bpExtCard{{ n }}" hidden>
+                                        <span id="bpExtCard{{ n }}Title"></span>
+                                        <strong id="bpExtCard{{ n }}Text"></strong>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <div class="bp-ext-actions">
+                                <button type="button" class="bp-nav-cta" id="bpExtCta">Contacto</button>
+                                <span class="bp-nav-phone" id="bpExtPhone" hidden><i data-lucide="phone"></i><span></span></span>
+                            </div>
+                        </div>
+                        <nav class="bp-nav" aria-label="Navegación de ejemplo">
+                            {{ _self.preview_logo('bp-nav-logo', bp_logo_light, bp_logo_dark) }}
+                            <div class="bp-nav-links">
+                                {% for link in bp_menu %}
+                                    {% if link.children %}
+                                        <details class="bp-nav-submenu">
+                                            <summary class="bp-nav-link{{ link.active ? ' active' }}">{{ link.label }}</summary>
+                                            <div class="bp-nav-submenu-items">
+                                                {% for child in link.children|slice(0, 3) %}<span>{{ child.label }}</span>{% endfor %}
+                                            </div>
+                                        </details>
+                                    {% else %}
+                                        <span class="bp-nav-link{{ link.active ? ' active' }}">{{ link.label }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span id="bpExtLocation" class="bp-nav-extra" hidden></span>
+                            <span id="bpExtSearch" class="bp-nav-extra" hidden aria-label="Buscar"><i data-lucide="search"></i></span>
+                            <button type="button" class="bp-nav-cta" id="bpNavCta">Contacto</button>
+                            <span class="bp-nav-phone" id="bpNavPhone" hidden><i data-lucide="phone"></i><span></span></span>
+                            {% if preview_social_icons %}
+                                <span class="bp-nav-social" id="bpNavSocial" hidden aria-hidden="true">
+                                    {% for social_icon in preview_social_icons %}{{ icon(social_icon) }}{% endfor %}
+                                </span>
+                            {% endif %}
+                            <button type="button" class="bp-burger js-bp-burger" aria-label="Abrir menú móvil" aria-controls="bpMobilePanel" aria-expanded="false">
+                                <i data-lucide="menu"></i>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <section class="bp-hero">
+                        <span class="bp-eyebrow">Bienvenido</span>
+                        <h3 class="bp-hero-h">Tu marca, en su mejor versión</h3>
+                        <p class="bp-hero-p">Ejemplo de tu paleta de colores en el sitio.</p>
+                        <div class="bp-hero-btns">
+                            <button type="button" class="bp-btn-primary">Empezar ahora</button>
+                            <button type="button" class="bp-btn-secondary">Saber más</button>
+                        </div>
+                    </section>
+
+                    <section class="bp-section">
+                        <span class="bp-section-h">Nuestros servicios</span>
+                        <p class="bp-section-p">Texto introductorio que utiliza el color de cuerpo del sitio.</p>
+                        <div class="bp-cards">
+                            <div class="bp-card">
+                                <span class="bp-card-icon"><i data-lucide="zap"></i></span>
+                                <strong class="bp-card-h">Rápido</strong>
+                                <p class="bp-card-d">Descripción breve con color de texto secundario.</p>
+                            </div>
+                            <div class="bp-card">
+                                <span class="bp-card-icon"><i data-lucide="shield"></i></span>
+                                <strong class="bp-card-h">Seguro</strong>
+                                <p class="bp-card-d">Descripción breve con color de texto secundario.</p>
+                            </div>
+                        </div>
+                        <span class="bp-a">Ver todos los servicios →</span>
+                    </section>
+
+                    <footer class="bp-footer">
+                        <strong class="bp-footer-title">Tu Marca</strong>
+                        <p class="bp-footer-text">Pie de página con textos y enlaces del sitio.</p>
+                        <button type="button" class="bp-footer-btn">Contáctanos</button>
+                    </footer>
+                </div>
+
+                <div class="bp-mobile-panel" id="bpMobilePanel" hidden>
+                    <button type="button" class="bp-mobile-close js-bp-burger-close" aria-label="Cerrar menú móvil"><i data-lucide="x"></i></button>
+                    {% for link in bp_menu %}
+                        {% if link.children %}
+                            <details class="bp-mobile-nav-item">
+                                <summary class="bp-mobile-link{{ link.active ? ' active' }}">{{ link.label }}</summary>
+                                <div class="bp-mobile-submenu">
+                                    {% for child in link.children|slice(0, 3) %}
+                                        <span class="bp-mobile-link">{{ child.label }}</span>
+                                    {% endfor %}
+                                </div>
+                            </details>
+                        {% else %}
+                            <span class="bp-mobile-link{{ link.active ? ' active' }}">{{ link.label }}</span>
+                        {% endif %}
+                    {% endfor %}
+                    <button type="button" class="bp-mobile-cta" id="bpMobileCta">Contacto</button>
+                    <span class="bp-mobile-phone" id="bpMobilePhone" hidden><i data-lucide="phone"></i><span></span></span>
+                    {% if preview_social_icons %}
+                        <span class="bp-mobile-social" id="bpMobileSocial" hidden aria-hidden="true">
+                            {% for social_icon in preview_social_icons %}{{ icon(social_icon) }}{% endfor %}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</aside>

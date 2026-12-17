@@ -13,6 +13,9 @@
  */
 namespace App\Core;
 
+use App\Controllers\Admin\BaseAdminController;
+use App\Models\UserModel;
+
 class Router
 {
     protected $routes = [];
@@ -23,9 +26,9 @@ class Router
     /** Most recently constructed router — the live instance index.php builds. */
     protected static $current;
 
-    public function __construct()
+    public function __construct(bool $makeCurrent = true)
     {
-        self::$current = $this;
+        if ($makeCurrent) self::$current = $this;
     }
 
     /** The live router (native + active-App routes). Null before bootstrap. */
@@ -34,31 +37,33 @@ class Router
         return self::$current;
     }
 
-    public function add($route, $handler)
+    public function registerCoreRoutes(): void
     {
+        $router = $this;
+        require __DIR__ . '/routes.php';
+    }
+
+    /** @param array{methods?:list<string>,role?:string} $access */
+    public function add($route, $handler, array $access = [])
+    {
+        $methods = array_values(array_unique($access['methods'] ?? []));
+        if (array_diff($methods, ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])) {
+            throw new \InvalidArgumentException('Método desconocido en la ruta ' . $route);
+        }
+        $role = $access['role'] ?? null;
+        if ($role !== null && !array_key_exists($role, UserModel::getRoles())) {
+            throw new \InvalidArgumentException('Rol desconocido en la ruta ' . $route);
+        }
         $this->rawRoutes[] = $route;
         // Convert route like admin/pages/edit/:id to regex
         $pattern = str_replace('/', '\/', $route);
         $pattern = preg_replace('/:([a-z0-9_]+)/', '(?P<\1>[^\/]+)', $pattern);
-        $this->routes['/^' . $pattern . '$/i'] = $handler;
+        $this->routes['/^' . $pattern . '$/i'] = ['route' => $route, 'handler' => $handler, 'methods' => $methods, 'role' => $role];
     }
 
-    /**
-     * In-memory route state, used to scope registrations (e.g. App
-     * capability enforcement) and roll them back on violation.
-     *
-     * @return array{routes: array, rawRoutes: array}
-     */
-    public function snapshot(): array
+    public function registeredRoutes(): array
     {
-        return ['routes' => $this->routes, 'rawRoutes' => $this->rawRoutes];
-    }
-
-    /** @param array{routes: array, rawRoutes: array} $snapshot */
-    public function restore(array $snapshot): void
-    {
-        $this->routes = $snapshot['routes'];
-        $this->rawRoutes = $snapshot['rawRoutes'];
+        return array_values($this->routes);
     }
 
     /**
@@ -118,24 +123,29 @@ class Router
         if ($url === '')
             $url = 'inicio';
 
-        // 1. Check static & dynamic routes
-        foreach ($this->routes as $pattern => $handler) {
-            if (preg_match($pattern, $url, $matches)) {
-                $params = [];
-                foreach ($matches as $key => $value) {
-                    if (is_string($key)) {
-                        $params[] = $value;
-                    }
-                }
-                return $this->executeHandler($handler, $params);
+        foreach ($this->routes as $pattern => $route) {
+            if (!preg_match($pattern, $url, $matches)) {
+                continue;
             }
+            if ($route['methods'] && !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', $route['methods'], true)) {
+                http_response_code(405);
+                header('Allow: ' . implode(', ', $route['methods']));
+                return null;
+            }
+            $params = [];
+            foreach ($matches as $key => $value) {
+                if (is_string($key)) {
+                    $params[] = $value;
+                }
+            }
+            return $this->executeHandler($route['handler'], $params, $route['role']);
         }
 
         // 2. Default CMS Page fallback if no route matched
         return $this->executeHandler("PageController@show", [$url]);
     }
 
-    protected function executeHandler($handler, $params = [])
+    protected function executeHandler($handler, $params = [], ?string $role = null)
     {
         list($controller, $method) = explode('@', $handler);
 
@@ -148,7 +158,13 @@ class Router
         }
 
         if (class_exists($controllerClass)) {
+            if ($role !== null && !is_subclass_of($controllerClass, BaseAdminController::class)) {
+                throw new \LogicException('La ruta con control de rol requiere un controlador administrativo.');
+            }
             $controllerInstance = new $controllerClass();
+            if ($role !== null) {
+                $controllerInstance->authorizeRoute($role);
+            }
             if (method_exists($controllerInstance, $method)) {
                 return call_user_func_array([$controllerInstance, $method], $params);
             }

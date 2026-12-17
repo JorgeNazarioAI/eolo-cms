@@ -1,0 +1,31 @@
+<section class="brand-design-system" aria-labelledby="designSystemTitle">
+    <h4 id="designSystemTitle">Medidas globales del sitio</h4>
+    <p>Estos valores se aplican donde los componentes usan los tokens globales. Las propiedades configuradas expresamente en una sección conservan su valor.</p>
+    {% set fields = [
+        {key: 'content_width', label: 'Ancho del contenido', options: ['960px', '1080px', '1200px', '1280px', '1440px']},
+        {key: 'content_width_wide', label: 'Ancho amplio', options: ['1200px', '1280px', '1440px', '1600px']},
+        {key: 'section_gap_desktop', label: 'Separación entre secciones — escritorio', options: ['48px', '64px', '80px', '96px', '120px', '144px']},
+        {key: 'section_gap_tablet', label: 'Separación entre secciones — tableta', options: ['32px', '48px', '64px', '80px', '96px']},
+        {key: 'section_gap_mobile', label: 'Separación entre secciones — móvil', options: ['24px', '32px', '40px', '48px', '60px', '72px']},
+        {key: 'card_padding', label: 'Espacio interior de tarjetas', options: ['16px', '20px', '24px', '28px', '32px', '40px']},
+        {key: 'radius_sm', label: 'Esquinas pequeñas', options: ['0px', '4px', '6px', '8px']},
+        {key: 'radius_md', label: 'Esquinas medianas', options: ['0px', '6px', '8px', '12px', '16px']},
+        {key: 'radius_lg', label: 'Esquinas grandes', options: ['0px', '8px', '12px', '14px', '20px', '24px']},
+        {key: 'shadow_level', label: 'Sombra global', options: ['none', 'soft', 'raised']}
+    ] %}
+    <div class="brand-design-system-grid">
+        {% for field in fields %}
+            <div>
+                <label for="design_token_{{ field.key }}">{{ field.label }}</label>
+                <select id="design_token_{{ field.key }}" name="design_tokens[{{ field.key }}]" class="input">
+                    {% for option in field.options %}
+                        <option value="{{ option }}" {{ design_tokens[field.key]|default('') == option ? 'selected' : '' }}>{{ option == 'none' ? 'Sin sombra' : (option == 'soft' ? 'Suave' : (option == 'raised' ? 'Elevada' : option)) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="brand-design-system-preview" aria-label="Vista previa de los tokens">
+        <div class="brand-design-system-preview-card"><strong>Título de ejemplo</strong><p>Texto y contenido con la escala actual del sitio.</p><button type="button" class="btn btn-primary">Acción</button></div>
+    </div>
+</section>

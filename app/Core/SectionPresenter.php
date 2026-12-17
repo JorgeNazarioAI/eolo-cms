@@ -14,6 +14,8 @@
 namespace App\Core;
 
 use App\Models\MediaModel;
+use App\Models\SettingsModel;
+use App\Services\BrandColorLibrary;
 
 /**
  * Turns raw section rows (as returned by PageModel::getSections) into the
@@ -31,9 +33,16 @@ class SectionPresenter
     private ?\App\Models\BlogModel $blogModel;
     /** @var array<int, object> id => media row */
     private array $mediaMap = [];
+    private array $catalogSections = [];
+    private array $catalogDesign = [];
     private array $imageDimensions = [];
+    private ?array $loadedColorLibrary = null;
 
-    public function __construct(?MediaModel $media = null, ?\App\Models\BlogModel $blogModel = null)
+    public function __construct(
+        ?MediaModel $media = null,
+        ?\App\Models\BlogModel $blogModel = null,
+        private readonly ?array $colorLibrary = null,
+    )
     {
         $this->media = $media ?? new MediaModel();
         $this->blogModel = $blogModel;
@@ -43,10 +52,13 @@ class SectionPresenter
      * @param  array<object> $sections raw section rows
      * @return array<array<string,mixed>> ready-to-render section arrays
      */
-    public function present(array $sections): array
+    public function present(array $sections, bool $includeDraftProducts = false): array
     {
+        $this->catalogSections = \App\Services\CatalogSource::sections($sections, $includeDraftProducts);
+        $this->catalogDesign = $this->catalogSections ? \App\Services\CatalogDesign::load() : [];
         $this->loadMediaBatch($sections);
         $this->imageDimensions = [];
+        $this->loadedColorLibrary = $this->colorLibrary;
         return array_map(fn($s) => $this->one($s), $sections);
     }
 
@@ -55,9 +67,25 @@ class SectionPresenter
     private function one(object $s): array
     {
         $content  = is_object($s->content)  ? $s->content  : (object)($s->content  ?? []);
-        $type = SectionSchema::canonicalType($s->type);
+        $registeredType = SectionSchema::canonicalType($s->type);
+        $type = SectionSchema::renderType($registeredType);
         $content = SectionSchema::displayContent($s->type, $content);
         $settings = is_object($s->settings) ? $s->settings : (object)($s->settings ?? []);
+        if ($type === 'product_catalog') {
+            [, $normalized] = \App\Services\CatalogSection::validate((array)$content,\App\Services\CatalogDesign::apply((array)$settings,$this->catalogDesign));
+            $settings = (object)$normalized;
+        }
+        $references = in_array($type, ['two_column','product_catalog'], true) ? SectionSchema::colorRefs($settings->color_refs ?? null) : [];
+        $linkedColors = [];
+        if ($references) {
+            $this->loadedColorLibrary ??= BrandColorLibrary::load(new SettingsModel());
+            foreach ($references as $field => $id) {
+                $color = BrandColorLibrary::color($this->loadedColorLibrary, $id);
+                if ($color) {
+                    $linkedColors[$field] = $color['hex'];
+                }
+            }
+        }
 
         // Animation: produces a raw HTML fragment to be echoed via |raw.
         $animType     = $settings->animation->type ?? 'none';
@@ -69,8 +97,10 @@ class SectionPresenter
             : '';
 
         // Background. We accept only a hex color; anything else falls back.
-        $bgColor = $this->sanitizeHex($settings->background_color ?? null);
-        $bgStyle = $bgColor ? "background-color: {$bgColor} !important;" : '';
+        $bgColor = $this->sanitizeHex($linkedColors['background_color'] ?? $settings->background_color ?? null);
+        // Keep the sanitized legacy value inline, while allowing an explicit
+        // responsive breakpoint rule to take precedence with !important.
+        $bgStyle = $bgColor ? "background-color: {$bgColor};" : '';
         $minHeight = $this->sanitizeMinHeight($settings->min_height ?? null);
         $heightStyle = $minHeight ? "min-height: {$minHeight}; display: flex; align-items: center;" : '';
         $styleAttr = trim("{$bgStyle} {$heightStyle}");
@@ -115,13 +145,25 @@ class SectionPresenter
         }
         $wrapperClasses = implode(' ', $wrap);
 
+        $design = array_map(static fn ($values) => (array) $values, (array) ($settings->responsive_design ?? []));
+        $designScope = ResponsiveDesign::scope((int) $s->id);
+        $responsiveCss = ResponsiveDesign::css($designScope, $design, $this->mediaMap);
         $base = [
+            'responsive_class' => $responsiveCss !== '' ? $designScope : '',
+            'responsive_css' => $responsiveCss,
             'id'          => (int) $s->id,
-            'type'        => $type,
+            'type'        => $registeredType,
             'is_enabled'  => (bool) $s->is_enabled,
             'sort_order'  => (int) $s->sort_order,
             'content'     => $content,
             'settings'    => $settings,
+            'title_level' => in_array($settings->title_level ?? null, ['h1', 'h2', 'h3'], true)
+                ? (string) $settings->title_level
+                : (in_array($type, ['hero', 'hero_animated', 'cinematic_hero'], true) ? 'h1' : 'h2'),
+            'title_size'  => in_array($settings->title_size ?? null, ['compact', 'normal', 'large', 'featured'], true)
+                ? (string) $settings->title_size : 'normal',
+            'body_size'   => in_array($settings->body_size ?? null, ['compact', 'normal', 'large'], true)
+                ? (string) $settings->body_size : 'normal',
             'anim_attr'   => $animAttr,
             'anim_type'   => $animType,
             'anim_duration' => $animDuration,
@@ -145,20 +187,36 @@ class SectionPresenter
         // Per-type extras
         return match ($type) {
             'hero'              => $base + $this->presentHero($content, $settings),
-            'two_column'        => $base + $this->presentSplit($content, 'right_media_id', 'left_title', $settings),
+            'two_column'        => $base + $this->presentSplit($content, 'right_media_id', 'left_title', $settings) + [
+                'title_color' => SectionSchema::textColor($linkedColors['title_color'] ?? $settings->title_color ?? null),
+                'body_color'  => SectionSchema::textColor($linkedColors['body_color'] ?? $settings->body_color ?? null),
+                'show_title'  => SectionSchema::showsTitle($settings->show_title ?? null),
+            ],
             'custom_form'       => $base + $this->presentCustomForm($content),
             'people_two_column' => $base + $this->presentSplit($content, 'left_media_id', 'right_h2', $settings) + [
+                'title_color'  => SectionSchema::textColor($settings->title_color ?? null),
+                'body_color'   => SectionSchema::textColor($settings->body_color ?? null),
                 'bullets_left'  => $this->toArray($content->bullets_left  ?? []),
                 'bullets_right' => $this->toArray($content->bullets_right ?? []),
             ],
-            'cards_grid'        => $base + ['cards' => $this->presentCards($content, $animType, $animDuration, $animDelay)],
+            'cards_grid'        => $base + [
+                'cards' => $this->presentCards($content, $animType, $animDuration, $animDelay),
+                'presentation' => ($s->type === 'testimonials' || ($settings->presentation ?? '') === 'testimonials') ? 'testimonials' : 'cards',
+            ],
             'news_grid'         => $base + ['items' => $this->presentNews($content, $animType, $animDuration, $animDelay, $settings)],
             'rich_content'      => $base + ['html' => (string)($content->html ?? '')],
             'contact_form'      => $base + $this->presentContact($content, $settings),
-            'banner_cta'        => $base + $this->presentBannerCta($content),
+            'banner_cta'        => $base + $this->presentBannerCta($content, $settings),
             'logo_carousel'     => $base + $this->presentLogoCarousel($content, $settings),
             'image_gallery'     => $base + $this->presentImageGallery($content, $settings),
+            'product_catalog'   => $base + ($this->catalogSections[(int)$s->id] ?? ['catalog_products'=>[]]) + [
+                'catalog_button_color'=>SectionSchema::textColor($settings->button_color ?? null),
+                'catalog_title_color'=>SectionSchema::textColor($linkedColors['title_color'] ?? $settings->title_color ?? null),
+                'catalog_body_color'=>SectionSchema::textColor($linkedColors['body_color'] ?? $settings->body_color ?? null),
+                'catalog_bg_color'=>SectionSchema::textColor($linkedColors['background_color'] ?? $settings->background_color ?? null),
+            ],
             'product_gallery'   => $base + $this->presentProductGallery($content, $settings),
+            'pricing_table'     => $base + $this->presentPricingTable($content, $settings),
             'accordion'         => $base + $this->presentAccordion($content, $settings),
             // NOTE: cinematic-specific keys must WIN over $base — the union
             // operator keeps the left operand on collisions, and $base already
@@ -184,8 +242,9 @@ class SectionPresenter
      *   media_url:string
      * }
      */
-    private function presentBannerCta(object $content): array
+    private function presentBannerCta(object $content, ?object $settings = null): array
     {
+        $settings = $settings ?? (object) [];
         $allowedBtnStyles = ['solid', 'outline', 'arrow'];
 
         $primaryStyle   = (string) ($content->cta_primary_style ?? 'solid');
@@ -198,6 +257,9 @@ class SectionPresenter
             'eyebrow' => (string) ($content->eyebrow ?? ''),
             'h2'      => (string) ($content->h2 ?? ''),
             'body'    => (string) ($content->body ?? ''),
+            'body_format' => (string) ($content->body_format ?? ''),
+            'title_color' => $this->sanitizeHex($settings->title_color ?? null),
+            'body_color' => $this->sanitizeHex($settings->body_color ?? null),
             'cta_primary' => [
                 'text'  => (string) ($content->cta_primary_text  ?? ''),
                 'url'   => (string) ($content->cta_primary_url   ?? ''),
@@ -307,6 +369,7 @@ class SectionPresenter
                 'url'         => $url,
                 'title'       => $title,
                 'description' => (string) ($p->description ?? ''),
+                'description_format' => (string) ($p->description_format ?? ''),
                 'price'       => (string) ($p->price ?? ''),
                 'currency'    => (string) ($p->currency ?? ''),
                 'features'    => $features,
@@ -328,6 +391,43 @@ class SectionPresenter
         ];
     }
 
+    /** Structured pricing plans. Empty values are omitted, while zero remains a real price. */
+    private function presentPricingTable(object $content, object $settings): array
+    {
+        $plans = [];
+        foreach ($this->toArray($content->plans ?? []) as $raw) {
+            $plan = is_object($raw) ? $raw : (object) $raw;
+            $name = trim((string) ($plan->name ?? ''));
+            if ($name === '') continue;
+            $features = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($plan->features ?? '')) ?: []), static fn ($v) => $v !== ''));
+            $price = trim((string) ($plan->price ?? ''));
+            $price = preg_match('/\A(?:0|[1-9][0-9]{0,8})(?:[.,][0-9]{1,2})?\z/', $price) ? $price : '';
+            $currency = strtoupper(trim((string) ($plan->currency ?? '')));
+            if (!preg_match('/\A[A-Z]{3}\z/', $currency)) $currency = '';
+            $ctaUrl = (string) ($plan->cta_url ?? '');
+            if ($ctaUrl !== '' && !str_starts_with($ctaUrl, '/') && !str_starts_with($ctaUrl, '#')
+                && !(preg_match('/\Ahttps?:\/\//i', $ctaUrl) && filter_var($ctaUrl, FILTER_VALIDATE_URL))) $ctaUrl = '';
+            $plans[] = [
+                'name' => $name,
+                'price' => $price,
+                'currency' => $currency,
+                'billing_period' => trim((string) ($plan->billing_period ?? '')),
+                'description' => trim((string) ($plan->description ?? '')),
+                'features' => $features,
+                'cta_text' => trim((string) ($plan->cta_text ?? '')),
+                'cta_url' => $ctaUrl,
+                'quote_only' => !empty($plan->quote_only),
+                'featured' => !empty($plan->featured),
+                'note' => trim((string) ($plan->note ?? '')),
+            ];
+        }
+        $columns = (int) ($settings->columns ?? 3);
+        if (!in_array($columns, [1, 2, 3, 4], true)) $columns = 3;
+        $gap = (string) ($settings->gap ?? 'medium');
+        if (!in_array($gap, ['small', 'medium', 'large'], true)) $gap = 'medium';
+        return ['title' => (string) ($content->title ?? ''), 'subtitle' => (string) ($content->subtitle ?? ''), 'columns' => $columns, 'gap' => $gap, 'plans' => $plans];
+    }
+
     /**
      * Accordion / FAQ — a repeater of collapsible question/answer panels
      * with an optional side image (left/right/none, width 20%-80%) and its
@@ -346,6 +446,7 @@ class SectionPresenter
             $items[] = [
                 'question' => $question,
                 'answer'   => $answer,
+                'answer_format' => (string) ($it->answer_format ?? ''),
             ];
         }
 
@@ -384,17 +485,16 @@ class SectionPresenter
         // anything else falls back to the brand heading token. A Google font
         // needs its stylesheet <link>; a custom font is already injected
         // site-wide via BrandingPresenter::rootBlock, so it needs nothing.
-        $customFonts = [];
-        try {
-            $customFonts = \App\Core\BrandingPresenter::loadCustomFonts(new \App\Models\SettingsModel());
-        } catch (\Throwable $e) {
-            error_log('[cinematic_hero] custom fonts load failed: ' . $e->getMessage());
-        }
-        $googleFonts = \App\Core\BrandingPresenter::ALLOWED_FONTS;
-
         $fontName   = (string) ($settings->font_family ?? '');
-        $isGoogle   = in_array($fontName, $googleFonts, true);
-        $isCustom   = array_key_exists($fontName, $customFonts);
+        $isGoogle   = in_array($fontName, BrandingPresenter::ALLOWED_FONTS, true);
+        $isCustom   = false;
+        if ($fontName !== '' && !$isGoogle) {
+            try {
+                $isCustom = array_key_exists($fontName, BrandingPresenter::loadCustomFonts(new SettingsModel()));
+            } catch (\Throwable $e) {
+                app_log('[cinematic_hero] No se pudieron cargar las fuentes personalizadas.');
+            }
+        }
         $fontCss    = ($isGoogle || $isCustom)
             ? \App\Core\BrandingPresenter::getFontCssValue($fontName)
             : 'var(--font-heading, inherit)';
@@ -405,8 +505,9 @@ class SectionPresenter
 
         // ── Sizes (enum → rem). Kept as a map so the template stays dumb.
         $h1Sizes   = ['small' => '2rem', 'medium' => '3rem', 'large' => '4rem', 'xlarge' => '5.5rem'];
+        $customH1Sizes = ['compact' => '2rem', 'normal' => '3rem', 'large' => '4rem', 'featured' => '5.5rem'];
         $textSizes = ['small' => '1rem', 'medium' => '1.25rem', 'large' => '1.5rem'];
-        $h1Size    = $h1Sizes[$settings->h1_size ?? 'large']    ?? $h1Sizes['large'];
+        $h1Size    = $customH1Sizes[$settings->title_size ?? ''] ?? ($h1Sizes[$settings->h1_size ?? 'large'] ?? $h1Sizes['large']);
         $textSize  = $textSizes[$settings->text_size ?? 'medium'] ?? $textSizes['medium'];
 
         // ── Animation (validated values; presenter is the single source of
@@ -489,11 +590,14 @@ class SectionPresenter
         return [
             'h1'              => (string) ($content->h1 ?? ''),
             'subtitle'        => (string) ($content->subtitle ?? ''),
+            'subtitle_format' => (string) ($content->subtitle_format ?? ''),
             'cta_text'        => (string) ($content->cta_text ?? ''),
             'cta_url'         => (string) ($content->cta_url ?? ''),
             'bg_url'          => $this->resolveMediaUrl($content->background_media_id ?? null, ''),
-            'blur_px'         => max(0, min(50, (int) ($settings->blur_px ?? 0))),
-            'overlay_opacity' => max(0, min(1, (float) ($settings->overlay_opacity ?? 0.5))),
+            'blur_px'         => max(0, min(SectionSchema::CINEMATIC_HERO_BLUR_MAX, (int) ($settings->blur_px ?? 0))),
+            'overlay_opacity' => max(0, min(1, (float) ($settings->overlay_opacity ?? 0.75))),
+            'title_color'     => $this->sanitizeHex($settings->title_color ?? null) ?: '#ffffff',
+            'body_color'      => $this->sanitizeHex($settings->body_color ?? null) ?: '#e6e7ea',
 
             'font_css'        => $fontCss,
             'google_font_url' => $googleFontUrl,
@@ -530,13 +634,18 @@ class SectionPresenter
         $candidate = $settings->alignment ?? 'left';
         $alignment = in_array($candidate, ['left', 'center', 'right'], true) ? $candidate : 'left';
         $justify = ['left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end'][$alignment];
+        $blockCandidate = $settings->block_alignment ?? 'center';
+        $blockAlignment = in_array($blockCandidate, ['left', 'center', 'right'], true) ? $blockCandidate : 'center';
+        $paddingPresets = ['none' => 0, 'small' => 40, 'medium' => 80, 'large' => 120];
+        $paddingTop = $settings->padding_top_px ?? $paddingPresets[$settings->padding_top ?? ''] ?? null;
+        $paddingBottom = $settings->padding_bottom_px ?? $paddingPresets[$settings->padding_bottom ?? ''] ?? null;
 
         $bgImageId = $content->background_media_id ?? null;
         $defaultBg = URLROOT . '/imag/placeholders/default-media.svg';
         $bgUrl = $this->resolveMediaUrl($bgImageId, $defaultBg);
 
-        $blur = max(0, min(50, (int)($settings->blur_px ?? 0)));
-        $opacity = max(0, min(1, (float)($settings->overlay_opacity ?? 0.5)));
+        $blur = max(0, min(SectionSchema::HERO_BLUR_MAX, (int) ($settings->blur_px ?? 0)));
+        $opacity = max(0, min(1, (float)($settings->overlay_opacity ?? 0.75)));
 
         // Background type — image (default, back-compat) | video (local upload)
         // | youtube | vimeo. Local video is served from /uploads; the poster
@@ -556,11 +665,22 @@ class SectionPresenter
         return [
             'alignment'         => $alignment,
             'justify'           => $justify,
+            'block_alignment'   => $blockAlignment,
+            'title_color'       => $this->sanitizeHex($settings->title_color ?? null) ?: '#ffffff',
+            'body_color'        => $this->sanitizeHex($settings->body_color ?? null) ?: '#e6e7ea',
             'bg_url'            => $bgUrl,
             'bg_dimensions'     => $this->resolveImageDimensions($bgImageId),
             'blur_px'           => $blur,
             'overlay_opacity'   => $opacity,
-            'min_height'        => $this->sanitizeMinHeight($settings->min_height ?? '100vh'),
+            'min_height'        => isset($settings->min_height_px)
+                ? ((int) $settings->min_height_px . 'px')
+                : $this->sanitizeMinHeight($settings->min_height ?? '100vh'),
+            'mobile_min_height' => (int) ($settings->mobile_min_height_px ?? 0) > 0
+                ? ((int) $settings->mobile_min_height_px . 'px') : 'auto',
+            'hero_padding_top' => $paddingTop === null ? null : max(0, min(500, (int) $paddingTop)),
+            'hero_padding_bottom' => $paddingBottom === null ? null : max(0, min(500, (int) $paddingBottom)),
+            'content_max_width' => (int) ($settings->content_max_width_px ?? 600),
+            'vertical_offset_px' => isset($settings->vertical_offset_px) ? (int) $settings->vertical_offset_px : null,
             'background_type'   => $bgType,
             'youtube_id'        => $youtubeId,
             'vimeo_id'          => $vimeo['id'],
@@ -568,8 +688,8 @@ class SectionPresenter
             'video_url'         => $videoUrl,     // local server video (empty if none)
             'video_mime'        => $videoMime,
             'poster_url'        => $bgUrl,        // poster shown until <video> plays
-            // Fine vertical nudge (vh) layered on top of the valign anchor.
-            // Frontend scales it down on tablet/mobile (see .hero-voffset CSS).
+            // Retain the vh offset only for legacy sections. Pixel offsets use
+            // the same distance on every viewport.
             'valign_offset'     => max(-40, min(40, (int) ($settings->valign_offset ?? 0))),
         ];
     }
@@ -706,18 +826,18 @@ class SectionPresenter
 
             $iconRaw = (string)($card->icon ?? '');
             $isSvg   = str_contains($iconRaw, '<svg');
-            if ($isSvg) {
-                // The icon comes from the page editor, so run it through the
-                // same allowlist SVG sanitizer used by the custom icon library
-                // before it is echoed unescaped in the template.
-                $sanitized = (new Sanitizer\SvgSanitizer())->sanitize($iconRaw);
-                $iconRaw = $sanitized->ok ? $sanitized->markup : '';
-                $isSvg = $iconRaw !== '';
-            }
 
             $out[] = [
                 'title'      => (string)($card->title ?? ''),
                 'text'       => (string)($card->text ?? ''),
+                'quote'      => (string)($card->quote ?? $card->text ?? ''),
+                'name'       => (string)($card->name ?? $card->title ?? ''),
+                'role'       => (string)($card->role ?? ''),
+                'company'    => (string)($card->company ?? ''),
+                'photo_alt'  => (string)($card->photo_alt ?? $card->name ?? $card->title ?? ''),
+                'rating'     => max(0, min(5, (int)($card->rating ?? 0))),
+                'attribution_url' => $this->safePublicUrl($card->attribution_url ?? ''),
+                'text_format' => (string)($card->text_format ?? ''),
                 'icon'       => $iconRaw,
                 'icon_is_svg' => $isSvg,
                 // Custom image from the media library — resolved via the same
@@ -734,6 +854,14 @@ class SectionPresenter
             ];
         }
         return $out;
+    }
+
+    private function safePublicUrl(mixed $value): string
+    {
+        if (!is_string($value)) return '';
+        $value = trim($value);
+        if ($value === '' || str_starts_with($value, '/') || str_starts_with($value, '#')) return $value;
+        return preg_match('/\Ahttps?:\/\//i', $value) && filter_var($value, FILTER_VALIDATE_URL) ? $value : '';
     }
 
     private function presentNews(object $content, string $animType, int $animDuration, int $baseDelay, ?object $settings = null): array
@@ -818,7 +946,7 @@ class SectionPresenter
             'dark_mode'    => $darkMode,
             'swap_columns' => !empty($settings->swap_columns),
             'bg_color'     => $this->sanitizeHex($settings->background_color ?? null)
-                             ?: ($darkMode ? 'var(--brand-navy)' : 'var(--bg-section, #f9fafb)'),
+                             ?: ($darkMode ? 'var(--brand-navy)' : 'var(--bg-light, #f9fafb)'),
             'text_color'   => $darkMode ? '#fff' : 'var(--brand-navy)',
             'muted_color'  => $darkMode ? '#cbd5e1' : '#64748b',
         ];
@@ -834,7 +962,7 @@ class SectionPresenter
         $ids = [];
         foreach ($sections as $s) {
             $content = is_object($s->content) ? $s->content : (object)($s->content ?? []);
-            foreach (\App\Core\SectionMedia::idsFrom($content) as $id) {
+            foreach (\App\Core\SectionMedia::idsFrom([$content, ((array) ($s->settings ?? []))['responsive_design'] ?? []]) as $id) {
                 $ids[] = $id;
             }
         }
@@ -846,10 +974,7 @@ class SectionPresenter
         if (empty($id)) return $fallback;
         $row = $this->mediaMap[(int) $id] ?? null;
         if (!$row || empty($row->url)) return $fallback;
-        // Prefer the lighter WebP variant when the uploader generated one;
-        // media.url stays the original for OG/scrapers.
-        $url = !empty($row->webp_url) ? (string) $row->webp_url : (string) $row->url;
-        return str_starts_with($url, 'http') ? $url : URLROOT . $url;
+        return str_starts_with($row->url, 'http') ? $row->url : URLROOT . $row->url;
     }
 
     /** @return array{width:int,height:int}|null */
@@ -861,22 +986,13 @@ class SectionPresenter
         }
 
         $media = $this->mediaMap[$id] ?? null;
-        // Stored at upload time: no disk read per render.
-        if (!empty($media->width) && !empty($media->height)) {
-            return $this->imageDimensions[$id] = [
-                'width'  => (int) $media->width,
-                'height' => (int) $media->height,
-            ];
-        }
         $path = $media->file_path ?? '';
         if (!str_starts_with((string) ($media->mime ?? ''), 'image/') || $path === '') {
             return $this->imageDimensions[$id] = null;
         }
 
         $localPath = realpath($path);
-        // Files live under PUBLICROOT/uploads (which can differ from APPROOT
-        // in split cPanel installs).
-        $uploads = realpath((defined('PUBLICROOT') ? PUBLICROOT : APPROOT) . '/uploads');
+        $uploads = realpath(APPROOT . '/uploads');
         if (!$localPath || !$uploads || !str_starts_with($localPath, $uploads . DIRECTORY_SEPARATOR) || !is_file($localPath)) {
             return $this->imageDimensions[$id] = null;
         }
@@ -889,7 +1005,7 @@ class SectionPresenter
 
     // ─── Helpers ─────────────────────────────────────────────────────────
 
-    private function sanitizeHex(?string $v): string
+    private function sanitizeHex(mixed $v): string
     {
         return (is_string($v) && preg_match('/^#[0-9A-Fa-f]{3,8}$/', $v)) ? $v : '';
     }

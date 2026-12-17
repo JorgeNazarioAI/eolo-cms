@@ -31,7 +31,7 @@ $sectionId = $section->id;
                 <?php endif; ?>
             </div>
             <div class="media-picker-controls">
-                <div class="form-group u-mb-0">
+                <div class="form-group" style="margin-bottom:0;">
                     <label>Logo del Header</label>
                     <select name="content[logo_media_id]" id="hdr-select-<?= (int)$sectionId ?>" onchange="hdrUpdatePreview('<?= (int)$sectionId ?>', '<?php echo URLROOT; ?>')">
                         <option value="">— Sin logo —</option>
@@ -55,20 +55,20 @@ $sectionId = $section->id;
     </div>
 
     <!-- Navigation Links -->
-    <div style="background:var(--bg-light);border-radius:8px;padding:20px;margin-bottom:20px;">
-        <strong style="color:var(--text-main);">Menú de Navegación</strong>
-        <p style="font-size:12px;color:var(--text-muted);margin:6px 0 15px;">Añade los enlaces del menú principal. Deja vacío para omitir.</p>
+    <div style="background:#f0f4f8;border-radius:8px;padding:20px;margin-bottom:20px;">
+        <strong style="color:var(--brand-navy);">Menú de Navegación</strong>
+        <p style="font-size:12px;color:#666;margin:6px 0 15px;">Añade los enlaces del menú principal. Deja vacío para omitir.</p>
 
         <?php for ($i = 0; $i < 8; $i++):
             $link = $menu_links[$i] ?? (object)[];
         ?>
-        <div class="form-row-2" style="background:var(--white);border:1px solid var(--border-color);padding:10px;border-radius:6px;margin-bottom:8px;">
-            <div class="form-group u-mb-0">
+        <div class="form-row-2" style="background:white;border:1px solid #e2e8f0;padding:10px;border-radius:6px;margin-bottom:8px;">
+            <div class="form-group" style="margin-bottom:0;">
                 <label style="font-size:11px;">Etiqueta #<?php echo $i + 1; ?></label>
                 <input type="text" name="content[menu_links][<?php echo $i; ?>][label]"
                     value="<?php echo htmlspecialchars($link->label ?? ''); ?>" placeholder="Ej: Nosotros">
             </div>
-            <div class="form-group u-mb-0">
+            <div class="form-group" style="margin-bottom:0;">
                 <label style="font-size:11px;">URL / Slug</label>
                 <input type="text" name="content[menu_links][<?php echo $i; ?>][url]"
                     value="<?php echo htmlspecialchars($link->url ?? ''); ?>" placeholder="Ej: /nosotros">
@@ -78,8 +78,8 @@ $sectionId = $section->id;
     </div>
 
     <!-- CTA Button -->
-    <div style="background:var(--bg-light);border:1px solid var(--border-color);border-radius:8px;padding:20px;">
-        <strong style="color:var(--text-main);">Botón de Acción (CTA)</strong>
+    <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:8px;padding:20px;">
+        <strong style="color:var(--brand-navy);">Botón de Acción (CTA)</strong>
         <div class="form-row-2" style="margin-top:12px;">
             <div class="form-group">
                 <label>Texto del Botón</label>

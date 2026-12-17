@@ -21,6 +21,7 @@ class PageModel
 
     /** Cached: does the reusable-blocks schema (Fase 6.3 migration) exist? */
     private static $reusableSupported = null;
+    private static $reusableVersionsSupported = null;
 
     public function __construct()
     {
@@ -46,6 +47,21 @@ class PageModel
             }
         }
         return self::$reusableSupported;
+    }
+
+    private function reusableVersionsSupported(): bool
+    {
+        if (self::$reusableVersionsSupported === null) {
+            try {
+                $pdo = $this->db->getPdo();
+                $column = $pdo->query("SHOW COLUMNS FROM sections LIKE 'reusable_version'")->fetch();
+                $table = $pdo->query("SHOW TABLES LIKE 'reusable_component_versions'")->fetch();
+                self::$reusableVersionsSupported = (bool) ($column && $table);
+            } catch (\Throwable) {
+                self::$reusableVersionsSupported = false;
+            }
+        }
+        return self::$reusableVersionsSupported;
     }
 
     /**
@@ -93,12 +109,21 @@ class PageModel
      */
     public function getSections($pageId, $enabledOnly = true, $includeDeleted = false)
     {
-        $sql = $this->reusableSupported()
-            ? "SELECT s.*, r.content_json AS r_content_json, r.settings_json AS r_settings_json, r.name AS reusable_name
-                  FROM sections s
-                  LEFT JOIN reusable_sections r ON r.id = s.reusable_id
-                 WHERE s.page_id = :page_id"
-            : "SELECT s.* FROM sections s WHERE s.page_id = :page_id";
+        if ($this->reusableVersionsSupported()) {
+            $sql = "SELECT s.*,
+                           CASE WHEN s.reusable_version IS NULL THEN r.content_json ELSE v.content_json END AS r_content_json,
+                           CASE WHEN s.reusable_version IS NULL THEN r.settings_json ELSE v.settings_json END AS r_settings_json,
+                           COALESCE(v.name,r.name) AS reusable_name
+                      FROM sections s
+                      LEFT JOIN reusable_sections r ON r.id=s.reusable_id
+                      LEFT JOIN reusable_component_versions v ON v.reusable_id=s.reusable_id AND v.version=s.reusable_version
+                     WHERE s.page_id=:page_id";
+        } elseif ($this->reusableSupported()) {
+            $sql = "SELECT s.*, r.content_json AS r_content_json, r.settings_json AS r_settings_json, r.name AS reusable_name
+                      FROM sections s LEFT JOIN reusable_sections r ON r.id=s.reusable_id WHERE s.page_id=:page_id";
+        } else {
+            $sql = "SELECT s.* FROM sections s WHERE s.page_id=:page_id";
+        }
         if ($enabledOnly) {
             $sql .= " AND s.is_enabled = 1";
         }
@@ -108,7 +133,9 @@ class PageModel
         else {
             $sql .= " AND s.deleted_at IS NOT NULL";
         }
-        $sql .= " ORDER BY s.sort_order ASC";
+        // Stable sibling ordering is required by composition rows and also
+        // keeps historic flat pages deterministic when sort_order ties.
+        $sql .= " ORDER BY s.sort_order ASC, s.id ASC";
 
         $this->db->query($sql);
         $this->db->bind(':page_id', $pageId);
@@ -267,7 +294,7 @@ class PageModel
         if (!$src) return false;
 
         $newTitle = mb_substr('Copia: ' . $src->title, 0, 200);
-        $newSlug  = $this->dedupSlug($src->slug . '-copia');
+        $newSlug = $this->guardSlug(rtrim(substr($src->slug, 0, 194), '-') . '-copia', null);
 
         // 1. Clone the page row — status forced to DRAFT.
         $this->db->query(
@@ -310,30 +337,11 @@ class PageModel
 
     /**
      * Cross-namespace save-guard. Resolves the slug against system routes,
-     * existing pages and redirects. Falls back to the legacy pages-only
-     * dedup if the Router isn't bootstrapped (e.g. CLI/migrations).
+     * existing pages and redirects in both web and command-line calls.
      */
     private function guardSlug(string $slug, ?int $excludeId): string
     {
-        try {
-            return (new \App\Core\SlugValidator())->resolve($slug, 'page', $excludeId);
-        } catch (\Throwable $e) {
-            return $this->dedupSlug(\App\Core\SlugValidator::normalize($slug));
-        }
-    }
-
-    /** Find an unused slug by appending -2, -3 … on collision. */
-    private function dedupSlug(string $base): string
-    {
-        $slug = mb_substr($base, 0, 200);
-        $n = 2;
-        while (true) {
-            $this->db->query("SELECT id FROM pages WHERE slug = :s LIMIT 1");
-            $this->db->bind(':s', $slug);
-            if (!$this->db->single()) return $slug;
-            $slug = mb_substr($base . '-' . $n++, 0, 200);
-            if ($n > 1000) return mb_substr($base . '-' . time(), 0, 200);
-        }
+        return (new \App\Core\SlugValidator())->resolve($slug, 'page', $excludeId);
     }
 
     public function restore($id)
@@ -502,7 +510,18 @@ class PageModel
 
     public function getSectionById($id)
     {
-        if ($this->reusableSupported()) {
+        if ($this->reusableVersionsSupported()) {
+            $this->db->query(
+                "SELECT s.*,
+                        CASE WHEN s.reusable_version IS NULL THEN r.content_json ELSE v.content_json END AS r_content_json,
+                        CASE WHEN s.reusable_version IS NULL THEN r.settings_json ELSE v.settings_json END AS r_settings_json,
+                        COALESCE(v.name,r.name) AS reusable_name
+                   FROM sections s
+                   LEFT JOIN reusable_sections r ON r.id=s.reusable_id
+                   LEFT JOIN reusable_component_versions v ON v.reusable_id=s.reusable_id AND v.version=s.reusable_version
+                  WHERE s.id=:id"
+            );
+        } elseif ($this->reusableSupported()) {
             $this->db->query(
                 "SELECT s.*, r.content_json AS r_content_json, r.settings_json AS r_settings_json, r.name AS reusable_name
                    FROM sections s
@@ -600,8 +619,14 @@ class PageModel
         $row = $this->db->single();
         $order = ($row->max_order ?? -1) + 1;
 
-        $this->db->query("INSERT INTO sections (page_id, reusable_id, type, sort_order, is_enabled, content_json, settings_json)
-                          VALUES (:page_id, :rid, :type, :sort_order, 1, :content, :settings)");
+        if ($this->reusableVersionsSupported()) {
+            $this->db->query("INSERT INTO sections (page_id,reusable_id,reusable_version,type,sort_order,is_enabled,content_json,settings_json)
+                              VALUES (:page_id,:rid,:rversion,:type,:sort_order,1,:content,:settings)");
+            $this->db->bind(':rversion', (int) ($block->version ?? 1));
+        } else {
+            $this->db->query("INSERT INTO sections (page_id, reusable_id, type, sort_order, is_enabled, content_json, settings_json)
+                              VALUES (:page_id, :rid, :type, :sort_order, 1, :content, :settings)");
+        }
         $this->db->bind(':page_id', $pageId);
         $this->db->bind(':rid', $reusableId);
         $this->db->bind(':type', $block->type);
@@ -688,7 +713,11 @@ class PageModel
 
         // Carry the reusable link so duplicating a global block keeps it in
         // sync; only when the reusable schema exists (graceful degradation).
-        if ($this->reusableSupported()) {
+        if ($this->reusableVersionsSupported()) {
+            $this->db->query("INSERT INTO sections (page_id,reusable_id,reusable_version,type,sort_order,is_enabled,content_json,settings_json) VALUES (:page_id,:reusable_id,:reusable_version,:type,:sort_order,:is_enabled,:content_json,:settings_json)");
+            $this->db->bind(':reusable_version', (int) ($section->reusable_version ?? 1));
+            $this->db->bind(':reusable_id', $section->reusable_id ?? null);
+        } elseif ($this->reusableSupported()) {
             $this->db->query("INSERT INTO sections (page_id, reusable_id, type, sort_order, is_enabled, content_json, settings_json) VALUES (:page_id, :reusable_id, :type, :sort_order, :is_enabled, :content_json, :settings_json)");
             $this->db->bind(':reusable_id', $section->reusable_id ?? null);
         } else {

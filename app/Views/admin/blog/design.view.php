@@ -1,6 +1,6 @@
 <?php require APPROOT . '/app/Views/admin/layout/header.view.php'; ?>
 
-<div class="page-header u-mb-20">
+<div class="page-header" style="margin-bottom: 20px;">
     <h1><?php echo htmlspecialchars($title); ?></h1>
     <p style="color: var(--text-muted); margin-top: 5px;">Elige cómo se presentarán los artículos en tu sitio web público.</p>
 </div>
@@ -21,7 +21,7 @@
             <!-- Grid Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="grid" <?php echo ($blogSettings->layout === 'grid') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'grid') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'grid') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; opacity: 0.7;">
                         <div style="height: 60px; background: #cbd5e1; border-radius: 4px;"></div>
                         <div style="height: 60px; background: #cbd5e1; border-radius: 4px;"></div>
@@ -36,11 +36,11 @@
             <!-- List Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="list" <?php echo ($blogSettings->layout === 'list') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'list') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'list') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; opacity: 0.7;">
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
-                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: var(--bg-light); border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
+                        <div style="display: flex; gap: 10px;"><div style="width: 40px; height: 30px; background: #cbd5e1; border-radius: 4px;"></div><div style="flex: 1; height: 30px; background: #e2e8f0; border-radius: 4px;"></div></div>
                     </div>
                     <strong style="display: block; color: var(--text-main); font-size: 16px; margin-bottom: 5px;">Lista Moderna</strong>
                     <span style="font-size: 13px; color: var(--text-muted);">Imagen a la izquierda, texto a la derecha. Estilo noticias.</span>
@@ -50,7 +50,7 @@
             <!-- Masonry Option -->
             <label style="cursor: pointer;">
                 <input type="radio" name="layout" value="masonry" <?php echo ($blogSettings->layout === 'masonry') ? 'checked' : ''; ?> style="display: none;">
-                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'masonry') ? 'var(--brand-orange)' : 'var(--border-color)'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
+                <div style="border: 2px solid <?php echo ($blogSettings->layout === 'masonry') ? 'var(--brand-orange)' : '#e2e8f0'; ?>; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.2s;" class="layout-card">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; opacity: 0.7; align-items: start;">
                         <div style="height: 80px; background: #cbd5e1; border-radius: 4px;"></div>
                         <div style="height: 40px; background: #cbd5e1; border-radius: 4px;"></div>
@@ -65,7 +65,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 15px;">
-            <i data-lucide="save" class="u-icon-18"></i> Guardar Diseño
+            <i data-lucide="save" style="width: 18px;"></i> Guardar Diseño
         </button>
     </div>
 </form>

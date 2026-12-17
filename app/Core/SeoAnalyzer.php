@@ -53,7 +53,14 @@ class SeoAnalyzer
 
         $html = (string) ($in['content_html'] ?? '');
         $hasHtml = $html !== '';
-        $parsed = $hasHtml ? $this->parseHtml($html) : null;
+        $templateH1 = trim((string) ($in['template_h1'] ?? ''));
+        $parsed = $hasHtml ? $this->parseHtml($html) : ($templateH1 !== '' ? $this->parseHtml('') : null);
+        if ($parsed !== null && $templateH1 !== '') {
+            $parsed['h1_count']++;
+            $parsed['h1_text'] = $templateH1;
+            array_unshift($parsed['heading_levels'], 1);
+        }
+        $hasStructure = $parsed !== null;
         $contentText = $hasHtml
             ? ($parsed['text'] ?? '')
             : (string) ($in['content_text'] ?? '');
@@ -139,7 +146,7 @@ class SeoAnalyzer
                 $add('kw_first_10', 'Palabra clave al inicio', $inFirst10, 'medium',
                     $inFirst10 ? 'La palabra clave aparece en el primer 10% del texto.' : 'Intenta introducir la palabra clave al inicio del texto.', 5);
             }
-            if ($hasHtml) {
+            if ($hasStructure) {
                 $add('kw_h1', 'Palabra clave en el H1', mb_strpos(mb_strtolower($parsed['h1_text']), $kw) !== false, 'medium',
                     'Incluye la palabra clave en el encabezado H1.', 6);
 
@@ -155,15 +162,18 @@ class SeoAnalyzer
                     $kwInSubheading ? 'La palabra clave aparece en tus subtítulos.' : 'Intenta incluir la palabra clave en al menos un subtítulo (H2/H3).', 5);
 
                 // Keyword in image ALT text
-                $kwInAlt = false;
-                foreach ($parsed['img_alts'] ?? [] as $alt) {
-                    if (mb_strpos($alt, $kw) !== false) {
-                        $kwInAlt = true;
-                        break;
+                $informativeAlts = $parsed['img_alts'] ?? [];
+                if ($informativeAlts !== []) {
+                    $kwInAlt = false;
+                    foreach ($informativeAlts as $alt) {
+                        if (mb_strpos($alt, $kw) !== false) {
+                            $kwInAlt = true;
+                            break;
+                        }
                     }
+                    $add('kw_img_alt', 'Palabra clave en ALT de imágenes', $kwInAlt, 'low',
+                        $kwInAlt ? 'La palabra clave aparece en el texto ALT de al menos una imagen.' : 'Añade la palabra clave en el texto ALT de alguna imagen.', 5);
                 }
-                $add('kw_img_alt', 'Palabra clave en ALT de imágenes', $kwInAlt, 'low',
-                    $kwInAlt ? 'La palabra clave aparece en el texto ALT de al menos una imagen.' : 'Añade la palabra clave en el texto ALT de alguna imagen.', 5);
             }
         } else {
             $add('kw_set', 'Palabra clave principal', false, 'low',
@@ -171,7 +181,7 @@ class SeoAnalyzer
         }
 
         // ── Content structure (HTML bodies only) ─────────────────────────
-        if ($hasHtml) {
+        if ($hasStructure) {
             $add('h1', 'Encabezado H1 único', $parsed['h1_count'] === 1, 'high',
                 $parsed['h1_count'] === 0 ? 'No hay un H1. Añade un encabezado principal.'
                 : ($parsed['h1_count'] > 1 ? "Hay {$parsed['h1_count']} H1; debería haber solo uno." : 'H1 único.'),
@@ -179,6 +189,21 @@ class SeoAnalyzer
             
             $add('headings', 'Subtítulos (H2/H3)', $parsed['subheading_count'] > 0, 'low',
                 'Usa subtítulos H2/H3 para estructurar el contenido.', 4);
+
+            $headingHierarchyOk = true;
+            $previousLevel = 1;
+            foreach ($parsed['heading_levels'] as $level) {
+                if ($level > $previousLevel + 1) {
+                    $headingHierarchyOk = false;
+                    break;
+                }
+                $previousLevel = $level;
+            }
+            $add('heading_hierarchy', 'Jerarquía de encabezados', $headingHierarchyOk, 'low',
+                $headingHierarchyOk
+                    ? 'La jerarquía de H1, H2 y H3 no salta niveles.'
+                    : 'Hay un salto de nivel en los encabezados. Usa H2 antes de H3 para mantener la estructura.',
+                3);
 
             // Wall of text
             $wallOfText = ($wordCount > 400 && $parsed['subheading_count'] === 0);
@@ -247,6 +272,19 @@ class SeoAnalyzer
         $rank = ['critical' => 0, 'high' => 1, 'medium' => 2, 'low' => 3, 'good' => 9];
         usort($checks, fn ($a, $b) => $rank[$a['severity']] <=> $rank[$b['severity']]);
 
+        if (LanguageService::getCurrentLang() !== 'es') {
+            foreach ($checks as &$check) {
+                $prefix = 'seo_check_' . $check['id'];
+                $labelKey = $prefix . '_label';
+                $messageKey = $prefix . ($check['status'] === 'good' ? '_good' : '_issue');
+                $label = LanguageService::translate($labelKey);
+                $message = LanguageService::translate($messageKey);
+                if ($label !== $labelKey) $check['label'] = $label;
+                if ($message !== $messageKey) $check['message'] = $message;
+            }
+            unset($check);
+        }
+
         $counts = ['good' => 0, 'critical' => 0, 'high' => 0, 'medium' => 0, 'low' => 0];
         foreach ($checks as $c) $counts[$c['severity']]++;
 
@@ -301,7 +339,7 @@ class SeoAnalyzer
             'text' => '', 'h1_count' => 0, 'h1_text' => '', 'subheading_count' => 0,
             'img_total' => 0, 'img_missing_alt' => 0, 'internal_links' => 0, 'external_links' => 0,
             'subheadings' => [], 'img_alts' => [], 'paragraph_word_counts' => [],
-            'dom_elements_count' => 0, 'img_missing_dimensions' => 0,
+            'heading_levels' => [], 'dom_elements_count' => 0, 'img_missing_dimensions' => 0,
         ];
 
         $res['text'] = trim(preg_replace('/\s+/u', ' ', strip_tags($html)) ?? '');
@@ -325,13 +363,19 @@ class SeoAnalyzer
         }
         $res['subheading_count'] = count($subheadings);
         $res['subheadings'] = $subheadings;
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//h1 | //h2 | //h3') ?: [] as $heading) {
+            $res['heading_levels'][] = (int) substr(strtolower($heading->nodeName), 1);
+        }
 
         foreach ($dom->getElementsByTagName('img') as $img) {
             $res['img_total']++;
             $alt = trim($img->getAttribute('alt'));
-            if ($alt === '') {
+            // An explicit empty alt is the standard way to mark a decorative
+            // image. Only a missing alt attribute needs editorial attention.
+            if (!$img->hasAttribute('alt')) {
                 $res['img_missing_alt']++;
-            } else {
+            } elseif ($alt !== '') {
                 $res['img_alts'][] = mb_strtolower($alt);
             }
             

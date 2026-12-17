@@ -27,7 +27,7 @@
         align-items: {{ section.content_align }};
         justify-content: {{ section.content_justify }};
         overflow: hidden;
-        padding: 80px 20px;
+        padding: max(clamp(1.5rem, 7vw, 5rem), var(--pb-header-clearance, 0px)) clamp(1rem, 4vw, 2.5rem) clamp(1.5rem, 7vw, 5rem);
     }
     #section-{{ section.id }} .ch-bg {
         position: absolute; inset: 0;
@@ -40,7 +40,7 @@
     }
     #section-{{ section.id }} .ch-inner {
         position: relative; z-index: 2;
-        max-width: 860px; margin: 0;
+        max-width: 860px; min-width: 0; margin: 0; overflow-wrap: anywhere;
         text-align: {{ section.text_align }};
         font-family: {{ section.font_css }};
     }
@@ -73,12 +73,12 @@
     }
     #section-{{ section.id }} .ch-h1 {
         color: {{ section.h1_color }};
-        font-size: {{ section.h1_size }};
+        font-size: min({{ section.h1_size }}, clamp(1.5rem, 1rem + 3.7vw, 5.5rem));
         line-height: 1.1; margin: 0 0 20px; font-weight: 800;
     }
     #section-{{ section.id }} .ch-sub {
         color: {{ section.text_color }};
-        font-size: {{ section.text_size }};
+        font-size: min({{ section.text_size }}, clamp(1rem, .9rem + .65vw, 1.5rem));
         line-height: 1.6; margin: 0 0 32px;
     }
     #section-{{ section.id }} .ch-cta {
@@ -100,6 +100,10 @@
         background: {{ section.cta_hover_bg }};
         color: {{ section.cta_hover_color }};
         border-color: {{ section.cta_hover_bg }};
+    }
+    @media (max-width: 768px) {
+        #section-{{ section.id }} { min-height: 0; }
+        #section-{{ section.id }} .ch-cta { max-width: 100%; white-space: normal; padding-inline: 1.25rem; }
     }
     {# Initial states for animation styles not covered globally in style.css. #}
     {% if anim == 'slideDown' %}#section-{{ section.id }} [data-animation="slideDown"] { transform: translateY(-40px); }{% endif %}
@@ -123,16 +127,16 @@
     {% endif %}
 
     <div class="ch-inner">
-        <h1 class="ch-h1" data-animation="{{ anim }}"
+        <{{ section.title_level|default('h1') }} class="ch-h1 section-title-size--{{ section.title_size|default('normal') }}" data-animation="{{ anim }}"
             style="--animate-duration: {{ section.anim_duration }}ms; --animate-delay: {{ section.anim_delay }}ms;">
             {{ section.h1 }}
-        </h1>
+        </{{ section.title_level|default('h1') }}>
 
         {% if section.subtitle %}
-            <p class="ch-sub" data-animation="{{ anim }}"
+            <div class="ch-sub eolo-rich-content" data-animation="{{ anim }}"
                style="--animate-duration: {{ section.anim_duration }}ms; --animate-delay: {{ section.anim_delay + section.anim_stagger }}ms;">
-                {{ section.subtitle|nl2br_safe }}
-            </p>
+                {{ section.subtitle|rich_text(section.subtitle_format|default('')) }}
+            </div>
         {% endif %}
 
         {% if section.cta_text %}

@@ -14,6 +14,7 @@
 namespace App\Services;
 
 use App\Core\Database;
+use App\Core\CmsVersion;
 use ZipArchive;
 use Exception;
 
@@ -28,6 +29,7 @@ class BackupService
         'storage/cache',
         'storage/keys',
         'storage/tmp_restore',
+        'storage/update.lock', // transient updater marker and stable lock guard
         'storage/tmp_update', // updater staging (timestamped) — never snapshot it
         'node_modules',
         '.git',
@@ -79,7 +81,7 @@ class BackupService
         $manifest = [
             'timestamp' => time(),
             'date' => date('Y-m-d H:i:s'),
-            'cms_version' => defined('CMS_VERSION') ? CMS_VERSION : '1.0.0',
+            'cms_version' => CmsVersion::installed(),
             'includes' => [],
             'php_version' => PHP_VERSION,
             'files' => []

@@ -14,10 +14,8 @@ use App\Core\Database;
  *   • Hooks  — escucha `form.submitted` para crear leads automáticamente
  *   • Tables — app_crm_leads y app_crm_lead_notes, creadas al instalar
  *
- * Estado: esqueleto. register() cablea sidebar, rutas y el hook de captura;
- * los controladores, modelos (LeadModel/NoteModel) y el LeadParser se añaden
- * en el siguiente paso. La captura de formularios usa por ahora un parseo
- * mínimo inline, marcado con TODO para extraerlo a LeadParser.
+ * El CRM reúne leads capturados por formularios o importados por CSV.
+ * La administración dispone de Kanban, tabla, métricas, notas y gestión de campos.
  */
 final class CRMApp extends AbstractApp
 {
@@ -45,17 +43,17 @@ final class CRMApp extends AbstractApp
         $r->add('admin/apps/eolo-crm/dashboard',           $base . 'dashboard');    // Panel / métricas
         $r->add('admin/apps/eolo-crm/table',               $base . 'table');        // Vista de tabla
         $r->add('admin/apps/eolo-crm/fields',              $base . 'fields');       // Gestión de campos
-        $r->add('admin/apps/eolo-crm/fields/save',         $base . 'saveField');
-        $r->add('admin/apps/eolo-crm/fields/delete/:id',   $base . 'deleteField');
+        $r->add('admin/apps/eolo-crm/fields/save',         $base . 'saveField', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
+        $r->add('admin/apps/eolo-crm/fields/delete/:id',   $base . 'deleteField', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
         $r->add('admin/apps/eolo-crm/import',              $base . 'importForm');   // subir CSV (GET)
-        $r->add('admin/apps/eolo-crm/import/submit',       $base . 'importSubmit'); // procesar (POST)
+        $r->add('admin/apps/eolo-crm/import/submit',       $base . 'importSubmit', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']); // procesar (POST)
         $r->add('admin/apps/eolo-crm/settings',            $base . 'settings');     // configuración
-        $r->add('admin/apps/eolo-crm/settings/save',       $base . 'saveSettings');
-        $r->add('admin/apps/eolo-crm/update-status',       $base . 'updateStatus'); // estado + orden (AJAX)
+        $r->add('admin/apps/eolo-crm/settings/save',       $base . 'saveSettings', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
+        $r->add('admin/apps/eolo-crm/update-status',       $base . 'updateStatus', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']); // estado + orden (AJAX)
         $r->add('admin/apps/eolo-crm/lead/:id',            $base . 'show');         // detalle (JSON)
-        $r->add('admin/apps/eolo-crm/lead/:id/note',       $base . 'addNote');
-        $r->add('admin/apps/eolo-crm/lead/:id/update-value', $base . 'updateValue');
-        $r->add('admin/apps/eolo-crm/lead/create',         $base . 'createLead');
+        $r->add('admin/apps/eolo-crm/lead/:id/note',       $base . 'addNote', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
+        $r->add('admin/apps/eolo-crm/lead/:id/update-value', $base . 'updateValue', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
+        $r->add('admin/apps/eolo-crm/lead/create',         $base . 'createLead', ['methods' => ['POST'], 'role' => 'CLIENT_ADMIN']);
         $r->add('admin/apps/eolo-crm/export',              $base . 'export');       // CSV
 
         // ── Hook: captura automática de leads desde formularios ──────────

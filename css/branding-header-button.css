@@ -1,0 +1,82 @@
+.brand-header-button {
+    container: menu-appearance / inline-size;
+    margin-bottom: 24px;
+    scroll-margin-top: calc(var(--admin-topbar-height, 70px) + 16px);
+}
+.brand-header-button .brand-menu-color-mode { margin-top: 14px; }
+.brand-header-button [hidden] { display: none; }
+.brand-header-button .bm-header-help { font-weight: 400; }
+.brand-header-button .bm-header-actions { margin-top: 16px; }
+.brand-button-shapes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    gap: 10px;
+    margin: 14px 0;
+    border: 0;
+    min-inline-size: 0;
+}
+.brand-button-shapes legend { padding-bottom: 6px; font-size: .875rem; font-weight: 600; }
+.brand-button-shape {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: .875rem;
+}
+.brand-button-shape:has(:checked) { border-color: var(--brand-orange); box-shadow: inset 0 0 0 1px var(--brand-orange); }
+.brand-button-shape input { accent-color: var(--brand-orange); }
+.brand-button-sample {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 5px 12px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    color: var(--text-main);
+}
+.brand-button-sample.is-solid { color: var(--white); background: var(--text-main); border-color: var(--text-main); }
+.brand-header-button :is(button, a, input, select):focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
+.brand-header-button [data-brand-button-panel=mobile] a { display: inline-block; margin-bottom: 8px; }
+.brand-menu-button-shortcut { margin-block: 8px 16px; }
+.bpv-button-options {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--white);
+}
+.bpv-button-options p { margin-top: 6px; line-height: 1.4; font-size: .8rem; }
+.bpv-button-interaction { display: flex; flex-wrap: wrap; gap: 5px; }
+.bpv-button-interaction button { flex: 1 1 115px; }
+#brandingPreview .bp-nav-cta {
+    --bp-button-fill: var(--bp-menu-btn-trans-bg);
+    --bp-button-text: var(--bp-menu-btn-trans-text);
+    --bp-button-hover: var(--bp-menu-btn-trans-hover-bg);
+}
+#brandingPreview .menu-scrolled .bp-nav-cta {
+    --bp-button-fill: var(--bp-menu-btn-bg);
+    --bp-button-text: var(--bp-menu-btn-text);
+    --bp-button-hover: var(--bp-menu-btn-hover-bg);
+}
+#brandingPreview .bp-nav-cta:not(.is-outline) { background: var(--bp-button-fill); color: var(--bp-button-text); border-color: var(--bp-button-fill); }
+#brandingPreview .bp-nav-cta.is-outline { background: transparent; color: var(--bp-button-fill); border-color: var(--bp-button-fill); }
+#brandingPreview:not([data-button-interaction=rest]) .bp-nav-cta:not(.is-outline):hover,
+#brandingPreview[data-button-interaction=hover] .bp-nav-cta:not(.is-outline) {
+    background: var(--bp-button-hover);
+    border-color: var(--bp-button-hover);
+}
+#brandingPreview:not([data-button-interaction=rest]) .bp-nav-cta.is-outline:hover,
+#brandingPreview[data-button-interaction=hover] .bp-nav-cta.is-outline {
+    background: var(--bp-button-fill);
+    color: var(--bp-button-text);
+}
+#brandingPreview .bp-mobile-cta,
+#brandingPreview .bp-mobile-cta:hover { background: transparent; color: var(--bp-mobile-menu-link); }
+.bpv-button-interaction button[aria-pressed=true] {
+    background: var(--brand-navy);
+    color: #fff;
+    border-color: var(--brand-navy);
+}

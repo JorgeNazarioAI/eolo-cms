@@ -28,79 +28,31 @@
         }).then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); });
     }
 
-    /* ── Drag & Drop (solo en la vista Kanban) ────────────────────────── */
-    var dragged = null;
-
-    if (board) {
-    board.addEventListener('dragstart', function (e) {
-        var card = e.target.closest('.crm-card');
-        if (!card) return;
-        dragged = card;
-        card.classList.add('is-dragging');
-        e.dataTransfer.effectAllowed = 'move';
-    });
-
-    board.addEventListener('dragend', function () {
-        if (dragged) dragged.classList.remove('is-dragging');
-        dragged = null;
-        document.querySelectorAll('.crm-col__body.is-dragover')
-            .forEach(function (z) { z.classList.remove('is-dragover'); });
-    });
-
-    board.addEventListener('dragover', function (e) {
-        var zone = e.target.closest('[data-dropzone]');
-        if (!zone || !dragged) return;
-        e.preventDefault();
-        zone.classList.add('is-dragover');
-
-        // Inserta visualmente la tarjeta en la posición bajo el cursor.
-        var after = cardAfter(zone, e.clientY);
-        if (after == null) zone.appendChild(dragged);
-        else zone.insertBefore(dragged, after);
-    });
-
-    board.addEventListener('dragleave', function (e) {
-        var zone = e.target.closest('[data-dropzone]');
-        if (zone && !zone.contains(e.relatedTarget)) zone.classList.remove('is-dragover');
-    });
-
-    board.addEventListener('drop', function (e) {
-        var zone = e.target.closest('[data-dropzone]');
-        if (!zone || !dragged) return;
-        e.preventDefault();
-        zone.classList.remove('is-dragover');
-
-        var col    = zone.closest('.crm-col');
-        var status = col.dataset.status;
-        var leadId = parseInt(dragged.dataset.id, 10);
-        var orderedIds = Array.prototype.map.call(
-            zone.querySelectorAll('.crm-card'),
-            function (c) { return parseInt(c.dataset.id, 10); }
-        );
-
-        refreshCounts();
-        updateEmptyStates();
-
-        postJSON(UPDATE_URL, { leadId: leadId, status: status, orderedIds: orderedIds })
-            .then(function (res) {
-                if (!res || res.status !== 'ok') {
-                    alert('No se pudo guardar el cambio. Recarga la página.');
+    var savingOrder = false;
+    board?.querySelectorAll('[data-dropzone]').forEach(function (zone) {
+        window.EoloSortable?.create(zone, {
+            itemSelector: '.crm-card', handleSelector: '.crm-card__grip', group: 'crm-kanban',
+            canStart: function () { return !savingOrder; },
+            onSort: async function (ids, change) {
+                savingOrder = true;
+                try {
+                    var result = await postJSON(UPDATE_URL, {
+                        leadId: Number(change.item.dataset.id),
+                        status: zone.closest('.crm-col').dataset.status,
+                        orderedIds: ids.map(Number),
+                    });
+                    if (result?.status !== 'ok') throw new Error('save');
+                } catch (_) {
+                    change.restore();
+                    window.EoloAdminNotify?.show(board.dataset.orderError, 'error');
+                } finally {
+                    savingOrder = false;
+                    refreshCounts();
+                    updateEmptyStates();
                 }
-            });
+            },
+        });
     });
-    } // end if (board)
-
-    function cardAfter(zone, y) {
-        var cards = Array.prototype.slice.call(
-            zone.querySelectorAll('.crm-card:not(.is-dragging)')
-        );
-        return cards.reduce(function (closest, card) {
-            var box = card.getBoundingClientRect();
-            var offset = y - box.top - box.height / 2;
-            if (offset < 0 && offset > closest.offset) return { offset: offset, el: card };
-            return closest;
-        }, { offset: -Infinity, el: null }).el;
-    }
 
     function refreshCounts() {
         document.querySelectorAll('.crm-col').forEach(function (col) {
@@ -135,7 +87,7 @@
     document.addEventListener('click', function (e) {
         var el = e.target.closest('.crm-card, .crm-row');
         // Prevent opening if the click originated on a link inside the card
-        if (e.target.closest('a') && e.target.closest('.crm-card')) return;
+        if (e.target.closest('a, .crm-card__grip') && e.target.closest('.crm-card')) return;
         if (!el || !el.dataset.id) return;
         openLead(parseInt(el.dataset.id, 10));
     });

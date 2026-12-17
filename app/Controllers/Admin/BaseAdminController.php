@@ -160,6 +160,12 @@ class BaseAdminController extends Controller
         exit;
     }
 
+    /** Invoked by Router after authenticated construction and before the action. */
+    final public function authorizeRoute(string $role): void
+    {
+        $this->requireRole($role);
+    }
+
     protected function requireRole($role)
     {
         if (!$this->userModel->hasPermission($this->currentUser->role, $role)) {

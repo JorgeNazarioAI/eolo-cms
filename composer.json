@@ -15,11 +15,11 @@
         "ext-pdo": "*",
         "ext-sodium": "*",
         "ext-zip": "*",
-        "enshrined/svg-sanitize": "^1.1",
+        "enshrined/svg-sanitize": "^1.0",
         "ezyang/htmlpurifier": "^4.17",
         "phpmailer/phpmailer": "^7.5",
-        "spomky-labs/otphp": "^11.5",
-        "twig/twig": "^3.10"
+        "spomky-labs/otphp": "^11.5.2",
+        "twig/twig": "^3.31.1"
     },
     "require-dev": {
         "phpunit/phpunit": "^10.5"
@@ -41,10 +41,11 @@
     },
     "scripts": {
         "test":      "phpunit",
-        "test:unit": "phpunit --testsuite unit",
-        "test:int":  "phpunit --testsuite integration",
+        "test:unit": "phpunit --testsuite unit --do-not-cache-result --fail-on-skipped",
+        "test:int":  "phpunit --testsuite integration --do-not-cache-result --fail-on-skipped",
         "test:cov":  "phpunit --coverage-text --coverage-html=storage/cache/coverage",
-        "lint":      "find app database tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l && php -l index.php",
-        "ci":        ["@lint", "@test"]
+        "lint":      "find app apps bin database eolo-setup scripts tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l && php -l index.php",
+        "i18n:check": "@php scripts/i18n-parity.php",
+        "ci":        ["@lint", "@i18n:check", "@test:unit", "@test:int"]
     }
 }

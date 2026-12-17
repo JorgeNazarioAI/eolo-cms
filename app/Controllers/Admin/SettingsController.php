@@ -13,7 +13,14 @@
  */
 namespace App\Controllers\Admin;
 
+use App\Core\BrandingPresenter;
+use App\Core\Database;
+use App\Core\MailService;
+use App\Core\Security;
 use App\Models\SettingsModel;
+use App\Services\BrandImageUpload;
+use App\Services\FooterLogo;
+use App\Services\MaintenanceAccess;
 
 class SettingsController extends BaseAdminController
 {
@@ -121,10 +128,32 @@ class SettingsController extends BaseAdminController
             }
         }
 
+        $logoErrors = $_SESSION['footer_logo_errors'] ?? [];
+        unset($_SESSION['footer_logo_errors']);
+        $seo = $this->settingsModel->get('seo');
+        $mainLogo = $seo->site_logo_dark ?? '';
+        $palette = BrandingPresenter::load($this->settingsModel);
+        $logo = FooterLogo::settings((array) ($footer->logo ?? []));
+        $root = defined('PUBLICROOT') ? PUBLICROOT : APPROOT;
+        if ($logo['path'] !== '' && !is_file($root . $logo['path'])) {
+            $logo = FooterLogo::settings(array_replace($logo, ['path' => '']));
+        }
         $this->twig('admin/settings/footer', $this->adminLayoutData([
             'active_key' => 'settings.footer',
             'title'      => 'Configuración de Footer',
             'footer'     => $footer,
+            'footer_logo' => $logo,
+            'footer_main_logo' => $mainLogo ?: '/imag/logo-eolo-web-dark.svg',
+            'footer_logo_bg' => $palette['footer_bg'],
+            'footer_logo_text' => $palette['footer_text'],
+            'footer_logo_rules' => BrandImageUpload::rules('footer_logo'),
+            'footer_logo_errors' => $logoErrors,
+            'footer_logo_widths' => [
+                'desktop' => FooterLogo::DESKTOP_WIDTH,
+                'mobile' => FooterLogo::MOBILE_WIDTH,
+                'min' => FooterLogo::MIN_WIDTH,
+                'max' => FooterLogo::MAX_WIDTH,
+            ],
         ]));
     }
 
@@ -140,8 +169,8 @@ class SettingsController extends BaseAdminController
                 foreach ($_POST['col1_text'] as $i => $text) {
                     if (!empty(trim($text))) {
                         $col1_links[] = [
-                            'text' => htmlspecialchars(trim($text)),
-                            'url' => htmlspecialchars(trim($_POST['col1_url'][$i] ?? '#'))
+                            'text' => htmlspecialchars(trim($text), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+                            'url' => htmlspecialchars(trim($_POST['col1_url'][$i] ?? '#'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)
                         ];
                     }
                 }
@@ -153,8 +182,8 @@ class SettingsController extends BaseAdminController
                 foreach ($_POST['col2_text'] as $i => $text) {
                     if (!empty(trim($text))) {
                         $col2_links[] = [
-                            'text' => htmlspecialchars(trim($text)),
-                            'url' => htmlspecialchars(trim($_POST['col2_url'][$i] ?? '#'))
+                            'text' => htmlspecialchars(trim($text), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+                            'url' => htmlspecialchars(trim($_POST['col2_url'][$i] ?? '#'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)
                         ];
                     }
                 }
@@ -184,34 +213,33 @@ class SettingsController extends BaseAdminController
             }
 
             $footerData = [
-                'company_text' => htmlspecialchars(trim($_POST['company_text'] ?? '')),
+                'company_text' => htmlspecialchars(trim($_POST['company_text'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                 'contact' => [
                     'email' => filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL),
-                    'phone' => htmlspecialchars(trim($_POST['phone'] ?? '')),
-                    'address' => htmlspecialchars(trim($_POST['address'] ?? '')),
+                    'phone' => htmlspecialchars(trim($_POST['phone'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+                    'address' => htmlspecialchars(trim($_POST['address'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                 ],
                 'social' => $socialData,
                 'sections' => [
                     'column1' => [
-                        'title' => htmlspecialchars(trim($_POST['col1_title'] ?? 'Empresa')),
+                        'title' => htmlspecialchars(trim($_POST['col1_title'] ?? 'Empresa'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                         'links' => $col1_links
                     ],
                     'column2' => [
-                        'title' => htmlspecialchars(trim($_POST['col2_title'] ?? 'Soporte')),
+                        'title' => htmlspecialchars(trim($_POST['col2_title'] ?? 'Soporte'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                         'links' => $col2_links
                     ]
                 ]
             ];
 
-            if ($this->settingsModel->set('footer', $footerData)) {
+            $errors = $this->saveFooterSettings($footerData);
+            if ($errors === []) {
                 $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, ['key' => 'footer']);
                 (new \App\Core\CacheService())->clearAll();
-                // Success
-                header('Location: ' . URLROOT . '/admin/settings/footer?success=1');
-            }
-            else {
-                // Failure - still redirect but maybe with an error
-                header('Location: ' . URLROOT . '/admin/settings/footer?error=1');
+                header('Location: ' . URLROOT . '/admin/settings/footer?success=1', true, 303);
+            } else {
+                $_SESSION['footer_logo_errors'] = $errors;
+                header('Location: ' . URLROOT . '/admin/settings/footer#footer-logo-settings', true, 303);
             }
             exit;
         }
@@ -219,6 +247,85 @@ class SettingsController extends BaseAdminController
         // If not POST, redirect to form
         header('Location: ' . URLROOT . '/admin/settings/footer');
         exit;
+    }
+
+    private function saveFooterSettings(array $footerData): array
+    {
+        $input = $_POST['footer_logo'] ?? null;
+        $upload = $_FILES['file_footer_logo'] ?? null;
+        $hasUpload = $upload !== null && ($upload['error'] ?? null) !== UPLOAD_ERR_NO_FILE;
+        $errors = [];
+        $widths = [];
+        $bytes = null;
+        if ($hasUpload) {
+            try {
+                $bytes = FooterLogo::read($upload);
+            } catch (\DomainException $error) {
+                $errors['file'] = $error->getMessage();
+            }
+        }
+
+        $mode = $input['mode'] ?? null;
+        $remove = ($input['remove'] ?? '') === '1';
+        if ($input !== null) {
+            if (!in_array($mode, FooterLogo::MODES, true)) {
+                $errors['mode'] = 'Elige qué logo se mostrará en el pie.';
+            }
+            foreach (['desktop_width', 'mobile_width'] as $field) {
+                $widths[$field] = FooterLogo::width($input[$field] ?? null);
+                if ($widths[$field] === null) {
+                    $errors[$field] = 'Introduce un ancho entero entre ' . FooterLogo::MIN_WIDTH . ' y ' . FooterLogo::MAX_WIDTH . ' px.';
+                }
+            }
+        }
+        if ($errors) {
+            return $errors;
+        }
+
+        $root = defined('PUBLICROOT') ? PUBLICROOT : APPROOT;
+        $pdo = Database::getInstance()->getPdo();
+        $createdPath = '';
+        try {
+            $pdo->beginTransaction();
+            $current = (array) $this->settingsModel->getForUpdate('footer');
+            $logo = FooterLogo::settings((array) ($current['logo'] ?? []));
+            $previousPath = $logo['path'];
+            if ($input !== null) {
+                $logo = array_replace($logo, $widths, ['mode' => $mode]);
+            }
+            if ($bytes !== null) {
+                $createdPath = FooterLogo::store($upload, $bytes, $root);
+                $logo['path'] = $createdPath;
+                $name = basename(str_replace('\\', '/', mb_scrub($upload['name'], 'UTF-8')));
+                $logo['name'] = mb_strcut(preg_replace('/[[:cntrl:]]/u', '', $name), 0, 240, 'UTF-8');
+            } elseif ($remove) {
+                $logo['path'] = $logo['name'] = '';
+            }
+
+            if ($input !== null && $logo['mode'] === 'custom'
+                && ($logo['path'] === '' || !is_file($root . $logo['path']))) {
+                $pdo->rollBack();
+                return ['file' => 'Sube un logo o elige usar el logo principal o mostrar el pie sin logo.'];
+            }
+            $footerData = array_replace($current, $footerData, ['logo' => $logo]);
+            if (!$this->settingsModel->set('footer', $footerData)) {
+                throw new \RuntimeException('Could not save footer settings.');
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if ($createdPath !== '') {
+                @unlink($root . $createdPath);
+            }
+            app_log('[footer] ' . $error->getMessage());
+            return ['general' => 'No se pudo guardar la configuración del pie. Inténtalo de nuevo.'];
+        }
+        if ($previousPath !== '' && $previousPath !== $logo['path']) {
+            @unlink($root . $previousPath);
+        }
+        return [];
     }
 
     // El botón de WhatsApp se migró a la App eolo-whatsapp (apps/eolo-whatsapp).
@@ -229,63 +336,83 @@ class SettingsController extends BaseAdminController
      */
     public function maintenance()
     {
-        $maintenance = $this->settingsModel->get('maintenance') ?: (object) [
-            'enabled'     => false,
-            'message'     => 'Nuestro sitio web se encuentra actualmente en mantenimiento. Pronto estaremos de vuelta.',
-            'bypass_user' => '',
-            'bypass_pass' => '',
-            'bg_color'    => '#1c2234',
-            'title_color' => '#d4752f',
-            'text_color'  => '#ffffff',
-        ];
-
+        $maintenance = $this->settingsModel->get('maintenance');
         $this->twig('admin/settings/maintenance', $this->adminLayoutData([
-            'active_key'  => 'settings.maintenance',
-            'title'       => 'Mantenimiento del Sitio',
-            'maintenance' => $maintenance,
+            'active_key'        => 'settings.maintenance',
+            'title'             => 'Mantenimiento del Sitio',
+            'maintenance'       => MaintenanceAccess::view($maintenance),
+            'bypass_configured' => MaintenanceAccess::stamp($maintenance) !== null,
         ]));
     }
 
-    /**
-     * Update maintenance settings
-     */
     public function updateMaintenance()
     {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Colors are injected into a <style> block on the public
-            // maintenance page. A strict hex whitelist is REQUIRED here —
-            // htmlspecialchars does NOT neutralize a CSS-context breakout
-            // (e.g. "#fff;}body{background:url(//evil)}"), and Twig does not
-            // escape for CSS inside <style>. Same defensive pattern the
-            // analytics IDs use in Controller::frontendLayoutData().
-            $sanitizeHex = static function ($value, string $default): string {
-                $value = (string) $value;
-                return preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? strtolower($value) : $default;
-            };
+        $this->requirePost();
+        $action = $_POST['bypass_action'] ?? 'keep';
+        $user = is_string($_POST['bypass_user'] ?? null) ? trim($_POST['bypass_user']) : '';
+        $password = $_POST['bypass_pass'] ?? '';
+        $accountPassword = $_POST['account_password'] ?? '';
+        $target = URLROOT . '/admin/settings/maintenance';
 
-            $maintenanceData = [
-                'enabled' => isset($_POST['enabled']),
-                'message' => htmlspecialchars(trim($_POST['message'] ?? '')),
-                'bypass_user' => htmlspecialchars(trim($_POST['bypass_user'] ?? '')),
-                'bypass_pass' => htmlspecialchars(trim($_POST['bypass_pass'] ?? '')),
-                'bg_color'    => $sanitizeHex($_POST['bg_color']    ?? '', '#1c2234'),
-                'title_color' => $sanitizeHex($_POST['title_color'] ?? '', '#d4752f'),
-                'text_color'  => $sanitizeHex($_POST['text_color']  ?? '', '#ffffff'),
-            ];
-
-            if ($this->settingsModel->set('maintenance', $maintenanceData)) {
-                $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, ['key' => 'maintenance', 'enabled' => $maintenanceData['enabled']]);
-                (new \App\Core\CacheService())->clearAll();
-                header('Location: ' . URLROOT . '/admin/settings/maintenance?success=1');
-            } else {
-                header('Location: ' . URLROOT . '/admin/settings/maintenance?error=1');
-            }
+        if (!in_array($action, ['keep', 'replace', 'retire'], true)
+            || ($action === 'replace' && ($user === '' || mb_strlen($user) > 100
+                || !is_string($password) || strlen($password) > 72 || mb_strlen($password) < 12
+                || str_contains($password, "\0")))) {
+            header('Location: ' . $target . '?error=credentials', true, 303);
             exit;
         }
 
-        header('Location: ' . URLROOT . '/admin/settings/maintenance');
+        if ($action !== 'keep') {
+            $bucket = 'maintenance_settings_' . $this->currentUser->id;
+            if (!Security::checkRateLimit($bucket, 5, 300, false)
+                || !is_string($accountPassword) || strlen($accountPassword) > 4096
+                || !Security::verifyPassword($accountPassword, $this->currentUser->password_hash)) {
+                header('Location: ' . $target . '?error=reauth', true, 303);
+                exit;
+            }
+            Security::clearRateLimit($bucket);
+        }
+
+        $pdo = Database::getInstance()->getPdo();
+        try {
+            $pdo->beginTransaction();
+            $raw = $pdo->query("SELECT value FROM settings WHERE `key` = 'maintenance' FOR UPDATE")->fetchColumn();
+            $stored = $raw === false ? [] : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+            if (!is_array($stored)) {
+                throw new \RuntimeException('Invalid maintenance settings');
+            }
+            $view = MaintenanceAccess::view((object) $_POST);
+            $view['enabled'] = isset($_POST['enabled']);
+            $message = is_string($_POST['message'] ?? null) ? trim($_POST['message']) : '';
+            $view['message'] = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE);
+            $settings = array_replace($stored, $view);
+            if ($action !== 'keep') {
+                unset($settings['bypass_user'], $settings['bypass_pass'], $settings['bypass_hash']);
+            }
+            if ($action === 'replace') {
+                $settings['bypass_user'] = $user;
+                $settings['bypass_hash'] = Security::hashPassword($password);
+            }
+            if (!$this->settingsModel->set('maintenance', $settings)) {
+                throw new \RuntimeException('Maintenance settings could not be saved');
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            header('Location: ' . $target . '?error=1', true, 303);
+            exit;
+        }
+
+        $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, [
+            'key' => 'maintenance', 'enabled' => $settings['enabled'], 'access' => $action,
+        ]);
+        (new \App\Core\CacheService())->clearAll();
+        header('Location: ' . $target . '?success=1', true, 303);
         exit;
     }
+
     /**
      * Show SEO settings form
      */
@@ -309,7 +436,7 @@ class SettingsController extends BaseAdminController
 
         $this->twig('admin/settings/seo', $this->adminLayoutData([
             'active_key' => 'settings.seo',
-            'title'      => 'Configuración Global SEO',
+            'title'      => \App\Core\LanguageService::translate('seo_global_title'),
             'seo'        => $seo,
         ]));
     }
@@ -328,7 +455,7 @@ class SettingsController extends BaseAdminController
 
         $this->twig('admin/settings/seo_local', $this->adminLayoutData([
             'active_key'     => 'seo.local',
-            'title'          => 'SEO Local',
+            'title'          => \App\Core\LanguageService::translate('seo_local_title'),
             'local'          => $local,
             'business_types' => \App\Core\SeoLocal::BUSINESS_TYPES,
         ]));
@@ -365,14 +492,8 @@ class SettingsController extends BaseAdminController
     public function updateSeo()
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Start from the persisted seo array so fields this form does NOT
-            // own (site_logo_light / site_logo_dark / favicon — now managed
-            // under Identidad Visual) are preserved verbatim. Without this,
-            // every SEO save would wipe the logos.
-            $existing = $this->settingsModel->get('seo');
-            $seoData  = is_object($existing) ? (array) $existing : (is_array($existing) ? $existing : []);
-
-            // Fields this form actually edits.
+            // Only patch the fields edited here. Branding may save logos concurrently.
+            $seoData = [];
             $seoData['ga4_id']   = htmlspecialchars(trim($_POST['ga4_id']   ?? ''));
             $seoData['pixel_id'] = htmlspecialchars(trim($_POST['pixel_id'] ?? ''));
             $seoData['og_image'] = htmlspecialchars(trim($_POST['og_image'] ?? ''));
@@ -381,7 +502,7 @@ class SettingsController extends BaseAdminController
 
             // robots.txt is no longer edited here — it moved to the Eolo Sitemap
             // Manager App. Its value lives under seo.robots_txt and is preserved
-            // verbatim because $seoData starts from the persisted seo array.
+            // by merging only the submitted SEO settings.
 
             // 1. Directory setup (only og_image is uploaded from this form now)
             $public_dir = is_dir(APPROOT . "/public") ? APPROOT . "/public" : APPROOT;
@@ -428,7 +549,7 @@ class SettingsController extends BaseAdminController
             // processing moved to BrandingController::update().
             $seoData['og_image'] = $processImage('og_image', $seoData['og_image']);
 
-            if ($this->settingsModel->set('seo', $seoData)) {
+            if ($this->settingsModel->patch('seo', $seoData)) {
                 $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, ['key' => 'seo']);
                 
                 $okRedirect = (new \App\Models\AppModel())->isActive('eolo-seo')
@@ -454,10 +575,13 @@ class SettingsController extends BaseAdminController
     /* SMTP Settings */
     public function smtp()
     {
+        $smtp = (array) $this->settingsModel->get('smtp');
+        $smtp['encryption'] = MailService::encryptionMode($smtp);
+        unset($smtp['pass']);
         $this->twig('admin/settings/smtp', $this->adminLayoutData([
             'active_key' => 'settings.smtp',
             'title'      => 'Configuración Correo (SMTP)',
-            'smtp'       => $this->settingsModel->get('smtp'),
+            'smtp'       => $smtp,
         ]));
     }
 
@@ -468,25 +592,44 @@ class SettingsController extends BaseAdminController
             exit;
         }
 
-        $smtpData = [
-            'host' => trim($_POST['host']),
-            'port' => trim($_POST['port']),
-            'user' => trim($_POST['user']),
-            'pass' => $_POST['pass'],
-            'encryption' => $_POST['encryption'],
-            'from_email' => trim($_POST['from_email']),
-            'from_name' => trim($_POST['from_name'])
-        ];
-
-        if ($this->settingsModel->set('smtp', $smtpData)) {
-            $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, ['key' => 'smtp']);
-            if (class_exists('\App\Core\CacheService')) {
-                (new \App\Core\CacheService())->clearAll();
+        $fields = ['host', 'port', 'user', 'pass', 'encryption', 'from_email', 'from_name'];
+        foreach ($fields as $field) {
+            if (isset($_POST[$field]) && !is_string($_POST[$field])) {
+                header('Location: ' . URLROOT . '/admin/settings/smtp?error=1');
+                exit;
             }
-            header('Location: ' . URLROOT . '/admin/settings/smtp?success=1');
-        } else {
-            header('Location: ' . URLROOT . '/admin/settings/smtp?error=1');
         }
+
+        $pdo = Database::getInstance()->getPdo();
+        try {
+            $pdo->beginTransaction();
+            $raw = $pdo->query("SELECT value FROM settings WHERE `key` = 'smtp' FOR UPDATE")->fetchColumn();
+            $smtpData = $raw === false ? [] : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+            if (!is_array($smtpData)) {
+                throw new \RuntimeException('Invalid SMTP settings');
+            }
+            $smtpData['encryption'] = MailService::encryptionMode(['encryption' => $_POST['encryption'] ?? MailService::encryptionMode($smtpData)]);
+            unset($smtpData['secure']);
+            foreach (['host', 'port', 'user', 'from_email', 'from_name'] as $field) {
+                $smtpData[$field] = trim($_POST[$field] ?? ($smtpData[$field] ?? ''));
+            }
+            if (($_POST['pass'] ?? '') !== '') {
+                $smtpData['pass'] = $_POST['pass'];
+            }
+            if (!$this->settingsModel->set('smtp', $smtpData)) {
+                throw new \RuntimeException('SMTP settings could not be saved');
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            header('Location: ' . URLROOT . '/admin/settings/smtp?error=1');
+            exit;
+        }
+        $this->auditModel->log($this->currentUser->id, 'UPDATE_SETTINGS', 'settings', null, ['key' => 'smtp']);
+        (new \App\Core\CacheService())->clearAll();
+        header('Location: ' . URLROOT . '/admin/settings/smtp?success=1');
         exit;
     }
 }

@@ -1,0 +1,55 @@
+<dialog id="mediaModal" class="sm-overlay" aria-labelledby="mediaModalTitle">
+    <div class="sm-dialog">
+        <div class="sm-header">
+            <h3 id="mediaModalTitle">Biblioteca de medios</h3>
+            <button id="closeMediaModalBtn" class="sm-close" type="button" aria-label="Cerrar biblioteca">&times;</button>
+        </div>
+        <div class="pb-media-scroll">
+            <nav id="mediaBreadcrumbs" class="pb-media-breadcrumbs" aria-label="Carpeta actual"></nav>
+            <form id="mediaSearchForm" class="pb-media-search" role="search">
+                <label class="pb-media-search-text">Buscar por nombre
+                    <input type="search" id="mediaSearch" maxlength="200" autofocus placeholder="Nombre de la imagen">
+                </label>
+                <label>Buscar en
+                    <select id="mediaSearchScope"><option value="folder">Esta carpeta</option><option value="all">Toda la biblioteca</option></select>
+                </label>
+                <button class="btn btn-outline" type="submit">Buscar</button>
+            </form>
+            <details id="mediaUploadPanel" class="pb-media-upload">
+                <summary>Subir imagen</summary>
+                <form id="mediaUploadForm" action="{{ url('admin/media/upload') }}" method="POST" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="images_only" value="1">
+                    <input type="hidden" name="folder_id" id="mediaUploadFolder">
+                    <div id="mediaDropZone" class="pb-media-drop">
+                        <p><strong>Arrastra y suelta una imagen aquí</strong> o selecciónala.</p>
+                        <p>Destino <strong id="mediaUploadDestination">Biblioteca</strong> · JPG, PNG, GIF o WebP hasta 5 MB.</p>
+                        <label for="mediaUploadFile">Seleccionar imagen</label>
+                        <input type="file" name="file" id="mediaUploadFile" accept=".jpg,.jpeg,.png,.gif,.webp" required>
+                    </div>
+                    <div id="mediaUploadDetails" hidden>
+                        <img id="mediaUploadPreview" alt="" hidden>
+                        <p id="mediaUploadFilename"></p>
+                        <label for="mediaUploadTitle">Título (opcional)</label>
+                        <input id="mediaUploadTitle" type="text" name="title" maxlength="255">
+                        <label for="mediaUploadAlt">Texto alternativo</label>
+                        <input id="mediaUploadAlt" type="text" name="alt" required>
+                        <button class="btn btn-primary" type="submit">Subir imagen</button>
+                    </div>
+                    <p id="mediaUploadStatus" role="status"></p>
+                    <p id="mediaUploadError" role="alert"></p>
+                </form>
+            </details>
+            <p id="mediaModalStatus" role="status"></p>
+            <button type="button" class="btn btn-outline" id="mediaRetry" hidden>Reintentar</button>
+            <div id="mediaModalFolders" class="pb-media-folders"></div>
+            <div id="mediaModalContent"></div>
+            <button type="button" class="btn btn-outline" id="mediaLoadMore" hidden>Cargar más</button>
+        </div>
+        <div class="pb-media-footer">
+            <p id="mediaSelectionStatus" role="status"></p>
+            <form method="dialog"><button class="btn btn-outline" id="cancelMediaSelection" type="submit" value="cancel">Cancelar</button></form>
+            <button id="applyMediaSelection" class="btn btn-primary" type="button" disabled>Usar imagen</button>
+        </div>
+    </div>
+</dialog>

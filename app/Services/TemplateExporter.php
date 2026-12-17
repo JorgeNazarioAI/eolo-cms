@@ -46,7 +46,7 @@ final class TemplateExporter
      * config_language) is deliberately excluded.
      */
     public const DESIGN_SETTINGS_KEYS = [
-        'blog_settings', 'brand_colors', 'brand_menu_styles', 'footer', 'menu_style', 'seo', 'whatsapp',
+        'blog_settings', 'brand_colors', 'brand_menu_styles', 'catalog_design', BrandColorLibrary::KEY, 'footer', 'menu_style', 'seo', 'whatsapp',
     ];
 
     private Database $db;
@@ -122,8 +122,15 @@ final class TemplateExporter
             );
         }
         if ($scope['sections']) {
+            $parentColumns = $this->hasColumn('sections', 'parent_section_id')
+                && $this->hasColumn('sections', 'parent_slot')
+                ? 's.parent_section_id, s.parent_slot, '
+                : 'NULL AS parent_section_id, NULL AS parent_slot, ';
+            $sectionOrder = $this->hasColumn('sections', 'parent_section_id')
+                ? 's.parent_section_id IS NOT NULL, s.parent_section_id, s.parent_slot, s.sort_order, s.id'
+                : 's.sort_order, s.id';
             $payload['sections'] = $this->fetchAllAsArrays(
-                "SELECT s.id, s.page_id, s.title, s.type, s.sort_order, s.is_enabled,
+                "SELECT s.id, s.page_id, {$parentColumns} s.title, s.type, s.sort_order, s.is_enabled,
                         r.id AS reusable_id,
                         COALESCE(r.settings_json, s.settings_json) AS settings_json,
                         COALESCE(r.content_json, s.content_json) AS content_json
@@ -131,7 +138,7 @@ final class TemplateExporter
                    JOIN pages p ON p.id = s.page_id AND p.deleted_at IS NULL
                    LEFT JOIN reusable_sections r ON r.id = s.reusable_id
                   WHERE s.deleted_at IS NULL
-                  ORDER BY s.page_id, s.sort_order, s.id"
+                  ORDER BY s.page_id, {$sectionOrder}"
             );
             $this->includeSavedDrafts($payload);
             $reusableIds = [];
@@ -205,6 +212,8 @@ final class TemplateExporter
         if ($scope['branding']) {
             $settingsKeys[] = 'brand_colors';
             $settingsKeys[] = 'brand_menu_styles';
+            $settingsKeys[] = 'catalog_design';
+            $settingsKeys[] = BrandColorLibrary::KEY;
         }
         if ($scope['settings_other']) {
             $settingsKeys = array_merge($settingsKeys, ['footer', 'menu_style', 'seo', 'whatsapp']);
@@ -217,6 +226,24 @@ final class TemplateExporter
             foreach ($this->db->resultSet() ?: [] as $row) {
                 // store raw JSON string so install side can REPLACE INTO verbatim
                 $payload['settings'][$row->key] = $row->value;
+            }
+        }
+
+        if ($scope['sections']) {
+            $libraryJson = $payload['settings'][BrandColorLibrary::KEY] ?? null;
+            if (!$scope['branding']) {
+                $this->db->query('SELECT value FROM settings WHERE `key` = :key');
+                $this->db->bind(':key', BrandColorLibrary::KEY);
+                $libraryJson = $this->db->single()->value ?? null;
+            }
+            $library = BrandColorLibrary::fromStorage(is_string($libraryJson) ? json_decode($libraryJson, true) : null);
+            foreach (['sections', 'reusable_sections'] as $table) {
+                foreach ($payload[$table] as &$section) {
+                    if ($section['type'] === 'two_column' && is_string($section['settings_json'] ?? null)) {
+                        $section['settings_json'] = BrandColorLibrary::sectionFallbacks($section['settings_json'], $library);
+                    }
+                }
+                unset($section);
             }
         }
 
@@ -319,6 +346,18 @@ final class TemplateExporter
             static fn ($row) => !isset($drafts[(int) $row['page_id']])));
         $nextId = max([0, ...array_keys($publishedSections)]) + 1;
 
+        $draftIds = [];
+        foreach ($payload['pages'] as $page) {
+            $draft = $drafts[(int) $page['id']] ?? null;
+            if (!$draft) continue;
+            foreach ($draft['sections'] as $section) {
+                if (!empty($section['deleted_at'])) continue;
+                $sourceId = (int) ($section['id'] ?? 0);
+                $live = $publishedSections[$sourceId] ?? null;
+                $draftIds[(int) $page['id']][$sourceId] = $live ? $sourceId : $nextId++;
+            }
+        }
+
         foreach ($payload['pages'] as &$page) {
             $draft = $drafts[(int) $page['id']] ?? null;
             if (!$draft) continue;
@@ -327,9 +366,15 @@ final class TemplateExporter
             foreach ($draft['sections'] as $section) {
                 if (!empty($section['deleted_at'])) continue;
                 // Draft-only IDs are local to their page. Use unique ZIP IDs.
-                $live = $publishedSections[(int) $section['id']] ?? null;
-                $section['id'] = $live ? (int) $section['id'] : $nextId++;
+                $sourceId = (int) $section['id'];
+                $section['id'] = $draftIds[(int) $page['id']][$sourceId] ?? $nextId++;
                 $section['page_id'] = $page['id'];
+                $parentId = $section['parent_section_id'] ?? null;
+                $parentKey = $parentId === null || $parentId === '' ? 0 : (int) $parentId;
+                $section['parent_section_id'] = $parentKey !== 0
+                    ? ($draftIds[(int) $page['id']][$parentKey] ?? $parentKey)
+                    : null;
+                $section['parent_slot'] = empty($section['parent_section_id']) ? null : ($section['parent_slot'] ?? null);
                 // A draft override should not replace the library's live content.
                 if (!empty($section['global_pending'])) $section['reusable_id'] = null;
                 $payload['sections'][] = $section;
@@ -337,7 +382,17 @@ final class TemplateExporter
         }
         unset($page);
         usort($payload['sections'], static fn ($a, $b) =>
-            [$a['page_id'], $a['sort_order'], $a['id']] <=> [$b['page_id'], $b['sort_order'], $b['id']]);
+            [(int) $a['page_id'], empty($a['parent_section_id']) ? 0 : 1, (int) ($a['parent_section_id'] ?? 0), (string) ($a['parent_slot'] ?? ''), (int) $a['sort_order'], (int) $a['id']]
+            <=> [(int) $b['page_id'], empty($b['parent_section_id']) ? 0 : 1, (int) ($b['parent_section_id'] ?? 0), (string) ($b['parent_slot'] ?? ''), (int) $b['sort_order'], (int) $b['id']]);
+    }
+
+    private function hasColumn(string $table, string $column): bool
+    {
+        if (!in_array($table, ['sections'], true) || !in_array($column, ['parent_section_id', 'parent_slot'], true)) return false;
+        try {
+            $statement = $this->db->getPdo()->query("SHOW COLUMNS FROM `{$table}` LIKE " . $this->db->getPdo()->quote($column));
+            return (bool) $statement->fetch();
+        } catch (\Throwable) { return false; }
     }
 
     private function collectMedia(?string $json, array &$bucket): void

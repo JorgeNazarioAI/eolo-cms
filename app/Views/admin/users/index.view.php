@@ -17,11 +17,11 @@
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
-                <th scope="col" style="padding: 15px 10px;">Nombre</th>
-                <th scope="col" style="padding: 15px 10px;">Email</th>
-                <th scope="col" style="padding: 15px 10px;">Rol</th>
-                <th scope="col" style="padding: 15px 10px;">Estado</th>
-                <th scope="col" style="padding: 15px 10px; text-align: right;">Acciones</th>
+                <th style="padding: 15px 10px;">Nombre</th>
+                <th style="padding: 15px 10px;">Email</th>
+                <th style="padding: 15px 10px;">Rol</th>
+                <th style="padding: 15px 10px;">Estado</th>
+                <th style="padding: 15px 10px; text-align: right;">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -46,7 +46,8 @@
                 </td>
                 <td style="padding: 15px 10px; text-align: right;">
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--text-main);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit" class="u-icon-18"></i></a>
+                        <a href="<?php echo URLROOT; ?>/admin/users/edit/<?= (int)$user->id ?>" style="color: var(--brand-navy);" data-tooltip="Configurar perfil, rol y credenciales."><i data-lucide="edit"
+                                style="width: 18px;"></i></a>
                         <?php 
                         $userModel = new \App\Models\UserModel();
                         $isManageable = $userModel->canManage($_SESSION['user_role'], $user->role);
@@ -58,7 +59,7 @@
                               onsubmit="return confirm('¿Estás seguro de que deseas eliminar permanentemente a este usuario?');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444;" data-tooltip="Eliminar permanentemente (Acción irreversible).">
-                                <i data-lucide="trash-2" class="u-icon-18"></i>
+                                <i data-lucide="trash-2" style="width: 18px;"></i>
                             </button>
                         </form>
                         <?php endif; ?>

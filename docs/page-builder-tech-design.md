@@ -661,3 +661,9 @@ Archivos realmente tocados/creados (✅ = implementado):
 | `css/style.css` | utilidades spacing/visibilidad/reverse-mobile (frontend público) | ✅ |
 ```
 
+
+## Verificación de la edición 2.6
+
+`tests/Integration/PageBuilderFlowTest.php` crea una página y un bloque ficticios usando la base preparada por `database/setup.php --test`. Comprueba la edición con dos versiones, el rechazo de una versión anterior, la recuperación de una revisión en el borrador, la preservación del contenido publicado, el render de un bloque actualizado y su desvinculación con invalidación de caché. La caché se escribe en el directorio temporal de la suite.
+
+En Chrome comprueba el iframe desde una página de prueba con tres tamaños. Navega con Tab hasta **Editar sección**, activa el botón y confirma que el campo correspondiente recibe el foco. Cambia el tema, desplázate y guarda el borrador. Comprueba la posición al recargar el iframe. Con VoiceOver escucha el anuncio del guardado y del nuevo orden después de mover una sección.

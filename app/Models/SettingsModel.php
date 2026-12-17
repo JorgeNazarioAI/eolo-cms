@@ -27,6 +27,7 @@ class SettingsModel
     private const ENCRYPTED_FIELDS = [
         'smtp'        => ['pass'],
         'maintenance' => ['bypass_pass'],
+        'editorial_ai' => ['provider_api_key'],
     ];
 
     public function __construct()
@@ -40,7 +41,18 @@ class SettingsModel
      */
     public function get($key)
     {
-        $this->db->query("SELECT value FROM settings WHERE `key` = :key");
+        return $this->read($key, false);
+    }
+
+    /** Read and lock the setting for the caller's active transaction. */
+    public function getForUpdate(string $key)
+    {
+        return $this->read($key, true);
+    }
+
+    private function read($key, bool $forUpdate)
+    {
+        $this->db->query("SELECT value FROM settings WHERE `key` = :key" . ($forUpdate ? ' FOR UPDATE' : ''));
         $this->db->bind(':key', $key);
         $row = $this->db->single();
 
@@ -60,6 +72,24 @@ class SettingsModel
         }
 
         return $value;
+    }
+
+    /** Merge just the fields owned by this form into the current settings row. */
+    public function patch(string $key, array $fields): bool
+    {
+        $pdo = $this->db->getPdo();
+        $pdo->beginTransaction();
+        try {
+            $current = (array) $this->getForUpdate($key);
+            if (!$this->set($key, array_replace($current, $fields))) {
+                $pdo->rollBack();
+                return false;
+            }
+            return $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     /**

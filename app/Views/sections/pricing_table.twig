@@ -1,0 +1,21 @@
+{% set gapMap = {'small':'12px','medium':'24px','large':'36px'} %}
+<section class="section {{ section.bg_class }} {{ section.custom_class }}" style="{{ section.bg_style }} {{ section.padding_style }}">
+  <div class="container">
+    {% if section.title or section.subtitle %}<header class="pricing-heading" style="text-align:{{ section.alignment }}">
+      {% if section.title %}<{{ section.title_level|default('h2') }} class="section-h2 section-title-size--{{ section.title_size|default('normal') }}">{{ section.title }}</{{ section.title_level|default('h2') }}>{% endif %}
+      {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+    </header>{% endif %}
+    {% if section.plans %}<div class="pricing-grid" style="--pricing-columns:{{ section.columns }};--pricing-gap:{{ gapMap[section.gap] }}">
+      {% for plan in section.plans %}<article class="pricing-plan {{ plan.featured ? 'is-featured' : '' }}">
+        {% if plan.featured %}<p class="pricing-featured-label">Plan destacado</p>{% endif %}
+        <h3>{{ plan.name }}</h3>
+        {% if plan.quote_only or (plan.price == '' and not plan.quote_only) %}<p class="pricing-price">Cotizar</p>
+        {% else %}<p class="pricing-price">{% if plan.currency %}<span>{{ plan.currency }}</span> {% endif %}<span>{{ plan.price }}</span>{% if plan.billing_period %}<span class="pricing-period">/ {{ plan.billing_period }}</span>{% endif %}</p>{% endif %}
+        {% if plan.description %}<p>{{ plan.description }}</p>{% endif %}
+        {% if plan.features %}<ul>{% for feature in plan.features %}<li>{{ feature }}</li>{% endfor %}</ul>{% endif %}
+        {% if plan.cta_text and plan.cta_url %}<a class="btn btn-primary pricing-cta" href="{{ plan.cta_url }}">{{ plan.cta_text }}</a>{% endif %}
+        {% if plan.note %}<p class="pricing-note">{{ plan.note }}</p>{% endif %}
+      </article>{% endfor %}
+    </div>{% endif %}
+  </div>
+</section>

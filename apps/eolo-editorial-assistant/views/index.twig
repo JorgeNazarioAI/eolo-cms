@@ -1,0 +1,28 @@
+{% extends 'admin/layout/base.twig' %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/assistant.css') }}">
+{% endblock %}
+{% block content %}
+<main class="eolo-editorial-home">
+    <header><p class="eolo-editorial-eyebrow">Modo de ensayo</p><h1>Asistente editorial</h1>
+        <p>Abre Páginas, Artículos o el Catálogo de productos para proponer texto en el campo que estás editando.</p></header>
+    <section class="eolo-editorial-card" aria-labelledby="editorial-privacy-title">
+        <h2 id="editorial-privacy-title">Qué ocurre en este piloto</h2>
+        <ul>
+            <li>El proveedor simulado funciona localmente y no hace solicitudes a Internet.</li>
+            <li>La propuesta queda en un borrador privado hasta que tú la revises y la guardes.</li>
+            <li>Aceptar una propuesta nunca publica ni programa contenido.</li>
+            <li>El registro guarda tarea, usuario, modelo simulado, tamaños y coste cero. No guarda el texto enviado.</li>
+            <li>Las copias anteriores se cifran y vencen a los 30 días.</li>
+            <li>La cuota del simulador es de 20 solicitudes por usuario al día y 200 por sitio al mes. El presupuesto para proveedores de pago es cero.</li>
+        </ul>
+        <p>El simulador no analiza archivos de imagen y solo devuelve traducciones de vocabulario de ejemplo. Revisa los avisos y los hechos antes de usar una propuesta.</p>
+    </section>
+    <section class="eolo-editorial-card" aria-labelledby="editorial-actions-title">
+        <h2 id="editorial-actions-title">Acciones disponibles</h2>
+        <p>Corregir, resumir, traducir o preparar sugerencias SEO en campos de texto. También puedes generar un borrador de artículo o ficha desde un encargo ficticio.</p>
+        <p>En los editores, busca el botón <strong>Proponer texto</strong> junto a los campos admitidos. Las imágenes y los datos de otros formularios no se incluyen.</p>
+        <p><a class="btn btn-primary" href="{{ url('admin/apps/editorial-assistant/visual') }}">Proponer identidad visual y secciones</a></p>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% set composition = section.composition_settings|default({columns:2, ratio:'1:1', gap_px:24, stack_mobile:true}) %}
+<article class="card section-item pb-composition-row-card" data-section-id="{{ section.id }}" data-sort-id="{{ section.id }}" id="composition-{{ section.id }}" tabindex="-1">
+    <input type="hidden" class="section-id-data" value="{{ section.id }}">
+    <header class="section-card-header {{ section.is_enabled ? '' : 'is-disabled' }}">
+        <div class="section-card-summary">
+            <span class="sort-handle" title="Mover fila" aria-label="Mover fila"><i data-lucide="grip-vertical" aria-hidden="true"></i></span>
+            <div class="pb-composition-heading">
+                <span class="js-section-num">ESTRUCTURA · FILA {{ section.index + 1 }}</span>
+                <h4 class="section-card-title composition-row-title" tabindex="-1">Fila de columnas</h4>
+            </div>
+        </div>
+        <div class="section-card-actions">
+            <button type="button" data-action-url="{{ url('admin/pages/sections/toggle/' ~ section.id) }}"
+                    class="js-action js-toggle action-icon {{ section.is_enabled ? 'enabled' : 'disabled' }}"
+                    aria-label="{{ section.is_enabled ? 'Ocultar fila' : 'Mostrar fila' }}" title="{{ section.is_enabled ? 'Ocultar' : 'Mostrar' }}">
+                <i data-lucide="{{ section.is_enabled ? 'eye' : 'eye-off' }}" aria-hidden="true"></i>
+            </button>
+            <div class="pb-row-order">
+                <button type="button" data-move="up" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_first ? 'disabled' }} aria-label="Subir fila">↑</button>
+                <button type="button" data-move="down" data-index="{{ section.index }}" class="btn-sort js-move" {{ section.is_last ? 'disabled' }} aria-label="Bajar fila">↓</button>
+            </div>
+            <button type="button" class="btn btn-outline js-action js-duplicate"
+                    data-action-url="{{ url('admin/pages/sections/duplicate/' ~ section.id) }}" aria-label="Duplicar fila y contenido">
+                <i data-lucide="copy" aria-hidden="true"></i> Duplicar
+            </button>
+            <button type="button" class="btn btn-outline js-action js-delete"
+                    data-action-url="{{ url('admin/pages/sections/delete/' ~ section.id) }}"
+                    data-restore-url="{{ url('admin/pages/sections/restore/' ~ section.id) }}"
+                    data-confirm="¿Mover la fila y su contenido a la papelera?"
+                    aria-label="Eliminar fila y contenido">
+                <i data-lucide="trash-2" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    {% if composition_ready %}
+        <div class="pb-row-template-tools">
+            <label for="composition-template-target-{{ section.id }}">Plantilla</label>
+            <select id="composition-template-target-{{ section.id }}" data-template-target>
+                <option value="">Crear nueva</option>
+                {% for template in composition_templates|default([]) %}
+                    <option value="{{ template.id }}" data-version="{{ template.version }}" data-name="{{ template.name|e('html_attr') }}" data-category="{{ template.category|e('html_attr') }}" data-description="{{ template.description|e('html_attr') }}">Actualizar {{ template.name }} (v{{ template.version }})</option>
+                {% endfor %}
+            </select>
+            <label class="pb-preserve-links"><input type="checkbox" data-preserve-global-links> Conservar vínculos globales</label>
+            <button type="button" class="btn btn-outline js-save-composition-template" data-row-id="{{ section.id }}" data-action-url="{{ url('admin/pages/composition/templates/save/' ~ page.id) }}">Guardar como plantilla</button>
+        </div>
+    {% endif %}
+
+    <form class="pb-composition-settings js-composition-form" action="{{ url('admin/pages/composition/row/update/' ~ section.id) }}" method="POST">
+        {{ csrf_field() }}
+        <div>
+            <label for="composition-columns-{{ section.id }}">Columnas</label>
+            <select id="composition-columns-{{ section.id }}" name="columns">
+                <option value="1" {{ composition.columns == 1 ? 'selected' }}>Una</option>
+                <option value="2" {{ composition.columns == 2 ? 'selected' }}>Dos</option>
+            </select>
+        </div>
+        <div>
+            <label for="composition-ratio-{{ section.id }}">Proporción</label>
+            <select id="composition-ratio-{{ section.id }}" name="ratio" {{ composition.columns == 1 ? 'disabled' }}>
+                <option value="1:1" {{ composition.ratio == '1:1' ? 'selected' }}>1 : 1</option>
+                <option value="1:2" {{ composition.ratio == '1:2' ? 'selected' }}>1 : 2</option>
+                <option value="2:1" {{ composition.ratio == '2:1' ? 'selected' }}>2 : 1</option>
+            </select>
+        </div>
+        <div>
+            <label for="composition-gap-{{ section.id }}">Separación (px)</label>
+            <input id="composition-gap-{{ section.id }}" name="gap_px" type="number" min="0" max="128" step="1" value="{{ composition.gap_px }}">
+        </div>
+        <div>
+            <label for="composition-align-{{ section.id }}">Alineación vertical</label>
+            <select id="composition-align-{{ section.id }}" name="align_items">
+                <option value="stretch" {{ composition.align_items == 'stretch' ? 'selected' }}>Estirar</option>
+                <option value="start" {{ composition.align_items == 'start' ? 'selected' }}>Arriba</option>
+                <option value="center" {{ composition.align_items == 'center' ? 'selected' }}>Centro</option>
+                <option value="end" {{ composition.align_items == 'end' ? 'selected' }}>Abajo</option>
+            </select>
+        </div>
+        <label class="pb-composition-stack">
+            <input type="hidden" name="stack_mobile" value="0">
+            <input type="checkbox" name="stack_mobile" value="1" {{ composition.stack_mobile ? 'checked' }}>
+            Apilar en móvil
+        </label>
+        <button class="btn btn-outline" type="submit"><i data-lucide="save" aria-hidden="true"></i> Guardar diseño</button>
+    </form>
+
+    <div class="pb-composition-columns">
+        {% for slot, children in section.columns %}
+            {% if slot == 'column_1' or composition.columns == 2 %}
+                <section class="pb-composition-column" aria-labelledby="composition-slot-{{ section.id }}-{{ slot }}">
+                    <div class="pb-composition-column-heading">
+                        <h5 id="composition-slot-{{ section.id }}-{{ slot }}">Columna {{ loop.index }}</h5>
+                        <button type="button" class="btn btn-outline js-add-composition-child"
+                                data-parent-id="{{ section.id }}" data-slot="{{ slot }}">
+                            <i data-lucide="plus" aria-hidden="true"></i> Añadir sección
+                        </button>
+                    </div>
+                    <div class="sections-list composition-items" data-parent-id="{{ section.id }}" data-slot="{{ slot }}" aria-label="Secciones en columna {{ loop.index }}">
+                        {% for child in children %}
+                            {% include 'admin/pages/sections/_card.twig' with {section: child} %}
+                        {% endfor %}
+                        {% if children is empty %}<p class="pb-composition-empty">Aún no hay secciones en esta columna.</p>{% endif %}
+                    </div>
+                </section>
+            {% endif %}
+        {% endfor %}
+    </div>
+</article>

@@ -3,7 +3,7 @@
 <div class="page-header">
     <h1>Todas las Páginas</h1>
     <div style="display: flex; gap: 10px; align-items: center;">
-        <a href="<?php echo URLROOT; ?>/admin/pages/trash" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
+        <a href="<?php echo URLROOT; ?>/admin/pages/trash" class="btn" style="background: #f1f5f9; color: #64748b;">
             <i data-lucide="trash"></i> Ver Papelera
         </a>
         <a href="<?php echo URLROOT; ?>/admin/pages/create" class="btn btn-primary">
@@ -16,11 +16,11 @@
     <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
         <thead>
             <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
-                <th scope="col" style="padding: 15px 10px;">Título</th>
-                <th scope="col" style="padding: 15px 10px;">Slug</th>
-                <th scope="col" style="padding: 15px 10px;">Estado</th>
-                <th scope="col" style="padding: 15px 10px;">Creada</th>
-                <th scope="col" style="padding: 15px 10px; text-align: right;">Acciones</th>
+                <th style="padding: 15px 10px;">Título</th>
+                <th style="padding: 15px 10px;">Slug</th>
+                <th style="padding: 15px 10px;">Estado</th>
+                <th style="padding: 15px 10px;">Creada</th>
+                <th style="padding: 15px 10px; text-align: right;">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -44,15 +44,17 @@
                 <td style="padding: 15px 10px; text-align: right;">
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
                         <a href="<?= e(URLROOT . '/' . $page->slug) ?>" target="_blank"
-                            style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
+                            style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link"
+                                style="width: 18px;"></i></a>
                         <a href="<?php echo URLROOT; ?>/admin/pages/edit/<?= (int)$page->id ?>"
-                            style="color: var(--text-main);" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></a>
+                            style="color: var(--brand-navy);" title="Editar"><i data-lucide="edit"
+                                style="width: 18px;"></i></a>
                         <form method="POST" action="<?php echo URLROOT; ?>/admin/pages/delete/<?php echo (int)$page->id; ?>"
                               style="display:inline;"
                               onsubmit="return confirm('¿Mover esta página a la papelera? Podrás recuperarla más tarde.');">
                             <?= csrf_field() ?>
                             <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444;" title="Eliminar">
-                                <i data-lucide="trash-2" class="u-icon-18"></i>
+                                <i data-lucide="trash-2" style="width: 18px;"></i>
                             </button>
                         </form>
                     </div>

@@ -1,7 +1,7 @@
 (function (editor) {
     'use strict';
 
-    editor.createMedia = function ({sectionsList, urlRoot, mediaUrl}) {
+    function createMedia({sectionsList = null, urlRoot, mediaUrl}) {
         const mediaModal = document.getElementById('mediaModal');
         const mediaContent = document.getElementById('mediaModalContent');
         const mediaFolders = document.getElementById('mediaModalFolders');
@@ -255,6 +255,8 @@
         }
 
         function openMediaModal({apply, limit = 0, kind = 'image', exclude = new Set(), selectedId = '', selectedUrl = ''}) {
+            if (mediaModal.open || typeof mediaModal.showModal !== 'function') return;
+            mediaModal.returnValue = '';
             mediaSelection = {apply, limit, kind, exclude, selectedId, selectedUrl, items: new Map(), opener: document.activeElement};
             search.value = '';
             search.placeholder = kind === 'video' ? 'Nombre del video' : 'Nombre de la imagen';
@@ -273,20 +275,19 @@
 
         function closeMedia() { if (!uploading) mediaModal.close(); }
         closeButton.addEventListener('click', closeMedia);
-        cancelButton.addEventListener('click', closeMedia);
+        cancelButton.form.addEventListener('submit', event => { if (uploading) event.preventDefault(); });
         mediaModal.addEventListener('cancel', event => { if (uploading) event.preventDefault(); });
         mediaModal.addEventListener('close', () => {
             request?.abort();
             requestNumber++;
-            const opener = mediaSelection?.opener;
+            const selection = mediaSelection;
             mediaSelection = null;
-            if (opener?.isConnected) opener.focus();
+            if (selection?.opener?.isConnected) selection.opener.focus({preventScroll: true});
+            if (selection && mediaModal.returnValue === 'apply') selection.apply([...selection.items.values()]);
         });
         applyMedia.addEventListener('click', () => {
             if (!mediaSelection?.items.size || uploading) return;
-            const {apply, items} = mediaSelection;
-            apply([...items.values()]);
-            mediaModal.close();
+            mediaModal.close('apply');
         });
         searchForm.addEventListener('submit', event => { event.preventDefault(); loadMedia(); });
         scope.addEventListener('change', () => loadMedia());
@@ -395,7 +396,7 @@
             return row;
         }
 
-        sectionsList.addEventListener('click', event => {
+        sectionsList?.addEventListener('click', event => {
             const button = event.target.closest('button');
             const gallery = button?.closest('[data-gallery]');
             if (!gallery) return;
@@ -428,6 +429,9 @@
             }
         });
 
-        return {initMediaFields};
-    };
+        return {initMediaFields, openMediaModal, assetUrl};
+    }
+
+    editor.createMedia = createMedia;
+    window.EoloMediaPicker = {create: createMedia};
 })(window.EoloPageEditor ||= {});

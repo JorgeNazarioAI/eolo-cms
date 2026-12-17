@@ -5,7 +5,7 @@
     #menuList { display: block; padding: 5px 0; }
     .menu-item {
         display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px;
-        align-items: center; background: var(--white); border: 1px solid var(--border-color); border-radius: 10px;
+        align-items: center; background: white; border: 1px solid #e5e7eb; border-radius: 10px;
         margin-bottom: 8px; padding: 6px 15px; transition: all 0.2s ease;
         box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; overflow: hidden;
     }
@@ -16,19 +16,19 @@
     .menu-item:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: #d1d5db; }
     .menu-item.is-parent { border-left: 4px solid var(--brand-orange); }
     .menu-item.is-child {
-        margin-left: 30px; border-left: 4px solid var(--border-color); background: var(--bg-light);
+        margin-left: 30px; border-left: 4px solid #cbd5e1; background: #fdfdfd;
         grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; margin-top: -4px; z-index: 1;
     }
     .order-container {
-        display: flex; align-items: center; gap: 8px; background: var(--bg-light); padding: 2px 8px;
-        border-radius: 6px; border: 1px solid var(--border-color); justify-content: center; margin-right: 20px;
+        display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 2px 8px;
+        border-radius: 6px; border: 1px solid #f1f5f9; justify-content: center; margin-right: 20px;
     }
     .order-num {
         font-weight: 800; font-family: 'JetBrains Mono', 'Courier New', monospace;
-        color: var(--text-main); font-size: 14px; min-width: 16px; text-align: center;
+        color: var(--brand-navy); font-size: 14px; min-width: 16px; text-align: center;
     }
     .btn-micro {
-        background: none; border: none; cursor: pointer; padding: 2px; color: var(--text-muted);
+        background: none; border: none; cursor: pointer; padding: 2px; color: #94a3b8;
         display: flex; align-items: center; justify-content: center; transition: all 0.2s;
     }
     .btn-micro:hover { color: var(--brand-orange); transform: scale(1.2); }
@@ -40,18 +40,18 @@
     .drag-handle:active { cursor: grabbing; }
     .drag-handle i, .drag-handle svg { pointer-events: none; }
     .menu-label-box { line-height: 1.2; padding-left: 10px; }
-    .menu-label { font-weight: 700; color: var(--text-main); font-size: 14px; display: block; text-transform: uppercase; }
+    .menu-label { font-weight: 700; color: var(--brand-navy); font-size: 14px; display: block; text-transform: uppercase; }
     .page-link-tag { font-size: 11px; color: var(--brand-orange); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
     .url-slug {
-        font-family: monospace; color: var(--text-muted); font-size: 12px; background: var(--bg-light);
+        font-family: monospace; color: #64748b; font-size: 12px; background: #f1f5f9;
         padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
-        white-space: nowrap; max-width: 100%; border: 1px dashed var(--border-color);
+        white-space: nowrap; max-width: 100%; border: 1px dashed #cbd5e1;
     }
     .action-btns { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
     .action-icon { transition: transform 0.2s; display: inline-flex; align-items: center; }
     .action-icon:hover { transform: scale(1.15); }
-    .menu-item.sortable-ghost { opacity: 0.4; background: var(--bg-light) !important; }
-    .menu-item.sortable-drag  { background: var(--white) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .menu-item.sortable-ghost { opacity: 0.4; background: #e0f2fe !important; }
+    .menu-item.sortable-drag  { background: white !important; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
     @media (max-width: 768px) {
         .menu-item { grid-template-columns: 30px 40px 1fr 80px; gap: 5px; }
         .url-slug, .is-active-col { display: none; }
@@ -62,26 +62,26 @@
 {% block content %}
     <div class="page-header">
         <h1 style="display: flex; align-items: center; gap: 12px;">
-            {{ is_trash ? 'Papelera de Menú' : 'Gestor de Menú de Navegación' }}
-            <span data-tooltip="Administra los enlaces de la barra de navegación. Puedes crear sub-enlaces asignando un 'Enlace Superior'." style="cursor: help; display: flex;">
+            {{ is_trash ? t('menu_trash_heading') : t('menu_manager_heading') }}
+            <span data-tooltip="{{ t('menu_administer_hint') }}" style="cursor: help; display: flex;">
                 <i data-lucide="help-circle" size="20" style="color: var(--text-muted); opacity: 0.6;"></i>
             </span>
         </h1>
         <div style="display: flex; gap: 10px; align-items: center;">
             {% if is_trash %}
-                <a href="{{ url('admin/menu') }}" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
-                    <i data-lucide="arrow-left"></i> Volver a Menú
+                <a href="{{ url('admin/menu') }}" class="btn" style="background: #f1f5f9; color: #64748b;">
+                    <i data-lucide="arrow-left"></i> {{ t('menu_back_to_menus') }}
                 </a>
             {% else %}
-                <button id="saveOrderBtn" type="button" class="btn" style="background: var(--bg-light); color: #0369a1; display: none; align-items: center; gap: 8px;">
-                    <i data-lucide="save"></i> Guardar Orden
+                <button id="saveOrderBtn" type="button" class="btn" style="background: #e0f2fe; color: #0369a1; display: none; align-items: center; gap: 8px;">
+                    <i data-lucide="save"></i> {{ t('menu_save_order') }}
                 </button>
-                <a href="{{ url('admin/menu/trash') }}" class="btn" style="background: var(--bg-light); color: var(--text-muted);">
-                    <i data-lucide="trash"></i> Ver Papelera
+                <a href="{{ url('admin/menu/trash') }}" class="btn" style="background: #f1f5f9; color: #64748b;">
+                    <i data-lucide="trash"></i> {{ t('menu_view_trash') }}
                 </a>
                 {# "Ajustes del Header" se movió a Identidad Visual → pestaña Menú. #}
                 <button id="openMenuModalBtn" type="button" class="btn btn-primary" style="background: var(--brand-orange); color: white; display: inline-flex; align-items: center; gap: 8px;">
-                    <i data-lucide="plus"></i> Crear Nueva
+                    <i data-lucide="plus"></i> {{ t('menu_create_link') }}
                 </button>
             {% endif %}
         </div>
@@ -89,18 +89,18 @@
 
     {% if app.query.success is defined %}
         <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
-            Menú actualizado correctamente.
+            {{ t('menu_updated_notice') }}
         </div>
     {% endif %}
 
     <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
-        <div style="display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; padding: 0 15px 10px; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+        <div style="display: grid; grid-template-columns: 40px 100px 1.5fr 1fr 100px 120px; padding: 0 15px 10px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
             <div></div>
-            <div style="text-align:center;">Orden</div>
-            <div style="padding-left:10px;">Etiqueta</div>
-            <div>URL / Slug</div>
-            <div style="text-align:center;">Estado</div>
-            <div style="text-align:right;">Acciones</div>
+            <div style="text-align:center;">{{ t('menu_column_order') }}</div>
+            <div style="padding-left:10px;">{{ t('menu_column_label') }}</div>
+            <div>{{ t('menu_column_url') }}</div>
+            <div style="text-align:center;">{{ t('menu_column_status') }}</div>
+            <div style="text-align:right;">{{ t('menu_column_actions') }}</div>
         </div>
 
         <div id="menuList">
@@ -109,9 +109,9 @@
                     <div class="menu-item is-parent" data-id="{{ menu.id }}">
                         <div class="drag-handle"><i data-lucide="grip-vertical" style="width:18px;"></i></div>
                         <div class="order-container">
-                            <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" style="width:16px;"></i></button>
+                            <button type="button" class="btn-micro js-move" data-dir="up" title="{{ t('menu_move_up') }}"><i data-lucide="chevron-up" style="width:16px;"></i></button>
                             <span class="order-num">{{ menu.sort_order }}</span>
-                            <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" style="width:16px;"></i></button>
+                            <button type="button" class="btn-micro js-move" data-dir="down" title="{{ t('menu_move_down') }}"><i data-lucide="chevron-down" style="width:16px;"></i></button>
                         </div>
                         <div class="menu-label-box">
                             <span class="menu-label">{{ menu.label }}</span>
@@ -122,25 +122,25 @@
                         <div><span class="url-slug">{{ menu.url }}</span></div>
                         <div class="is-active-col" style="text-align:center;">
                             {% if menu.icon %}
-                                {{ icon(menu.icon, {style: 'font-size:14px;width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--text-main);'}) }}
+                                {{ icon(menu.icon, {style: 'font-size:14px;width:14px;height:14px;vertical-align:middle;margin-right:4px;color:var(--brand-navy);'}) }}
                             {% endif %}
                             <span style="background: {{ menu.is_active ? '#d1fae5' : '#fee2e2' }}; color: {{ menu.is_active ? '#065f46' : '#991b1b' }}; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">
-                                {{ menu.is_active ? 'PUBLISHED' : 'DRAFT' }}
+                                {{ menu.is_active ? t('menu_state_published') : t('menu_state_draft') }}
                             </span>
                         </div>
                         <div class="action-btns">
                             {% if is_trash %}
                                 <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ menu.id) }}"
-                                        style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-18"></i></button>
-                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ menu.id) }}" data-confirm="¿Eliminar permanentemente?"
-                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-18"></i></button>
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="{{ t('menu_restore') }}"><i data-lucide="rotate-ccw" style="width: 18px;"></i></button>
+                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ menu.id) }}" data-confirm="{{ t('menu_delete_permanently') }}"
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="{{ t('menu_delete_permanently') }}"><i data-lucide="trash-2" style="width: 18px;"></i></button>
                             {% else %}
                                 <a href="{{ menu.href }}" target="_blank" rel="noopener noreferrer"
-                                   class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-18"></i></a>
+                                   class="action-icon" style="color: var(--brand-orange);" title="{{ t('menu_view') }}"><i data-lucide="external-link" style="width: 18px;"></i></a>
                                 <button type="button" class="action-icon js-edit" data-menu="{{ menu.json }}"
-                                        style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-18"></i></button>
-                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ menu.id) }}" data-confirm="¿Mover este enlace a la papelera?"
-                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-18"></i></button>
+                                        style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="{{ t('menu_edit') }}"><i data-lucide="edit" style="width: 18px;"></i></button>
+                                <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ menu.id) }}" data-confirm="{{ t('menu_delete_confirm') }}"
+                                        style="color: #ef4444; background:none; border:0; cursor:pointer;" title="{{ t('menu_delete') }}"><i data-lucide="trash-2" style="width: 18px;"></i></button>
                             {% endif %}
                         </div>
                     </div>
@@ -150,35 +150,35 @@
                             <div class="menu-item is-child" data-id="{{ child.id }}">
                                 <div class="drag-handle"><i data-lucide="grip-vertical" style="width:16px;"></i></div>
                                 <div class="order-container">
-                                    <button type="button" class="btn-micro js-move" data-dir="up" title="Subir"><i data-lucide="chevron-up" class="u-icon-14"></i></button>
+                            <button type="button" class="btn-micro js-move" data-dir="up" title="{{ t('menu_move_up') }}"><i data-lucide="chevron-up" style="width:14px;"></i></button>
                                     <span class="order-num" style="font-size:12px; opacity:0.6;">{{ child.sort_order }}</span>
-                                    <button type="button" class="btn-micro js-move" data-dir="down" title="Bajar"><i data-lucide="chevron-down" class="u-icon-14"></i></button>
+                            <button type="button" class="btn-micro js-move" data-dir="down" title="{{ t('menu_move_down') }}"><i data-lucide="chevron-down" style="width:14px;"></i></button>
                                 </div>
-                                <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid var(--border-color); margin-left: 5px;">
-                                    <span class="menu-label" style="font-weight:600; font-size:13px; color: var(--text-muted);">{{ child.label }}</span>
+                                <div class="menu-label-box" style="padding-left:15px; border-left: 1px solid #e5e7eb; margin-left: 5px;">
+                                    <span class="menu-label" style="font-weight:600; font-size:13px; color: #475569;">{{ child.label }}</span>
                                     {% if child.page_title %}
                                         <a href="{{ url('admin/pages/edit/' ~ child.page_id) }}" class="page-link-tag" style="opacity:0.8;"><i data-lucide="file-text" style="width:10px;"></i> {{ child.page_title }}</a>
                                     {% endif %}
                                 </div>
-                                <div><span class="url-slug" style="background:var(--white);">{{ child.url }}</span></div>
+                                <div><span class="url-slug" style="background:#fff;">{{ child.url }}</span></div>
                                 <div class="is-active-col" style="text-align:center;">
                                     <span style="font-size:9px; color: {{ child.is_active ? '#22c55e' : '#64748b' }}; font-weight:800; border: 1px solid currentColor; padding: 1px 4px; border-radius: 3px;">
-                                        {{ child.is_active ? 'ON' : 'OFF' }}
+                                        {{ child.is_active ? t('menu_state_on') : t('menu_state_off') }}
                                     </span>
                                 </div>
                                 <div class="action-btns">
                                     {% if is_trash %}
                                         <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/restore/' ~ child.id) }}"
-                                                style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Restaurar"><i data-lucide="rotate-ccw" class="u-icon-16"></i></button>
-                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ child.id) }}" data-confirm="¿Eliminar permanentemente?"
-                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar Permanente"><i data-lucide="trash-2" class="u-icon-16"></i></button>
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="{{ t('menu_restore') }}"><i data-lucide="rotate-ccw" style="width: 16px;"></i></button>
+                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/deletePermanent/' ~ child.id) }}" data-confirm="{{ t('menu_delete_permanently') }}"
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="{{ t('menu_delete_permanently') }}"><i data-lucide="trash-2" style="width: 16px;"></i></button>
                                     {% else %}
                                         <a href="{{ child.href }}" target="_blank" rel="noopener noreferrer"
-                                           class="action-icon" style="color: var(--brand-orange);" title="Ver"><i data-lucide="external-link" class="u-icon-16"></i></a>
+                                           class="action-icon" style="color: var(--brand-orange);" title="{{ t('menu_view') }}"><i data-lucide="external-link" style="width: 16px;"></i></a>
                                         <button type="button" class="action-icon js-edit" data-menu="{{ child.json }}"
-                                                style="color: var(--text-main); background:none; border:0; cursor:pointer;" title="Editar"><i data-lucide="edit" class="u-icon-16"></i></button>
-                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ child.id) }}" data-confirm="¿Mover este enlace a la papelera?"
-                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="Eliminar"><i data-lucide="trash-2" class="u-icon-16"></i></button>
+                                                style="color: var(--brand-navy); background:none; border:0; cursor:pointer;" title="{{ t('menu_edit') }}"><i data-lucide="edit" style="width: 16px;"></i></button>
+                                        <button type="button" class="action-icon js-action" data-action-url="{{ url('admin/menu/delete/' ~ child.id) }}" data-confirm="{{ t('menu_delete_confirm') }}"
+                                                style="color: #ef4444; background:none; border:0; cursor:pointer;" title="{{ t('menu_delete') }}"><i data-lucide="trash-2" style="width: 16px;"></i></button>
                                     {% endif %}
                                 </div>
                             </div>
@@ -190,59 +190,59 @@
     </div>
 
     {% if not is_trash %}
-    <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
-        <div style="background: var(--white); width: min(500px, 94vw); max-width: 500px; max-height: 90vh; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
-                <h3 id="modalTitle" style="margin: 0;">Agregar Enlace</h3>
-                <button type="button" id="closeMenuModalBtn" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
+    <div id="menuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 90%; max-width: 500px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="modalTitle" style="margin: 0;">{{ t('menu_create_title') }}</h3>
+                <button type="button" id="closeMenuModalBtn" style="background: none; border: none; cursor: pointer; color: #666;"><i data-lucide="x"></i></button>
             </div>
-            <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px; overflow-y: auto; min-height: 0;">
+            <form id="menuForm" method="POST" action="{{ url('admin/menu/create') }}" style="padding: 20px;">
                 {{ csrf_field() }}
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Etiqueta (Texto visible)</label>
-                    <input type="text" name="label" id="menuLabel" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_label_field') }}</label>
+                    <input type="text" name="label" id="menuLabel" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Icono <small style="color: #888; font-weight: normal;">(opcional)</small></label>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_icon_field') }}</label>
                     {% include 'admin/components/icon-picker.twig' with {name: 'icon', value: '', id: 'menuIcon'} only %}
                 </div>
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vincular a Página <small style="color:#888; font-weight:normal;">(Autocompleta URL)</small></label>
-                    <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                        <option value="">-- Personalizado (Escribir URL abajo) --</option>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_page_field') }}</label>
+                    <select name="page_id" id="menuPageId" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="">{{ t('menu_choose_page') }}</option>
                         {% for p in pages %}
                             <option value="{{ p.id }}" data-slug="{{ p.public_path|default('/' ~ p.slug) }}">{{ p.title }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">URL / Slug</label>
-                    <input type="text" name="url" id="menuUrl" placeholder="/nosotros o http://..." style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_url_field') }}</label>
+                    <input type="text" name="url" id="menuUrl" placeholder="{{ t('menu_url_help') }}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Enlace Superior (Opcional)</label>
-                    <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;">
-                        <option value="">-- Ninguno (Enlace de nivel superior) --</option>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_parent_field') }}</label>
+                    <select name="parent_id" id="menuParent" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="">{{ t('menu_parent_none') }}</option>
                         {% for parent in parent_options %}
                             <option value="{{ parent.id }}">{{ parent.label }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group u-mb-15">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Orden</label>
-                    <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;" required>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ t('menu_order_field') }}</label>
+                    <input type="number" name="sort_order" id="menuOrder" value="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px; flex-wrap: wrap;">
+                <div class="form-group" style="margin-bottom: 20px; display: flex; gap: 20px;">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" name="is_active" id="menuActive" checked> Enlace activo
+                        <input type="checkbox" name="is_active" id="menuActive" checked> {{ t('menu_active_field') }}
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" name="target_blank" id="menuTarget"> Abrir en nueva pestaña
+                        <input type="checkbox" name="target_blank" id="menuTarget"> {{ t('menu_new_tab_field') }}
                     </label>
                 </div>
-                <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 20px; position: sticky; bottom: -20px; background: var(--white); margin: 0 -20px -20px; padding: 16px 20px; display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" id="cancelMenuModal" class="btn">Cancelar</button>
-                    <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">Guardar Enlace</button>
+                <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+                    <button type="button" id="cancelMenuModal" class="btn" style="margin-right: 10px;">{{ t('menu_cancel') }}</button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--brand-orange); color: white;">{{ t('menu_save_link') }}</button>
                 </div>
             </form>
         </div>
@@ -250,7 +250,7 @@
 
     {% endif %}
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" integrity="sha384-eeLEhtwdMwD3X9y+8P3Cn7Idl/M+w8H4uZqkgD/2eJVkWIN1yKzEj6XegJ9dL3q0" crossorigin="anonymous"></script>
+    <script src="{{ asset('js/admin-sortable.js') }}"></script>
     <script nonce="{{ csp_nonce() }}">
         (function () {
             const URLROOT     = {{ URLROOT|json_encode|raw }};
@@ -259,10 +259,16 @@
             const UPDATE_URL  = {{ url('admin/menu/update')|json_encode|raw }};
             const IS_TRASH    = {{ is_trash ? 'true' : 'false' }};
             const CSRF        = document.querySelector('meta[name="csrf-token"]').content;
+            const MENU_TEXT = {
+                create: {{ t('menu_create_title')|json_encode|raw }},
+                edit: {{ t('menu_edit_title')|json_encode|raw }},
+                saving: {{ t('menu_order_saving')|json_encode|raw }},
+                saved: {{ t('menu_order_saved_flash')|json_encode|raw }}
+            };
             let   hasOrderChanges = false;
 
-            function postWithCsrf(url, confirmMsg) {
-                if (confirmMsg && !confirm(confirmMsg)) return;
+            async function postWithCsrf(url, confirmMsg) {
+                if (confirmMsg && !await window.EoloAdminDialog.confirm(confirmMsg)) return;
                 const form = document.createElement('form');
                 form.method = 'POST'; form.action = url;
                 const t = document.createElement('input');
@@ -289,7 +295,7 @@
             }
 
             function openMenuModalCreate() {
-                document.getElementById('modalTitle').textContent = 'Crear Nueva';
+                document.getElementById('modalTitle').textContent = MENU_TEXT.create;
                 document.getElementById('menuForm').action = CREATE_URL;
                 document.getElementById('menuLabel').value   = '';
                 document.getElementById('menuUrl').value     = '';
@@ -303,7 +309,7 @@
             }
 
             function openMenuModalEdit(menu) {
-                document.getElementById('modalTitle').textContent = 'Editar Enlace';
+                document.getElementById('modalTitle').textContent = MENU_TEXT.edit;
                 document.getElementById('menuForm').action = UPDATE_URL + '/' + menu.id;
                 document.getElementById('menuLabel').value   = menu.label || '';
                 document.getElementById('menuUrl').value     = menu.url || '';
@@ -342,23 +348,11 @@
 
             // Reorder
             const menuList = document.getElementById('menuList');
-            if (menuList && !IS_TRASH && typeof Sortable !== 'undefined') {
-                new Sortable(menuList, {
-                    animation: 150,
-                    handle: '.is-parent > .drag-handle',
-                    draggable: '.menu-group',
-                    ghostClass: 'sortable-ghost',
-                    dragClass:  'sortable-drag',
-                    onEnd: () => { updateVisualNumbers(); notifyChanges(); }
-                });
+            if (menuList && !IS_TRASH && window.EoloSortable) {
+                const onSort = () => { updateVisualNumbers(); notifyChanges(); };
+                EoloSortable.create(menuList, {itemSelector: '.menu-group', handleSelector: '.is-parent > .drag-handle', onSort});
                 document.querySelectorAll('.children-container').forEach(container => {
-                    new Sortable(container, {
-                        animation: 150,
-                        handle: '.is-child > .drag-handle',
-                        draggable: '.is-child',
-                        ghostClass: 'sortable-ghost',
-                        onEnd: () => { updateVisualNumbers(); notifyChanges(); }
-                    });
+                    EoloSortable.create(container, {itemSelector: '.is-child', handleSelector: '.drag-handle', onSort});
                 });
             }
 
@@ -395,7 +389,7 @@
                     const items = document.querySelectorAll('.menu-item');
                     const ids = Array.from(items).map(item => item.dataset.id);
                     const originalHtml = saveBtn.innerHTML;
-                    saveBtn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Guardando...';
+                    saveBtn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> ' + MENU_TEXT.saving;
                     if (window.lucide) lucide.createIcons();
 
                     try {
@@ -406,7 +400,7 @@
                         if (res.status === 'success') {
                             saveBtn.style.background = '#d1fae5';
                             saveBtn.style.color = '#065f46';
-                            saveBtn.innerHTML = '<i data-lucide="check"></i> ¡Guardado!';
+                            saveBtn.innerHTML = '<i data-lucide="check"></i> ' + MENU_TEXT.saved;
                             if (window.lucide) lucide.createIcons();
                             setTimeout(() => {
                                 saveBtn.style.display = 'none';
@@ -417,13 +411,13 @@
                                 hasOrderChanges = false;
                             }, 2000);
                         } else {
-                            alert('Error al guardar el orden');
+                            window.EoloAdminNotify.show('{{ t('order_save_error')|e('js') }}', 'error');
                             saveBtn.innerHTML = originalHtml;
                             if (window.lucide) lucide.createIcons();
                         }
                     } catch (err) {
                         console.error(err);
-                        alert('Error de conexión');
+                        window.EoloAdminNotify.show('{{ t('order_save_network_error')|e('js') }}', 'error');
                         saveBtn.innerHTML = originalHtml;
                         if (window.lucide) lucide.createIcons();
                     }

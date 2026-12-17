@@ -1,0 +1,104 @@
+{% set logo = footer_logo|default({}) %}
+{% set errors = footer_logo_errors|default({}) %}
+{% set widths = footer_logo_widths|default({ desktop: 280, mobile: 220, min: 16, max: 1200 }) %}
+{% set main = footer_main_logo|default('/imag/logo-eolo-web-dark.svg') %}
+{% set main_src = main starts with 'http' ? main : url(main) %}
+{% set custom_src = logo.path ? url(logo.path) : '' %}
+{% set mode = logo.mode|default('main') %}
+{% set preview_src = mode == 'none' ? '' : (mode == 'custom' and custom_src ? custom_src : main_src) %}
+<section id="footer-logo-settings" class="footer-panel" aria-labelledby="footer-logo-heading"
+         data-main-logo="{{ main_src }}" data-custom-logo="{{ custom_src }}">
+    <h2 id="footer-logo-heading">Logo del pie de página</h2>
+    {% if errors.general %}<p class="footer-error" role="alert">{{ errors.general }}</p>{% endif %}
+    <div class="footer-logo-layout">
+        <div class="footer-logo-options">
+            <fieldset class="footer-logo-modes" {% if errors.mode %}aria-describedby="footer-logo-mode-error"{% endif %}>
+                <legend>Imagen que se mostrará</legend>
+                {% for value, option in {
+                    main: { label: 'Usar logo principal', help: 'Toma la imagen de Identidad visual.' },
+                    custom: { label: 'Usar logo del pie', help: 'Usa una imagen exclusiva para el pie.' },
+                    none: { label: 'Mostrar el pie sin logo', help: 'El texto queda al inicio del pie.' }
+                } %}
+                    <label class="footer-logo-choice">
+                        <input type="radio" name="footer_logo[mode]" value="{{ value }}"{% if mode == value %} checked{% endif %}>
+                        <span><strong>{{ option.label }}</strong><small>{{ option.help }}</small></span>
+                    </label>
+                {% endfor %}
+                {% if errors.mode %}<p id="footer-logo-mode-error" class="footer-error" role="alert">{{ errors.mode }}</p>{% endif %}
+            </fieldset>
+
+            <div class="footer-logo-file">
+                <label for="file-footer-logo">{{ custom_src ? 'Reemplazar logo del pie' : 'Subir logo del pie' }}</label>
+                <div class="footer-file-picker">
+                    <span class="footer-file-target">
+                        <span aria-hidden="true">Elegir archivo</span>
+                        <input type="file" id="file-footer-logo" name="file_footer_logo"
+                               accept=".{{ footer_logo_rules.extensions|default(['png', 'webp', 'svg', 'jpg', 'jpeg'])|join(',.') }}"
+                               data-max-mb="{{ footer_logo_rules.maxMB|default(2) }}"
+                               aria-describedby="footer-logo-file-help footer-logo-file-feedback{% if errors.file %} footer-logo-file-error{% endif %}"
+                               {% if errors.file %}aria-invalid="true"{% endif %}>
+                    </span>
+                    <span class="footer-help" data-file-name aria-hidden="true">Ningún archivo elegido</span>
+                </div>
+                <p id="footer-logo-file-help" class="footer-help">PNG, WebP, SVG o JPG · Máximo {{ footer_logo_rules.maxMB|default(2) }} MB</p>
+                <p id="footer-logo-file-feedback" class="footer-error" role="alert" hidden></p>
+                {% if errors.file %}<p id="footer-logo-file-error" class="footer-error" role="alert">{{ errors.file }}</p>{% endif %}
+                <button type="button" class="footer-text-button" data-clear-file hidden>Cancelar selección</button>
+                {% if custom_src %}
+                    <div class="footer-saved-file">
+                        <p class="footer-help">Archivo guardado <strong>{{ logo.name }}</strong></p>
+                        <a href="{{ custom_src }}" download="{{ logo.name }}">Descargar logo guardado</a>
+                        <label class="footer-logo-remove">
+                            <input type="checkbox" name="footer_logo[remove]" value="1" data-remove-logo aria-describedby="footer-logo-remove-help">
+                            Quitar logo propio al guardar
+                        </label>
+                        <p id="footer-logo-remove-help" class="footer-help">Elige el logo principal o el pie sin logo para retirarlo.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <fieldset class="footer-logo-widths">
+                <legend>Ancho máximo</legend>
+                <div class="footer-logo-controls">
+                    {% for device, label in { desktop: 'Escritorio', mobile: 'Móvil' } %}
+                        {% set field = device ~ '_width' %}
+                        <div>
+                            <label for="footer-logo-{{ device }}">{{ label }}</label>
+                            <div class="footer-input-unit">
+                                <input type="number" id="footer-logo-{{ device }}" name="footer_logo[{{ field }}]" class="input"
+                                       min="{{ widths.min }}" max="{{ widths.max }}" step="1" required data-width="{{ device }}"
+                                       data-default="{{ widths[device] }}" value="{{ logo[field]|default(widths[device]) }}"
+                                       aria-describedby="footer-logo-width-help{% if errors[field] %} footer-logo-{{ device }}-error{% endif %}"
+                                       {% if errors[field] %}aria-invalid="true"{% endif %}>
+                                <span aria-hidden="true">px</span>
+                            </div>
+                            {% if errors[field] %}<p id="footer-logo-{{ device }}-error" class="footer-error" role="alert">{{ errors[field] }}</p>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <p id="footer-logo-width-help" class="footer-help">En píxeles. La altura se ajusta automáticamente.</p>
+                <button type="button" class="footer-text-button" data-reset-widths>Restablecer tamaños</button>
+            </fieldset>
+        </div>
+
+        <div class="footer-logo-preview">
+            <h3>Vista previa</h3>
+            <p class="footer-preview-status" data-preview-status role="status">Configuración guardada</p>
+            {% for device, label in { desktop: 'Escritorio', mobile: 'Móvil' } %}
+                <figure class="footer-preview-frame footer-preview-frame--{{ device }}">
+                    <figcaption>
+                        <span>{{ label }}</span>
+                        <span class="footer-preview-limit" data-preview-width="{{ device }}"{% if not preview_src %} hidden{% endif %}>Máx. {{ logo[device ~ '_width']|default(widths[device]) }} px</span>
+                    </figcaption>
+                    <div class="footer-logo-sample footer-logo-sample--{{ device }}"
+                         style="background-color: {{ footer_logo_bg|default('#0d47a1') }}; color: {{ footer_logo_text|default('#e6e7ea') }};">
+                        <img alt="Logo del pie en {{ label|lower }}" data-preview="{{ device }}"
+                             {% if preview_src %}src="{{ preview_src }}"{% else %}hidden{% endif %}
+                             style="max-width: min(100%, {{ logo[device ~ '_width']|default(widths[device]) }}px);">
+                        <span{% if preview_src %} hidden{% endif %}>Sin logo</span>
+                    </div>
+                </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>

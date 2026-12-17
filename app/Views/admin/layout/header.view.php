@@ -21,6 +21,7 @@
             --brand-orange-hover: #b86226;
             --text-main: #333;
             --text-muted: #666;
+            --border-color: #eee;
             --bg-light: #f9fafb;
             --white: #ffffff;
             --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -32,7 +33,7 @@
             --white: #1e293b;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
-            --border-color: var(--text-muted);
+            --border-color: #334155;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             --brand-navy: #0b0f1a;
         }
@@ -55,7 +56,7 @@
         /* Sidebar */
         .sidebar {
             width: var(--sidebar-width);
-            background-color: var(--text-main);
+            background-color: var(--brand-navy);
             color: white;
             display: flex;
             flex-direction: column;
@@ -515,7 +516,7 @@
         /* Guided Tour Styles */
         .tour-step-box {
             position: fixed;
-            background: var(--white);
+            background: white;
             padding: 24px;
             border-radius: 12px;
             box-shadow: 0 15px 40px rgba(0,0,0,0.25);
@@ -549,7 +550,7 @@
 
         .tour-title {
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--brand-navy);
             font-size: 16px;
             margin-bottom: 8px;
         }
@@ -584,8 +585,8 @@
         }
 
         .tour-btn-skip {
-            background: var(--bg-light);
-            color: var(--text-muted);
+            background: #f1f5f9;
+            color: #64748b;
         }
 
         .tour-highlight {
@@ -613,7 +614,7 @@
             position: absolute;
             top: 100%;
             right: 0;
-            background: var(--white);
+            background: white;
             min-width: 180px;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -638,7 +639,7 @@
             align-items: center;
             gap: 10px;
             padding: 10px 16px;
-            color: var(--text-main);
+            color: var(--brand-navy);
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
@@ -646,7 +647,7 @@
         }
 
         .dropdown-item:hover {
-            background: var(--bg-light);
+            background: #f8fafc;
             color: var(--brand-orange);
         }
 
@@ -1005,13 +1006,13 @@
 
                     <div class="user-dropdown">
                         <a href="<?php echo URLROOT; ?>/admin/users_profile" class="dropdown-item">
-                            <i data-lucide="user" class="u-icon-16"></i> <?php echo __('my_profile'); ?>
+                            <i data-lucide="user" style="width: 16px;"></i> <?php echo __('my_profile'); ?>
                         </a>
                         <div class="dropdown-divider"></div>
                         <form action="<?php echo URLROOT; ?>/admin/logout" method="POST">
                             <?= csrf_field() ?>
                             <button type="submit" class="dropdown-item" style="color: #ef4444; border: 0; background: none; width: 100%; text-align: left;">
-                                <i data-lucide="log-out" class="u-icon-16"></i> <?php echo __('logout'); ?>
+                                <i data-lucide="log-out" style="width: 16px;"></i> <?php echo __('logout'); ?>
                             </button>
                         </form>
                     </div>

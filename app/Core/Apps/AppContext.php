@@ -38,6 +38,35 @@ final class AppContext
         private readonly \App\Models\AppModel $apps,
     ) {}
 
+    public function registerRichContentSection(string $name, string $label, string $description): string
+    {
+        if (!in_array('builder.sections', $this->manifest['capabilities'] ?? [], true)
+            || !$this->apps->isActive($this->slug)) {
+            throw new \LogicException('La aplicación no está autorizada para registrar secciones.');
+        }
+        return \App\Core\SectionSchema::registerAppRichContent($this->slug, $name, $label, $description);
+    }
+
+    /** Register a structured, versioned section without granting access to core internals. */
+    public function registerSection(array $descriptor): string
+    {
+        if (!in_array('builder.sections', $this->manifest['capabilities'] ?? [], true)
+            || !$this->apps->isActive($this->slug)) {
+            throw new \LogicException('La aplicación no está autorizada para registrar secciones.');
+        }
+        $apiVersion = (string) ($this->manifest['section_api'] ?? '');
+        $this->registerViews();
+        $name = preg_match('/\A[a-z][a-z0-9_]{0,39}\z/', (string) ($descriptor['name'] ?? ''))
+            ? (string) $descriptor['name'] : 'invalid';
+        try {
+            return \App\Core\SectionSchema::registerAppSection($this->slug, $this->path, $descriptor, $apiVersion);
+        } catch (\InvalidArgumentException $error) {
+            \App\Core\SectionSchema::recordAppSectionDiagnostic($this->slug, $name, $error->getMessage());
+            app_log('[apps] section registration rejected for ' . $this->slug . '/' . $name . ': ' . $error->getMessage());
+            return '';
+        }
+    }
+
     // ── Settings (persisted in apps.settings JSON for this slug) ─────────
 
     /** Read this App's stored settings as an object (or a default). */

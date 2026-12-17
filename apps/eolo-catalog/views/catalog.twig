@@ -1,0 +1,32 @@
+{% extends 'layout/base.twig' %}
+{% block head_extra %}<script defer src="{{ asset('apps/eolo-catalog/assets/catalog.js') }}"></script><link rel="stylesheet" href="{{ asset('apps/eolo-catalog/assets/catalog.css') }}">{% endblock %}
+{% block content %}
+<div class="container ec-public ec-catalog" style="--ec-radius:{{ catalog_design.radius }}px">
+    <header class="ec-catalog-heading"><h1>Catálogo de productos</h1></header>
+    <form class="ec-filters" method="get" action="{{ url(catalog_base) }}" role="search" aria-label="Buscar en el catálogo">
+        <label for="ec-search">Buscar productos<input type="search" id="ec-search" name="q" value="{{ filters.q }}" maxlength="200" placeholder="Nombre del producto"></label>
+        <details class="ec-filter-options" data-catalog-filter-options open>
+        <summary>Filtros{% set active_filters=(filters.category ? 1:0)+(filters.size ? 1:0)+(filters.color ? 1:0) %}{% if active_filters %}<span>{{ active_filters }} seleccionados</span>{% endif %}</summary>
+        <div class="ec-filter-fields">
+        <label for="ec-filter-category">Categoría<select id="ec-filter-category" name="category"><option value="">Todas las categorías</option>{% for category in categories %}<option value="{{ category.uuid }}" {{ filters.category == category.uuid ? 'selected' }}>{{ category.name }}</option>{% endfor %}</select></label>
+        {% for key,label in {size:'Tamaño',color:'Color'} %}{% if facets[key] %}
+            <label for="ec-filter-{{ key }}">{{ label }}<select id="ec-filter-{{ key }}" name="{{ key }}"><option value="">Todos</option>{% for value in facets[key] %}<option {{ filters[key] == value ? 'selected' }}>{{ value }}</option>{% endfor %}</select></label>
+        {% endif %}{% endfor %}
+        </div></details>
+        <button class="btn btn-primary">Buscar</button>
+    </form>
+    {% set filtered=filters.q or filters.category or filters.size or filters.color %}
+    <div class="ec-result-summary"><p role="status">{{ pagination.total }} {{ pagination.total == 1 ? 'producto' : 'productos' }}{{ filtered ? ' encontrados' }}</p>
+    {% if filtered %}<a href="{{ url(catalog_base) }}">Limpiar filtros</a>{% endif %}</div>
+    {% if products %}
+        {% include '@app_eolo_catalog/cards.twig' with {products:products,options:catalog_design} only %}
+    {% else %}
+        <div class="ec-public-empty">
+            <h2>{{ filtered ? 'No encontramos productos' : 'El catálogo se está preparando' }}</h2>
+            <p>{{ filtered ? 'Prueba otro nombre o cambia los filtros seleccionados.' : 'Aquí aparecerán los productos cuando estén publicados.' }}</p>
+            {% if filtered %}<a class="btn btn-secondary" href="{{ url(catalog_base) }}">Ver todos los productos</a>{% endif %}
+        </div>
+    {% endif %}
+    {% if pagination.pages > 1 %}<nav class="ec-pagination" aria-label="Páginas del catálogo">{% for number,link in page_links %}<a href="{{ link }}" {{ pagination.page == number ? 'aria-current="page"' }} aria-label="Página {{ number }}">{{ number }}</a>{% endfor %}</nav>{% endif %}
+</div>
+{% endblock %}

@@ -153,6 +153,17 @@ CREATE TABLE IF NOT EXISTS seo_meta (
     INDEX ix_seo_sitemap (sitemap_exclude)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Persist the last authenticated licensing verdict across requests and outages.
+CREATE TABLE IF NOT EXISTS license_state (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
+    status VARCHAR(32) NULL,
+    last_check_at DATETIME NULL,
+    last_success_at DATETIME NULL,
+    last_error VARCHAR(255) NULL,
+    updated_at DATETIME NULL,
+    CONSTRAINT chk_license_state_single_row CHECK (id = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS custom_forms (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     title           VARCHAR(150) NOT NULL,
@@ -554,65 +565,35 @@ PREPARE eolo_builder_stmt FROM @eolo_ddl;
 EXECUTE eolo_builder_stmt;
 DEALLOCATE PREPARE eolo_builder_stmt;
 
--- -----------------------------------------------------------------------------
--- Tablas que antes solo creaban migraciones manuales (idempotente).
--- Una instalación limpia ya no depende de ejecutar database/migrate_*.php.
--- -----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS seo_404_logs (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    path        VARCHAR(255) NOT NULL,
-    hits        INT NOT NULL DEFAULT 1,
-    referer     VARCHAR(255) NULL,
-    resolved    TINYINT(1) NOT NULL DEFAULT 0,
-    last_seen   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_404_path (path),
-    INDEX ix_404_resolved (resolved, hits)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Canonicalize the legacy SMTP mode without reading or re-encrypting its password.
+UPDATE settings
+SET value = JSON_REMOVE(JSON_SET(value, '$.encryption',
+    CASE LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(value, '$.secure'))))
+        WHEN 'ssl' THEN 'ssl'
+        WHEN 'none' THEN 'none'
+        ELSE 'tls'
+    END), '$.secure')
+WHERE `key` = 'smtp' AND JSON_VALID(value)
+    AND JSON_TYPE(IF(JSON_VALID(value), value, '{}')) = 'OBJECT'
+    AND JSON_CONTAINS_PATH(IF(JSON_VALID(value), value, '{}'), 'one', '$.encryption') = 0;
 
-CREATE TABLE IF NOT EXISTS seo_keywords (
-    id           INT AUTO_INCREMENT PRIMARY KEY,
-    keyword      VARCHAR(160) NOT NULL,
-    target_url   VARCHAR(255) NULL,
-    intent       ENUM('informativa','comercial','transaccional','local','marca') NULL,
-    priority     ENUM('alta','media','baja') NOT NULL DEFAULT 'media',
-    volume       INT NULL,
-    difficulty   INT NULL,
-    current_pos  INT NULL,
-    target_pos   INT NULL,
-    review_date  DATE NULL,
-    notes        TEXT NULL,
-    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_keyword (keyword),
-    INDEX ix_kw_priority (priority)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS license_state (
-    id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
-    status VARCHAR(32) NULL,
-    last_check_at DATETIME NULL,
-    last_success_at DATETIME NULL,
-    last_error VARCHAR(255) NULL,
-    updated_at DATETIME NULL,
-    CONSTRAINT chk_license_state_single_row CHECK (id = 1)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Media variants (WebP) + intrinsic dimensions (idempotente).
-SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='webp_url');
-SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN webp_url VARCHAR(255) NULL AFTER thumb_url');
+-- Blog drafts are private to the editing account. post_key=0 denotes an unsaved article.
+SET @eolo_ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='blog_posts' AND COLUMN_NAME='edit_version'),
+    'DO 0', 'ALTER TABLE blog_posts ADD COLUMN edit_version INT UNSIGNED NOT NULL DEFAULT 1');
 PREPARE eolo_builder_stmt FROM @eolo_ddl;
 EXECUTE eolo_builder_stmt;
 DEALLOCATE PREPARE eolo_builder_stmt;
 
-SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='width');
-SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN width INT UNSIGNED NULL AFTER webp_url');
-PREPARE eolo_builder_stmt FROM @eolo_ddl;
-EXECUTE eolo_builder_stmt;
-DEALLOCATE PREPARE eolo_builder_stmt;
-
-SET @eolo_media_has = EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='media' AND COLUMN_NAME='height');
-SET @eolo_ddl = IF(@eolo_media_has, 'DO 0', 'ALTER TABLE media ADD COLUMN height INT UNSIGNED NULL AFTER width');
-PREPARE eolo_builder_stmt FROM @eolo_ddl;
-EXECUTE eolo_builder_stmt;
-DEALLOCATE PREPARE eolo_builder_stmt;
+CREATE TABLE IF NOT EXISTS blog_autosaves (
+    user_id INT NOT NULL,
+    post_key INT NOT NULL,
+    post_id INT DEFAULT NULL,
+    base_version INT UNSIGNED NOT NULL,
+    save_version INT UNSIGNED NOT NULL,
+    payload_json JSON NOT NULL,
+    saved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, post_key),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

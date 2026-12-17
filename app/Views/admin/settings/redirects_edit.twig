@@ -1,0 +1,28 @@
+{% extends "admin/layout/base.twig" %}
+
+{% block content %}
+    <div class="page-header"><h1>{{ t('seo_redirect_edit_title') }}</h1></div>
+    <div class="card">
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <form action="{{ url('admin/redirects/edit/' ~ redirect.id) }}" method="post">
+            {{ csrf_field() }}
+            <div class="form-group">
+                <label for="from_path">{{ t('seo_redirect_edit_from') }}</label>
+                <input class="input" id="from_path" name="from_path" maxlength="255" value="{{ redirect.from_path }}" required>
+            </div>
+            <div class="form-group">
+                <label for="to_url">{{ t('seo_redirect_edit_destination') }}</label>
+                <input class="input" id="to_url" name="to_url" maxlength="255" value="{{ redirect.to_url }}" required>
+            </div>
+            <div class="form-group">
+                <label for="status_code">{{ t('seo_redirect_edit_type') }}</label>
+                <select class="input" id="status_code" name="status_code">
+                    <option value="301" {{ redirect.status_code == 301 ? 'selected' : '' }}>301 · {{ t('seo_redirects_permanent') }}</option>
+                    <option value="302" {{ redirect.status_code == 302 ? 'selected' : '' }}>302 · {{ t('seo_redirects_temporary') }}</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">{{ t('seo_redirect_edit_save') }}</button>
+            <a class="btn btn-outline" href="{{ url(back) }}">{{ t('seo_redirects_cancel') }}</a>
+        </form>
+    </div>
+{% endblock %}

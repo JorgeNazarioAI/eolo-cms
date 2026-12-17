@@ -11,221 +11,322 @@
 
    All inputs are prefixed `seo_meta_*`; the controller hands them to
    SeoMetaModel::fromPost(). #}
-<style>
-.seo-glass-panel {
-    background: color-mix(in srgb, var(--white) 45%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-    border-radius: 12px;
-    padding: 18px;
-    margin-top: 18px;
-}
-.seo-tab-btn {
-    padding: 10px 16px;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
-    color: var(--text-muted, #64748b);
-    transition: all 0.2s ease;
-}
-.seo-tab-btn:hover {
-    color: var(--text-main);
-    background: rgba(0, 0, 0, 0.02);
-}
-.seo-tab-btn.active {
-    border-bottom-color: var(--brand-orange, #d4752f);
-    color: var(--text-main);
-}
-</style>
 
-<div class="form-group js-seo-panel seo-glass-panel" data-base-url="{{ URLROOT }}"
-     data-entity-type="{{ entity_type|default('') }}" data-entity-id="{{ entity_id|default('') }}">
-    <h4 style="margin: 0 0 16px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--text-main);">
-        <i data-lucide="search" style="width: 18px; color: var(--brand-orange, #d4752f);"></i> Optimización SEO
-    </h4>
 
-    {# ── Tabs Navigation ────────────────────────────────────────────────── #}
-    <div class="seo-tabs-nav" style="display:flex; border-bottom:1px solid var(--border-color, var(--border-color)); margin-bottom:18px; gap:8px;">
-        <button type="button" class="seo-tab-btn active" data-target="seo-tab-general">
-            General
+<div id="blog-seo-panel" class="form-group js-seo-panel seo-glass-panel" data-base-url="{{ URLROOT }}"
+     data-entity-type="{{ entity_type|default('') }}" data-entity-id="{{ entity_id|default('') }}"
+     data-entity-slug="{{ entity_slug|default('') }}" data-seo-default-title="{{ default_seo_title|default('') }}"
+     data-seo-default-description="{{ default_seo_description|default('') }}"
+     data-site-description="{{ default_meta_description|default('') }}"
+     data-site-name="{{ SITENAME }}" data-default-og-image="{{ default_og_image|default('') }}"
+     data-sitemap-excluded="{{ seo.sitemap_exclude|default(0) }}"
+     data-analyze-url="{{ url('admin/seo/analyze') }}"
+     data-blog-suggest-url="{{ url('admin/seo/suggest-blog-meta') }}"
+     data-schema-check-url="{{ url('admin/seo/validate-schema') }}"
+     data-insights-url="{{ url('admin/seo/post-insights') }}"
+     data-seo-title-fallback="{{ t('seo_title_fallback') }}"
+     data-seo-description-fallback="{{ t('seo_description_fallback') }}"
+     data-seo-manual-title="{{ t('seo_title_manual') }}"
+     data-seo-automatic-title="{{ t('seo_title_automatic') }}"
+     data-seo-canonical-label="{{ t('seo_canonical_effective') }}"
+     data-seo-status-draft="{{ t('seo_status_draft') }}"
+     data-seo-status-published="{{ t('seo_status_published') }}"
+     data-seo-status-scheduled="{{ t('seo_status_scheduled') }}"
+     data-seo-noindex="{{ t('seo_status_noindex') }}"
+     data-seo-indexable="{{ t('seo_status_indexable') }}"
+     data-seo-sitemap-eligible="{{ t('seo_status_sitemap_eligible') }}"
+     data-seo-sitemap-ineligible="{{ t('seo_status_sitemap_ineligible') }}"
+     data-seo-local-environment="{{ t('seo_local_environment') }}"
+     data-seo-image-custom="{{ t('seo_image_custom') }}"
+     data-seo-image-featured="{{ t('seo_image_featured') }}"
+     data-seo-image-default="{{ t('seo_image_default') }}"
+     data-seo-title-count="{{ t('seo_title_count') }}"
+     data-seo-description-count="{{ t('seo_description_count') }}"
+     data-seo-review="{{ t('seo_review') }}"
+     data-seo-review-check="{{ t('seo_review_check') }}"
+     data-seo-analysis-failed="{{ t('seo_analysis_failed') }}"
+     data-seo-summary="{{ t('seo_analysis_summary') }}"
+     data-seo-suggestion-failed="{{ t('seo_suggestion_failed') }}"
+     data-seo-schema-valid="{{ t('seo_schema_valid') }}"
+     data-seo-schema-duplicate="{{ t('seo_schema_duplicate_builtin') }}"
+     data-seo-schema-checked="{{ t('seo_schema_checked') }}"
+     data-seo-related-empty="{{ t('seo_related_empty') }}"
+     data-seo-duplicate-none="{{ t('seo_duplicate_none') }}"
+     data-seo-duplicate-title="{{ t('seo_duplicate_title') }}"
+     data-seo-duplicate-description="{{ t('seo_duplicate_description') }}"
+     data-seo-modal-title="{{ t('seo_media_modal_title') }}"
+     data-seo-modal-close="{{ t('seo_media_modal_close') }}"
+     data-seo-no-images="{{ t('seo_media_no_images') }}"
+     data-seo-media-error="{{ t('seo_media_error') }}"
+     data-seo-suggesting="{{ t('seo_suggesting') }}"
+     data-seo-generating="{{ t('seo_generating') }}"
+     data-seo-suggest-slug="{{ t('seo_suggest_slug') }}"
+     data-seo-suggest-label="{{ t('seo_suggest_description') }}"
+     data-seo-remove-image="{{ t('seo_social_remove_image') }}"
+     data-seo-image-fallback-text="{{ t('seo_social_image_fallback') }}"
+     data-seo-faq-question="{{ t('seo_faq_question') }}"
+     data-seo-faq-answer="{{ t('seo_faq_answer') }}"
+     data-seo-faq-delete="{{ t('seo_faq_delete') }}"
+     data-seo-copy="{{ t('seo_copy_url') }}"
+     data-seo-copied="{{ t('seo_url_copied') }}">
+    <header class="seo-panel-heading">
+        <h4><i data-lucide="search" aria-hidden="true"></i>{{ t('seo_panel_heading') }}</h4>
+        <p>{{ t('seo_score_helper') }}</p>
+    </header>
+
+    <div class="seo-tabs-nav" role="tablist" aria-label="{{ t('seo_tabs_label') }}">
+        <button type="button" class="seo-tab-btn active" id="seo-tab-button-general" role="tab"
+                aria-selected="true" aria-controls="seo-tab-general" tabindex="0" data-target="seo-tab-general">
+            {{ t('seo_tab_search') }}
         </button>
-        <button type="button" class="seo-tab-btn" data-target="seo-tab-social">
-            Social (Redes)
+        <button type="button" class="seo-tab-btn" id="seo-tab-button-social" role="tab"
+                aria-selected="false" aria-controls="seo-tab-social" tabindex="-1" data-target="seo-tab-social">
+            {{ t('seo_tab_social') }}
         </button>
-        <button type="button" class="seo-tab-btn" data-target="seo-tab-advanced">
-            Avanzado
+        <button type="button" class="seo-tab-btn" id="seo-tab-button-advanced" role="tab"
+                aria-selected="false" aria-controls="seo-tab-advanced" tabindex="-1" data-target="seo-tab-advanced">
+            {{ t('seo_tab_advanced') }}
         </button>
     </div>
 
-    {# ── Tab 1: General ─────────────────────────────────────────────────── #}
-    <div class="seo-tab-content" id="seo-tab-general">
-        {# ── Live SEO score widget ─────────────────────────────────────────── #}
-        <div class="js-seo-live-widget" style="display:flex; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--border-color, var(--border-color)); border-radius:8px; margin-bottom:14px; background: color-mix(in srgb, var(--white) 60%, transparent); backdrop-filter: blur(4px);">
-            <div style="position:relative; width:52px; height:52px; flex-shrink:0;">
-                <svg viewBox="0 0 36 36" style="width:100%; height:100%; transform:rotate(-90deg);">
-                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" stroke-width="3"/>
-                    <circle class="js-seo-ring" cx="18" cy="18" r="15.9" fill="none" stroke="#94a3b8" stroke-width="3"
-                            stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray .5s, stroke .3s;"/>
-                </svg>
-                <span class="js-seo-score-num" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:var(--text-muted);">—</span>
-            </div>
-            <div style="flex:1; min-width:0;">
-                <div class="js-seo-band" style="font-weight:600; font-size:14px; color:var(--text-muted);">Esperando datos…</div>
-                <div class="js-seo-top-issue" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
-            </div>
-        </div>
+    <div class="seo-tab-content" id="seo-tab-general" role="tabpanel"
+         aria-labelledby="seo-tab-button-general" tabindex="0">
+        <div class="seo-editor-grid">
+            <div class="seo-fields-column">
+                {% if show_basic %}
+                    <div class="form-group seo-field">
+                        <label for="seo_meta_title">{{ t('seo_meta_title_label') }}</label>
+                        <input type="text" name="seo_meta_title" id="seo_meta_title"
+                               value="{{ seo.meta_title|default('') }}" maxlength="255"
+                               aria-describedby="seo-title-help seo-title-count"
+                               placeholder="{{ t('seo_meta_title_placeholder') }}">
+                        <small id="seo-title-help">{{ t('seo_meta_title_help') }}</small>
+                        <small id="seo-title-count" class="js-seo-count" data-for="seo_meta_title" data-min="30" data-max="60"></small>
+                    </div>
+                    <div class="form-group seo-field">
+                        <label for="seo_meta_description">{{ t('seo_meta_description_label') }}</label>
+                        <textarea name="seo_meta_description" id="seo_meta_description" rows="3" maxlength="320"
+                                  aria-describedby="seo-desc-help seo-desc-count"
+                                  placeholder="{{ t('seo_meta_description_placeholder') }}">{{ seo.meta_description|default('') }}</textarea>
+                        <small id="seo-desc-help">{{ t('seo_meta_description_help') }}</small>
+                        <small id="seo-desc-count" class="js-seo-count" data-for="seo_meta_description" data-min="120" data-max="160"></small>
+                        {% if entity_type|default('') == 'post' %}
+                            <button type="button" class="btn btn-outline js-seo-suggest-blog-desc">
+                                <i data-lucide="sparkles" aria-hidden="true"></i>{{ t('seo_suggest_description') }}
+                            </button>
+                            <p class="seo-field-error js-seo-suggestion-error" role="status" hidden></p>
+                            <div class="seo-suggestion" id="seo-description-suggestion" hidden>
+                                <label for="seo_meta_description_suggested">{{ t('seo_suggested_description') }}</label>
+                                <textarea id="seo_meta_description_suggested" rows="3" maxlength="320"></textarea>
+                                <button type="button" class="btn btn-primary js-seo-use-suggestion">{{ t('seo_use_suggestion') }}</button>
+                            </div>
+                        {% elseif entity_type|default('') == 'page' %}
+                            <button type="button" class="btn btn-outline js-seo-suggest-desc">
+                                <i data-lucide="sparkles" aria-hidden="true"></i>{{ t('seo_suggest_description') }}
+                            </button>
+                        {% endif %}
+                    </div>
+                {% endif %}
 
-        {# Live Google snippet preview #}
-        <div style="border:1px solid var(--border-color); border-radius:8px; padding:12px 14px; margin-bottom:14px; background:#fff;">
-            <div style="font-size:11px; color:#64748b; margin-bottom:6px;">Vista previa en Google</div>
-            <div class="js-seo-prev-url" style="color:#202124; font-size:12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ URLROOT }}</div>
-            <div class="js-seo-prev-title" style="color:#1a0dab; font-size:18px; line-height:1.3; margin:2px 0; font-family: arial, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Título</div>
-            <div class="js-seo-prev-desc" style="color:#4d5156; font-size:13px; line-height:1.4; font-family: arial, sans-serif;">Descripción…</div>
-        </div>
+                {% if entity_type|default('') in ['post', 'category', 'page_category', 'page'] %}
+                    <div class="seo-url-details">
+                        <strong>{{ t('seo_public_url') }}</strong>
+                        <a class="js-seo-effective-url" href="{{ URLROOT }}{% if entity_type == 'post' %}/blog/{{ post.slug|default('') }}{% elseif entity_type == 'category' %}/blog/categoria/{{ entity_slug|default(category.slug|default('')) }}{% elseif entity_type == 'page_category' %}/paginas/categoria/{{ entity_slug|default(category.slug|default('')) }}{% else %}/{{ entity_slug|default(page.slug|default('')) }}{% endif %}"></a>
+                        <span class="js-seo-canonical-summary"></span>
+                        <span class="js-seo-public-status"></span>
+                        <span class="js-seo-index-status"></span>
+                        <span class="js-seo-sitemap-status"></span>
+                        <span class="js-seo-environment-note" hidden>{{ t('seo_local_environment') }}</span>
+                    </div>
+                {% else %}
+                    <div class="seo-url-details">
+                        <strong>{{ t('seo_public_url') }}</strong>
+                        <a class="js-seo-effective-url" href="{{ URLROOT }}/{{ page.slug|default('') }}"></a>
+                    </div>
+                {% endif %}
 
-        <div class="form-group">
-            <label for="seo_meta_focus_keyword">Palabra clave principal</label>
-            <input type="text" name="seo_meta_focus_keyword" id="seo_meta_focus_keyword"
-                   value="{{ seo.focus_keyword|default('') }}" maxlength="120"
-                   placeholder="Ej: gasfitero en lima">
-        </div>
-
-        {% if show_basic %}
-            <div class="form-group">
-                <label for="seo_meta_title">Meta título</label>
-                <input type="text" name="seo_meta_title" id="seo_meta_title"
-                       value="{{ seo.meta_title|default('') }}" maxlength="255"
-                       placeholder="Si lo dejas vacío se usa el título del contenido.">
-                <small class="js-seo-count" data-for="seo_meta_title" data-min="30" data-max="60" style="font-size:11px;"></small>
-            </div>
-            <div class="form-group">
-                <label for="seo_meta_description" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <span>Meta descripción</span>
-                    {% if entity_type|default('') == 'page' %}
-                        <button type="button" class="js-seo-suggest-desc"
-                                title="Generar descripción recomendada a partir del contenido"
-                                style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--brand-orange,#d4752f); background:rgba(212,117,47,0.08); border:1px solid rgba(212,117,47,0.25); border-radius:6px; padding:4px 9px; cursor:pointer;">
-                            <i data-lucide="sparkles" style="width:13px;"></i> Asistente
-                        </button>
-                    {% endif %}
-                </label>
-                <textarea name="seo_meta_description" id="seo_meta_description" rows="3"
-                          maxlength="320" style="width: 100%;"
-                          placeholder="≈155 caracteres. Resumen que Google muestra bajo el título.">{{ seo.meta_description|default('') }}</textarea>
-                <small class="js-seo-count" data-for="seo_meta_description" data-min="120" data-max="160" style="font-size:11px;"></small>
-            </div>
-        {% endif %}
-
-        {# ── Interactive Checklist ────────────────────────────────────────── #}
-        <div class="js-seo-checklist-container" style="margin-top:16px; border:1px solid var(--border-color, var(--border-color)); border-radius:8px; background: color-mix(in srgb, var(--white) 45%, transparent); padding:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" class="js-seo-checklist-toggle">
-                <strong style="font-size:13px; display:flex; align-items:center; gap:6px; color: var(--text-main);">
-                    <i data-lucide="list-checks" class="u-icon-14"></i> Detalle del análisis SEO
-                </strong>
-                <span class="js-seo-checklist-summary" style="font-size:11px; color:var(--text-muted);">0 bien, 0 por mejorar</span>
-                <i data-lucide="chevron-down" style="width:14px; transition: transform 0.2s;" class="js-seo-checklist-chevron"></i>
-            </div>
-            <div class="js-seo-checklist-body" style="display:none; margin-top:12px; border-top:1px solid var(--border-color, var(--border-color)); padding-top:10px;">
-                <div class="js-seo-checklist-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:4px;">
-                    <!-- Dinámicamente poblado con checks semafóricos -->
+                <div class="form-group seo-field seo-keyword-field">
+                    <label for="seo_meta_focus_keyword">{{ t('seo_focus_keyword_label') }} <span>{{ t('seo_optional') }}</span></label>
+                    <input type="text" name="seo_meta_focus_keyword" id="seo_meta_focus_keyword"
+                           value="{{ seo.focus_keyword|default('') }}" maxlength="120"
+                           aria-describedby="seo-keyword-help" placeholder="{{ t('seo_focus_keyword_placeholder') }}">
+                    <small id="seo-keyword-help">{{ t('seo_focus_keyword_help') }}</small>
                 </div>
+            </div>
+
+            <div class="seo-preview-column">
+                <div class="seo-preview-heading">
+                    <strong>{{ t('seo_preview_approximate') }}</strong>
+                    <div class="seo-preview-modes" role="group" aria-label="{{ t('seo_preview_size') }}">
+                        <button type="button" class="js-seo-preview-mode is-active" data-mode="desktop" aria-pressed="true">{{ t('seo_preview_desktop') }}</button>
+                        <button type="button" class="js-seo-preview-mode" data-mode="mobile" aria-pressed="false">{{ t('seo_preview_mobile') }}</button>
+                    </div>
+                </div>
+                <div class="seo-google-preview" aria-live="polite">
+                    <div class="js-seo-prev-url"></div>
+                    <div class="js-seo-prev-title"></div>
+                    <div class="js-seo-prev-desc"></div>
+                    <small class="js-seo-title-source"></small>
+                </div>
+                {% if entity_type|default('') == 'post' %}
+                    <div class="js-seo-live-widget" aria-live="polite" aria-atomic="true">
+                        <span class="seo-score-ring" aria-hidden="true">
+                            <svg viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" opacity=".16"/>
+                                <circle class="js-seo-ring" cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="0,100" stroke-linecap="round"/>
+                            </svg>
+                            <span class="js-seo-score-num">—</span>
+                        </span>
+                        <span class="seo-score-copy">
+                            <strong class="js-seo-band">{{ t('seo_analysis_waiting') }}</strong>
+                            <span class="js-seo-top-issue"></span>
+                        </span>
+                    </div>
+                    <p class="seo-score-note">{{ t('seo_score_reference') }}</p>
+                    <p class="js-seo-analysis-error" role="status" hidden>
+                        <span></span>
+                        <button type="button" class="btn btn-outline js-seo-analysis-retry">{{ t('seo_retry') }}</button>
+                    </p>
+                    <div class="js-seo-checklist-container">
+                        <details class="js-seo-checklist-details">
+                            <summary class="js-seo-checklist-toggle">
+                                <strong><i data-lucide="list-checks" aria-hidden="true"></i>{{ t('seo_analysis_details') }}</strong>
+                                <span class="js-seo-checklist-summary">{{ t('seo_analysis_waiting') }}</span>
+                            </summary>
+                            <div class="js-seo-checklist-body">
+                                <div class="js-seo-checklist-list"></div>
+                            </div>
+                        </details>
+                    </div>
+                    <section class="seo-related-content" aria-labelledby="seo-related-heading">
+                        <h5 id="seo-related-heading">{{ t('seo_related_posts') }}</h5>
+                        <div class="js-seo-related-list" aria-live="polite"></div>
+                    </section>
+                    <section class="seo-duplicate-metadata" aria-live="polite" hidden>
+                        <strong>{{ t('seo_duplicate_metadata') }}</strong>
+                        <div class="js-seo-duplicate-list"></div>
+                    </section>
+                {% endif %}
             </div>
         </div>
     </div>
 
     {# ── Tab 2: Social (Redes) ──────────────────────────────────────────── #}
-    <div class="seo-tab-content" id="seo-tab-social" style="display:none;">
-        <div class="form-group">
-            <label for="seo_meta_og_title">Título para redes (Open Graph)</label>
+    <div class="seo-tab-content" id="seo-tab-social" role="tabpanel" aria-labelledby="seo-tab-button-social" tabindex="0" hidden>
+        <h5 class="seo-social-heading">{{ t('seo_social_preview') }}</h5>
+        <div class="seo-social-preview" aria-live="polite">
+                <div class="seo-social-image-wrap">
+                    <img class="js-seo-social-image" src="{{ default_og_image|default('') }}" alt="" loading="lazy">
+                    <span class="js-seo-social-image-source"></span>
+                </div>
+                <div class="seo-social-copy">
+                    <strong class="js-seo-social-title"></strong>
+                    <p class="js-seo-social-description"></p>
+                    <small class="js-seo-social-domain"></small>
+                </div>
+        </div>
+        <div class="form-group seo-field">
+            <label for="seo_meta_og_title">{{ t('seo_social_title_label') }}</label>
             <input type="text" name="seo_meta_og_title" id="seo_meta_og_title"
                    value="{{ seo.og_title|default('') }}" maxlength="255"
-                   placeholder="Si lo dejas vacío se usa el meta título.">
+                   aria-describedby="seo-og-title-help"
+                   placeholder="{{ t('seo_social_title_placeholder') }}">
+            <small id="seo-og-title-help">{{ entity_type|default('') == 'post' ? t('seo_social_title_help_post') : t('seo_social_title_help') }}</small>
         </div>
-        <div class="form-group">
-            <label for="seo_meta_og_description">Descripción para redes (Open Graph)</label>
+        <div class="form-group seo-field">
+            <label for="seo_meta_og_description">{{ t('seo_social_description_label') }}</label>
             <textarea name="seo_meta_og_description" id="seo_meta_og_description" rows="3"
-                      maxlength="320" style="width: 100%;"
-                      placeholder="Si lo dejas vacío se usa la meta descripción.">{{ seo.og_description|default('') }}</textarea>
+                      maxlength="320" aria-describedby="seo-og-description-help"
+                      placeholder="{{ t('seo_social_description_placeholder') }}">{{ seo.og_description|default('') }}</textarea>
+            <small id="seo-og-description-help">{{ entity_type|default('') == 'post' ? t('seo_social_description_help_post') : t('seo_social_description_help') }}</small>
         </div>
 
         {# ── Imagen Open Graph ── #}
-        <div class="form-group" style="border-top: 1px solid var(--border-color, var(--border-color)); padding-top:14px; margin-top:14px;">
-            <label style="font-weight: 600;">Imagen Open Graph</label>
+        <div class="form-group seo-field seo-og-field">
+            <label for="seo_meta_og_image">{{ t('seo_social_image_label') }}</label>
             <input type="hidden" name="seo_meta_og_image" id="seo_meta_og_image"
                    value="{{ seo.og_image|default('') }}">
             <div id="js-og-preview" style="margin:8px 0;">
                 {% if seo is defined and seo and seo.og_image is defined and seo.og_image %}
                     <div class="js-og-has-image">
-                        <img src="{{ URLROOT ~ seo.og_image }}" style="max-height:120px; border-radius:6px; border:1px solid var(--border-color);">
+                        <img src="{{ seo.og_image starts with 'http' ? seo.og_image : URLROOT ~ seo.og_image }}" alt="" style="max-height:120px; border-radius:6px; border:1px solid #ddd;">
                         <button type="button" class="js-og-clear"
+                                aria-label="{{ t('seo_social_remove_image') }}"
                                 style="display:inline-block; margin-left:8px; background:#fee2e2; color:#b91c1c; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; vertical-align:top;">
-                            ✕ Quitar
+                            {{ t('seo_social_remove_image') }}
                         </button>
                     </div>
                 {% else %}
-                    <span style="color:var(--text-muted); font-size:13px;">Sin imagen OG. Se usa la predeterminada del sitio.</span>
+                    <span style="color:var(--text-muted); font-size:13px;">{{ t('seo_social_image_fallback') }}</span>
                 {% endif %}
             </div>
             <button type="button" class="btn btn-outline js-og-pick" style="font-size:13px; padding:6px 14px;">
-                <i data-lucide="image" class="u-icon-14"></i> Elegir de la biblioteca
+                <i data-lucide="image" style="width:14px;" aria-hidden="true"></i>{{ t('seo_social_choose_image') }}
             </button>
-            <small style="display:block; margin-top:6px; color:var(--text-muted); font-size:11px;">
-                Imagen para redes sociales. Resolución ideal: 1200×630px.
-            </small>
+            <small class="seo-help">{{ entity_type|default('') == 'post' ? t('seo_social_image_help_post') : t('seo_social_image_help') }}</small>
         </div>
     </div>
 
     {# ── Tab 3: Avanzado ────────────────────────────────────────────────── #}
-    <div class="seo-tab-content" id="seo-tab-advanced" style="display:none;">
-        <div class="form-group">
-            <label for="seo_meta_canonical">URL canónica</label>
+    <div class="seo-tab-content" id="seo-tab-advanced" role="tabpanel" aria-labelledby="seo-tab-button-advanced" tabindex="0" hidden>
+        <div class="form-group seo-field">
+            <label for="seo_meta_canonical">{{ t('seo_canonical_label') }}</label>
             <input type="url" name="seo_meta_canonical" id="seo_meta_canonical"
                    value="{{ seo.canonical_url|default('') }}" maxlength="255"
-                   placeholder="Déjalo vacío para usar la URL propia de esta página.">
+                   aria-describedby="seo-canonical-help"
+                   placeholder="{{ t('seo_canonical_placeholder') }}">
+            <small id="seo-canonical-help">{{ t('seo_canonical_help') }}</small>
         </div>
 
-        <div class="form-group" style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom:16px;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+        <div class="form-group seo-robots-options">
+            <label class="seo-check-row">
                 <input type="checkbox" name="seo_meta_noindex" value="1"
                        {{ (seo and seo.robots_index == 0) ? 'checked' }}>
-                <span>No indexar (noindex)</span>
+                <span><strong>{{ t('seo_noindex_label') }}</strong><small>{{ t('seo_noindex_help') }}</small></span>
             </label>
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <label class="seo-check-row">
                 <input type="checkbox" name="seo_meta_nofollow" value="1"
                        {{ (seo and seo.robots_follow == 0) ? 'checked' }}>
-                <span>No seguir enlaces (nofollow)</span>
+                <span><strong>{{ t('seo_nofollow_label') }}</strong><small>{{ t('seo_nofollow_help') }}</small></span>
             </label>
+            {% if entity_type|default('') == 'post' %}
+                <input type="hidden" name="seo_meta_sitemap_exclude" value="0">
+                <label class="seo-check-row">
+                    <input type="checkbox" name="seo_meta_sitemap_exclude" value="1"
+                           {{ (seo and seo.sitemap_exclude) ? 'checked' }}>
+                    <span><strong>{{ t('seo_sitemap_exclude_label') }}</strong><small>{{ t('seo_sitemap_exclude_help') }}</small></span>
+                </label>
+            {% endif %}
         </div>
 
-        <div class="form-group" style="border-top:1px solid var(--border-color, var(--border-color)); padding-top:14px;">
-            <label for="seo_meta_schema">Schema personalizado (JSON-LD)</label>
+        <div class="form-group seo-field seo-schema-field">
+            <label for="seo_meta_schema">{{ t('seo_schema_label') }}</label>
             <textarea name="seo_meta_schema" id="seo_meta_schema" rows="4"
                       spellcheck="false"
-                      style="width:100%; font-family:ui-monospace,Menlo,monospace; font-size:12px;"
-                      placeholder='Ej: {"@context":"https://schema.org","@type":"FAQPage", ...}'>{{ seo.schema_json|default('') }}</textarea>
-            <small style="font-size:11px; color:var(--text-muted);">JSON-LD válido que se añade en la cabecera de esta página.</small>
+                      aria-describedby="seo-schema-help seo-schema-error"
+                      placeholder='{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}'>{{ seo.schema_json|default('') }}</textarea>
+            <small id="seo-schema-help">{{ entity_type|default('') == 'post' ? t('seo_schema_post_help') : t('seo_schema_help') }}</small>
+            <p id="seo-schema-error" class="seo-field-error js-seo-schema-error" role="alert" hidden>
+                {% if form_errors is defined and form_errors.schema is defined %}{{ form_errors.schema }}{% endif %}
+            </p>
+            <button type="button" class="btn btn-outline js-seo-schema-validate">{{ t('seo_schema_validate') }}</button>
         </div>
 
         {# ── FAQ Builder ── #}
-        <div style="border:1px solid var(--border-color, var(--border-color)); border-radius:8px; padding:14px; margin-top:14px; background: color-mix(in srgb, var(--white) 35%, transparent);">
-            <div class="js-faq-toggle" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+        <div style="border:1px solid var(--border-color, #e2e8f0); border-radius:8px; padding:14px; margin-top:14px; background: rgba(255,255,255,0.35);">
+            <button type="button" class="js-faq-toggle" aria-expanded="false" aria-controls="seo-faq-body">
                 <strong style="font-size:13px; display:flex; align-items:center; gap:6px;">
-                    <i data-lucide="help-circle" style="width:14px; color: var(--brand-orange, #d4752f);"></i> Constructor FAQ (Preguntas Frecuentes)
+                    <i data-lucide="help-circle" style="width:14px; color: var(--brand-orange, #d4752f);"></i>{{ t('seo_faq_toggle') }}
                 </strong>
                 <i data-lucide="chevron-down" style="width:14px; transition: transform 0.2s;" class="js-faq-chevron"></i>
-            </div>
-            <div class="js-faq-body" style="display:none; margin-top:12px;">
+            </button>
+            <div class="js-faq-body" id="seo-faq-body" hidden>
                 <div class="js-faq-list"></div>
                 <button type="button" class="btn btn-outline js-faq-add" style="margin-top:8px; font-size:13px;">
-                    + Añadir pregunta
+                    {{ t('seo_faq_add') }}
                 </button>
                 <small style="display:block; margin-top:8px; color:var(--text-muted); font-size:11px;">
-                    Sincronizado automáticamente con Schema JSON-LD.
+                    {{ t('seo_faq_sync_note') }}
                 </small>
             </div>
         </div>
@@ -233,14 +334,14 @@
 </div>
 
 {# ── Media picker modal ──────────────────────────────────────────────── #}
-<div id="js-og-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.5);">
-    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--white); border-radius:12px; width:90%; max-width:780px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="padding:16px 20px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-            <strong>Seleccionar imagen</strong>
-            <button type="button" class="js-og-modal-close" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
+<div id="js-og-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="js-og-modal-title" tabindex="-1" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.5);">
+    <div class="seo-media-dialog">
+        <div style="padding:16px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+            <strong id="js-og-modal-title">{{ t('seo_media_modal_title') }}</strong>
+            <button type="button" class="js-og-modal-close" aria-label="{{ t('seo_media_modal_close') }}">✕</button>
         </div>
-        <div id="js-og-modal-grid" style="padding:16px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px;">
-            <div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px;">Cargando…</div>
+        <div id="js-og-modal-grid" role="group" aria-label="{{ t('seo_social_image_label') }}" style="padding:16px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px;">
+            <div class="seo-media-status">{{ t('seo_media_loading') }}</div>
         </div>
     </div>
 </div>
@@ -256,20 +357,31 @@
     // ────────────────────────────────────────────────────────────────
     // Tabs Navigation Switcher
     // ────────────────────────────────────────────────────────────────
-    var tabBtns = panel.querySelectorAll('.seo-tab-btn');
-    var tabContents = panel.querySelectorAll('.seo-tab-content');
-    tabBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            tabBtns.forEach(function(b) {
-                b.classList.remove('active');
-            });
-            tabContents.forEach(function(tc) {
-                tc.style.display = 'none';
-            });
-            btn.classList.add('active');
-            var targetId = btn.getAttribute('data-target');
-            var target = document.getElementById(targetId);
-            if (target) target.style.display = 'block';
+    var tabBtns = Array.from(panel.querySelectorAll('[role="tab"]'));
+    var tabContents = Array.from(panel.querySelectorAll('[role="tabpanel"]'));
+    function activateTab(button, moveFocus) {
+        tabBtns.forEach(function (tab) {
+            var selected = tab === button;
+            tab.classList.toggle('active', selected);
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+        });
+        tabContents.forEach(function (content) {
+            content.hidden = content.id !== button.getAttribute('aria-controls');
+        });
+        if (moveFocus) button.focus();
+    }
+    tabBtns.forEach(function (btn, index) {
+        btn.addEventListener('click', function () { activateTab(btn, false); });
+        btn.addEventListener('keydown', function (event) {
+            var targetIndex = index;
+            if (event.key === 'ArrowRight') targetIndex = (index + 1) % tabBtns.length;
+            else if (event.key === 'ArrowLeft') targetIndex = (index + tabBtns.length - 1) % tabBtns.length;
+            else if (event.key === 'Home') targetIndex = 0;
+            else if (event.key === 'End') targetIndex = tabBtns.length - 1;
+            else return;
+            event.preventDefault();
+            activateTab(tabBtns[targetIndex], true);
         });
     });
 
@@ -286,7 +398,8 @@
     var fTitle = field(['seo_meta_title', 'meta_title', 'title']);
     var fDesc  = field(['seo_meta_description', 'meta_desc']);
     var fSlug  = field(['slug']);
-    var fMainTitle = field(['title']);
+    var fMainTitle = field(['title', 'name']);
+    var articleContentField = document.querySelector('[name="content"]');
 
     var prevTitle = panel.querySelector('.js-seo-prev-title');
     var prevUrl   = panel.querySelector('.js-seo-prev-url');
@@ -294,10 +407,143 @@
 
     function val(el) { return el ? (el.value || '').trim() : ''; }
 
+    var siteName = panel.getAttribute('data-site-name') || '';
+    var siteDescription = panel.dataset.siteDescription || '';
+    var defaultSeoTitle = panel.dataset.seoDefaultTitle || '';
+    var defaultSeoDescription = panel.dataset.seoDefaultDescription || '';
+    var statusField = document.getElementById('postStatus');
+    var excerptField = document.querySelector('[name="excerpt"]');
+    var canonicalField = document.getElementById('seo_meta_canonical');
+    var nofollowField = document.querySelector('[name="seo_meta_nofollow"]');
+    var sitemapExcludeField = document.querySelector('[name="seo_meta_sitemap_exclude"]');
+    var effectiveUrl = panel.querySelector('.js-seo-effective-url');
+    var canonicalSummary = panel.querySelector('.js-seo-canonical-summary');
+    var publishSummary = panel.querySelector('.js-seo-public-status');
+    var indexSummary = panel.querySelector('.js-seo-index-status');
+    var sitemapSummary = panel.querySelector('.js-seo-sitemap-status');
+    var environmentNote = panel.querySelector('.js-seo-environment-note');
+    var titleSource = panel.querySelector('.js-seo-title-source');
+    var previewModes = panel.querySelectorAll('.js-seo-preview-mode');
+    var socialTitle = panel.querySelector('.js-seo-social-title');
+    var socialDescription = panel.querySelector('.js-seo-social-description');
+    var socialImage = panel.querySelector('.js-seo-social-image');
+    var socialImageSource = panel.querySelector('.js-seo-social-image-source');
+    var socialDomain = panel.querySelector('.js-seo-social-domain');
+    var defaultOgImage = panel.getAttribute('data-default-og-image') || '';
+    var ogTitleField = document.getElementById('seo_meta_og_title');
+    var ogDescriptionField = document.getElementById('seo_meta_og_description');
+    var featuredImg = document.getElementById('featuredImg');
+    var descriptionSource = panel.querySelector('.js-seo-description-source');
+    var statusText = panel.dataset;
+
+    function htmlText(html) {
+        var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+        return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function shortText(text, max) {
+        text = String(text || '').replace(/\s+/g, ' ').trim();
+        var points = Array.from(text);
+        function width(ch) {
+            var code = ch.codePointAt(0);
+            if ((code >= 0x1100 && code <= 0x11ff) || (code >= 0x2e80 && code <= 0xa4cf)
+                || (code >= 0xac00 && code <= 0xd7af) || (code >= 0xf900 && code <= 0xfaff)
+                || (code >= 0xfe10 && code <= 0xfe6f) || (code >= 0xff01 && code <= 0xff60)) return 2;
+            if (code >= 0x300 && code <= 0x36f) return 0;
+            return 1;
+        }
+        var totalWidth = points.reduce(function (total, point) { return total + width(point); }, 0);
+        if (totalWidth <= max) return text;
+        var out = '', used = 0;
+        for (var i = 0; i < points.length; i++) {
+            var next = width(points[i]);
+            if (used + next > max - 1) break;
+            out += points[i]; used += next;
+        }
+        return out + '…';
+    }
+
+    function publicSlug() {
+        if (entityType === 'category') {
+            return (val(fMainTitle) || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').trim();
+        }
+        if (entityType === 'page_category') {
+            return (val(fMainTitle) || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+        return val(fSlug) || (fMainTitle ? slugify(val(fMainTitle)) : '');
+    }
+
+    function absoluteMedia(path) {
+        if (!path) return '';
+        try { return new URL(path, baseUrl + '/').href; }
+        catch (_) { return ''; }
+    }
+
     function renderPreview() {
-        if (prevTitle) prevTitle.textContent = val(fTitle) || (fMainTitle ? val(fMainTitle) : '') || 'Título de la página';
-        if (prevDesc)  prevDesc.textContent  = val(fDesc) || 'La descripción aparecerá aquí…';
-        if (prevUrl)   prevUrl.textContent   = baseUrl + '/' + (val(fSlug) || '');
+        var slug = publicSlug();
+        var articleUrl = baseUrl + '/' + slug;
+        if (entityType === 'post') articleUrl = baseUrl + '/blog/' + slug;
+        else if (entityType === 'category') articleUrl = baseUrl + '/blog/categoria/' + slug;
+        else if (entityType === 'page_category') articleUrl = baseUrl + '/paginas/categoria/' + slug;
+        else if (entityType === 'page' && slug === 'inicio') articleUrl = baseUrl + '/';
+
+        var mainTitle = val(fMainTitle);
+        var automaticTitle = mainTitle || siteName;
+        if (entityType === 'post') automaticTitle = (mainTitle || siteName) + (mainTitle && siteName ? ' | ' + siteName : '');
+        else if (entityType === 'category' || entityType === 'page_category') automaticTitle = 'Categoría: ' + mainTitle + ' | ' + siteName;
+        else if (entityType === 'page') automaticTitle = defaultSeoTitle || mainTitle || siteName;
+        var resolvedTitle = val(fTitle) || automaticTitle;
+        var excerptText = excerptField ? htmlText(excerptField.value) : '';
+        var contentText = articleContentField ? htmlText(articleContentField.value) : '';
+        var automaticDescription = entityType === 'post'
+            ? shortText(excerptText || contentText, 160)
+            : (defaultSeoDescription || siteDescription);
+        var resolvedDescription = val(fDesc) || automaticDescription;
+        var canonical = val(canonicalField) || articleUrl;
+
+        if (prevTitle) prevTitle.textContent = resolvedTitle || statusText.seoTitleFallback || siteName;
+        if (prevDesc) prevDesc.textContent = resolvedDescription || statusText.seoDescriptionFallback || '';
+        if (prevUrl) prevUrl.textContent = articleUrl;
+        if (titleSource) titleSource.textContent = val(fTitle) ? statusText.seoManualTitle : statusText.seoAutomaticTitle;
+        if (effectiveUrl) {
+            effectiveUrl.href = articleUrl;
+            effectiveUrl.textContent = articleUrl;
+        }
+        if (canonicalSummary) canonicalSummary.textContent = (statusText.seoCanonicalLabel || '') + ' ' + canonical;
+
+        if (entityType === 'post') {
+            var publicationStatus = statusField ? statusField.value : 'draft';
+            if (publishSummary) publishSummary.textContent = statusText['seoStatus' + publicationStatus.charAt(0).toUpperCase() + publicationStatus.slice(1)] || publicationStatus;
+            if (indexSummary) indexSummary.textContent = fNoindex && fNoindex.checked ? statusText.seoNoindex : statusText.seoIndexable;
+            var excluded = sitemapExcludeField ? sitemapExcludeField.checked : panel.dataset.sitemapExcluded === '1';
+            var eligible = publicationStatus === 'published' && !(fNoindex && fNoindex.checked) && !excluded;
+            if (sitemapSummary) sitemapSummary.textContent = eligible ? statusText.seoSitemapEligible : statusText.seoSitemapIneligible;
+            if (environmentNote) {
+                try {
+                    var hostname = new URL(baseUrl).hostname;
+                    environmentNote.hidden = !(hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.test'));
+                } catch (_) { environmentNote.hidden = true; }
+            }
+        }
+
+        var ogTitle = val(ogTitleField) || resolvedTitle;
+        var ogDescription = val(ogDescriptionField) || resolvedDescription;
+        var ogPath = val(ogInput) || (featuredImg && !featuredImg.hidden ? featuredImg.getAttribute('src') : '') || defaultOgImage;
+        var ogUrl = absoluteMedia(ogPath);
+        if (socialTitle) socialTitle.textContent = ogTitle;
+        if (socialDescription) socialDescription.textContent = ogDescription;
+        if (socialDomain) {
+            try { socialDomain.textContent = new URL(articleUrl).hostname; }
+            catch (_) { socialDomain.textContent = articleUrl; }
+        }
+        if (socialImage) {
+            socialImage.hidden = !ogUrl;
+            if (ogUrl && socialImage.src !== ogUrl) socialImage.src = ogUrl;
+        }
+        if (socialImageSource) {
+            socialImageSource.textContent = val(ogInput) ? statusText.seoImageCustom
+                : (featuredImg && !featuredImg.hidden ? statusText.seoImageFeatured : statusText.seoImageDefault);
+        }
     }
 
     // Character counters with color feedback.
@@ -305,22 +551,46 @@
         panel.querySelectorAll('.js-seo-count').forEach(function (node) {
             var el = document.getElementById(node.getAttribute('data-for'));
             if (!el) return;
-            var len = (el.value || '').length;
+            var len = Array.from(el.value || '').length;
             var min = +node.getAttribute('data-min'), max = +node.getAttribute('data-max');
-            node.textContent = len + ' caracteres (óptimo ' + min + '–' + max + ')';
+            var pattern = node.id === 'seo-title-count' ? statusText.seoTitleCount : statusText.seoDescriptionCount;
+            node.textContent = pattern.replace('{count}', len).replace('{min}', min).replace('{max}', max);
             node.style.color = (len >= min && len <= max) ? '#10b981' : (len === 0 ? '#94a3b8' : '#f59e0b');
         });
     }
 
-    function onInput() { renderPreview(); updateCounters(); triggerAnalysis(); }
-    [fTitle, fDesc, fSlug, fMainTitle].forEach(function (el) {
+    function onInput() { renderPreview(); updateCounters(); triggerAnalysis(); triggerInsights(); }
+    [fTitle, fDesc, fSlug, fMainTitle, articleContentField, excerptField, canonicalField, ogTitleField, ogDescriptionField].forEach(function (el) {
         if (el) el.addEventListener('input', onInput);
     });
     // Also listen on the focus keyword & noindex checkbox
     var fKeyword = document.getElementById('seo_meta_focus_keyword');
     var fNoindex = document.querySelector('[name="seo_meta_noindex"]');
-    if (fKeyword) fKeyword.addEventListener('input', function(){ triggerAnalysis(); });
-    if (fNoindex) fNoindex.addEventListener('change', function(){ triggerAnalysis(); });
+    if (fKeyword) fKeyword.addEventListener('input', function(){ triggerAnalysis(); triggerInsights(); });
+    [fNoindex, nofollowField, sitemapExcludeField, statusField].forEach(function (el) {
+        if (el) el.addEventListener('change', function () { renderPreview(); triggerAnalysis(); });
+    });
+    previewModes.forEach(function (button) {
+        button.addEventListener('click', function () {
+            previewModes.forEach(function (item) {
+                var selected = item === button;
+                item.classList.toggle('is-active', selected);
+                item.setAttribute('aria-pressed', String(selected));
+            });
+            var preview = panel.querySelector('.seo-google-preview');
+            if (preview) preview.classList.toggle('is-mobile', button.dataset.mode === 'mobile');
+        });
+    });
+    var blogForm = document.getElementById('blogForm');
+    if (blogForm) blogForm.addEventListener('eolo:blog-draft-restored', function () {
+        renderPreview();
+        updateCounters();
+        triggerAnalysis();
+        triggerInsights();
+    });
+    if (featuredImg) featuredImg.addEventListener('load', renderPreview);
+    var featuredImageId = document.getElementById('featuredImageId');
+    if (featuredImageId) featuredImageId.addEventListener('change', renderPreview);
     onInput();
 
     // Slug suggester
@@ -334,7 +604,7 @@
     if (fSlug && fMainTitle && !document.querySelector('.js-seo-slug-suggest')) {
         var link = document.createElement('a');
         link.href = '#'; link.className = 'js-seo-slug-suggest';
-        link.textContent = 'Sugerir slug desde el título';
+        link.textContent = panel.dataset.seoSuggestSlug;
         link.style.cssText = 'display:inline-block; margin-top:6px; font-size:12px; font-weight:600; cursor:pointer;';
         link.addEventListener('click', function (e) {
             e.preventDefault();
@@ -353,21 +623,13 @@
     var scoreIssue = panel.querySelector('.js-seo-top-issue');
     var listContainer = panel.querySelector('.js-seo-checklist-list');
     var summaryContainer = panel.querySelector('.js-seo-checklist-summary');
-    var checklistToggle = panel.querySelector('.js-seo-checklist-toggle');
-    var checklistBody   = panel.querySelector('.js-seo-checklist-body');
-    var checklistChevron= panel.querySelector('.js-seo-checklist-chevron');
-
-    if (checklistToggle && checklistBody) {
-        checklistToggle.addEventListener('click', function() {
-            var open = checklistBody.style.display !== 'none';
-            checklistBody.style.display = open ? 'none' : 'block';
-            if (checklistChevron) checklistChevron.style.transform = open ? '' : 'rotate(180deg)';
-        });
-    }
-
     var analyzeTimer = null;
+    var analysisController = null;
+    var analysisRequestId = 0;
     var bandColors = { excelente: '#10b981', bueno: '#22c55e', mejorable: '#f59e0b', deficiente: '#ef4444' };
     var statusColors = { good: '#10b981', low: '#f59e0b', medium: '#f59e0b', high: '#ef4444', critical: '#ef4444' };
+    var analysisError = panel.querySelector('.js-seo-analysis-error');
+    var analysisRetry = panel.querySelector('.js-seo-analysis-retry');
 
     function triggerAnalysis() {
         clearTimeout(analyzeTimer);
@@ -375,17 +637,28 @@
     }
 
     function runAnalysis() {
+        if (analysisController) analysisController.abort();
+        analysisController = new AbortController();
+        var requestId = ++analysisRequestId;
         var body = new FormData();
         body.append('title', val(fTitle) || val(fMainTitle));
         body.append('meta_description', val(fDesc));
         body.append('slug', val(fSlug));
         body.append('focus_keyword', fKeyword ? val(fKeyword) : '');
-        body.append('canonical', val(field(['seo_meta_canonical'])) ? '1' : '');
+        // Every public content type gets an automatic canonical from the
+        // current route; a custom canonical is optional, not a missing check.
+        body.append('canonical', '1');
         body.append('robots_index', (fNoindex && fNoindex.checked) ? '0' : '1');
+        body.append('entity_type', entityType);
+        body.append('entity_id', entityId);
+        if (entityType === 'post') {
+            body.append('template_h1', val(fMainTitle));
+            body.append('excerpt', excerptField ? val(excerptField) : '');
+        }
         
         var contentEl = document.querySelector('[name="content"]') || document.querySelector('.ql-editor');
         if (contentEl) {
-            body.append('content_html', contentEl.value || contentEl.innerHTML || '');
+            body.append('content_html', contentEl.tagName === 'TEXTAREA' ? contentEl.value : contentEl.innerHTML);
         } else if (entityType === 'page' && entityId) {
             // Pages have no content field in the DOM — let the backend compile
             // the Page Builder section HTML for structural SEO checks.
@@ -395,15 +668,21 @@
         var csrfField = document.querySelector('[name="csrf_token"]');
         if (csrfField) body.append('csrf_token', csrfField.value);
 
-        fetch(baseUrl + '/admin/seo/analyze', { method: 'POST', body: body, credentials: 'same-origin' })
-            .then(function(r) { return r.json(); })
+        fetch(panel.dataset.analyzeUrl || (baseUrl + '/admin/seo/analyze'), {
+            method: 'POST', body: body, credentials: 'same-origin', signal: analysisController.signal
+        })
+            .then(function(r) {
+                if (!r.ok) throw new Error('analysis');
+                return r.json();
+            })
             .then(function(data) {
-                if (!data || typeof data.score === 'undefined') return;
+                if (requestId !== analysisRequestId || !data || typeof data.score === 'undefined') return;
+                if (analysisError) analysisError.hidden = true;
                 var s = data.score;
                 var c = bandColors[data.band] || '#94a3b8';
                 if (scoreNum)   scoreNum.textContent = s;
                 if (scoreRing)  { scoreRing.setAttribute('stroke-dasharray', s + ', 100'); scoreRing.setAttribute('stroke', c); }
-                if (scoreBand)  { scoreBand.textContent = data.band.charAt(0).toUpperCase() + data.band.slice(1) + ' (' + s + '/100)'; scoreBand.style.color = c; }
+                if (scoreBand)  { scoreBand.textContent = (data.band_label || data.band) + ' (' + s + '/100)'; scoreBand.style.color = c; }
                 
                 // Top failing check
                 var top = '';
@@ -414,34 +693,193 @@
                 }
                 if (scoreIssue) scoreIssue.textContent = top;
 
-                // Build detailed semaphoric checklist
                 if (listContainer && data.checks) {
                     listContainer.innerHTML = '';
                     data.checks.forEach(function(check) {
                         var item = document.createElement('div');
-                        item.style.cssText = 'display:flex; align-items:start; gap:10px; font-size:12px; line-height:1.4; padding:6px 0; border-bottom:1px solid rgba(0,0,0,0.03);';
+                        item.className = 'seo-check-item seo-check-' + check.status;
                         
                         var dot = document.createElement('span');
                         var dotColor = statusColors[check.status] || '#94a3b8';
-                        dot.style.cssText = 'width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; display:inline-block; background-color:' + dotColor + '; box-shadow: 0 0 6px ' + dotColor + ';';
+                        dot.className = 'seo-check-status';
+                        dot.style.setProperty('--seo-check-color', dotColor);
+                        dot.setAttribute('aria-hidden', 'true');
                         
                         var content = document.createElement('div');
-                        content.style.cssText = 'flex:1;';
-                        content.innerHTML = '<strong style="color:var(--text-main); font-weight:600;">' + check.label + '</strong>: <span style="color:var(--text-muted, #64748b);">' + check.message + '</span>';
+                        content.className = 'seo-check-copy';
+                        var label = document.createElement('strong');
+                        label.textContent = check.label;
+                        var message = document.createElement('span');
+                        message.textContent = check.message;
+                        content.appendChild(label);
+                        content.appendChild(message);
                         
                         item.appendChild(dot);
                         item.appendChild(content);
+                        var targetSelector = {
+                            title: '#seo_meta_title', desc: '#seo_meta_description', slug: '[name="slug"]',
+                            canonical: '#seo_meta_canonical', indexable: '[name="seo_meta_noindex"]',
+                            kw_title: '#seo_meta_title', kw_desc: '#seo_meta_description', kw_url: '[name="slug"]',
+                            kw_body: '#blogEditor', kw_density: '#blogEditor', kw_first_10: '#blogEditor',
+                            kw_h1: '#blogTitle', kw_subheading: '#blogEditor', kw_img_alt: '#blogEditor',
+                            kw_set: '#seo_meta_focus_keyword', h1: '#blogEditor', headings: '#blogEditor', heading_hierarchy: '#blogEditor',
+                            readability_headings: '#blogEditor', readability_paragraphs: '#blogEditor',
+                            img_alt: '#blogEditor', img_dimensions: '#blogEditor', dom_size: '#blogEditor',
+                            links: '#blogEditor', links_external: '#blogEditor', words: '#blogEditor'
+                        }[check.id];
+                        if (check.status !== 'good' && targetSelector) {
+                            var action = document.createElement('button');
+                            action.type = 'button';
+                            action.className = 'seo-check-action';
+                            action.textContent = statusText.seoReview;
+                            action.setAttribute('aria-label', statusText.seoReviewCheck.replace('{check}', check.label));
+                            action.addEventListener('click', function () {
+                                if (targetSelector === '[name="seo_meta_noindex"]') activateTab(panel.querySelector('[data-target="seo-tab-advanced"]'), false);
+                                var target = document.querySelector(targetSelector);
+                                if (target && target.id === 'blogEditor') target = document.querySelector('.eolo-editor-area [contenteditable="true"]') || document.getElementById('blogTitle');
+                                if (target) {
+                                    target.scrollIntoView({behavior: 'smooth', block: 'center'});
+                                    target.focus({preventScroll: true});
+                                }
+                            });
+                            item.appendChild(action);
+                        }
                         listContainer.appendChild(item);
                     });
                 }
 
-                // Summary counter
                 if (summaryContainer && data.counts) {
                     var totalImprove = (data.counts.critical || 0) + (data.counts.high || 0) + (data.counts.medium || 0) + (data.counts.low || 0);
-                    summaryContainer.textContent = (data.counts.good || 0) + ' bien, ' + totalImprove + ' por mejorar';
+                    summaryContainer.textContent = statusText.seoSummary.replace('{good}', data.counts.good || 0).replace('{improve}', totalImprove);
                 }
             })
-            .catch(function(){ /* silent fail */ });
+            .catch(function(error) {
+                if (error.name === 'AbortError' || requestId !== analysisRequestId) return;
+                if (analysisError) {
+                    analysisError.querySelector('span').textContent = statusText.seoAnalysisFailed;
+                    analysisError.hidden = false;
+                }
+            });
+    }
+
+    if (analysisRetry) analysisRetry.addEventListener('click', triggerAnalysis);
+
+    // Blog description suggestion: prepare an editable draft, never overwrite
+    // the saved meta description until the editor explicitly applies it.
+    var suggestionButton = panel.querySelector('.js-seo-suggest-blog-desc');
+    var suggestionBox = panel.querySelector('#seo-description-suggestion');
+    var suggestionField = panel.querySelector('#seo_meta_description_suggested');
+    var suggestionError = panel.querySelector('.js-seo-suggestion-error');
+    var useSuggestionButton = panel.querySelector('.js-seo-use-suggestion');
+    var suggestionButtonMarkup = suggestionButton ? suggestionButton.innerHTML : '';
+    if (suggestionButton && suggestionBox && suggestionField) {
+        suggestionButton.addEventListener('click', function () {
+            var body = new FormData();
+            body.append('excerpt', excerptField ? val(excerptField) : '');
+            body.append('content_html', articleContentField ? articleContentField.value : '');
+            body.append('focus_keyword', fKeyword ? val(fKeyword) : '');
+            body.append('title', fMainTitle ? val(fMainTitle) : '');
+            var csrf = document.querySelector('[name="csrf_token"]');
+            if (csrf) body.append('csrf_token', csrf.value);
+            suggestionButton.disabled = true;
+            suggestionButton.textContent = statusText.seoSuggesting;
+            if (suggestionError) suggestionError.hidden = true;
+            fetch(panel.dataset.blogSuggestUrl, {method:'POST', body:body, credentials:'same-origin'})
+                .then(function (response) { if (!response.ok) throw new Error('suggestion'); return response.json(); })
+                .then(function (data) {
+                    if (!data || typeof data.description !== 'string') throw new Error('suggestion');
+                    suggestionField.value = data.description;
+                    suggestionBox.hidden = false;
+                    suggestionField.focus();
+                })
+                .catch(function () {
+                    if (suggestionError) {
+                        suggestionError.textContent = statusText.seoSuggestionFailed;
+                        suggestionError.hidden = false;
+                    }
+                })
+                .finally(function () {
+                    suggestionButton.disabled = false;
+                    suggestionButton.innerHTML = suggestionButtonMarkup;
+                    if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+                });
+        });
+    }
+    if (useSuggestionButton && suggestionField && fDesc) {
+        useSuggestionButton.addEventListener('click', function () {
+            fDesc.value = suggestionField.value;
+            fDesc.dispatchEvent(new Event('input', {bubbles:true}));
+            suggestionBox.hidden = true;
+            fDesc.focus();
+        });
+    }
+
+    // Exact duplicate metadata and related published posts are advisory only.
+    var relatedList = panel.querySelector('.js-seo-related-list');
+    var duplicateBox = panel.querySelector('.seo-duplicate-metadata');
+    var duplicateList = panel.querySelector('.js-seo-duplicate-list');
+    var insightsTimer = null;
+    var insightsController = null;
+    var insightsRequestId = 0;
+    function triggerInsights() {
+        if (entityType !== 'post' || !panel.dataset.insightsUrl) return;
+        clearTimeout(insightsTimer);
+        insightsTimer = setTimeout(loadInsights, 700);
+    }
+    function loadInsights() {
+        if (insightsController) insightsController.abort();
+        insightsController = new AbortController();
+        var requestId = ++insightsRequestId;
+        var body = new FormData();
+        body.append('post_id', entityId || '0');
+        body.append('meta_title', val(fTitle));
+        body.append('meta_description', val(fDesc));
+        body.append('focus_keyword', fKeyword ? val(fKeyword) : '');
+        body.append('title', fMainTitle ? val(fMainTitle) : '');
+        var csrf = document.querySelector('[name="csrf_token"]');
+        if (csrf) body.append('csrf_token', csrf.value);
+        fetch(panel.dataset.insightsUrl, {method:'POST', body:body, credentials:'same-origin', signal:insightsController.signal})
+            .then(function (response) { if (!response.ok) throw new Error('insights'); return response.json(); })
+            .then(function (data) {
+                if (requestId !== insightsRequestId || !data) return;
+                if (relatedList) {
+                    relatedList.replaceChildren();
+                    if (!Array.isArray(data.related) || !data.related.length) {
+                        relatedList.textContent = statusText.seoRelatedEmpty;
+                    } else {
+                        data.related.forEach(function (item) {
+                            var link = document.createElement('a');
+                            link.href = item.url;
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.textContent = item.title;
+                            relatedList.appendChild(link);
+                        });
+                    }
+                }
+                if (duplicateBox && duplicateList) {
+                    duplicateList.replaceChildren();
+                    var duplicates = Array.isArray(data.duplicates) ? data.duplicates : [];
+                    duplicateBox.hidden = duplicates.length === 0;
+                    duplicates.forEach(function (item) {
+                        var row = document.createElement('p');
+                        var link = document.createElement('a');
+                        link.href = item.url;
+                        link.textContent = item.title;
+                        var fields = [];
+                        if (item.same_title) fields.push(statusText.seoDuplicateTitle);
+                        if (item.same_description) fields.push(statusText.seoDuplicateDescription);
+                        row.appendChild(link);
+                        row.appendChild(document.createTextNode(' — ' + fields.join(', ')));
+                        duplicateList.appendChild(row);
+                    });
+                }
+            })
+            .catch(function (error) {
+                if (error.name !== 'AbortError' && requestId === insightsRequestId && relatedList) {
+                    relatedList.textContent = statusText.seoRelatedEmpty;
+                }
+            });
     }
 
     // ────────────────────────────────────────────────────────────────
@@ -456,28 +894,32 @@
 
     if (faqToggle && faqBody) {
         faqToggle.addEventListener('click', function() {
-            var open = faqBody.style.display !== 'none';
-            faqBody.style.display = open ? 'none' : 'block';
+            var open = !faqBody.hidden;
+            faqBody.hidden = open;
+            faqToggle.setAttribute('aria-expanded', String(!open));
             if (faqChevron) faqChevron.style.transform = open ? '' : 'rotate(180deg)';
         });
     }
 
     function faqCreateRow(q, a) {
         var row = document.createElement('div');
-        row.style.cssText = 'display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:start;';
+        row.className = 'seo-faq-row';
         var qInput = document.createElement('input');
-        qInput.type = 'text'; qInput.placeholder = 'Pregunta';
+        qInput.type = 'text'; qInput.placeholder = statusText.seoFaqQuestion;
+        qInput.setAttribute('aria-label', statusText.seoFaqQuestion);
         qInput.value = q || '';
-        qInput.style.cssText = 'padding:8px; border:1px solid var(--border-color); border-radius:6px; font-size:13px;';
+        qInput.style.cssText = 'padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px;';
 
         var aText = document.createElement('textarea');
-        aText.placeholder = 'Respuesta'; aText.rows = 2;
+        aText.placeholder = statusText.seoFaqAnswer; aText.rows = 2;
+        aText.setAttribute('aria-label', statusText.seoFaqAnswer);
         aText.textContent = a || '';
-        aText.style.cssText = 'padding:8px; border:1px solid var(--border-color); border-radius:6px; font-size:13px; resize:vertical;';
+        aText.style.cssText = 'padding:8px; border:1px solid #ddd; border-radius:6px; font-size:13px; resize:vertical;';
 
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.textContent = '✕';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', statusText.seoFaqDelete);
         delBtn.style.cssText = 'background:#fee2e2; color:#b91c1c; border:none; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:14px; margin-top:2px;';
         delBtn.addEventListener('click', function(){ row.remove(); faqSyncToSchema(); });
 
@@ -514,7 +956,8 @@
                 existing.mainEntity.forEach(function(e){
                     faqCreateRow(e.name || '', (e.acceptedAnswer && e.acceptedAnswer.text) || '');
                 });
-                if (faqBody) faqBody.style.display = 'block';
+                if (faqBody) faqBody.hidden = false;
+                if (faqToggle) faqToggle.setAttribute('aria-expanded', 'true');
                 if (faqChevron) faqChevron.style.transform = 'rotate(180deg)';
             }
         } catch(e){}
@@ -532,8 +975,10 @@
     var ogGrid   = document.getElementById('js-og-modal-grid');
     var ogModalClose = ogModal ? ogModal.querySelector('.js-og-modal-close') : null;
     var ogLoaded = false;
+    var ogPreviousFocus = null;
 
     function setOgImage(path) {
+        if (!ogInput) return;
         ogInput.value = path;
         ogInput.dispatchEvent(new Event('input', { bubbles: true }));
         ogUpdatePreview(path);
@@ -541,79 +986,130 @@
 
     function ogUpdatePreview(path) {
         if (!ogPreview) return;
+        ogPreview.replaceChildren();
         if (path) {
             var wrap = document.createElement('div');
             wrap.className = 'js-og-has-image';
-            var previewImg = document.createElement('img');
-            previewImg.src = baseUrl + path;
-            previewImg.alt = '';
-            previewImg.style.cssText = 'max-height:120px; border-radius:6px; border:1px solid var(--border-color);';
-            var clearBtn = document.createElement('button');
-            clearBtn.type = 'button';
-            clearBtn.className = 'js-og-clear';
-            clearBtn.style.cssText = 'display:inline-block; margin-left:8px; background:#fee2e2; color:#b91c1c; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; vertical-align:top;';
-            clearBtn.textContent = '✕ Quitar';
-            wrap.append(previewImg, clearBtn);
-            ogPreview.replaceChildren(wrap);
+            var image = document.createElement('img');
+            image.src = absoluteMedia(path);
+            image.alt = '';
+            image.style.maxHeight = '120px';
+            var clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'js-og-clear btn btn-outline';
+            clear.textContent = panel.dataset.seoRemoveImage;
+            clear.addEventListener('click', function () { setOgImage(''); });
+            wrap.append(image, clear);
+            ogPreview.appendChild(wrap);
         } else {
-            var empty = document.createElement('span');
-            empty.style.cssText = 'color:var(--text-muted); font-size:13px;';
-            empty.textContent = 'Sin imagen OG. Se usa la predeterminada del sitio.';
-            ogPreview.replaceChildren(empty);
+            var fallback = document.createElement('span');
+            fallback.textContent = panel.dataset.seoImageFallbackText;
+            ogPreview.appendChild(fallback);
         }
     }
 
-    if (ogPreview) {
-        ogPreview.addEventListener('click', function(e) {
-            if (e.target.classList.contains('js-og-clear')) {
-                setOgImage('');
-            }
-        });
-    }
-
     if (ogPickBtn && ogModal) {
+        function closeOgModal() {
+            ogModal.style.display = 'none';
+            ogModal.setAttribute('aria-hidden', 'true');
+            if (ogPreviousFocus) ogPreviousFocus.focus();
+        }
+        function showMediaStatus(message, isError) {
+            ogGrid.replaceChildren();
+            var status = document.createElement('div');
+            status.className = 'seo-media-status';
+            status.textContent = message;
+            if (isError) status.setAttribute('role', 'alert');
+            ogGrid.appendChild(status);
+        }
         ogPickBtn.addEventListener('click', function(){
+            ogPreviousFocus = document.activeElement;
             ogModal.style.display = 'block';
+            ogModal.setAttribute('aria-hidden', 'false');
+            if (ogModalClose) ogModalClose.focus();
             if (!ogLoaded) {
                 ogLoaded = true;
                 fetch(baseUrl + '/admin/media/ajax', { credentials: 'same-origin' })
-                    .then(function(r){ return r.json(); })
+                    .then(function(r){ if (!r.ok) throw new Error('media'); return r.json(); })
                     .then(function(files){
-                        var images = (files || []).filter(function(f){
+                        var images = (Array.isArray(files) ? files : []).filter(function(f){
                             return f.type === 'image' || /\.(jpe?g|png|webp|gif|svg)$/i.test(f.filename || f.original_name || '');
                         });
                         if (!images.length) {
-                            ogGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:40px;">No hay imágenes en la biblioteca.</div>';
+                            showMediaStatus(panel.dataset.seoNoImages, false);
                             return;
                         }
                         ogGrid.replaceChildren();
                         images.forEach(function(img){
                             var path = img.filepath || img.path || ('/uploads/' + img.filename);
-                            var thumb = document.createElement('div');
-                            thumb.style.cssText = 'cursor:pointer; border:2px solid transparent; border-radius:8px; overflow:hidden; transition: border-color .2s;';
-                            var thumbImg = document.createElement('img');
-                            thumbImg.src = baseUrl + path;
-                            thumbImg.alt = '';
-                            thumbImg.loading = 'lazy';
-                            thumbImg.style.cssText = 'width:100%; height:100px; object-fit:cover; display:block;';
-                            var thumbCap = document.createElement('div');
-                            thumbCap.style.cssText = 'font-size:11px; padding:4px 6px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
-                            thumbCap.textContent = img.original_name || img.filename || '';
-                            thumb.append(thumbImg, thumbCap);
-                            thumb.addEventListener('mouseenter', function(){ this.style.borderColor = 'var(--brand-orange, #d4752f)'; });
-                            thumb.addEventListener('mouseleave', function(){ this.style.borderColor = 'transparent'; });
+                            var thumb = document.createElement('button');
+                            thumb.type = 'button';
+                            thumb.className = 'seo-media-option';
+                            var name = String(img.original_name || img.filename || '');
+                            thumb.setAttribute('aria-label', name);
+                            var preview = document.createElement('img');
+                            preview.src = absoluteMedia(path);
+                            preview.alt = '';
+                            preview.loading = 'lazy';
+                            var caption = document.createElement('span');
+                            caption.textContent = name;
+                            thumb.append(preview, caption);
                             thumb.addEventListener('click', function(){
                                 setOgImage(path);
-                                ogModal.style.display = 'none';
+                                closeOgModal();
                             });
                             ogGrid.appendChild(thumb);
                         });
                     })
-                    .catch(function(){ ogGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#ef4444; padding:40px;">Error al cargar imágenes.</div>'; });
+                    .catch(function(){ ogLoaded = false; showMediaStatus(panel.dataset.seoMediaError, true); });
             }
         });
-        if (ogModalClose) ogModalClose.addEventListener('click', function(){ ogModal.style.display = 'none'; });
-        ogModal.addEventListener('click', function(e){ if (e.target === ogModal) ogModal.style.display = 'none'; });
+        if (ogModalClose) ogModalClose.addEventListener('click', closeOgModal);
+        ogModal.addEventListener('click', function(e){ if (e.target === ogModal) closeOgModal(); });
+        ogModal.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') { event.preventDefault(); closeOgModal(); return; }
+            if (event.key !== 'Tab') return;
+            var focusable = Array.from(ogModal.querySelectorAll('button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'))
+                .filter(function (el) { return el.getClientRects().length > 0; });
+            if (!focusable.length) return;
+            var first = focusable[0], last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        });
+    }
+
+    if (ogInput) ogInput.addEventListener('input', onInput);
+    if (ogInput) ogUpdatePreview(val(ogInput));
+    renderPreview();
+
+    var schemaValidateButton = panel.querySelector('.js-seo-schema-validate');
+    var schemaError = panel.querySelector('.js-seo-schema-error');
+    if (schemaField && schemaValidateButton) {
+        schemaField.addEventListener('input', function () { if (schemaError) schemaError.hidden = true; });
+        schemaValidateButton.addEventListener('click', function () {
+            var body = new FormData();
+            body.append('schema', schemaField.value);
+            body.append('entity_type', entityType);
+            var csrf = document.querySelector('[name="csrf_token"]');
+            if (csrf) body.append('csrf_token', csrf.value);
+            schemaValidateButton.disabled = true;
+            if (schemaError) schemaError.hidden = true;
+            fetch(panel.dataset.schemaCheckUrl, {method:'POST', body:body, credentials:'same-origin'})
+                .then(function (response) {
+                    return response.json().then(function (data) { return {ok:response.ok, data:data}; });
+                })
+                .then(function (result) {
+                    if (schemaError) {
+                        schemaError.textContent = result.ok ? statusText.seoSchemaValid : ((result.data.errors || []).join(' '));
+                        schemaError.hidden = false;
+                        schemaError.classList.toggle('is-success', result.ok);
+                    }
+                })
+                .catch(function () {
+                    if (schemaError) { schemaError.textContent = statusText.seoAnalysisFailed; schemaError.hidden = false; }
+                })
+                .finally(function () { schemaValidateButton.disabled = false; });
+        });
     }
 
     // ────────────────────────────────────────────────────────────────
@@ -626,7 +1122,7 @@
             var original = suggestBtn.innerHTML;
             suggestBtn.disabled = true;
             suggestBtn.style.opacity = '0.6';
-            suggestBtn.textContent = 'Generando…';
+            suggestBtn.textContent = panel.dataset.seoGenerating;
 
             var body = new FormData();
             body.append('page_id', entityId);

@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\LanguageService;
+
 /**
  * Per-field-type validation + sanitization for the dynamic form pipeline.
  *
@@ -60,11 +62,11 @@ final class FormFieldRules
             return ['ok' => true, 'value' => ''];
         }
         $required = !empty($field['is_required']);
-        $label    = (string) ($field['label'] ?? 'Campo');
+        $label    = (string) ($field['label'] ?? LanguageService::translate('forms_field_default_label'));
 
         // Normalize array→csv for multi-checkbox.
         if (is_array($raw)) {
-            $raw = implode(', ', array_map(fn($v) => (string) $v, $raw));
+            $raw = implode(', ', array_filter($raw, 'is_scalar'));
         }
         $value = is_scalar($raw) ? trim((string) $raw) : '';
 
@@ -72,12 +74,12 @@ final class FormFieldRules
         if ($type === 'consent') {
             $on = in_array(strtolower($value), ['1', 'on', 'true', 'yes', 'si'], true);
             if (!$on) {
-                return ['ok' => false, 'error' => "Debes aceptar: $label"];
+                return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_consent_required'), $label)];
             }
             return ['ok' => true, 'value' => '1'];
         }
         if ($required && $value === '') {
-            return ['ok' => false, 'error' => "Campo obligatorio: $label"];
+            return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_required_field'), $label)];
         }
         if ($value === '') {
             // Empty + not required → store empty without further checks.
@@ -87,48 +89,48 @@ final class FormFieldRules
         // Length cap.
         $cap = self::MAX_LEN[$type] ?? 250;
         if (mb_strlen($value) > $cap) {
-            return ['ok' => false, 'error' => "$label excede el máximo de $cap caracteres."];
+            return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_max_length'), $label, $cap)];
         }
 
         // Type-specific validation.
         switch ($type) {
             case 'email':
                 if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                    return ['ok' => false, 'error' => "$label no es un email válido."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_invalid_email'), $label)];
                 }
                 break;
             case 'url':
                 if (!filter_var($value, FILTER_VALIDATE_URL)) {
-                    return ['ok' => false, 'error' => "$label no es una URL válida."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_invalid_url'), $label)];
                 }
                 // Block javascript: and data: — pure paranoia.
                 if (preg_match('/^(javascript|data|vbscript|file):/i', $value)) {
-                    return ['ok' => false, 'error' => "$label tiene un esquema no permitido."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_url_scheme'), $label)];
                 }
                 break;
             case 'tel':
                 // Permissive: digits, +, -, space, parens. Length already capped.
                 if (!preg_match('/^[\d+\-\s()]{5,30}$/', $value)) {
-                    return ['ok' => false, 'error' => "$label no parece un teléfono válido."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_invalid_phone'), $label)];
                 }
                 break;
             case 'number':
                 if (!is_numeric($value)) {
-                    return ['ok' => false, 'error' => "$label debe ser numérico."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_must_be_number'), $label)];
                 }
                 break;
             case 'date':
                 // Accept YYYY-MM-DD or anything strtotime understands.
                 $t = strtotime($value);
                 if ($t === false) {
-                    return ['ok' => false, 'error' => "$label no es una fecha válida."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_invalid_date'), $label)];
                 }
                 break;
             case 'select':
             case 'radio':
                 $opts = self::decodeOptions($field);
                 if ($opts && !in_array($value, $opts, true)) {
-                    return ['ok' => false, 'error' => "$label tiene un valor no permitido."];
+                    return ['ok' => false, 'error' => sprintf(LanguageService::translate('forms_invalid_option'), $label)];
                 }
                 break;
             case 'checkbox':
@@ -165,19 +167,19 @@ final class FormFieldRules
     public static function availableTypes(): array
     {
         return [
-            'text'        => ['label' => 'Texto corto',  'icon' => 'type'],
-            'email'       => ['label' => 'Email',        'icon' => 'mail'],
-            'tel'         => ['label' => 'Teléfono',     'icon' => 'phone'],
-            'url'         => ['label' => 'URL',          'icon' => 'link'],
-            'number'      => ['label' => 'Número',       'icon' => 'hash'],
-            'date'        => ['label' => 'Fecha',        'icon' => 'calendar'],
-            'textarea'    => ['label' => 'Párrafo',      'icon' => 'align-left'],
-            'select'      => ['label' => 'Lista',        'icon' => 'chevron-down'],
-            'checkbox'    => ['label' => 'Casilla',      'icon' => 'check-square'],
-            'radio'       => ['label' => 'Opciones',     'icon' => 'circle-dot'],
-            'consent'     => ['label' => 'Consentimiento (GDPR)', 'icon' => 'shield-check'],
-            'hidden'      => ['label' => 'Oculto',       'icon' => 'eye-off'],
-            'static_text' => ['label' => 'Texto estático / informativo', 'icon' => 'file-text'],
+            'text'        => ['label' => LanguageService::translate('forms_field_type_text'),        'icon' => 'type'],
+            'email'       => ['label' => LanguageService::translate('forms_field_type_email'),       'icon' => 'mail'],
+            'tel'         => ['label' => LanguageService::translate('forms_field_type_tel'),         'icon' => 'phone'],
+            'url'         => ['label' => LanguageService::translate('forms_field_type_url'),         'icon' => 'link'],
+            'number'      => ['label' => LanguageService::translate('forms_field_type_number'),      'icon' => 'hash'],
+            'date'        => ['label' => LanguageService::translate('forms_field_type_date'),       'icon' => 'calendar'],
+            'textarea'    => ['label' => LanguageService::translate('forms_field_type_textarea'),   'icon' => 'align-left'],
+            'select'      => ['label' => LanguageService::translate('forms_field_type_select'),     'icon' => 'chevron-down'],
+            'checkbox'    => ['label' => LanguageService::translate('forms_field_type_checkbox'),   'icon' => 'check-square'],
+            'radio'       => ['label' => LanguageService::translate('forms_field_type_radio'),      'icon' => 'circle-dot'],
+            'consent'     => ['label' => LanguageService::translate('forms_field_type_consent'),    'icon' => 'shield-check'],
+            'hidden'      => ['label' => LanguageService::translate('forms_field_type_hidden'),     'icon' => 'eye-off'],
+            'static_text' => ['label' => LanguageService::translate('forms_field_type_static_text'), 'icon' => 'file-text'],
         ];
     }
 

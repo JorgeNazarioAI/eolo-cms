@@ -2,6 +2,7 @@
 namespace App\Apps\EoloIndexNow;
 
 use App\Core\Apps\AppContext;
+use App\Core\LanguageService;
 
 /**
  * Submitter — performs HTTP POST queries to IndexNow engine and pings,
@@ -15,7 +16,7 @@ final class Submitter
         $settings = $ctx->settings();
         $key = $settings->key ?? '';
         if ($key === '') {
-            return [false, 'No se ha configurado ninguna clave de verificación.'];
+            return [false, LanguageService::translate('indexnow_key_missing')];
         }
 
         // Host parsing from URLROOT
@@ -66,6 +67,9 @@ final class Submitter
             app_log('[indexnow] db logging failed: ' . $e->getMessage());
         }
 
-        return [$ok, $ok ? 'URL enviada correctamente.' : 'Error del motor: HTTP ' . $code];
+        $message = $ok
+            ? LanguageService::translate('indexnow_url_sent')
+            : str_replace('{code}', (string) $code, LanguageService::translate('indexnow_engine_error'));
+        return [$ok, $message];
     }
 }

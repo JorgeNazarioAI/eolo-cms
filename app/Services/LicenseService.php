@@ -16,7 +16,6 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Database;
-use SodiumException;
 
 /**
  * Licenciamiento híbrido (plan de arquitectura de seguridad y
@@ -103,6 +102,11 @@ class LicenseService
         $license = $this->loadLocalLicense();
         if ($license === null) {
             return ['state' => self::STATE_NOT_ACTIVATED, 'reason' => 'no_license_file', 'grace_days_left' => null];
+        }
+
+        $expiryProblem = LicenseEnvelope::expiryProblem($license, time());
+        if ($expiryProblem !== null) {
+            return ['state' => self::STATE_SUSPENDED, 'reason' => $expiryProblem, 'grace_days_left' => null];
         }
 
         $domain = $this->canonicalDomain();
@@ -192,48 +196,65 @@ class LicenseService
         ], 8);
 
         if ($response === null || !isset($response['payload'], $response['signature'])) {
-            throw new \RuntimeException($response['error'] ?? 'No se pudo contactar al servidor de licencias.');
+            throw new \RuntimeException('No se pudo validar la activación con el servidor de licencias.');
         }
 
-        $payload = base64_decode((string) $response['payload'], true);
-        $sig     = base64_decode((string) $response['signature'], true);
-        if ($payload === false || $sig === false || !$this->verify($payload, $sig)) {
-            throw new \RuntimeException('El servidor de licencias devolvió una firma inválida.');
+        $license = LicenseEnvelope::decode($response, $this->publicKey);
+        if ($license === null || ($license['license_key'] ?? null) !== $licenseKey
+            || ($license['domain'] ?? null) !== $domain
+            || ($license['installation_id'] ?? null) !== $this->installationId()
+            || LicenseEnvelope::expiryProblem($license, time()) !== null) {
+            throw new \RuntimeException('La licencia firmada está vencida o no corresponde a esta instalación.');
         }
 
-        file_put_contents($this->licenseFile, json_encode([
-            'payload'   => base64_encode($payload),
-            'signature' => base64_encode($sig),
-        ], JSON_PRETTY_PRINT));
+        $temp = tempnam(dirname($this->licenseFile), '.license-');
+        $payload = json_encode([
+            'payload' => $response['payload'],
+            'signature' => $response['signature'],
+        ], JSON_THROW_ON_ERROR);
+        if ($temp === false || !chmod($temp, 0600) || file_put_contents($temp, $payload) !== strlen($payload)
+            || !rename($temp, $this->licenseFile)) {
+            if ($temp !== false) {
+                @unlink($temp);
+            }
+            throw new \RuntimeException('No se pudo guardar la licencia.');
+        }
 
         $this->saveState(self::STATE_ACTIVE, true, null);
     }
 
-    /** Payload local desencadenado tras verificar firma, o null si no hay
-     *  licencia / la firma no es válida. */
     private function loadLocalLicense(): ?array
     {
-        if (!is_file($this->licenseFile)) return null;
-        $raw = json_decode((string) file_get_contents($this->licenseFile), true);
-        if (!is_array($raw) || !isset($raw['payload'], $raw['signature'])) return null;
-
-        $payload = base64_decode((string) $raw['payload'], true);
-        $sig     = base64_decode((string) $raw['signature'], true);
-        if ($payload === false || $sig === false || !$this->verify($payload, $sig)) return null;
-
-        $data = json_decode($payload, true);
-        if (!is_array($data) || empty($data['domain']) || empty($data['license_key'])) return null;
-        return $data;
+        if (!is_file($this->licenseFile)) {
+            return null;
+        }
+        $raw = json_decode((string) file_get_contents($this->licenseFile, false, null, 0, 65536), true);
+        $license = is_array($raw) ? LicenseEnvelope::decode($raw, $this->publicKey) : null;
+        return is_string($license['domain'] ?? null) && $license['domain'] !== ''
+            && is_string($license['license_key'] ?? null) && $license['license_key'] !== '' ? $license : null;
     }
 
-    private function verify(string $payload, string $sig): bool
+    public function catalogue(string $currentVersion): array
     {
-        if ($this->publicKey === null || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) return false;
-        try {
-            return sodium_crypto_sign_verify_detached($sig, $payload, $this->publicKey);
-        } catch (SodiumException $e) {
-            return false;
+        $license = $this->loadLocalLicense();
+        if ($license === null || $this->checkStatus()['state'] !== self::STATE_ACTIVE) {
+            throw new \RuntimeException('El catálogo requiere una licencia activa.');
         }
+        $url = defined('CMS_LICENSE_API_URL') ? (string) CMS_LICENSE_API_URL : '';
+        $installation = $license['installation_id'] ?? $this->installationId();
+        $nonce = bin2hex(random_bytes(16));
+        $response = $this->httpPostJson(rtrim($url, '/') . '/api/update', [
+            'license_key' => $license['license_key'],
+            'installation_id' => $installation,
+            'current_version' => $currentVersion,
+            'nonce' => $nonce,
+        ], 5);
+
+        $available = LicenseEnvelope::catalogue($response ?? [], $this->publicKey, $installation, $currentVersion, $nonce, new UpdateSignatureService());
+        if ($available === null) {
+            throw new \RuntimeException('No se pudo verificar el catálogo de actualizaciones.');
+        }
+        return $available;
     }
 
     /**
@@ -285,32 +306,51 @@ class LicenseService
     {
         $apiUrl = \defined('CMS_LICENSE_API_URL') ? (string) CMS_LICENSE_API_URL : '';
         if ($apiUrl === '') return null;
+        $nonce = bin2hex(random_bytes(16));
+        $installation = $license['installation_id'] ?? $this->installationId();
         $response = $this->httpPostJson(rtrim($apiUrl, '/') . '/api/verify', [
             'license_key'     => $license['license_key'],
-            'installation_id' => $license['installation_id'] ?? $this->installationId(),
+            'installation_id' => $installation,
             'domain'          => $license['domain'],
+            'nonce'           => $nonce,
         ], 3);
-        if ($response === null || !isset($response['status'])) return null;
-        return $response['status'] === 'active' ? 'active' : 'revoked';
+
+        if (isset($response['payload']) || isset($response['signature'])) {
+            $signed = LicenseEnvelope::decode($response, $this->publicKey);
+            if (($signed['purpose'] ?? null) !== 'license_status' || ($signed['nonce'] ?? null) !== $nonce
+                || ($signed['installation_id'] ?? null) !== $installation) {
+                return null;
+            }
+            $response = $signed;
+        }
+        return in_array($response['status'] ?? null, ['active', 'revoked'], true) ? $response['status'] : null;
     }
 
-    /** POST JSON con timeout corto — mismo patrón que
-     *  SecurityAuditService::httpHeadStatus() (stream_context, sin curl). */
     private function httpPostJson(string $url, array $body, int $timeoutSec): ?array
     {
-        $json = json_encode($body);
+        $parts = parse_url($url);
+        $scheme = $parts['scheme'] ?? '';
+        $host = $parts['host'] ?? '';
+        if ($host === '' || isset($parts['user']) || isset($parts['pass'])
+            || ($scheme !== 'https' && !($scheme === 'http' && in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)))) {
+            return null;
+        }
         $ctx = stream_context_create([
             'http' => [
-                'method'        => 'POST',
-                'header'        => "Content-Type: application/json\r\n",
-                'content'       => $json,
-                'timeout'       => $timeoutSec,
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                'content' => json_encode($body, JSON_THROW_ON_ERROR),
+                'timeout' => $timeoutSec,
                 'ignore_errors' => true,
+                'follow_location' => 0,
+                'max_redirects' => 0,
             ],
         ]);
-        $raw = @file_get_contents($url, false, $ctx);
-        if ($raw === false) return null;
-        $data = json_decode($raw, true);
+        $raw = @file_get_contents($url, false, $ctx, 0, 65537);
+        if ($raw === false || strlen($raw) > 65536 || !preg_match('~^HTTP/\S+ 200(?:\s|$)~', $http_response_header[0] ?? '')) {
+            return null;
+        }
+        $data = json_decode($raw, true, 16);
         return is_array($data) ? $data : null;
     }
 

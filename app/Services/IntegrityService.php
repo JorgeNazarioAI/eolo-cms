@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\CmsVersion;
+
 /**
  * File-integrity scanner with environment-aware path detection.
  *
@@ -166,6 +168,10 @@ class IntegrityService
         }
 
         $manifestFile = $this->root . '/storage/security/release-manifest.json';
+        $updateManifest = $this->root . '/app/Release/release-manifest.json';
+        if (is_file($updateManifest)) {
+            $manifestFile = $updateManifest;
+        }
         if (!is_file($manifestFile)) {
             return ['status' => 'no_manifest'];
         }
@@ -196,7 +202,18 @@ class IntegrityService
         $modified = [];
         $missing  = [];
         foreach ($declared as $relPath => $expectedHash) {
-            $abs = $this->root . '/' . $relPath;
+            if (!is_string($relPath) || !is_string($expectedHash)
+                || str_starts_with($relPath, '/') || preg_match('~(?:^|/)\.\.(?:/|$)~', $relPath) || str_contains($relPath, chr(92))) {
+                return ['status' => 'malformed_manifest'];
+            }
+            $base = $this->root;
+            foreach ($this->scanRoots as $prefix => $physicalRoot) {
+                if ($relPath === $prefix || str_starts_with($relPath, $prefix . '/')) {
+                    $base = $physicalRoot;
+                    break;
+                }
+            }
+            $abs = $base . '/' . $relPath;
             if (!is_file($abs)) {
                 $missing[] = $relPath;
                 continue;
@@ -324,7 +341,7 @@ class IntegrityService
                 'scan_paths'     => $this->scanPaths,
                 'exclude_paths'  => $this->excludePaths,
                 'generated_at'   => gmdate('c'),
-                'cms_version'    => defined('APP_VERSION') ? APP_VERSION : '1.0.0',
+                'cms_version'    => CmsVersion::installed(),
                 'php_version'    => PHP_VERSION,
             ],
             'hashes' => $hashes,

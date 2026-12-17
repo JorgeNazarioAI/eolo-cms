@@ -2,7 +2,12 @@
 {% block body_class %}admin-page-editor{% endblock %}
 
 {% block head_extra %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-editorial-assistant/assets/assistant.css') }}">
+<script defer src="{{ asset('js/admin/catalog-section.js') }}"></script>
+<link rel="stylesheet" href="{{ asset('css/catalog-section-editor.css') }}">
 <link rel="stylesheet" href="{{ asset('css/page-editor-media.css') }}">
+<link rel="stylesheet" href="{{ asset('css/page-composition-editor.css') }}">
+<link rel="stylesheet" href="{{ asset('css/blog-editor.css') }}">
 <style nonce="{{ csp_nonce() }}">
     .editor-command-bar { position: sticky; top: var(--admin-topbar-height); z-index:30; display:flex; align-items:center; gap:12px; padding:10px 14px; margin-bottom:18px; background:var(--white); border:1px solid var(--border-color); border-radius:10px; box-shadow:var(--shadow); }
     .editor-command-status { color:var(--text-muted); font-size:13px; flex:1; overflow-wrap:anywhere; }
@@ -36,9 +41,9 @@
         .editor-command-bar, .btn-premium, .section-item, .sm-card, .page-builder-layout { transition:none !important; }
         .btn-premium:hover, .sm-card:hover { transform:none; }
     }
-    .page-builder-layout { display: grid; grid-template-columns: 340px 1fr; gap: 30px; align-items: start; transition: grid-template-columns 0.3s ease; }
+    .page-builder-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 30px; align-items: start; transition: grid-template-columns 0.3s ease; }
     @media (max-width: 900px) {
-        .page-builder-layout { grid-template-columns: 1fr; }
+        .page-builder-layout { grid-template-columns: minmax(0, 1fr); }
         .page-builder-layout > aside { order: 2; }
         .page-builder-layout > div:last-child { order: 1; }
     }
@@ -64,7 +69,7 @@
         font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; user-select: none;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .admin-help-toggle:hover { background: var(--bg-light); border-color: var(--border-color); }
+    .admin-help-toggle:hover { background: #f8fafc; border-color: #cbd5e1; }
     .admin-help-toggle input { margin: 0; cursor: pointer; }
     body.page-help-on .admin-help-toggle {
         background: #eff6ff; border-color: #3b82f6; color: #1e40af;
@@ -73,14 +78,14 @@
     body.page-help-on .admin-help-toggle:hover { background: #dbeafe; border-color: #2563eb; }
 
     .form-group { margin-bottom: 18px; }
-    .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--text-muted); }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #444; }
     .form-group input, .form-group select, .form-group textarea {
-        width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 14px; box-sizing: border-box;
+        width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box;
     }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
         outline: none; border-color: var(--brand-orange); box-shadow: 0 0 0 3px rgba(212,117,47,.1);
     }
-    .input { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 14px; box-sizing: border-box; }
+    .input { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box; }
 
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 0; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 0; }
@@ -89,14 +94,14 @@
     }
 
     .section-form-block { display: flex; flex-direction: column; gap: 18px; }
-    .media-picker-row { background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; }
+    .media-picker-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
     .media-preview-wrap { display: flex; gap: 16px; align-items: flex-start; }
     @media (max-width: 600px) {
         .media-preview-wrap { flex-direction: column; }
         .media-preview-box { width: 100% !important; height: 160px !important; }
     }
     .media-preview-box {
-        width: 150px; height: 110px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light);
+        width: 150px; height: 110px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0;
         display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; text-align: center;
     }
     .media-preview-box img { width: 100%; height: 100%; object-fit: cover; }
@@ -106,16 +111,16 @@
     .no-img-label { font-size: 11px; color: #aaa; text-align: center; line-height: 1.4; }
 
     .card-media-picker {
-        display: flex; gap: 12px; align-items: center; background: var(--bg-light); border: 1px dashed var(--border-color);
+        display: flex; gap: 12px; align-items: center; background: #f8fafc; border: 1px dashed #cbd5e1;
         border-radius: 6px; padding: 10px;
     }
     .card-media-preview {
-        width: 64px; height: 64px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-light);
+        width: 64px; height: 64px; border: 1px solid #ddd; border-radius: 6px; background: #f0f0f0;
         display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
     .card-media-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 
-    .card-item-block { background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .card-item-block { background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
     .card-item-header { background: linear-gradient(90deg, var(--brand-navy) 0%, #2a3352 100%); padding: 8px 14px; }
     .card-index-badge { font-weight: 700; font-size: 12px; color: var(--brand-orange); letter-spacing: .5px; }
     .card-item-body { padding: 15px; }
@@ -150,17 +155,17 @@
         border-radius: 50%; transition: 0.2s; text-decoration: none;
     }
     .action-icon.enabled  { color: #10b981; background: #ecfdf5; }
-    .action-icon.disabled { color: var(--text-muted); background: var(--bg-light); }
+    .action-icon.disabled { color: #94a3b8; background: #f1f5f9; }
     .action-icon.delete   { color: #ef4444; background: #fef2f2; }
     .action-icon:hover    { transform: scale(1.1); }
 
-    .btn-edit-section:hover { background: var(--bg-light) !important; border-color: var(--text-main) !important; color: var(--text-main); }
+    .btn-edit-section:hover { background: #f8f8f8 !important; border-color: var(--brand-navy) !important; color: var(--brand-navy); }
 
     .btn-sort {
-        border: 1px solid var(--border-color); background: var(--white); border-radius: 6px; cursor: pointer;
-        display: flex; align-items: center; justify-content: center; padding: 5px; color: var(--text-muted); transition: 0.2s;
+        border: 1px solid #eee; background: white; border-radius: 6px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; padding: 5px; color: #94a3b8; transition: 0.2s;
     }
-    .btn-sort:hover:not(:disabled) { background: var(--brand-navy); color: white; border-color: var(--text-main); }
+    .btn-sort:hover:not(:disabled) { background: var(--brand-navy); color: white; border-color: var(--brand-navy); }
     .btn-sort:disabled { opacity: 0.2; cursor: not-allowed; }
 
     /* Global/reusable block badge (Fase 6.3) */
@@ -170,12 +175,27 @@
 
     .live-preview-container > :first-child { min-width: 0; }
     .preview-side { flex: 0 0 45%; min-width: 0; height: calc(100vh - 100px); }
-    .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; padding: 8px 12px; background: var(--bg-light); }
+    .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; padding: 8px 12px; background: #f1f5f9; }
     .preview-controls { display: flex; flex-wrap: wrap; gap: 4px; }
-    .preview-controls button { background: none; border: 1px solid transparent; border-radius: 6px; color: var(--text-muted); cursor: pointer; min-width: 44px; min-height: 44px; padding: 4px 7px; }
-    .preview-controls [aria-pressed="true"] { background: var(--white); border-color: var(--text-muted); }
-    .preview-workspace { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; background: var(--bg-light); }
-    .preview-stage { position: relative; overflow: hidden; margin: 0 auto; background: var(--white); }
+    .preview-controls button { background: none; border: 1px solid transparent; border-radius: 6px; color: #334155; cursor: pointer; min-width: 44px; min-height: 44px; padding: 4px 7px; }
+    .preview-controls [aria-pressed="true"] { background: white; border-color: #94a3b8; }
+    .preview-workspace { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; background: #e2e8f0; }
+    .preview-stage { position: relative; overflow: hidden; margin: 0 auto; background: white; }
+    .section-item[data-selected] { border-left-color: var(--brand-orange); }
+    .admin-page-editor .section-item :is(input, select, textarea):focus-visible {
+        border-color: #2563eb;
+        box-shadow: none;
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+    }
+    .admin-page-editor .section-item summary:focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+        text-decoration: underline 2px #2563eb;
+        text-underline-offset: 4px;
+    }
+    .section-item button:focus-visible,
+    .preview-toolbar :is(button, select):focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
     #iframePreview { position: absolute; inset: 0 auto auto 0; border: 0; max-width: none; transform-origin: top left; }
     @media (max-width: 1000px) {
         .live-preview-container { flex-direction: column; }
@@ -195,17 +215,76 @@
         .section-item > div:first-child { flex-wrap: wrap; gap: 10px; }
         .section-item > div:first-child > div:last-child { flex-wrap: wrap; }
     }
-    .pb-gallery { background: var(--bg-light); border-radius: 8px; padding: 16px; margin: 12px 0; }
+    .pb-gallery { background: #f0f4f8; border-radius: 8px; padding: 16px; margin: 12px 0; }
     .pb-gallery-items { display: grid; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
-    .pb-gallery-item { background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; }
+    .pb-gallery-item { background: white; border: 1px solid #dce3eb; border-radius: 8px; padding: 12px; }
     .pb-gallery-row, .pb-gallery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pb-gallery-row { margin-bottom: 10px; }
-    .pb-gallery-thumb { width: 96px; height: 64px; object-fit: contain; background: var(--bg-light); border-radius: 6px; }
-    .pb-content-title { color: var(--text-main); margin: 0 0 12px; font-size: 16px; }
-    .pb-form-details { margin: 12px 0; padding: 0 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--white); }
-    .pb-form-details summary { padding: 12px 0; color: var(--text-main); cursor: pointer; font-weight: 700; }
+    .pb-gallery-thumb { width: 96px; height: 64px; object-fit: contain; background: #f1f5f9; border-radius: 6px; }
+    .pb-content-title { color: var(--brand-navy); margin: 0 0 12px; font-size: 16px; }
+    .pb-form-details { margin: 12px 0; padding: 0 12px; border: 1px solid #dce3eb; border-radius: 8px; background: white; }
+    .pb-form-details summary { padding: 12px 0; color: var(--brand-navy); cursor: pointer; font-weight: 700; }
+    .pb-form-details[open] > summary { margin-bottom: 6px; }
     .pb-form-details[open] > [data-editor-fields] { padding: 4px 0 12px; }
-    .pb-insert-gap { display: block; margin: 0 auto; padding: 7px 12px; border: 0; background: transparent; color: var(--text-main); cursor: pointer; }
+    .responsive-design-inheritance { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--text-muted); font-size:12px; }
+    .responsive-design-inheritance .btn { min-height:32px; padding:4px 8px; font-size:12px; }
+    .responsive-design-inheritance .btn:disabled { opacity:.55; cursor:not-allowed; }
+    .responsive-design-inheritance .btn:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+    .pb-sections-header, .pb-section-tools, .pb-trash-row, .pb-trash-actions {
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    }
+    .pb-sections-header, .pb-trash-row { justify-content:space-between; }
+    .pb-sections-header { margin-bottom:20px; }
+    .pb-section-tools .btn, .pb-trash-actions .btn { min-height:44px; }
+    .pb-draft-trash { margin-top:24px; padding:16px; border:1px solid var(--border-color); border-radius:8px; }
+    .pb-draft-trash h3 { margin:0 0 6px; }
+    .pb-draft-trash p, .pb-trash-date { color:var(--text-muted); }
+    .pb-trash-row { border-top:1px solid var(--border-color); padding:12px 0; overflow-wrap:anywhere; }
+    .pb-trash-date { display:block; font-size:.875rem; }
+    .pb-field-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+    .pb-field-heading label { margin-bottom: 0; }
+    .pb-color-shortcut {
+        min-height: 40px; border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px;
+        color: var(--text-main); background: var(--white); font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .pb-color-shortcut:hover { background: var(--bg-light); border-color: var(--text-muted); }
+    .pb-color-shortcut:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .pb-title-visibility { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
+    .pb-title-visibility label { margin-bottom: 0; }
+    .pb-title-visibility select { width: auto; min-height: 40px; }
+    .pb-text-colors {
+        padding: 14px; margin-bottom: 16px; border: 1px solid var(--border-color);
+        border-radius: 8px; background: var(--bg-light);
+    }
+    .pb-text-colors h6 { color: var(--text-main); font-size: 14px; margin: 0 0 12px; }
+    .pb-text-colors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+    .pb-text-color { min-width: 0; margin-bottom: 0; }
+    .pb-text-color select, .pb-text-color-custom input { min-height: 40px; }
+    .pb-text-color-custom:not([hidden]) {
+        display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 6px 8px; margin-top: 8px;
+    }
+    .pb-text-color-custom [type="color"] { padding: 3px; cursor: pointer; }
+    .pb-text-color-custom .editor-field-error { grid-column: 1 / -1; margin-top: 0; }
+    .pb-text-colors p { color: var(--text-muted); font-size: 12px; margin: 10px 0 0; }
+    .pb-text-color-library:not([hidden]) {
+        display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px;
+    }
+    .pb-text-color-library .editor-field-error { grid-column: 1 / -1; margin-top: 0; }
+    .pb-color-swatch {
+        display: inline-block; width: 20px; height: 20px; border: 1px solid var(--border-color);
+        border-radius: 4px; flex: 0 0 20px;
+    }
+    .pb-palette-options { padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+    .pb-palette-options select { min-height: 40px; }
+    .pb-text-colors .pb-palette-empty { margin: 0 0 12px; }
+    .pb-palette-sample {
+        margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-color);
+        border-radius: 8px; color: var(--text-main); background: var(--white);
+    }
+    .pb-palette-sample p { margin: 4px 0 0; }
+    .pb-palette-summary { list-style: none; margin: 8px 0 10px; padding: 0; color: var(--text-main); }
+    .pb-palette-summary li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .pb-insert-gap { display: block; margin: 0 auto; padding: 7px 12px; border: 0; background: transparent; color: var(--brand-navy); cursor: pointer; }
     .pb-insert-gap:hover { text-decoration: underline; }
     .section-item h4 { flex-wrap: wrap; overflow-wrap: anywhere; }
 
@@ -221,16 +300,19 @@
         box-shadow: 0 24px 70px rgba(0,0,0,.3);
     }
     .sm-header { display: flex; justify-content: space-between; align-items: flex-start;
-        padding: 22px 24px 16px; border-bottom: 1px solid var(--border-color); }
+        padding: 22px 24px 16px; border-bottom: 1px solid #eef2f7; }
     .sm-close { background:none; border:0; font-size:28px; line-height:1; color:var(--text-muted);
         cursor:pointer; min-width:44px; min-height:44px; }
-    .sm-close:hover { color: var(--text-muted); }
+    .sm-close:hover { color: #334155; }
     .sm-close:focus-visible, .sm-card:focus-visible, .sm-cat:focus-visible, .sm-search input:focus-visible, .sm-card__favorite:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     .sm-search { display:flex; align-items:center; gap:10px; margin:12px 24px;
         padding:0 14px; background:var(--bg-light); border-radius:9px; }
     .sm-search input { border:0; background:none; color:var(--text-main); width:100%; min-height:44px; font-size:16px; }
+    .sm-search select { min-height:44px; max-width:240px; }
+    .global-insert-description { margin:0 24px; color:var(--text-muted); font-size:13px; }
+    .global-insert-mode-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .sm-body { display: flex; gap: 0; min-height: 0; flex: 1; overflow: hidden; }
-    .sm-cats { flex: 0 0 200px; border-right: 1px solid var(--border-color); padding: 8px 12px 20px;
+    .sm-cats { flex: 0 0 200px; border-right: 1px solid #eef2f7; padding: 8px 12px 20px;
         overflow-y: auto; }
     .sm-cat { display: block; width: 100%; text-align: left; border: 0; background: none;
         padding:10px 12px; min-height:44px; border-radius:8px; cursor:pointer; font-size:13.5px; color:var(--text-main); }
@@ -245,12 +327,12 @@
     .sm-card:hover { border-color: var(--brand-orange); box-shadow: 0 6px 18px rgba(0,0,0,.07);
         transform: translateY(-2px); }
     .sm-card__icon { display: flex; align-items: center; justify-content: center;
-        width: 42px; height: 42px; border-radius: 10px; background: var(--bg-light); color: var(--text-main); }
+        width: 42px; height: 42px; border-radius: 10px; background: #f1f5f9; color: var(--brand-navy); }
     .sm-card__icon svg { width: 22px; height: 22px; }
     /* Wireframe preview (Fase 4): structural SVG sketch of the section. */
     .sm-card__wire { display: flex; align-items: center; justify-content: center;
-        width: 100%; height: 64px; border-radius: 10px; background: var(--bg-light);
-        border: 1px solid var(--border-color); color: var(--text-main); margin-bottom: 4px; overflow: hidden; }
+        width: 100%; height: 64px; border-radius: 10px; background: #f8fafc;
+        border: 1px solid #eef2f7; color: var(--brand-navy); margin-bottom: 4px; overflow: hidden; }
     .sm-card__wire svg { width: 86%; height: 86%; }
     .sm-card__wire i, .sm-card__wire [data-lucide] { width: 24px; height: 24px; }
     .sm-card:hover .sm-card__wire { border-color: #fde3cd; background: #fff7f0; }
@@ -258,6 +340,12 @@
     .sm-card__desc { font-size:12.5px; color:var(--text-muted); line-height:1.4; }
     .sm-card__favorite { position:absolute; top:0; right:4px; min-width:44px; min-height:44px; border:0; background:transparent; color:var(--text-muted); cursor:pointer; font-size:20px; }
     .sm-card__favorite.is-favorite { color:#a05008; }
+    .component-library-tools { margin-top:8px; padding:10px; border:1px solid var(--border-color); border-radius:8px; background:var(--white); }
+    .component-library-tools summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:700; color:var(--brand-navy); }
+    .component-library-tools > img { display:block; object-fit:cover; border-radius:5px; margin:8px 0; }
+    .component-meta-form { display:grid; gap:6px; border:0; padding:8px 0; }
+    .component-meta-form input, .component-meta-form textarea { min-width:0; width:100%; padding:8px; border:1px solid var(--border-color); border-radius:5px; }
+    .component-library-tools > button, .component-meta-form > button { width:100%; min-height:44px; margin:4px 0; }
     [data-theme="dark"] .sm-card__favorite.is-favorite { color:#ffd38e; }
     .sm-empty, .sm-count { color:var(--text-muted); font-size:13px; }
     .sm-empty { text-align:center; padding:20px 0; }
@@ -274,13 +362,13 @@
     .seg-control { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; padding: 0; background: transparent; border: 0; }
     .seg-control .seg-btn {
         display: inline-flex; align-items: center; gap: 7px;
-        padding: 9px 15px; border: 1px solid var(--border-color); border-radius: 9px;
-        background: var(--white); cursor: pointer; font-size: 13px; font-weight: 600;
-        color: var(--text-muted); line-height: 1; user-select: none;
+        padding: 9px 15px; border: 1px solid #e2e8f0; border-radius: 9px;
+        background: #fff; cursor: pointer; font-size: 13px; font-weight: 600;
+        color: #475569; line-height: 1; user-select: none;
         transition: border-color .15s, background .15s, color .15s, box-shadow .15s, transform .05s;
     }
     .seg-control .seg-btn [data-lucide], .seg-control .seg-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .seg-control .seg-btn:hover { border-color: var(--border-color); background: var(--bg-light); color: var(--text-main); }
+    .seg-control .seg-btn:hover { border-color: #cbd5e1; background: #f8fafc; color: #1e293b; }
     .seg-control .seg-btn:active { transform: scale(.97); }
     .seg-control .seg-btn.is-active {
         background: var(--brand-navy, #1c2234); border-color: var(--brand-navy, #1c2234);
@@ -290,8 +378,22 @@
     /* Icon-only alignment buttons: square, centered */
     .seg-control.seg-icons .seg-btn { padding: 9px 12px; }
     .hero-voffset-range { accent-color: var(--brand-orange, #d4752f); cursor: pointer; }
+    .hero-px-input { display:flex; align-items:center; gap:8px; }
+    .hero-px-input input { min-width:0; flex:1; }
+    .hero-px-input span { font-size:13px; font-weight:700; color:#64748b; }
+    .hero-legacy-hint { display:block; margin-top:5px; color:#64748b; font-size:12px; line-height:1.45; }
+    .hero-legacy-settings { margin-top:18px; padding:14px; border:1px solid #e2e8f0; border-radius:8px; }
+    .hero-legacy-settings summary { cursor:pointer; font-weight:600; }
+    .hero-px-error { display:block; color:#b42318; font-size:12px; margin-top:5px; }
+    .hero-px-input input[aria-invalid="true"] { border-color:#b42318; }
+    @media (max-width: 520px) {
+        .section-edit-panel :is(.form-grid, [data-editor-group][style*="grid-template-columns"]) { grid-template-columns:minmax(0,1fr) !important; }
+        .section-edit-header { flex-wrap:wrap; }
+    }
     [data-theme="dark"] .seg-control .seg-btn { background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.1); color: #cbd5e1; }
     [data-theme="dark"] .seg-control .seg-btn.is-active { background: var(--brand-orange, #d4752f); border-color: var(--brand-orange, #d4752f); color: #fff; }
+    [data-theme="dark"] .hero-legacy-settings { border-color:rgba(255,255,255,.15); }
+    [data-theme="dark"] .hero-px-input span, [data-theme="dark"] .hero-legacy-hint { color:#cbd5e1; }
 </style>
 {% endblock %}
 
@@ -312,7 +414,8 @@
         </form>
     </dialog>
     <div class="editor-command-bar" role="region" aria-label="Acciones de edición">
-        <span id="editorCommandStatus" class="editor-command-status" role="status">Sin cambios pendientes</span>
+        <span id="editorCommandStatus" class="editor-command-status" role="status">{{ t('builder_state_' ~ builder_status) }}</span>
+        <span id="builderSelectionStatus" class="sr-only" role="status"></span>
         <div class="editor-command-actions">
             <a href="{{ url('admin/pages/preview/' ~ page.id) }}" target="_blank" rel="noopener" class="btn btn-outline js-working-preview">Vista previa</a>
             <button type="submit" form="pageSettingsForm" class="btn btn-outline">Guardar borrador</button>
@@ -329,13 +432,13 @@
             </label>
             <button type="button" class="btn btn-outline" id="toggleSidebar"
                     aria-controls="pageBuilderLayout" aria-expanded="false"
-                    style="color: var(--text-main); border-color: var(--text-main);">
+                    style="color: var(--brand-navy); border-color: var(--brand-navy);">
                 <i data-lucide="panel-left-open"></i> <span id="toggleSidebarLabel">Mostrar Config.</span>
             </button>
             <button type="button" class="btn btn-outline" id="toggleLivePreview"
                     aria-controls="previewIframeSide" aria-expanded="false"
                     style="color: var(--brand-orange); border-color: var(--brand-orange);">
-                <i data-lucide="layout-template"></i> Vista previa en vivo
+                <i data-lucide="layout-template"></i> {{ t('builder_preview_live') }}
             </button>
             <a href="{{ url('admin/pages') }}" class="btn btn-outline">Volver</a>
         </div>
@@ -344,7 +447,13 @@
     <div class="live-preview-container" style="display: flex; gap: 30px; align-items: stretch; position: relative;">
         <div class="builder-side" style="flex: 1; transition: flex 0.3s; min-width: 0;">
             <div class="page-builder-layout sidebar-collapsed" id="pageBuilderLayout"
-                 data-page-id="{{ page.id|default(0) }}"
+                 data-page-id="{{ page.id|default(0) }}" data-page-version="{{ page.edit_version|default(1) }}"
+                 data-state-labels="{{ {
+                     dirty: t('builder_state_dirty'), draft: t('builder_state_draft'), saving: t('builder_state_saving'),
+                     removed: t('builder_selection_removed'), moved: t('builder_section_moved'),
+                     position: t('builder_section_position'), loading: t('builder_section_loading'), conflict: t('builder_state_conflict'),
+                     retry: t('builder_state_retry'), selected: t('builder_section_selected')
+                 }|json_encode }}"
                  data-url-root="{{ URLROOT }}"
                  data-section-urls="{{ url('admin/pages/sections') }}"
                  data-media-url="{{ url('admin/media/browse') }}"
@@ -381,7 +490,7 @@
                                     <button type="button" id="dismissAutosave" class="btn btn-outline" style="margin-top:8px; padding:5px 9px; font-size:12px;">Descartar aviso</button>
                                 </div>
                             {% endif %}
-                            <h3 class="u-mb-20">Configuración</h3>
+                            <h3 style="margin-bottom: 20px;">Configuración</h3>
                             <div class="form-group">
                                 <label for="title">Título</label>
                                 <input type="text" name="title" id="title" value="{{ page.title }}" required>
@@ -406,7 +515,7 @@
                                 <div style="display: flex; gap: 8px; margin-top: 10px;">
                                     {% if page.status != 'DRAFT' %}
                                     <button type="button" data-action-url="{{ url('admin/pages/draft/' ~ page.id) }}" data-confirm="¿Despublicar esta página? El borrador se conserva." class="js-action js-final-action btn btn-outline" style="flex:1; justify-content:center; padding: 8px 0; font-size: 13px;">
-                                        <i data-lucide="file" class="u-icon-14"></i> Despublicar
+                                        <i data-lucide="file" style="width:14px;"></i> Despublicar
                                     </button>
                                     {% endif %}
                                 </div>
@@ -424,10 +533,16 @@
                             {# Meta Título y Descripción viven ahora dentro del
                                panel SEO unificado (pestaña General). La fuente de
                                verdad es la tabla seo_meta (show_basic + entity_*). #}
-                            {% include 'admin/_seo_panel.twig' with { seo: seo, show_basic: true, entity_type: 'page', entity_id: page.id } only %}
+                            {% include 'admin/_seo_panel.twig' with {
+                                seo: seo, show_basic: true, entity_type: 'page', entity_id: page.id,
+                                entity_slug: page.slug, default_seo_title: page.meta_title|default(page.title),
+                                default_seo_description: page.meta_desc|default(''),
+                                default_meta_description: default_meta_description|default(''),
+                                default_og_image: default_og_image|default('')
+                            } only %}
 
                             <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="folder-open" class="u-icon-14"></i> Categorías</h4>
+                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="folder-open" style="width:14px;"></i> Categorías</h4>
                             {% if categories_tree|length == 0 %}
                                 <p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">
                                     No hay categorías aún.
@@ -454,22 +569,22 @@
                             {% endif %}
 
                             <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
-                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" class="u-icon-14"></i> Programación</h4>
+                            <h4 style="margin-bottom: 15px; display:flex; align-items:center; gap:8px;"><i data-lucide="calendar" style="width:14px;"></i> Programación</h4>
                             <div class="form-group">
                                 <label for="publish_at">Publicar el (Fecha/Hora)</label>
                                 <input type="datetime-local" name="publish_at" id="publish_at" class="input" value="{{ page.publish_at_input }}">
-                                <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
+                                <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para publicar inmediatamente.</small>
                                 <p class="page-field-help">Si fijas una fecha futura y el estado es <strong>SCHEDULED</strong>, la página se publicará automáticamente cuando llegue ese momento.</p>
                             </div>
                             <div class="form-group">
                                 <label for="unpublish_at">Despublicar el (Fecha/Hora)</label>
                                 <input type="datetime-local" name="unpublish_at" id="unpublish_at" class="input" value="{{ page.unpublish_at_input }}">
-                                <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
+                                <small style="color:#94a3b8; font-size:11px; margin-top:4px; display:block;">Deja en blanco para no caducar.</small>
                                 <p class="page-field-help">Útil para campañas o contenido estacional: al llegar esta fecha la página pasa a <strong>EXPIRED</strong> y deja de aparecer en la web pública.</p>
                             </div>
 
                             <div style="margin-top: 30px;">
-                                <div id="pageSaveStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Sin cambios pendientes</div>
+                                <div id="pageSaveStatus" aria-hidden="true" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">{{ t('builder_state_' ~ builder_status) }}</div>
                                 <button type="submit" class="btn btn-primary btn-premium"
                                         style="width: 100%; justify-content: center; height: 50px; font-size: 16px; box-shadow: 0 4px 12px rgba(212, 117, 47, 0.3);">
                                     <i data-lucide="save"></i> Guardar borrador
@@ -485,15 +600,72 @@
 
                 {# ─── Page Builder ───────────────────────────────────────── #}
                 <div>
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 20px;">
+                    <div class="pb-sections-header">
                         <div>
                             <h3 style="margin:0;">Secciones (Page Builder)</h3>
                             <p class="page-field-help" style="margin-top:6px;">Cada sección se renderiza en la web pública en el orden que aparece aquí. Usa las flechas <strong>↑↓</strong> para reordenar y <strong>Editar</strong> para modificar su contenido.</p>
                         </div>
-                        <div>
+                        <div class="pb-section-tools">
+                            <button type="button" class="btn btn-outline" id="pasteSectionBtn" aria-describedby="pasteSectionHelp">
+                                <i data-lucide="clipboard-paste" aria-hidden="true"></i> Pegar sección copiada
+                            </button>
+                            <span id="pasteSectionHelp" class="eolo-sr-only">Pega una sección copiada desde otra página de este CMS como copia independiente.</span>
                             <button id="addSectionBtn" type="button" class="btn btn-primary"><i data-lucide="plus"></i> Añadir Sección</button>
+                            {% if composition_ready %}
+                                <button type="button" class="btn btn-outline" id="toggleCompositionTemplates" aria-controls="compositionTemplateLibrary" aria-expanded="false">
+                                    <i data-lucide="layout-template" aria-hidden="true"></i> Plantillas ({{ composition_templates|length }})
+                                </button>
+                                <button type="button" class="btn btn-outline js-add-composition-row" data-action-url="{{ url('admin/pages/composition/add/' ~ page.id) }}">
+                                    <i data-lucide="columns-2" aria-hidden="true"></i> Añadir fila de columnas
+                                </button>
+                                <button type="button" class="btn btn-outline js-composition-history" data-action-url="{{ url('admin/pages/composition/undo/' ~ page.id) }}" {{ not composition_history.can_undo ? 'disabled' }}>
+                                    <i data-lucide="undo-2" aria-hidden="true"></i> Deshacer estructura
+                                </button>
+                                <button type="button" class="btn btn-outline js-composition-history" data-action-url="{{ url('admin/pages/composition/redo/' ~ page.id) }}" {{ not composition_history.can_redo ? 'disabled' }}>
+                                    <i data-lucide="redo-2" aria-hidden="true"></i> Rehacer estructura
+                                </button>
+                            {% else %}
+                                <span class="page-field-help" role="note">Las filas de columnas requieren instalar la migración aditiva en esta base de ensayo.</span>
+                            {% endif %}
+                            <a class="btn btn-outline" href="#draft-trash"><i data-lucide="trash-2" aria-hidden="true"></i> Papelera de secciones <span id="draft-trash-count">{{ deleted_sections|length }}</span></a>
                         </div>
                     </div>
+
+                    {% if composition_ready %}
+                        <section id="compositionTemplateLibrary" class="pb-template-library" aria-labelledby="composition-template-library-title" hidden>
+                            <header>
+                                <div><h4 id="composition-template-library-title">Plantillas de composición</h4><p>Se insertan como copias independientes. Los vínculos globales solo se conservan si eliges esa opción.</p></div>
+                                <label for="compositionTemplateInsertMode">Al insertar</label>
+                                <select id="compositionTemplateInsertMode"><option value="copy">Copia independiente</option><option value="linked">Conservar vínculos globales disponibles</option></select>
+                            </header>
+                            {% if composition_templates is empty %}<p role="status">Todavía no hay plantillas guardadas. Usa “Guardar como plantilla” en una fila.</p>{% endif %}
+                            <div class="pb-template-grid">
+                                {% for template in composition_templates %}
+                                    <article class="pb-template-card" data-template-id="{{ template.id }}" data-template-version="{{ template.version }}">
+                                        <div class="pb-template-card-heading"><div><h5>{{ template.name }}</h5><p>{{ template.category }} · v{{ template.version }}</p></div><span class="pb-template-schema">Contrato {{ template.schema_version }}</span></div>
+                                        <div class="pb-template-preview" aria-label="Vista previa de la composición">
+                                            {% for column in template.preview.columns %}
+                                                <div><strong>Columna {{ loop.index }}</strong>{% for item in column %}<span>{{ item.label }}</span>{% else %}<em>Vacía</em>{% endfor %}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% if template.missing_media %}
+                                            <fieldset class="pb-template-substitutions"><legend>Medios faltantes</legend>
+                                                {% for media_id in template.missing_media %}<label for="template-{{ template.id }}-media-{{ media_id }}">ID {{ media_id }} → sustituto</label><input id="template-{{ template.id }}-media-{{ media_id }}" data-media-substitute="{{ media_id }}" type="number" min="1" inputmode="numeric">{% endfor %}
+                                            </fieldset>
+                                        {% endif %}
+                                        {% if template.missing_apps %}<p class="pb-template-warning" role="status">Apps no activas: {{ template.missing_apps|join(', ') }}. Esas secciones se conservarán en el borrador, pero no se mostrarán hasta activar su App.</p>{% endif %}
+                                        <div class="pb-template-actions">
+                                            <button type="button" class="btn btn-primary js-insert-composition-template" data-action-url="{{ url('admin/pages/composition/templates/insert/' ~ page.id) }}">Insertar</button>
+                                            <button type="button" class="btn btn-outline js-archive-composition-template" data-action-url="{{ url('admin/pages/composition/templates/archive/' ~ template.id) }}">Archivar</button>
+                                        </div>
+                                        <details class="pb-template-history"><summary>Versiones ({{ template.history|length }})</summary><ol>
+                                            {% for version in template.history %}<li><span>v{{ version.version }} · {{ version.created_at }}{% if version.version == template.version %} · actual{% endif %}</span>{% if version.version != template.version %}<button type="button" class="btn btn-outline js-restore-template-version" data-target-version="{{ version.version }}" data-action-url="{{ url('admin/pages/composition/templates/restore-version/' ~ template.id) }}">Restaurar</button>{% endif %}</li>{% endfor %}
+                                        </ol></details>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endif %}
 
                     {# ── Modal de inserción de secciones ─────────────────────── #}
                     {% set sectionCategories = {
@@ -510,14 +682,23 @@
                             <div class="sm-header">
                                 <div>
                                     <h3 id="sm-title" style="margin:0;">Añadir una sección</h3>
-                                    <p style="margin:4px 0 0;font-size:13px;color:var(--text-muted);">Elige el tipo de bloque que quieres insertar en la página.</p>
+                                    <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Elige el tipo de bloque que quieres insertar en la página.</p>
                                 </div>
                                 <button type="button" class="sm-close" id="sectionModalClose" aria-label="Cerrar">&times;</button>
                             </div>
                             <div class="sm-search">
-                                <i data-lucide="search" style="width:16px;color:var(--text-muted);"></i>
+                                <i data-lucide="search" style="width:16px;color:#94a3b8;"></i>
                                 <input type="text" id="sectionSearch" aria-label="Buscar sección" autofocus placeholder="Buscar sección… (ej: logo, galería, formulario)" autocomplete="off">
+                                <label class="global-insert-mode-label" for="globalInsertMode">Al insertar un componente global</label>
+                                <select id="globalInsertMode" aria-describedby="globalInsertModeHelp">
+                                    <option value="linked">Insertar vinculado</option>
+                                    <option value="copy">Insertar copia independiente</option>
+                                </select>
+                                <span id="globalInsertModeHelp" class="eolo-sr-only">Un vínculo recibe cambios globales al publicar. Una copia independiente conserva su contenido y no cambia con el componente original.</span>
+                                <select id="globalCategoryFilter" aria-label="Filtrar componentes por categoría"><option value="">Todas las categorías</option>{% for block in reusable_blocks|default([]) %}<option value="{{ block.category|default('general')|lower }}">{{ block.category|default('General') }}</option>{% endfor %}</select>
+                                <select id="globalTypeFilter" aria-label="Filtrar componentes por tipo"><option value="">Todos los tipos</option>{% for block in reusable_blocks|default([]) %}<option value="{{ block.type }}">{{ block.type|replace({'_':' '}) }}</option>{% endfor %}</select>
                             </div>
+                            <p class="global-insert-description">La copia queda independiente. El vínculo recibe cambios del componente cuando publiques.</p>
                             <p id="sectionResultCount" class="sm-count" role="status"></p>
                             <div class="sm-body">
                                 <aside class="sm-cats">
@@ -529,6 +710,8 @@
                                     <form action="{{ url('admin/pages/sections/add/' ~ page.id) }}" method="POST" id="sectionAddForm">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="edit_version" value="{{ page.edit_version|default(1) }}">
+                                        <input type="hidden" name="parent_section_id" value="">
+                                        <input type="hidden" name="parent_slot" value="">
                                         {% import 'admin/pages/sections/_wireframes.twig' as wires %}
                                         <div class="sm-grid" id="sectionGrid">
                                             {% for opt in section_types %}
@@ -552,14 +735,38 @@
                                             {% for block in reusable_blocks|default([]) %}
                                                 <div class="sm-card-shell js-section-card"
                                                         data-cat="globales"
-                                                        data-search="{{ (block.name ~ ' ' ~ block.type)|lower }}"
+                                                        data-category="{{ block.category|default('general')|lower }}"
+                                                        data-type="{{ block.type }}"
+                                                        data-search="{{ (block.name ~ ' ' ~ block.type ~ ' ' ~ block.category|default('general') ~ ' ' ~ block.description|default(''))|lower }}"
                                                         data-favorite-key="global:{{ block.id }}">
                                                     <button type="submit" form="globalAddForm" name="reusable_id" value="{{ block.id }}" class="sm-card">
                                                         <span class="sm-card__wire"><i data-lucide="globe"></i></span>
                                                         <span class="sm-card__title">{{ block.name }}</span>
-                                                        <span class="sm-card__desc">Bloque global · {{ block.type|replace({'_':' '}) }}</span>
+                                                        <span class="sm-card__desc">{{ block.category|default('General') }} · {{ block.type|replace({'_':' '}) }}{% if block.description|default('') %} — {{ block.description }}{% endif %}</span>
                                                     </button>
                                                     <button type="button" class="sm-card__favorite" aria-label="Favorito: {{ block.name }}" aria-pressed="false" data-favorite-toggle>☆</button>
+                                                    <details class="component-library-tools">
+                                                        <summary>Administrar</summary>
+                                                        <p>Componente global · {{ block.references_count|default(0) }} instancias vinculadas</p>
+                                                        {% if block.thumbnail_url|default('') %}<img src="{{ block.thumbnail_url }}" alt="Miniatura de {{ block.name }}" loading="lazy" width="100" height="60">{% endif %}
+                                                        <fieldset class="component-meta-form">
+                                                            <legend>Metadatos</legend>
+                                                            <label for="component-name-{{ block.id }}">Nombre</label>
+                                                            <input id="component-name-{{ block.id }}" name="name" value="{{ block.name }}" maxlength="150" required>
+                                                            <label for="component-category-{{ block.id }}">Categoría</label>
+                                                            <input id="component-category-{{ block.id }}" name="category" value="{{ block.category|default('general') }}" maxlength="80" required>
+                                                            <label for="component-description-{{ block.id }}">Descripción</label>
+                                                            <textarea id="component-description-{{ block.id }}" name="description" maxlength="500">{{ block.description|default('') }}</textarea>
+                                                            <label for="component-thumbnail-{{ block.id }}">ID del medio para miniatura (opcional)</label>
+                                                            <input id="component-thumbnail-{{ block.id }}" name="thumbnail_media_id" inputmode="numeric" pattern="[0-9]*" value="{{ block.thumbnail_media_id|default('') }}">
+                                                            <button type="button" class="btn btn-outline" data-pick-component-thumb aria-controls="mediaModal">Elegir miniatura de la biblioteca</button>
+                                                            <span class="component-thumbnail-preview" aria-live="polite">{% if block.thumbnail_url|default('') %}<img src="{{ block.thumbnail_url }}" alt="Miniatura seleccionada" width="80" height="48">{% else %}Sin miniatura seleccionada{% endif %}</span>
+                                                            <button type="button" class="btn btn-outline js-component-action" data-operation="rename" data-id="{{ block.id }}" data-version="{{ block.version|default(1) }}" data-action-url="{{ url('admin/pages/components/rename/' ~ block.id) }}">Guardar metadatos</button>
+                                                        </fieldset>
+                                                        <button type="button" class="btn btn-outline js-component-action" data-operation="duplicate" data-id="{{ block.id }}" data-action-url="{{ url('admin/pages/components/duplicate/' ~ block.id) }}">Duplicar componente</button>
+                                                        <button type="button" class="btn btn-outline js-component-action" data-operation="archive" data-id="{{ block.id }}" data-version="{{ block.version|default(1) }}" data-action-url="{{ url('admin/pages/components/archive/' ~ block.id) }}">Archivar componente</button>
+                                                        <button type="button" class="btn btn-outline js-component-action" data-operation="delete" data-id="{{ block.id }}" data-version="{{ block.version|default(1) }}" data-impact-url="{{ url('admin/pages/components/impact/' ~ block.id) }}" data-action-url="{{ url('admin/pages/sections/global/delete/' ~ block.id) }}">Eliminar componente…</button>
+                                                    </details>
                                                 </div>
                                             {% endfor %}
                                         </div>
@@ -569,19 +776,20 @@
                                     <form action="{{ url('admin/pages/sections/add-global/' ~ page.id) }}" method="POST" id="globalAddForm">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="edit_version" value="{{ page.edit_version|default(1) }}">
+                                        <input type="hidden" name="parent_section_id" value="">
+                                        <input type="hidden" name="parent_slot" value="">
                                     </form>
                                 </div>
                             </div>
                         </div>
                     </dialog>
 
-                    {% if sections is empty %}
-                        <div id="no-sections" style="padding: 48px 24px; text-align: center; border: 2px dashed #d4d9e0; border-radius: 12px; background: linear-gradient(180deg, #fafbff 0%, #f4f6fb 100%);">
+                        <div id="no-sections" {{ sections ? 'hidden' : '' }} style="padding: 48px 24px; text-align: center; border: 2px dashed #d4d9e0; border-radius: 12px; background: linear-gradient(180deg, #fafbff 0%, #f4f6fb 100%);">
                             <div style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:var(--brand-orange); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(212,117,47,.3);">
                                 <i data-lucide="layout-template" style="width:30px; color:#fff;"></i>
                             </div>
-                            <h3 style="margin:0 0 6px; color:var(--text-main);">¡Tu página está lista para diseñar!</h3>
-                            <p style="font-size: 14px; color: var(--text-muted); margin:0 auto 22px; max-width:420px;">
+                            <h3 style="margin:0 0 6px; color:var(--brand-navy);">¡Tu página está lista para diseñar!</h3>
+                            <p style="font-size: 14px; color: #64748b; margin:0 auto 22px; max-width:420px;">
                                 Las páginas se construyen con <strong>secciones</strong> (una portada, bloques de texto, galerías…).
                                 Añade la primera para empezar.
                             </p>
@@ -590,124 +798,86 @@
                                 <i data-lucide="plus" style="width:18px;"></i> Añadir mi primera sección
                             </button>
                         </div>
-                    {% endif %}
-                        <div id="sections-list" class="sections-list">
+                        <div id="sections-list" class="sections-list composition-items" data-parent-id="" data-slot="">
                             {% for section in sections %}
-                                {% include 'admin/pages/sections/_card.twig' %}
+                                {% if section.type == 'layout_row' %}
+                                    {% include 'admin/pages/sections/_composition_row.twig' %}
+                                {% else %}
+                                    {% include 'admin/pages/sections/_card.twig' %}
+                                {% endif %}
                             {% endfor %}
                         </div>
 
-                        <div id="draft-trash" {{ deleted_sections ? '' : 'hidden' }} style="margin-top: 80px; padding-top: 40px; border-top: 2px dashed var(--border-color);">
-                            <h3 style="color: var(--text-muted); display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
-                                <i data-lucide="trash-2" style="width: 24px;"></i> Papelera de la Página
-                            </h3>
+                        <section id="draft-trash" class="pb-draft-trash" aria-labelledby="draft-trash-title" tabindex="-1">
+                            <h3 id="draft-trash-title">Papelera de secciones</h3>
+                            <p>Al restaurar una sección vuelve al borrador. Publica la página para que vuelva a verse en el sitio.</p>
+                            <p id="draft-trash-empty" role="status" {{ deleted_sections ? 'hidden' : '' }}>Esta página no tiene secciones eliminadas.</p>
                             <div id="draft-trash-list">
                             {% for dSection in deleted_sections %}
-                                <div class="card" data-trash-id="{{ dSection.id }}" style="padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; background: var(--bg-light); opacity: 0.7;">
+                                <div class="pb-trash-row" data-trash-id="{{ dSection.id }}">
                                     <div>
-                                        <strong style="font-size: 13px; color: var(--text-muted); text-transform: uppercase;">{{ dSection.type_label }}</strong>
-                                        <div style="font-size: 12px; color: #ccc;">Eliminada el {{ dSection.deleted_at_fmt }}</div>
+                                        <strong>{{ dSection.display_label }}</strong>
+                                        <span class="pb-trash-date">Eliminada el {{ dSection.deleted_at_fmt }}</span>
                                     </div>
-                                    <div style="display: flex; gap: 15px;">
-                                        <button type="button" data-action-url="{{ url('admin/pages/sections/restore/' ~ dSection.id) }}" class="js-action js-trash-restore"
-                                                style="background:none; border:0; padding:0; cursor:pointer; color:#10b981; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="rotate-ccw" class="u-icon-14"></i> Restaurar
-                                        </button>
-                                        <button type="button" data-action-url="{{ url('admin/pages/sections/permanent-delete/' ~ dSection.id) }}" data-confirm="¿Eliminar definitivamente del borrador?" class="js-action js-trash-purge"
-                                                style="background:none; border:0; padding:0; cursor:pointer; color:#ef4444; font-weight:600; font-size:13px; display:flex; align-items:center; gap:5px;">
-                                            <i data-lucide="trash-2" class="u-icon-14"></i> Eliminar Permanente
-                                        </button>
+                                    <div class="pb-trash-actions">
+                                        <button type="button" data-action-url="{{ url('admin/pages/sections/restore/' ~ dSection.id) }}" class="btn btn-outline js-action js-trash-restore">Restaurar</button>
+                                        <button type="button" data-action-url="{{ url('admin/pages/sections/permanent-delete/' ~ dSection.id) }}" data-confirm="¿Eliminar definitivamente del borrador?" class="btn btn-outline js-action js-trash-purge">Eliminar del borrador</button>
                                     </div>
                                 </div>
                             {% endfor %}
                             </div>
-                        </div>
+                        </section>
                 </div>
             </div>
         </div>
 
-        <div class="preview-side" id="previewIframeSide" style="display: none; flex-direction: column; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: sticky; top: 20px; background: var(--white); box-shadow: -10px 0 30px rgba(0,0,0,0.05); z-index: 10;">
+        <div class="preview-side" id="previewIframeSide" style="display: none; flex-direction: column; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; position: sticky; top: 20px; background: var(--white); box-shadow: var(--shadow); z-index: 10;">
             <div class="preview-toolbar">
-                <strong>Vista previa en vivo</strong>
+                <strong>{{ t('builder_preview_live') }}</strong>
                 <span id="previewSize"></span>
-                <div class="preview-controls" role="group" aria-label="Tamaño de la vista previa">
-                    <button type="button" data-preview-width="390" data-preview-height="844" aria-label="Vista móvil">Móvil</button>
-                    <button type="button" data-preview-width="768" data-preview-height="1024" aria-label="Vista tableta">Tableta</button>
-                    <button type="button" data-preview-width="1440" data-preview-height="900" aria-label="Vista escritorio">Escritorio</button>
-                    <button type="button" id="previewReload" aria-label="Recargar vista previa">Recargar</button>
+                <label for="previewCustomWidth">Ancho (px)</label>
+                <input id="previewCustomWidth" type="number" min="320" max="2560" step="1" inputmode="numeric">
+                <button type="button" id="previewRotate">Girar vista</button>
+                <label for="previewMode">{{ t('builder_preview_mode') }}</label>
+                <select id="previewMode">
+                    <option value="edit">{{ t('builder_preview_mode_edit') }}</option>
+                    <option value="visitor">{{ t('builder_preview_mode_visitor') }}</option>
+                </select>
+                <label><input type="checkbox" id="previewShowHidden"> Mostrar secciones ocultas</label>
+                <label for="previewTheme">{{ t('brand_public_theme') }}</label>
+                <select id="previewTheme">
+                    <option value="site">{{ t('builder_preview_theme_site') }}</option>
+                    <option value="light">{{ t('brand_theme_light') }}</option>
+                    <option value="dark">{{ t('brand_theme_dark') }}</option>
+                </select>
+                <div class="preview-controls" role="group" aria-label="{{ t('builder_preview_size') }}">
+                    <button type="button" data-preview-width="390" data-preview-height="844">{{ t('builder_preview_mobile') }}</button>
+                    <button type="button" data-preview-width="820" data-preview-height="1024">{{ t('builder_preview_tablet') }}</button>
+                    <button type="button" data-preview-width="1440" data-preview-height="900">{{ t('builder_preview_desktop') }}</button>
+                    <button type="button" id="previewReload">{{ t('builder_preview_reload') }}</button>
                 </div>
             </div>
             <div class="preview-workspace">
                 <div class="preview-stage">
-                    <iframe id="iframePreview" title="Vista previa de la página" data-src="{{ url('admin/pages/preview/' ~ page.id) }}"></iframe>
+                    <iframe id="iframePreview" title="{{ t('builder_preview_frame') }}" data-src="{{ url('admin/pages/preview/' ~ page.id ~ '?embed=1') }}"></iframe>
                 </div>
             </div>
         </div>
     </div>
 
-    <dialog id="mediaModal" class="sm-overlay" aria-labelledby="mediaModalTitle">
-        <div class="sm-dialog">
-            <div class="sm-header">
-                <h3 id="mediaModalTitle">Biblioteca de medios</h3>
-                <button id="closeMediaModalBtn" class="sm-close" type="button" aria-label="Cerrar biblioteca" autofocus>&times;</button>
-            </div>
-            <div class="pb-media-scroll">
-                <nav id="mediaBreadcrumbs" class="pb-media-breadcrumbs" aria-label="Carpeta actual"></nav>
-                <form id="mediaSearchForm" class="pb-media-search" role="search">
-                    <label class="pb-media-search-text">Buscar por nombre
-                        <input type="search" id="mediaSearch" maxlength="200" placeholder="Nombre de la imagen">
-                    </label>
-                    <label>Buscar en
-                        <select id="mediaSearchScope"><option value="folder">Esta carpeta</option><option value="all">Toda la biblioteca</option></select>
-                    </label>
-                    <button class="btn btn-outline" type="submit">Buscar</button>
-                </form>
-                <details id="mediaUploadPanel" class="pb-media-upload">
-                    <summary>Subir imagen</summary>
-                    <form id="mediaUploadForm" action="{{ url('admin/media/upload') }}" method="POST" enctype="multipart/form-data">
-                        {{ csrf_field() }}
-                        <input type="hidden" name="images_only" value="1">
-                        <input type="hidden" name="folder_id" id="mediaUploadFolder">
-                        <div id="mediaDropZone" class="pb-media-drop">
-                            <p><strong>Arrastra y suelta una imagen aquí</strong> o selecciónala.</p>
-                            <p>Destino <strong id="mediaUploadDestination">Biblioteca</strong> · JPG, PNG, GIF o WebP hasta 5 MB.</p>
-                            <label for="mediaUploadFile">Seleccionar imagen</label>
-                            <input type="file" name="file" id="mediaUploadFile" accept=".jpg,.jpeg,.png,.gif,.webp" required>
-                        </div>
-                        <div id="mediaUploadDetails" hidden>
-                            <img id="mediaUploadPreview" alt="" hidden>
-                            <p id="mediaUploadFilename"></p>
-                            <label for="mediaUploadTitle">Título (opcional)</label>
-                            <input id="mediaUploadTitle" type="text" name="title" maxlength="255">
-                            <label for="mediaUploadAlt">Texto alternativo</label>
-                            <input id="mediaUploadAlt" type="text" name="alt" required>
-                            <button class="btn btn-primary" type="submit">Subir imagen</button>
-                        </div>
-                        <p id="mediaUploadStatus" role="status"></p>
-                        <p id="mediaUploadError" role="alert"></p>
-                    </form>
-                </details>
-                <p id="mediaModalStatus" role="status"></p>
-                <button type="button" class="btn btn-outline" id="mediaRetry" hidden>Reintentar</button>
-                <div id="mediaModalFolders" class="pb-media-folders"></div>
-                <div id="mediaModalContent"></div>
-                <button type="button" class="btn btn-outline" id="mediaLoadMore" hidden>Cargar más</button>
-            </div>
-            <div class="pb-media-footer">
-                <p id="mediaSelectionStatus" role="status"></p>
-                <button class="btn btn-outline" id="cancelMediaSelection" type="button">Cancelar</button>
-                <button id="applyMediaSelection" class="btn btn-primary" type="button" disabled>Usar imagen</button>
-            </div>
-        </div>
-    </dialog>
+    {% include 'admin/components/media-picker.twig' %}
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" integrity="sha384-eeLEhtwdMwD3X9y+8P3Cn7Idl/M+w8H4uZqkgD/2eJVkWIN1yKzEj6XegJ9dL3q0" crossorigin="anonymous"></script>
+    <script src="{{ asset('js/admin-sortable.js') }}"></script>
     <script src="{{ asset('js/admin/page-editor-state.js') }}"></script>
     <script src="{{ asset('js/vendor/dompurify.min.js') }}"></script>
+    <script src="{{ asset('js/vendor/eolo-blog-editor.js') }}"></script>
+    <script src="{{ asset('js/admin/section-rich-editor.js') }}"></script>
     <script src="{{ asset('js/admin/page-editor-fragments.js') }}"></script>
     <script src="{{ asset('js/admin/page-editor-forms.js') }}"></script>
     <script src="{{ asset('js/admin/media-files.js') }}"></script>
     <script src="{{ asset('js/admin/page-editor-media.js') }}"></script>
+    <script src="{{ asset('js/admin/page-editor-design.js') }}"></script>
     <script src="{{ asset('js/admin/page-editor.js') }}"></script>
     <script src="{{ asset('js/admin/slug-check.js') }}"></script>
+    <script defer src="{{ asset('apps/eolo-editorial-assistant/assets/editor.js') }}"></script>
 {% endblock %}

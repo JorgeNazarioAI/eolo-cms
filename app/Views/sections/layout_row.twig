@@ -1,0 +1,31 @@
+{# The public allow-list contains this server-owned template. Row settings were
+   normalized by PageCompositionContract; children have already been presented. #}
+{% set composition = section.composition_settings %}
+{% set ratio = composition.ratio == '1:2' ? '1fr 2fr' : (composition.ratio == '2:1' ? '2fr 1fr' : '1fr 1fr') %}
+<div class="eolo-composition-row eolo-composition-row--columns-{{ composition.columns }}{% if composition.stack_mobile %} eolo-composition-row--stack-mobile{% endif %}"
+     data-composition-row="{{ section.id }}"
+     style="--eolo-composition-gap:{{ composition.gap_px }}px;--eolo-composition-ratio:{{ ratio }};--eolo-composition-align:{{ composition.align_items }}">
+    {% for slot, children in section.columns %}
+        {% if slot == 'column_1' or composition.columns == 2 %}
+            <div class="eolo-composition-column" data-composition-slot="{{ slot }}">
+                {% if children is empty and preview_embed|default(false) %}
+                    <p class="eolo-composition-empty">Columna vacía</p>
+                {% endif %}
+                {% for child in children %}
+                    {% if known[child.type] is defined %}
+                        <div class="pb-section-wrap {{ child.wrapper_classes|default('') }}{% if child.responsive_class|default('') %} {{ child.responsive_class }}{% endif %}"
+                             {% if preview_embed|default(false) %}data-preview-section="{{ child.id }}"{% endif %}>
+                            {% if preview_embed|default(false) %}
+                                <button type="button" data-preview-select="{{ child.id }}"
+                                        aria-label="{{ t('builder_preview_edit_section') }} {{ child.title|default(child.type) }}">
+                                    {{ t('builder_preview_edit_section') }}
+                                </button>
+                            {% endif %}
+                            {% include known[child.type] with { 'section': child, 'leading_section': false, 'priority_hero': false } only %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>

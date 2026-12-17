@@ -114,7 +114,7 @@ final class TemplateValidator
                 $errs[] = 'section_types_not_array';
             } else {
                 foreach ($manifest['section_types'] as $t) {
-                    if (!is_string($t) || !is_string($t) || !\App\Core\SectionSchema::isKnown($t)) {
+                    if (!is_string($t) || !\App\Core\SectionSchema::isPersistable($t)) {
                         $errs[] = 'unsupported_section_type:' . (is_string($t) ? $t : '(non-string)');
                     }
                 }
@@ -136,17 +136,40 @@ final class TemplateValidator
         return array_intersect_key($settings, array_flip(TemplateExporter::DESIGN_SETTINGS_KEYS));
     }
 
+    public static function usesComposition(array $database): bool
+    {
+        foreach ($database['sections'] ?? [] as $section) {
+            if (!is_array($section)) continue;
+            $parent = $section['parent_section_id'] ?? null;
+            if (($section['type'] ?? '') === \App\Core\PageCompositionContract::ROW_TYPE
+                || ($parent !== null && $parent !== '') || !empty($section['parent_slot'])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Validate actual section rows even when the manifest omits its type list. */
     public static function validateDatabase(array $database): array
     {
         $errors = [];
         $pageIds = [];
+        $sectionIds = [];
+        $sectionsByPage = [];
         foreach (['pages', 'sections', 'reusable_sections', 'forms', 'media', 'custom_icons', 'nav_menus', 'settings'] as $key) {
             if (isset($database[$key]) && !is_array($database[$key])) $errors[] = 'invalid_payload:' . $key;
         }
         if ($errors) return $errors;
         foreach (self::designSettings($database['settings'] ?? []) as $key => $value) {
-            if (!is_string($value) || !json_validate($value)) $errors[] = 'invalid_design_setting:' . $key;
+            if (!is_string($value) || !self::isJson($value)) {
+                $errors[] = 'invalid_design_setting:' . $key;
+            } elseif ($key === BrandColorLibrary::KEY) {
+                try {
+                    BrandColorLibrary::normalize(json_decode($value, true));
+                } catch (\DomainException) {
+                    $errors[] = 'invalid_design_setting:' . $key;
+                }
+            }
         }
         foreach ($database['pages'] ?? [] as $row) {
             if (is_array($row)) $pageIds[(int) ($row['id'] ?? 0)] = true;
@@ -154,23 +177,75 @@ final class TemplateValidator
         unset($pageIds[0]);
         foreach (['sections', 'reusable_sections'] as $table) {
             foreach ($database[$table] ?? [] as $row) {
+                if (!is_array($row)) {
+                    $errors[] = 'invalid_section_row:' . $table;
+                    continue;
+                }
                 $type = is_array($row) ? ($row['type'] ?? null) : null;
-                if (!is_string($type) || !\App\Core\SectionSchema::isKnown($type)) {
+                if (!is_string($type) || !\App\Core\SectionSchema::isPersistable($type)) {
                     $errors[] = 'unsupported_section_type:' . (is_string($type) ? $type : '(missing)');
                     continue;
                 }
                 if ($table === 'sections' && !isset($pageIds[(int) ($row['page_id'] ?? 0)])) {
                     $errors[] = 'section_missing_page:' . (int) ($row['id'] ?? 0);
                 }
+                if ($table === 'sections') {
+                    $id = (int) ($row['id'] ?? 0);
+                    if ($id > 0) {
+                        if (isset($sectionIds[$id])) $errors[] = 'duplicate_section_id:' . $id;
+                        $sectionIds[$id] = true;
+                    }
+                    $pageId = (int) ($row['page_id'] ?? 0);
+                    $sectionsByPage[$pageId][] = $row;
+                }
                 foreach (['content_json', 'settings_json'] as $field) {
-                    if (isset($row[$field]) && (!is_string($row[$field])
-                            || !is_array(json_decode($row[$field], true)))) {
+                    if (isset($row[$field]) && (!is_string($row[$field]) || !self::isJson($row[$field]))) {
                         $errors[] = 'invalid_section_json:' . (int) ($row['id'] ?? 0) . ':' . $field;
                     }
                 }
             }
         }
+        foreach ($sectionsByPage as $pageId => $sections) {
+            $hasComposition = false;
+            foreach ($sections as $section) {
+                if (($section['type'] ?? '') === \App\Core\PageCompositionContract::ROW_TYPE
+                    || !empty($section['parent_section_id']) || !empty($section['parent_slot'])) {
+                    $hasComposition = true;
+                    break;
+                }
+            }
+            if (!$hasComposition) continue; // Version 1 flat templates remain valid.
+
+            foreach ($sections as $section) {
+                $id = (int) ($section['id'] ?? 0);
+                if ($id < 1) $errors[] = 'composition_section_id_missing:' . $pageId;
+                if (isset($section['sort_order']) && (!is_numeric($section['sort_order'])
+                    || (int) $section['sort_order'] < 0 || (int) $section['sort_order'] > \App\Core\PageCompositionContract::MAX_NODES)) {
+                    $errors[] = 'composition_sort_order_invalid:' . $id;
+                }
+                if (isset($section['is_enabled']) && (!is_numeric($section['is_enabled'])
+                    || !in_array((int) $section['is_enabled'], [0, 1], true)
+                    || (string) (int) $section['is_enabled'] !== (string) $section['is_enabled'])) {
+                    $errors[] = 'composition_enabled_invalid:' . $id;
+                }
+            }
+            if (count(array_filter($sections, static fn (array $row): bool =>
+                (int) ($row['page_id'] ?? 0) === (int) $pageId && (int) ($row['id'] ?? 0) > 0
+            )) !== count($sections)) {
+                continue;
+            }
+            $compositionErrors = (new \App\Services\PageCompositionService())->validate($sections);
+            foreach ($compositionErrors as $field => $_message) {
+                $errors[] = 'invalid_composition:' . $pageId . ':' . $field;
+            }
+        }
         return array_values(array_unique($errors));
+    }
+
+    private static function isJson(string $json): bool
+    {
+        json_decode($json, true);
+        return json_last_error() === JSON_ERROR_NONE;
     }
 
     public static function sha256(string $data): string

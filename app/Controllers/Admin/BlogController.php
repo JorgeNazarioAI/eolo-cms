@@ -15,11 +15,15 @@ namespace App\Controllers\Admin;
 
 use App\Core\CacheService;
 use App\Core\Database;
+use App\Core\HtmlSanitizer;
 use App\Models\BlogModel;
 use App\Models\BlogCategoryModel;
 use App\Models\BlogCommentModel;
 use App\Models\BlogTagModel;
 use App\Models\MediaModel;
+use App\Services\BlogAutosaveService;
+use App\Services\BlogAutosaveSchema;
+use App\Services\SeoSchemaValidator;
 
 class BlogController extends BaseAdminController
 {
@@ -32,6 +36,13 @@ class BlogController extends BaseAdminController
     {
         parent::__construct();
         $this->requireRole('CLIENT_ADMIN'); // Asegurar permisos
+        try {
+            BlogAutosaveSchema::ensure(self::pdo());
+        } catch (\Throwable $error) {
+            // Draft recovery is optional. A missing schema must not make the
+            // article list or editor form unavailable during an upgrade.
+            app_log('[blog] autosave schema migration failed (' . get_class($error) . ', code ' . $error->getCode() . ').');
+        }
         $this->blogModel = new BlogModel();
         $this->categoryModel = new BlogCategoryModel();
         $this->tagModel = new BlogTagModel();
@@ -101,16 +112,23 @@ class BlogController extends BaseAdminController
             'published_at' => null,
         ];
 
+        $formState = $this->restoreRejectedForm(0, $post, null, [], '', null);
+        $post = $formState['post'];
+        $post->content = HtmlSanitizer::clean((string) ($post->content ?? ''));
+        $draft = $formState['draft'] ?? $this->recoverableDraft(0);
+
         $this->twig('admin/blog/form', $this->adminLayoutData([
             'active_key'        => 'blog.posts',
             'title'             => 'Añadir Nuevo Artículo',
             'categories_tree'   => $this->categoryModel->getTree(),
             'post'              => $post,
-            'seo'               => null,
-            'post_category_ids' => [],
-            'post_tags_csv'     => '',
-            'featured_media'    => null,
-            'mediaImages'       => $this->mediaModel->getAll(null, 'image') ?: [],
+            'seo'               => $formState['seo'],
+            'post_category_ids' => $formState['category_ids'],
+            'post_tags_csv'     => $formState['tags_csv'],
+            'featured_media'    => $formState['featured_media'],
+            'draft'             => $draft,
+            'form_errors'       => $formState['errors'],
+            'default_og_image'  => $this->defaultOgImage(),
             'comments_global_enabled' => $this->commentsGloballyEnabled(),
         ]));
     }
@@ -124,6 +142,55 @@ class BlogController extends BaseAdminController
         return (bool) ($cs['global_enabled'] ?? false);
     }
 
+    /** Keep rejected form data in this editor session so validation is recoverable. */
+    private function restoreRejectedForm(int $postId, object $post, ?object $seo, array $categoryIds, string $tagsCsv, $featuredMedia): array
+    {
+        $state = [
+            'post' => $post,
+            'seo' => $seo,
+            'category_ids' => $categoryIds,
+            'tags_csv' => $tagsCsv,
+            'featured_media' => $featuredMedia,
+            'errors' => [],
+        ];
+        $saved = $_SESSION['blog_seo_rejected_form'] ?? null;
+        if (!is_array($saved) || (int) ($saved['post_id'] ?? -1) !== $postId) return $state;
+        unset($_SESSION['blog_seo_rejected_form']);
+
+        $input = is_array($saved['input'] ?? null) ? $saved['input'] : [];
+        foreach (['title', 'slug', 'content', 'excerpt', 'status', 'published_at', 'edit_version'] as $field) {
+            if (array_key_exists($field, $input)) $post->{$field} = $input[$field];
+        }
+        $post->show_author = empty($input['show_author']) ? 0 : 1;
+        $post->allow_comments = empty($input['allow_comments']) ? 0 : 1;
+        $post->featured_image_id = !empty($input['featured_image_id']) ? (int) $input['featured_image_id'] : null;
+
+        $seoValues = \App\Models\SeoMetaModel::fromPost($input);
+        $seoValues['schema_json'] = (string) ($input['seo_meta_schema'] ?? '');
+        $state['seo'] = (object) array_merge(is_object($seo) ? (array) $seo : [], $seoValues);
+        $state['category_ids'] = array_map('intval', (array) ($input['categories'] ?? []));
+        $state['tags_csv'] = (string) ($input['tags'] ?? '');
+
+        $mediaId = (int) ($post->featured_image_id ?? 0);
+        $state['featured_media'] = $mediaId > 0 ? $this->mediaModel->findById($mediaId) : null;
+        $state['draft'] = [
+            'base_version' => (int) ($input['edit_version'] ?? 0),
+            'save_version' => (int) ($input['draft_version'] ?? 0),
+            'payload' => [],
+        ];
+        $state['errors'] = ['schema' => (string) ($saved['errors']['schema'] ?? '')];
+        return $state;
+    }
+
+    private function defaultOgImage(): string
+    {
+        $settings = (new \App\Models\SettingsModel())->get('seo');
+        $path = trim((string) ($settings->og_image ?? ''));
+        if ($path === '') return URLROOT . '/imag/logo-eolo-web-white.svg';
+        if (preg_match('#^https?://#i', $path)) return $path;
+        return URLROOT . '/' . ltrim($path, '/');
+    }
+
     public function edit($id)
     {
         $post = $this->blogModel->getById((int) $id);
@@ -131,6 +198,8 @@ class BlogController extends BaseAdminController
             header('Location: ' . URLROOT . '/admin/blog?error=1');
             exit;
         }
+
+        $post->content = HtmlSanitizer::clean((string) $post->content);
 
         // Featured media: resolve URL for the preview tile.
         $featuredMedia = null;
@@ -145,18 +214,65 @@ class BlogController extends BaseAdminController
         $categoryIds = array_map(fn ($c) => (int) $c->id, $catsMap[(int) $post->id] ?? []);
         $tagNames    = array_map(fn ($t) => (string) $t->name, $tagsMap[(int) $post->id] ?? []);
 
+        $seo = (new \App\Models\SeoMetaModel())->get('post', (int) $post->id);
+        $formState = $this->restoreRejectedForm((int) $post->id, $post, $seo, $categoryIds, implode(', ', $tagNames), $featuredMedia);
+        $post = $formState['post'];
+        $post->content = HtmlSanitizer::clean((string) ($post->content ?? ''));
+
         $this->twig('admin/blog/form', $this->adminLayoutData([
             'active_key'        => 'blog.posts',
             'title'             => 'Editar Artículo',
             'categories_tree'   => $this->categoryModel->getTree(),
             'post'              => $post,
-            'seo'               => (new \App\Models\SeoMetaModel())->get('post', (int) $post->id),
-            'post_category_ids' => $categoryIds,
-            'post_tags_csv'     => implode(', ', $tagNames),
-            'featured_media'    => $featuredMedia,
-            'mediaImages'       => $this->mediaModel->getAll(null, 'image') ?: [],
+            'seo'               => $formState['seo'],
+            'post_category_ids' => $formState['category_ids'],
+            'post_tags_csv'     => $formState['tags_csv'],
+            'featured_media'    => $formState['featured_media'],
+            'draft'             => $formState['draft'] ?? $this->recoverableDraft((int) $post->id),
+            'form_errors'       => $formState['errors'],
+            'default_og_image'  => $this->defaultOgImage(),
             'comments_global_enabled' => $this->commentsGloballyEnabled(),
         ]));
+    }
+
+    private function recoverableDraft(int $postId): array
+    {
+        try {
+            $draft = (new BlogAutosaveService(self::pdo()))->read($postId, (int) $this->currentUser->id);
+        } catch (\Throwable $error) {
+            app_log('[blog] private draft recovery unavailable (' . get_class($error) . ', code ' . $error->getCode() . ').');
+            return ['base_version' => 0, 'save_version' => 0, 'payload' => []];
+        }
+        $mediaId = (int) ($draft['payload']['featured_image_id'] ?? 0);
+        if ($mediaId > 0) {
+            $item = $this->mediaModel->findById($mediaId);
+            if ($item && empty($item->deleted_at) && ($item->kind ?? '') === 'image') {
+                $draft['featured'] = $this->mediaModel->pickerItem($item);
+            }
+        }
+        return $draft;
+    }
+
+    public function autosave($id): void
+    {
+        $this->requirePost();
+        header('Cache-Control: no-store');
+        $args = array_map(static fn ($value) => filter_var($value, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 4294967294],
+        ]), [$id, $_POST['edit_version'] ?? null, $_POST['draft_version'] ?? null]);
+        if (in_array(false, $args, true)) {
+            $this->json(['ok' => false, 'message' => t('blog_draft_invalid')], 422);
+        }
+        try {
+            $service = new BlogAutosaveService(self::pdo());
+            $result = $service->save($args[0], (int) $this->currentUser->id, $args[1], $args[2], $_POST);
+        } catch (\LengthException $error) {
+            $this->json(['ok' => false, 'message' => t('blog_draft_too_large')], 422);
+        } catch (\Throwable $error) {
+            app_log('[blog] private draft could not be saved.');
+            $this->json(['ok' => false, 'message' => t('blog_draft_error')], 503);
+        }
+        $this->json($result, $result['ok'] ? 200 : 409);
     }
 
     /**
@@ -170,12 +286,24 @@ class BlogController extends BaseAdminController
      */
     public function save()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
+        $this->requirePost();
 
         // CSRF — pattern used by the rest of the admin in this codebase.
         if (function_exists('csrf_check') && !csrf_check($_POST['csrf_token'] ?? '')) {
             http_response_code(403);
             die('CSRF inválido.');
+        }
+
+        $editingId = max(0, (int) ($_POST['id'] ?? 0));
+        $schemaErrors = SeoSchemaValidator::validate((string) ($_POST['seo_meta_schema'] ?? ''), true);
+        if ($schemaErrors !== []) {
+            $_SESSION['blog_seo_rejected_form'] = [
+                'post_id' => $editingId,
+                'input' => $_POST,
+                'errors' => ['schema' => $schemaErrors[0]],
+            ];
+            header('Location: ' . URLROOT . ($editingId > 0 ? '/admin/blog/edit/' . $editingId : '/admin/blog/create'), true, 303);
+            exit;
         }
 
         $title = trim((string) ($_POST['title'] ?? ''));
@@ -217,7 +345,7 @@ class BlogController extends BaseAdminController
         $data = [
             'title' => $title,
             'slug'  => $slug,
-            'content' => (string) ($_POST['content'] ?? ''),
+            'content' => HtmlSanitizer::clean(is_string($_POST['content'] ?? null) ? $_POST['content'] : ''),
             'excerpt' => mb_substr((string) ($_POST['excerpt'] ?? ''), 0, 1000),
             'featured_image_id' => !empty($_POST['featured_image_id']) ? (int) $_POST['featured_image_id'] : null,
             'status' => $status,
@@ -239,8 +367,20 @@ class BlogController extends BaseAdminController
         try {
             $pdo->beginTransaction();
 
-            if (!empty($_POST['id'])) {
-                $postId = (int) $_POST['id'];
+            $drafts = new BlogAutosaveService($pdo);
+            $editingId = (int) ($_POST['id'] ?? 0);
+            if ($editingId > 0) {
+                $postId = $editingId;
+                $expected = (int) ($_POST['edit_version'] ?? 0);
+                if (!$drafts->claimPostVersion($postId, $expected)) {
+                    $pdo->rollBack();
+                    if ($this->wantsJson()) {
+                        $this->json(['ok' => false, 'message' => t('blog_draft_conflict')], 409);
+                    }
+                    http_response_code(409);
+                    echo e(t('blog_draft_conflict'));
+                    return;
+                }
                 // Detect silent failures in update — Database::execute()
                 // swallows PDOException and returns false, so we have to
                 // check the return value or the transaction would commit a
@@ -257,11 +397,15 @@ class BlogController extends BaseAdminController
 
             $this->blogModel->savePostCategories($postId, $categoryIds);
             $this->blogModel->savePostTags($postId, $tagNames);
+            $drafts->clear($editingId, (int) $this->currentUser->id, (int) ($_POST['draft_version'] ?? 0));
 
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('[blog] save failed: ' . $e->getMessage());
+            if ($this->wantsJson()) {
+                $this->json(['ok' => false, 'message' => t('blog_draft_error')], 503);
+            }
             header('Location: ' . URLROOT . '/admin/blog?error=save_failed');
             exit;
         }
@@ -282,7 +426,11 @@ class BlogController extends BaseAdminController
 
         $this->invalidateFrontendCache();
 
-        header('Location: ' . URLROOT . '/admin/blog?success=1');
+        $redirect = URLROOT . '/admin/blog?success=1';
+        if ($this->wantsJson()) {
+            $this->json(['ok' => true, 'redirect' => $redirect]);
+        }
+        header('Location: ' . $redirect, true, 303);
         exit;
     }
 
@@ -695,10 +843,12 @@ class BlogController extends BaseAdminController
 
         $this->twig('admin/blog/categories', $this->adminLayoutData([
             'active_key'    => 'blog.categories',
-            'title'         => 'Categorías del Blog',
+            'title'         => __('categories_blog_title'),
             'categories'    => $this->categoryModel->getAll() ?: [],
             'editCategory'  => $editCategory,
             'seo'           => $seo,
+            'default_meta_description' => (($siteSeo = (new \App\Models\SettingsModel())->get('seo'))->meta_description ?? '') ?: ($siteSeo->meta_desc ?? ''),
+            'default_og_image' => $this->defaultOgImage(),
         ]));
     }
 

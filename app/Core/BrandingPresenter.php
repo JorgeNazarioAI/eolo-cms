@@ -13,6 +13,8 @@
  */
 namespace App\Core;
 
+use App\Services\BrandColorLibrary;
+
 /**
  * Corporate branding palette.
  *
@@ -189,7 +191,11 @@ class BrandingPresenter
         // Middle bar logo presentation: max height (px) and alignment. When
         // alignment is 'center' the middle bar flows vertically (logo on top,
         // contact cards below, CTA last) via pure CSS in the public header.
-        'extended_logo_size'      => 40,        // 40–150, max-height in px
+        'logo_max_width' => null,
+        'logo_tablet_height' => 0,
+        'logo_tablet_width' => 0,
+        'logo_scroll_height' => 0,
+        'extended_logo_size'      => 40,        // 16–150, max-height in px
         'extended_logo_alignment' => 'left',    // left | center
 
         // Float the extended header transparently over the hero (home only),
@@ -421,6 +427,11 @@ class BrandingPresenter
                 'description' => 'Iconos propios subidos por la marca. Disponibles en el selector de iconos del CMS (cards, menús, banners). SVG ≤ 100 KB, PNG/WebP ≤ 50 KB.',
                 'tokens' => [],
             ],
+            [
+                'key' => 'design_system', 'label' => 'Sistema de diseño', 'icon' => 'sliders-horizontal',
+                'description' => 'Define medidas globales seguras para el ancho del contenido, separación, tarjetas, esquinas y sombras. Los ajustes expresos de cada sección siguen teniendo prioridad.',
+                'tokens' => [],
+            ],
         ];
     }
 
@@ -646,6 +657,11 @@ class BrandingPresenter
             $bgSection = '#ffffff';
             $bgCard    = '#ffffff';
             $border    = self::hslToHex($ph, min($ps, 0.30), 0.90);
+            $menuBg    = self::hslToHex($sh, $ss, 0.87);
+            $menuLink  = self::hslToHex($sh, $ss, max(0.15, min($sl, 0.22)));
+            $menuHover = self::contrast($menuBg, $accent) >= 4.5
+                ? $accent
+                : self::hslToHex($ah, $as, 0.18);
 
             $derived = [
                 'bg_body'    => $bgBody,
@@ -672,9 +688,9 @@ class BrandingPresenter
                 'footer_btn_bg'    => $accent,
                 'footer_btn_hover' => $accentHover,
 
-                'menu_bg'               => '#ffffff',
-                'menu_link'             => self::hslToHex($sh, $ss, max(0.15, min($sl, 0.22))),
-                'menu_link_hover'       => $accent,
+                'menu_bg'               => $menuBg,
+                'menu_link'             => $menuLink,
+                'menu_link_hover'       => $menuHover,
                 'menu_link_trans'       => '#ffffff',
                 'menu_link_trans_hover' => $accent,
                 'menu_btn_bg'           => $accent,
@@ -685,7 +701,7 @@ class BrandingPresenter
                 'menu_btn_trans_hover_bg' => $accentHover,
 
                 'burger_color'           => '#ffffff',
-                'burger_color_scrolled'  => self::hslToHex($sh, $ss, max(0.15, min($sl, 0.22))),
+                'burger_color_scrolled'  => $menuLink,
                 'mobile_menu_bg'         => self::hslToHex($sh, $ss, max(0.12, min($sl, 0.20))),
                 'mobile_menu_link'       => '#ffffff',
                 'mobile_menu_link_hover' => $accent,
@@ -695,7 +711,42 @@ class BrandingPresenter
 
         // Re-sanitize so the stored palette is guaranteed valid even if a
         // computed value ever drifted out of #rrggbb range.
-        return self::sanitize(array_merge($clean, $derived));
+        $derived['menu_bg_trans'] = self::initialMenuBackground($primary);
+        return self::withReadableAutomaticMenu(self::sanitize(array_merge($clean, $derived)));
+    }
+
+    private static function withReadableAutomaticMenu(array $palette): array
+    {
+        foreach ([
+            'menu_bg' => ['menu_link', 'menu_link_hover'],
+            'menu_bg_trans' => ['menu_link_trans', 'menu_link_trans_hover'],
+            'mobile_menu_bg' => ['mobile_menu_link', 'mobile_menu_link_hover'],
+        ] as $backgroundToken => $linkTokens) {
+            $background = $palette[$backgroundToken];
+            $towardsWhite = self::contrast($background, '#ffffff') >= self::contrast($background, '#000000');
+            foreach ($linkTokens as $token) {
+                $color = $palette[$token];
+                if (self::contrast($background, $color) >= 4.5) {
+                    continue;
+                }
+                [$hue, $saturation, $lightness] = self::hexToHsl($color);
+                for ($step = 1; $step <= 100; ++$step) {
+                    $candidate = self::hslToHex($hue, $saturation, $lightness + ($towardsWhite ? $step : -$step) / 100);
+                    if (self::contrast($background, $candidate) >= 4.5) {
+                        $palette[$token] = $candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $palette;
+    }
+
+    public static function initialMenuBackground(string $primary): string
+    {
+        [$hue, $saturation, $lightness] = self::hexToHsl($primary);
+        return self::hslToHex($hue, $saturation, min($lightness, 0.28));
     }
 
     /**
@@ -743,6 +794,34 @@ class BrandingPresenter
     {
         $custom = self::loadCustomFonts($settings);
         return self::sanitizeTypography($settings->get('brand_typography'), $custom);
+    }
+
+    public const HEADER_BUTTON_COLORS = [
+        'menu_btn_trans_bg', 'menu_btn_trans_text', 'menu_btn_trans_hover_bg',
+        'menu_btn_bg', 'menu_btn_text', 'menu_btn_hover_bg',
+    ];
+
+    /** Keep the same keys and values consumed by the public header. */
+    public static function sanitizeHeaderButton(array $input): array
+    {
+        $pick = static function (string $key, array $allowed, string $default) use ($input): string {
+            $value = $input[$key] ?? $default;
+            return in_array($value, $allowed, true) ? $value : $default;
+        };
+        $text = static function (string $key, string $default) use ($input): string {
+            $value = $input[$key] ?? $default;
+            return is_string($value) ? trim($value) : $default;
+        };
+        return [
+            'cta_enabled' => isset($input['cta_enabled']) ? 1 : 0,
+            'cta_text' => $text('cta_text', 'Contacto'),
+            'cta_url' => $text('cta_url', '/solicitar-informacion'),
+            'right_element_type' => $pick('right_element_type', ['button', 'phone', 'social', 'none'], 'button'),
+            'cta_style' => $pick('cta_style', ['solid', 'outline'], 'solid'),
+            'cta_border_radius' => $pick('cta_border_radius', ['0px', '4px', '8px', '12px', '30px'], '4px'),
+            'cta_border_width' => $pick('cta_border_width', ['1px', '2px', '3px'], '1px'),
+            'header_phone' => strip_tags($text('header_phone', '')),
+        ];
     }
 
     /**
@@ -864,16 +943,63 @@ class BrandingPresenter
      *
      * @return array<string,string>
      */
-    public static function load(\App\Models\SettingsModel $settings): array
+    public static function load(\App\Models\SettingsModel $settings, ?array $library = null): array
     {
-        return self::sanitize($settings->get('brand_colors'));
+        return BrandColorLibrary::applyAssignments(
+            self::loadBasePalette($settings),
+            $library ?? BrandColorLibrary::load($settings)
+        );
+    }
+
+    public static function loadBasePalette(\App\Models\SettingsModel $settings): array
+    {
+        $palette = self::sanitize($settings->get('brand_colors'));
+        $distribution = self::sanitizeDistribution($settings->get('brand_distribution'));
+        if ($distribution['auto'] === '1') {
+            $palette['menu_bg_trans'] = self::initialMenuBackground($palette['primary']);
+        }
+        // Earlier light distributions always stored a white fixed header.
+        if ($distribution === ['auto' => '1', 'mode' => 'light'] && $palette['menu_bg'] === '#ffffff') {
+            $menu = array_flip(['menu_bg', 'menu_link', 'menu_link_hover', 'burger_color_scrolled']);
+            $palette = array_replace($palette, array_intersect_key(self::distributeColors($palette, 'light'), $menu));
+        }
+        if ($distribution['auto'] === '1') {
+            $palette = self::withReadableAutomaticMenu($palette);
+        }
+        return $palette;
+    }
+
+    public static function publicTheme(mixed $mode): string
+    {
+        return in_array($mode, ['light', 'dark', 'auto'], true) ? $mode : 'light';
+    }
+
+    public static function publicThemeBlock(array $palette, ?array $library = null): string
+    {
+        $dark = self::distributeColors($palette, 'dark');
+        if (self::contrast($dark['link'], $dark['bg_card']) < 4.5) {
+            $dark['link'] = '#e2e8f0';
+            $dark['link_hover'] = '#ffffff';
+        }
+        if ($library !== null) $dark = BrandColorLibrary::applyAssignments($dark, $library);
+        $css = "color-scheme:dark;";
+        foreach (self::TOKEN_TO_VAR as $token => $variable) {
+            $value = $dark[$token] ?? null;
+            if (self::isValidHex($value)) {
+                $css .= "$variable:$value;";
+            }
+        }
+        $css .= '--site-header-bg:var(--menu-bg);--site-header-text:var(--menu-link);'
+            . '--site-header-hover:var(--link);';
+        return "html[data-preview-theme=dark],html[data-site-theme=dark]:not([data-preview-theme=light]){{$css}}"
+            . "@media(prefers-color-scheme:dark){html[data-site-theme=auto]:not([data-preview-theme=light]){{$css}}}";
     }
 
     /**
      * Render the `:root { … }` declaration block for a given palette.
      * Output is suitable for placing inside `<style nonce="…">…</style>`.
      */
-    public static function rootBlock(array $palette, array $typography = [], array $customFonts = [], array $menuStyles = []): string
+    public static function rootBlock(array $palette, array $typography = [], array $customFonts = [], array $menuStyles = [], array $designTokens = []): string
     {
         $lines = [];
 
@@ -908,6 +1034,10 @@ class BrandingPresenter
         $lines[] = "    --size-heading-scale: {$sizeHeadingScale};";
         $lines[] = "    --weight-heading: {$typo['weight_heading']};";
         $lines[] = "    --weight-body: {$typo['weight_body']};";
+
+        foreach (\App\Services\DesignSystem::cssVariables($designTokens) as $property => $value) {
+            $lines[] = "    {$property}: {$value};";
+        }
 
         // Premium menu styling — translated to --menu-* CSS variables consumed
         // by the public header (base.twig). text_decoration maps to a trio of

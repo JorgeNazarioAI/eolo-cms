@@ -10,10 +10,7 @@
 {% block head_extra %}
     {# canonical + og:url are emitted once by layout/base.twig from canonical_url. #}
 
-    {# Open Graph — Facebook, LinkedIn, WhatsApp. #}
-    <meta property="og:title" content="{{ post.title }}">
-    <meta property="og:description" content="{{ meta_description }}">
-    {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+    {# Open Graph is emitted once by layout/base.twig using the resolved SEO fields. #}
     <meta property="article:published_time" content="{{ post.published_at|default('') }}">
     {% if show_author and post.author_name %}
         <meta property="article:author" content="{{ post.author_name }}">
@@ -27,8 +24,8 @@
 
     {# Twitter / X Card #}
     <meta name="twitter:card" content="{{ og_image ? 'summary_large_image' : 'summary' }}">
-    <meta name="twitter:title" content="{{ post.title }}">
-    <meta name="twitter:description" content="{{ meta_description }}">
+    <meta name="twitter:title" content="{{ og_title|default(title|default(SITENAME)) }}">
+    <meta name="twitter:description" content="{{ og_description|default(meta_description|default('')) }}">
     {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
 
     {# JSON-LD Article — Google rich results eligibility #}

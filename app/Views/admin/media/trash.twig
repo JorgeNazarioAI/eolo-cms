@@ -10,7 +10,7 @@
             <p style="color: var(--text-muted); font-size: 14px;">Restaura archivos o elimínalos definitivamente del servidor.</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="{{ url('admin/media') }}" class="btn btn-outline" style="border-color: var(--text-main); color: var(--text-main);">← Volver a la Biblioteca</a>
+            <a href="{{ url('admin/media') }}" class="btn btn-outline" style="border-color: var(--brand-navy); color: var(--text-main);">← Volver a la Biblioteca</a>
             {% if files is not empty %}
                 <form id="emptyTrashForm" action="{{ url('admin/media/empty-trash') }}" method="POST" style="margin:0;">
                     {{ csrf_field() }}
@@ -30,11 +30,7 @@
     </div>
 
     {% if app.query.error == 'media_used' %}
-        <p role="alert" style="margin-bottom:16px;">
-            No se puede eliminar: el archivo sigue en uso en
-            {% if app.query.used_in %}<strong>{{ app.query.used_in }}</strong>{% else %}contenido actual o borradores{% endif %}.
-            Quita la referencia de ese contenido (o restaura el archivo y consulta sus referencias en la biblioteca).
-        </p>
+        <p role="alert" style="margin-bottom:16px;">La selección incluye archivos referenciados por contenido actual o recuperable. Restáuralos para consultar sus referencias en la biblioteca.</p>
     {% elseif app.query.error in ['media_scan_failed', 'media_delete_failed'] %}
         <p role="alert" style="margin-bottom:16px;">No se pudo completar la eliminación. Consulta el registro del sistema.</p>
     {% endif %}

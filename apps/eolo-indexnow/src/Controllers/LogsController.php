@@ -7,6 +7,7 @@ use App\Apps\EoloIndexNow\Submitter;
 use App\Core\Apps\AppManager;
 use App\Core\Apps\HookManager;
 use App\Core\Router;
+use App\Core\LanguageService;
 
 class LogsController extends BaseAdminController
 {
@@ -49,13 +50,13 @@ class LogsController extends BaseAdminController
         $url = trim($_POST['url'] ?? '');
         if ($url === '') {
             header('Content-Type: application/json', true, 400);
-            echo json_encode(['status' => 'error', 'message' => 'La URL es requerida.']);
+            echo json_encode(['status' => 'error', 'message' => LanguageService::translate('indexnow_url_required')]);
             exit;
         }
 
         if (!filter_var($url, FILTER_VALIDATE_URL)) {
             header('Content-Type: application/json', true, 400);
-            echo json_encode(['status' => 'error', 'message' => 'La URL ingresada no es válida.']);
+            echo json_encode(['status' => 'error', 'message' => LanguageService::translate('indexnow_url_invalid')]);
             exit;
         }
 
@@ -64,7 +65,7 @@ class LogsController extends BaseAdminController
         $ctx = $manager->context('eolo-indexnow', new Router(), HookManager::instance());
         if ($ctx === null) {
             header('Content-Type: application/json', true, 500);
-            echo json_encode(['status' => 'error', 'message' => 'No se pudo cargar el contexto de la App.']);
+            echo json_encode(['status' => 'error', 'message' => LanguageService::translate('indexnow_app_context_error')]);
             exit;
         }
 

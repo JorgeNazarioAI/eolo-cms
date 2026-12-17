@@ -4,9 +4,10 @@ Este documento detalla las medidas de seguridad implementadas y recomendadas par
 
 ## Medidas Implementadas (Automáticas)
 1. **Protección de Directorios de Sistema (.htaccess)**:
-   - Apache bloquea el acceso directo a código interno, configuración, archivos ocultos, respaldos y ZIP de distribución. El instalador solo expone su entrada web. En un hosting con `AllowOverride` deshabilitado, aplica las reglas en el VirtualHost o sitúa los archivos privados fuera del directorio público.
+   - Apache bloquea el acceso directo a código interno, configuración, archivos ocultos, respaldos y ZIP de distribución. El instalador solo expone su entrada web. Las Apps sirven recursos desde `apps/<slug>/assets/`.
+   - El despliegue requiere `mod_rewrite` y permisos de Apache para interpretar las directivas distribuidas. Con `AllowOverride None`, el administrador debe aplicar reglas equivalentes en la configuración del servidor. En una instalación dividida, mantén el núcleo privado fuera del directorio público y conserva las reglas del árbol público para medios, Apps e instalador.
 2. **Bloqueo de Ejecución PHP en /uploads**:
-   - En `/uploads/.htaccess`, se bloquea la ejecución de scripts PHP. Si alguien logra subir un archivo malicioso `.php`, Apache no lo podrá ejecutar.
+   - Conserva `uploads/.htaccess` al instalar o actualizar. La regla raíz también deniega extensiones ejecutables en nombres compuestos de medios y recursos de Apps. Verifica las restricciones considerando los manejadores de PHP y CGI que utiliza el hosting.
 3. **Escudo de Índice (Options -Indexes)**:
    - Desactiva el listado de directorios en el servidor.
 4. **Instalador desactivado por defecto (Activación manual)**:

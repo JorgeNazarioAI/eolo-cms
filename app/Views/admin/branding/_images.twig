@@ -1,16 +1,28 @@
 {% if image_errors|default([]) %}<p role="alert">Revisa los campos indicados y vuelve a seleccionar los archivos que quieras guardar.</p>{% endif %}
 {% set height = menu_style.extended_logo_size|default(40) %}
 {% set extended = menu_style.header_layout|default('classic') == 'extended' %}
-{% set titles = {site_logo_dark:'Logo principal', site_logo_light:'Logo alternativo', favicon:'Favicon'} %}
+{% set titles = {site_logo_dark:'Logo principal', site_logo_light:'Logo alternativo', favicon:'Favicon', site_logo_dark_mobile:'Variante del logo principal', site_logo_light_mobile:'Variante del logo alternativo (opcional)'} %}
 {% for field, title in titles %}
+    {% set variant = field ends with '_mobile' %}
+    {% if field == 'site_logo_dark_mobile' %}
+        <h3 id="mobileVariants" tabindex="-1">Variantes para móvil</h3>
+        <p>Se activan con «Usar logo compacto». Si falta una variante, la cabecera muestra el logo habitual de ese estado con los límites móviles elegidos.</p>
+    {% endif %}
     {% set icon = field == 'favicon' %}
-    {% set primary = field == 'site_logo_dark' %}
+    {% set primary = field starts with 'site_logo_dark' %}
     {% set rule = image_rules[field]|default({}) %}
     {% set current = attribute(seo|default({}), field)|default('') %}
     {% set original = current ? (current starts with 'http' ? current : asset(current)) : '' %}
     <section class="brand-image" data-field="{{ field }}" data-original="{{ original }}" data-max="{{ rule.maxMB|default(0) }}" data-target-kb="{{ rule.targetKB|default(0) }}">
         <h3><label for="file_{{ field }}">{{ title }}</label></h3>
-        <p class="brand-purpose" id="use_{{ field }}">{{ icon ? 'El icono que aparece en la pestaña del navegador y en favoritos.' : (primary ? 'Para la cabecera transparente sobre la imagen de portada.' : 'Para la cabecera de fondo sólido al desplazarse o entrar en páginas interiores, según el modo activo.') }}</p>
+        <p class="brand-purpose" id="use_{{ field }}">
+        {% if variant %}
+            {{ primary ? 'Se usa cuando el tema elige el logo principal, como en la portada clásica o al usar fondo oscuro.' : 'Se usa cuando el tema elige el logo alternativo, como en la barra compacta extendida con tema claro.' }}
+        {% else %}
+            {{ icon ? 'El icono que aparece en la pestaña del navegador y en favoritos.' : (primary ? 'Para la cabecera transparente sobre la imagen de portada.' : 'Para la cabecera de fondo sólido al desplazarse o entrar en páginas interiores, según el modo activo.') }}
+        {% endif %}
+        </p>
+        {% if variant %}<p>{{ current ? 'Archivo guardado: ' ~ current|split('/')|last : 'Sin variante guardada' }}</p>{% endif %}
         <dl class="brand-specs" id="guide_{{ field }}">
             <div><dt>Formatos</dt><dd>{{ rule.extensions|default([])|filter(ext => ext != 'jpeg')|join(' · ')|upper }}</dd></div>
             {% if icon %}<div><dt>Medida sugerida</dt><dd>32×32 o 48×48 px</dd></div>{% endif %}
@@ -38,7 +50,7 @@
         <p data-tip role="status"></p>
         <p id="error_{{ field }}" data-error role="alert">{{ image_errors[field]|default('') }}</p>
         <div data-preview {{ original ? '' : 'hidden' }}>
-            {% set modes = icon ? ['16 px','32 px'] : (extended and not primary ? ['Escritorio · Página interior', 'Escritorio · Al desplazarse', 'Móvil'] : ['Escritorio','Móvil']) %}
+            {% set modes = variant ? ['Móvil'] : (icon ? ['16 px','32 px'] : (extended and not primary ? ['Escritorio · Página interior', 'Escritorio · Al desplazarse', 'Móvil'] : ['Escritorio','Móvil'])) %}
             {% for mode in modes %}
                 {% set mobile = mode == 'Móvil' %}
                 {% set scrolling = mode == 'Escritorio · Al desplazarse' %}
@@ -52,9 +64,11 @@
                     </div>
                 </figure>
             {% endfor %}
-            {% if extended and primary %}<small>En móvil la cabecera extendida utiliza el logo alternativo.</small>{% endif %}
+            {% if extended and primary and not variant %}<small>En móvil la cabecera extendida utiliza el logo alternativo en tema claro y el principal en tema oscuro.</small>{% endif %}
         </div>
         <button type="button" data-remove {{ original ? '' : 'hidden' }}>Quitar imagen</button>
         <button type="button" data-restore hidden>Restablecer anterior</button>
     </section>
 {% endfor %}
+<button type="submit" class="btn btn-primary" name="branding_scope" value="mobile_images">Guardar variantes para móvil</button>
+<button type="button" class="btn btn-outline" data-brand-menu-preview data-mobile-logo-preview aria-controls="brandingPreview">Ver vista previa en móvil</button>

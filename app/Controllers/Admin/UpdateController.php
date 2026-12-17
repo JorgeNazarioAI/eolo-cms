@@ -14,6 +14,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\Security;
+use App\Core\CmsVersion;
 use App\Services\UpdateService;
 use App\Services\UpdateSignatureService;
 
@@ -32,17 +33,33 @@ class UpdateController extends BaseAdminController
     {
         // Surface the report from the last apply() once, then clear it.
         $report = $_SESSION['update_report'] ?? null;
-        unset($_SESSION['update_report']);
+        $catalogue = $_SESSION['update_catalogue'] ?? null;
+        unset($_SESSION['update_report'], $_SESSION['update_catalogue']);
 
         $signatureConfigured = (new UpdateSignatureService())->isConfigured();
         $this->twig('admin/system/update', $this->adminLayoutData([
             'active_key'          => 'update',
             'title'               => 'Actualización de Sistema',
-            'current_version'     => CMS_VERSION,
+            'current_version'     => CmsVersion::installed(),
             'upload_enabled'      => defined('CMS_ALLOW_UPDATE_UPLOAD') && CMS_ALLOW_UPDATE_UPLOAD === true && $signatureConfigured,
             'signature_configured' => $signatureConfigured,
             'report'              => $report,
+            'catalogue_configured' => defined('CMS_LICENSE_API_URL') && defined('CMS_LICENSE_PUBLIC_KEY') && $signatureConfigured,
+            'catalogue'           => $catalogue,
         ]));
+    }
+
+    public function catalogue(): void
+    {
+        $this->requirePost();
+        $this->requireRole('SUPER_ADMIN');
+        try {
+            $_SESSION['update_catalogue'] = (new \App\Services\LicenseService())->catalogue(CmsVersion::installed());
+        } catch (\RuntimeException $error) {
+            $_SESSION['update_catalogue'] = ['error' => $error->getMessage()];
+        }
+        header('Location: ' . URLROOT . '/admin/update', true, 303);
+        exit;
     }
 
     public function upload()

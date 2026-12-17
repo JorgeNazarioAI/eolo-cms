@@ -1,0 +1,46 @@
+{% extends 'layout/base.twig' %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset('apps/eolo-catalog/assets/catalog.css') }}">
+<script defer src="{{ asset('apps/eolo-catalog/assets/product.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="container ec-public ec-detail" data-product style="--ec-radius:{{ catalog_design.radius|default(12) }}px;--ec-ratio:{{ catalog_design.ratio|default('1/1') }};--ec-fit:{{ catalog_design.fit|default('contain') }}">
+    {% if private_preview %}<p class="ec-private" role="status">Vista previa privada del borrador</p>{% endif %}
+    <a href="{{ url(catalog_base) }}">Volver al catálogo</a>
+    <div class="ec-detail-grid">
+        <div class="ec-gallery">
+            {% set cover=product.images|first %}
+            {% if cover %}
+                <img data-main-image class="ec-main-image" src="{{ cover.url }}" {% if cover.thumb != cover.url %}srcset="{{ cover.thumb }} {{ cover.thumb_width }}w, {{ cover.url }} {{ cover.width }}w"{% endif %} sizes="(max-width:767px) 90vw, 48vw" width="{{ cover.width }}" height="{{ cover.height }}" alt="{{ cover.alt ?: product.title }}" fetchpriority="high">
+                <div class="ec-thumbnails" role="group" aria-label="Imágenes del producto">
+                    {% for image in product.images %}<button type="button" data-image="{{ image.media_id }}" data-src="{{ image.url }}" data-alt="{{ image.alt ?: product.title }}" aria-label="Ver imagen {{ loop.index }}" aria-pressed="{{ loop.first ? 'true':'false' }}"><img src="{{ image.thumb }}" width="80" height="80" alt="" loading="lazy"></button>{% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ product.title }}</h1>
+            {% if product.summary %}<p>{{ product.summary }}</p>{% endif %}
+            <p class="ec-price" data-price>{{ product.price_text }}</p>
+            <p data-availability>{{ availability[product.availability] }}</p>
+            {% if product.has_variants %}
+            <fieldset class="ec-variants"><legend>Elige tu combinación</legend>
+                <label for="ec-combination">Tamaño y color</label>
+                <select id="ec-combination" data-variant>
+                    <option value="">Selecciona una combinación</option>
+                    {% for variant in product.variants %}
+                        <option value="{{ loop.index0 }}" data-image="{{ variant.media_id }}" data-price="{{ variant.price_text }}" data-availability="{{ availability[variant.availability] }}" data-swatch="{{ variant.swatch }}">{{ variant.size }}{{ variant.size and variant.color ? ' · ' }}{{ variant.color }}{{ variant.sku ? ' · ' ~ variant.sku }}</option>
+                    {% endfor %}
+                </select>
+                <p><span class="ec-swatch" data-swatch hidden aria-hidden="true"></span><span data-combination-status role="status">Selecciona una de las combinaciones disponibles.</span></p>
+            </fieldset>
+            {% endif %}
+            {% if product.contact_url %}
+            <a class="btn btn-primary" data-contact data-name="{{ product.title }}" data-destination="{{ product.contact_url }}" href="{{ product.contact_url }}">{{ product.contact_label }}</a>
+            <p data-contact-context role="status"></p>
+            {% endif %}
+            {% if product.features %}<h2>Características</h2><p class="ec-lines">{{ product.features }}</p>{% endif %}
+            {% if product.description %}<h2>Descripción</h2><p class="ec-lines">{{ product.description }}</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

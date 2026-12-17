@@ -92,7 +92,7 @@ if (!function_exists('app_log')) {
     function app_log($message, $context = [])
     {
         try {
-            $dir = APPROOT . '/storage/logs';
+            $dir = (defined('EOLO_RUNTIME_STORAGE') ? EOLO_RUNTIME_STORAGE : APPROOT . '/storage') . '/logs';
             if (!is_dir($dir)) {
                 @mkdir($dir, 0755, true);
             }

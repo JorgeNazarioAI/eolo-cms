@@ -8,6 +8,7 @@ use App\Core\PageBuilderPresenter;
 use App\Core\SectionSchema;
 use App\Models\PageModel;
 use App\Models\ReusableSectionModel;
+use App\Models\SettingsModel;
 use DomainException;
 
 final class SectionEditService
@@ -37,14 +38,40 @@ final class SectionEditService
         if (!$section) {
             return new SectionEditResult(message: 'Sección no encontrada.', errorCode: 404);
         }
+        if (!SectionSchema::isKnown($section->type)) {
+            return new SectionEditResult(message: 'El tipo de sección no está disponible.', errorCode: 422,
+                errors: ['type' => 'Activa la aplicación correspondiente antes de editar.']);
+        }
 
+        $colorLibrary = in_array(SectionSchema::canonicalType($section->type), ['two_column','product_catalog'], true)
+            && SectionSchema::colorRefs($input->settings['color_refs'] ?? null)
+            ? BrandColorLibrary::load(new SettingsModel())
+            : [];
         [$content, $settings, $errors] = SectionSchema::validateEdit(
             $section->type,
             $input->content,
             $input->settings,
             (array) $section->content,
             (array) $section->settings,
+            $colorLibrary,
         );
+        $submittedDesign = $input->settings['responsive_design'] ?? null;
+        $storedDesign = ((array) $section->settings)['responsive_design'] ?? null;
+        unset($settings['responsive_design'], $settings['responsive_design_present']);
+        if (array_key_exists('responsive_design_present', $input->settings)) {
+            $design = \App\Core\ResponsiveDesign::normalize($submittedDesign ?? [], $invalidDesign);
+            $imageIds = \App\Core\SectionMedia::idsFrom($design);
+            if ($imageIds) {
+                $images = (new \App\Models\MediaModel())->findByIds($imageIds);
+                foreach ($imageIds as $id) {
+                    if (\App\Core\ResponsiveDesign::imageUrl($images[$id] ?? null) === null) $invalidDesign = true;
+                }
+            }
+            if ($invalidDesign) $errors['responsive_design'] = 'Revisa los valores de diseño responsive.';
+            if ($design) $settings['responsive_design'] = $design;
+        } elseif ($storedDesign !== null) {
+            $settings['responsive_design'] = $storedDesign;
+        }
         if ($errors) {
             return new SectionEditResult(message: reset($errors), errorCode: 422, errors: $errors);
         }
@@ -65,6 +92,7 @@ final class SectionEditService
                 }
                 throw new DomainException('La sección no existe en esta versión de trabajo.');
             },
+            $input->revisionKind,
         );
         return $result['ok'] ? $result['value'] : new SectionEditResult(
             message: $result['message'] ?? null,

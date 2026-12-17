@@ -23,8 +23,7 @@ class Controller
      */
     public function view($view, $data = [])
     {
-        // EXTR_SKIP: a data key can never overwrite $view, $viewFile or $data.
-        extract($data, EXTR_SKIP);
+        extract($data);
 
         $viewFile = APPROOT . '/app/Views/' . $view . '.view.php';
 
@@ -86,8 +85,8 @@ class Controller
         };
         $ogImage        = $absUrl($seo->og_image        ?? null, URLROOT . '/imag/logo-eolo-web-white.svg');
         $favicon        = $absUrl($seo->favicon         ?? null, URLROOT . '/imag/favicon.png');
-        $siteLogoLight  = $absUrl($seo->site_logo_light ?? null, URLROOT . '/imag/logo-eolo-web-white.svg');
-        $siteLogoDark   = $absUrl($seo->site_logo_dark  ?? null, URLROOT . '/imag/logo-eolo-web-dark.svg');
+        $siteLogoLight  = $absUrl($seo->site_logo_light ?? null, URLROOT . '/imag/logo-eolo-web-dark.svg');
+        $siteLogoDark   = $absUrl($seo->site_logo_dark  ?? null, URLROOT . '/imag/logo-eolo-web-white.svg');
 
         // Analytics IDs — strict whitelist before they hit a <script> context
 
@@ -129,11 +128,18 @@ class Controller
 
         // Corporate palette → loaded first because the header now reads its
         // colors from brand_colors (menu_style only carries behavior).
-        $palette      = \App\Core\BrandingPresenter::load($settings);
+        $colorLibrary = \App\Services\BrandColorLibrary::load($settings);
+        $basePalette  = BrandingPresenter::loadBasePalette($settings);
+        $palette      = \App\Services\BrandColorLibrary::applyAssignments($basePalette, $colorLibrary);
         $typography   = \App\Core\BrandingPresenter::loadTypography($settings);
         $customFonts  = \App\Core\BrandingPresenter::loadCustomFonts($settings);
         $menuStyles   = \App\Core\BrandingPresenter::loadMenuStyles($settings);
-        $brandRootCss = \App\Core\BrandingPresenter::rootBlock($palette, $typography, $customFonts, $menuStyles);
+        $designTokens = \App\Services\DesignSystem::load($settings);
+        $brandRootCss = \App\Core\BrandingPresenter::rootBlock($palette, $typography, $customFonts, $menuStyles, $designTokens);
+        $publicTheme = BrandingPresenter::publicTheme($settings->get('brand_public_theme')->mode ?? null);
+        if ($publicTheme !== 'light' || !empty($extra['preview_embed'])) {
+            $brandRootCss .= "\n" . BrandingPresenter::publicThemeBlock($basePalette, $colorLibrary);
+        }
 
         // Color/transition sanitization for the dynamic <style> block
         $hexColor = static function ($v, string $fb): string {
@@ -163,6 +169,10 @@ class Controller
             ? $menuStyle->transition_speed : '0.3s';
         $linkColor      = $hexColor($palette['menu_link']       ?? null, '#1c2234');
         $linkHoverColor = $hexColor($palette['menu_link_hover'] ?? null, '#20c997');
+        // Inner pages need a readable initial header even without a hero behind it.
+        $internalMenuInitialBg = ($menuStyles['bg_trans_enabled'] ?? '0') === '1'
+            ? $palette['menu_bg_trans']
+            : BrandingPresenter::initialMenuBackground($palette['primary']);
 
         // CTA button — colors come from the menu_btn_* tokens. These are the
         // ones the branding editor labels as "Botón CTA" under the Menú tab,
@@ -235,6 +245,10 @@ class Controller
         // on pages that actually render a hero — today that's the home page, the
         // same signal the classic header uses. Off → in-flow solid header.
         $extOverlay = ((int) ($headerExt['extended_transparent_hero'] ?? 0) === 1) && $isHome;
+        $automaticMenu = BrandingPresenter::sanitizeDistribution($settings->get('brand_distribution'))['auto'] === '1';
+        if ($automaticMenu && !$extOverlay) {
+            $extInitialBg = 'var(--menu-bg)';
+        }
 
         // Global structured data: Organization + WebSite, plus LocalBusiness
         // when the admin filled in the "SEO Local" block. Rendered once into a
@@ -287,11 +301,15 @@ class Controller
             // Sanitized layout knobs
             'menu_bg_rgba'     => $bgRgba,
             'menu_bg_scrolled' => $menuBgScrolled,
+            'internal_menu_initial_bg' => $internalMenuInitialBg,
             'menu_t_speed'     => $tSpeed,
             'menu_link_color'       => $linkColor,
             'menu_link_hover_color' => $linkHoverColor,
             'cta'              => $cta,
             // Extended multi-layer header config (single array; classic by default)
+            'mobile_logo'      => \App\Services\MobileLogo::settings((array) $menuStyle),
+            'mobile_dark'      => $absUrl(is_string($seo->site_logo_dark_mobile ?? null) ? $seo->site_logo_dark_mobile : null, $siteLogoDark),
+            'mobile_light'     => $absUrl(is_string($seo->site_logo_light_mobile ?? null) ? $seo->site_logo_light_mobile : null, $siteLogoLight),
             'header_ext'       => $headerExt,
             'ext_initial_bg'   => $extInitialBg,
             'ext_overlay'      => $extOverlay,
@@ -299,6 +317,7 @@ class Controller
             'footer'           => $footerData,
             // Corporate palette as a ready-to-inject `:root{...}` block
             'brand_root_css'   => $brandRootCss,
+            'public_theme'     => $publicTheme,
             // Apps-injected markup (filter hooks; rendered with |raw)
             'app_head_html'     => $appHeadHtml,
             'app_body_end_html' => $appBodyEndHtml,
@@ -354,11 +373,18 @@ class Controller
 
         $contact = (object) ($footer->contact ?? new \stdClass());
 
-        $logo = $absUrl($seo->site_logo_dark ?? null, URLROOT . '/imag/logo-eolo-web-dark.svg');
+        $logo = \App\Services\FooterLogo::settings((array) ($footer->logo ?? []));
+        $root = defined('PUBLICROOT') ? PUBLICROOT : APPROOT;
+        $logoPath = $seo->site_logo_dark ?? null;
+        if ($logo['mode'] === 'custom' && is_file($root . $logo['path'])) {
+            $logoPath = $logo['path'];
+        }
 
         return [
             'company_text' => (string) ($footer->company_text ?? $seo->meta_description ?? $seo->meta_desc ?? ''),
-            'logo'         => $logo,
+            'logo'         => $logo['mode'] === 'none' ? '' : $absUrl($logoPath, URLROOT . '/imag/logo-eolo-web-dark.svg'),
+            'logo_desktop_width' => $logo['desktop_width'],
+            'logo_mobile_width' => $logo['mobile_width'],
             'columns'      => $columns,
             'contact'      => [
                 'email'     => (string) ($contact->email   ?? ''),

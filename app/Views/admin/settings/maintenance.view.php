@@ -27,21 +27,25 @@
 
         <div class="form-group" style="margin-bottom: 25px;">
             <label style="display: block; margin-bottom: 10px; font-weight: 600;">Mensaje para los Visitantes</label>
-            <textarea name="message" rows="4" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;"><?= e($maintenance->message ?? '') ?></textarea>
+            <textarea name="message" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;"><?= e($maintenance->message ?? '') ?></textarea>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
-            <div class="form-group">
-                <label style="display: block; margin-bottom: 10px; font-weight: 600;">Usuario de Acceso Especial</label>
-                <input type="text" name="bypass_user" value="<?= e($maintenance->bypass_user ?? '') ?>" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-                <small style="color: var(--text-muted);">Permite ver el sitio sin ser admin con estas credenciales.</small>
-            </div>
-            <div class="form-group">
-                <label style="display: block; margin-bottom: 10px; font-weight: 600;">Contraseña de Acceso Especial</label>
-                <input type="password" name="bypass_pass" value="<?= e($maintenance->bypass_pass ?? '') ?>" autocomplete="new-password" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
-                <small style="color: #b91c1c;">⚠ Esta contraseña se almacena en texto plano. Considera no usarla en producción crítica.</small>
-            </div>
-        </div>
+        <fieldset class="form-group">
+            <legend>Acceso especial durante el mantenimiento</legend>
+            <p>Las cuentas administrativas pueden entrar desde el panel. Para cambiar el acceso especial, confirma tu contraseña del panel.</p>
+            <label for="bypass_action">Acción</label>
+            <select id="bypass_action" name="bypass_action" class="input">
+                <option value="keep">Conservar la configuración</option>
+                <option value="replace">Configurar nuevas credenciales</option>
+                <option value="retire">Retirar el acceso especial</option>
+            </select>
+            <label for="bypass_user">Nuevo usuario de acceso especial</label>
+            <input id="bypass_user" name="bypass_user" class="input" type="text" maxlength="100" autocomplete="off">
+            <label for="bypass_pass">Nueva contraseña de acceso especial</label>
+            <input id="bypass_pass" name="bypass_pass" class="input" type="password" minlength="12" maxlength="72" autocomplete="new-password">
+            <label for="account_password">Tu contraseña del panel</label>
+            <input id="account_password" name="account_password" class="input" type="password" autocomplete="current-password">
+        </fieldset>
 
         <div style="margin-top: 30px;">
             <button type="submit" class="btn btn-primary" style="background: var(--brand-orange);">Guardar Cambios</button>

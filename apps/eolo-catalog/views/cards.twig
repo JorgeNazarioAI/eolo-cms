@@ -1,0 +1,16 @@
+<div class="ec-grid" style="--ec-radius:{{ options.radius|default('12') }}px;--ec-mobile:{{ options.columns_mobile|default(1) }};--ec-tablet:{{ options.columns_tablet|default(2) }};--ec-desktop:{{ options.columns_desktop|default(3) }};--ec-ratio:{{ options.ratio|default('1/1') }};--ec-fit:{{ options.fit|default('contain') }}" data-gap="{{ options.gap|default('medium') }}" data-density="{{ options.density|default('normal') }}">
+{% for product in products %}
+    <article class="ec-card">
+        <a href="{{ product.url }}" class="ec-cover" tabindex="-1">
+            {% set image = product.images|first %}
+            {% if image %}<img src="{{ image.thumb }}" {% if image.thumb != image.url %}srcset="{{ image.thumb }} {{ image.thumb_width }}w, {{ image.url }} {{ image.width }}w"{% endif %} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt ?: product.title }}" loading="lazy">{% endif %}
+        </a>
+        <div class="ec-card-body">
+            <h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
+            {% if (options.show_summary is not defined or options.show_summary) and product.summary %}<p>{{ product.summary }}</p>{% endif %}
+            {% if product.price_text %}<p class="ec-price">{{ product.price_text }}</p>{% endif %}
+            <a class="btn btn-primary ec-action" href="{{ options.action|default('detail') == 'contact' and product.contact_url ? product.contact_url : product.url }}">{{ options.action|default('detail') == 'contact' and product.contact_url ? product.contact_label : 'Ver producto' }}</a>
+        </div>
+    </article>
+{% endfor %}
+</div>

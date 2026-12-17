@@ -52,6 +52,11 @@ final class ConsentSettings
             // Conditional tracking snippets (raw <script> code)
             'analytics_scripts'  => '',
             'marketing_scripts'  => '',
+            'measurement_mode'  => 'legacy',
+            'ga4_enabled' => false,
+            'ga4_id' => '',
+            'pixel_enabled' => false,
+            'pixel_id' => '',
         ];
     }
 
@@ -92,6 +97,12 @@ final class ConsentSettings
             return max(0, min(100, (int) $v));
         };
 
+        $mode = ($raw['measurement_mode'] ?? '') === 'central' ? 'central' : 'legacy';
+        $ga4 = strtoupper(trim((string) ($raw['ga4_id'] ?? '')));
+        if (!preg_match('/\AG-[A-Z0-9]{4,20}\z/', $ga4)) $ga4 = '';
+        $pixel = trim((string) ($raw['pixel_id'] ?? ''));
+        if (!preg_match('/\A[0-9]{6,20}\z/', $pixel)) $pixel = '';
+
         return [
             'enabled'            => self::boolish($raw['enabled'] ?? $d['enabled']),
 
@@ -121,6 +132,32 @@ final class ConsentSettings
             // Raw snippets: kept verbatim (no trim of inner content beyond edges).
             'analytics_scripts'  => isset($raw['analytics_scripts']) ? (string) $raw['analytics_scripts'] : $d['analytics_scripts'],
             'marketing_scripts'  => isset($raw['marketing_scripts']) ? (string) $raw['marketing_scripts'] : $d['marketing_scripts'],
+            'measurement_mode' => $mode,
+            'ga4_enabled' => self::boolish($raw['ga4_enabled'] ?? false),
+            'ga4_id' => $ga4,
+            'pixel_enabled' => self::boolish($raw['pixel_enabled'] ?? false),
+            'pixel_id' => $pixel,
+            'measurement_version' => max(0, (int) ($raw['measurement_version'] ?? 0)),
+        ];
+    }
+
+    /** IDs chosen by the migration mode. Legacy SEO values remain untouched. */
+    public static function effectiveMeasurement(array $cfg, mixed $legacySeo): array
+    {
+        $legacySeo = is_object($legacySeo) ? $legacySeo : (object) [];
+        if (($cfg['measurement_mode'] ?? 'legacy') === 'central') {
+            return [
+                'ga4_id' => !empty($cfg['ga4_enabled']) ? (string) ($cfg['ga4_id'] ?? '') : '',
+                'pixel_id' => !empty($cfg['pixel_enabled']) ? (string) ($cfg['pixel_id'] ?? '') : '',
+                'source' => 'central',
+            ];
+        }
+        $ga = (string) ($legacySeo->ga4_id ?? '');
+        $pixel = (string) ($legacySeo->pixel_id ?? '');
+        return [
+            'ga4_id' => preg_match('/\AG-[A-Z0-9]{4,20}\z/', $ga) ? $ga : '',
+            'pixel_id' => preg_match('/\A[0-9]{6,20}\z/', $pixel) ? $pixel : '',
+            'source' => 'legacy',
         ];
     }
 

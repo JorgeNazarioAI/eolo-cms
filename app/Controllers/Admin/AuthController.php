@@ -18,11 +18,11 @@ final class AuthController extends Controller
         if (isset($_SESSION['user_id'])) { header('Location: ' . URLROOT . '/admin'); exit; }
         $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) { $this->renderLogin('Token CSRF inválido. Recarga la página.', $email); return; }
+            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) { $this->renderLogin(t('auth_invalid_csrf'), $email); return; }
             try { $result = (new AuthenticationService())->authenticate($_POST['email'] ?? null, $_POST['password'] ?? null); }
-            catch (\Throwable $e) { app_log('[auth] login transition failed: ' . $e->getMessage()); $this->renderLogin('No se pudo completar el acceso. Inténtalo nuevamente.', $email); return; }
+            catch (\Throwable $e) { app_log('[auth] login transition failed: ' . $e->getMessage()); $this->renderLogin(t('auth_login_failed'), $email); return; }
             if ($result['status'] === 'success') { header('Location: ' . URLROOT . '/admin'); exit; }
-            $this->renderLogin('Credenciales inválidas o cuenta inactiva.', $email); return;
+            $this->renderLogin(t('auth_invalid_credentials'), $email); return;
         }
         $this->renderLogin(null, '');
     }
@@ -31,8 +31,8 @@ final class AuthController extends Controller
     {
         $message = null;
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) $message = 'Solicitud inválida.';
-            else { (new PasswordResetService())->request($_POST['email'] ?? null); $message = 'Si la cuenta existe, recibirás instrucciones por correo.'; }
+            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) $message = t('auth_invalid_request');
+            else { (new PasswordResetService())->request($_POST['email'] ?? null); $message = t('auth_recovery_sent'); }
         }
         $this->twig('admin/auth/forgot-password', ['message' => $message]);
     }
@@ -41,10 +41,10 @@ final class AuthController extends Controller
     {
         $token = is_string($_GET['token'] ?? null) ? $_GET['token'] : (is_string($_POST['token'] ?? null) ? $_POST['token'] : ''); $message = null;
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) $message = 'Solicitud inválida.';
-            elseif (!is_string($_POST['password_confirm'] ?? null) || !is_string($_POST['password'] ?? null) || $_POST['password'] !== $_POST['password_confirm']) $message = 'Las contraseñas no coinciden.';
+            if (!Security::verifyCsrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) $message = t('auth_invalid_request');
+            elseif (!is_string($_POST['password_confirm'] ?? null) || !is_string($_POST['password'] ?? null) || $_POST['password'] !== $_POST['password_confirm']) $message = t('auth_password_mismatch');
             elseif ((new PasswordResetService())->reset($token, $_POST['password'])) { header('Location: ' . URLROOT . '/admin/login?reset=1'); exit; }
-            else $message = 'El enlace no es válido, ya fue usado o venció.';
+            else $message = t('auth_reset_invalid');
         }
         $this->twig('admin/auth/reset-password', ['token' => $token, 'message' => $message]);
     }

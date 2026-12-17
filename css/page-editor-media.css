@@ -65,3 +65,10 @@ select.media-picker[hidden], .pb-media-field [hidden], #mediaModal [hidden] { di
 [id^="ch-anchor-"] input:focus-visible + span[data-anchor-cell] {
     outline: 2px solid currentColor;
 }
+
+/* Shared with the article editor. The dialog is independent of the page-builder layout. */
+#mediaModal { margin: auto; max-width: calc(100% - 24px); padding: 0; border: 1px solid var(--border-color); border-radius: 12px; }
+#mediaModal::backdrop { background: rgba(15, 23, 42, .68); }
+#mediaModal .sm-dialog { display: flex; width: 100%; flex-direction: column; transform: none; border: 0; }
+#mediaModal .sm-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); gap: 10px; }
+#mediaModal .sm-close { background: var(--bg-light); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; min-width: 44px; font-size: 1.25rem; cursor: pointer; }

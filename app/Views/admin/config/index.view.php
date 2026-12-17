@@ -30,11 +30,11 @@
                 <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="info" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> <?php echo __('general'); ?></h3>
                 <form action="<?php echo URLROOT; ?>/admin/config/update-general" method="POST">
                     <?= csrf_field() ?>
-                    <div class="form-group u-mb-20">
+                    <div class="form-group" style="margin-bottom: 20px;">
                         <label><?php echo __('site_name'); ?></label>
                         <input type="text" name="site_name" value="<?= e($general->site_name ?? '') ?>" required class="form-control">
                     </div>
-                    <div class="form-group u-mb-20">
+                    <div class="form-group" style="margin-bottom: 20px;">
                         <label><?php echo __('main_url'); ?></label>
                         <input type="url" name="site_url" value="<?= e($general->site_url ?? '') ?>" required class="form-control">
                     </div>
@@ -73,7 +73,7 @@
                 <h3 style="margin-bottom: 20px; font-size: 18px;"><i data-lucide="languages" style="width: 18px; vertical-align: middle; margin-right: 8px;"></i> <?php echo __('language'); ?></h3>
                 <form action="<?php echo URLROOT; ?>/admin/config/update-language" method="POST">
                     <?= csrf_field() ?>
-                    <div class="form-group u-mb-20">
+                    <div class="form-group" style="margin-bottom: 20px;">
                         <label><?php echo __('language_global'); ?></label>
                         <select name="default_lang" class="form-control">
                             <?php foreach ($available_langs as $code => $name): ?>
@@ -88,7 +88,7 @@
                                 <option value="<?php echo $code; ?>" <?php echo ($_SESSION['user_lang'] == $code) ? 'selected' : ''; ?>><?php echo $name; ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small style="color: var(--text-muted); margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
+                        <small style="color: #666; margin-top: 5px; display: block;">Este ajuste afecta solo a tu perfil actual.</small>
                     </div>
 
                     <div style="text-align: right; margin-bottom: 40px;">
@@ -96,9 +96,9 @@
                     </div>
                 </form>
 
-                <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 30px;">
+                <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 30px;">
 
-                <h4 class="u-mb-15"><?php echo __('import_translations'); ?> / <?php echo __('export_translations'); ?></h4>
+                <h4 style="margin-bottom: 15px;"><?php echo __('import_translations'); ?> / <?php echo __('export_translations'); ?></h4>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                     <div style="background: var(--bg-light); padding: 20px; border-radius: 8px;">
                         <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -141,7 +141,7 @@
                     <form method="POST" action="<?php echo URLROOT; ?>/admin/config/translations/restore" style="display:inline;" onsubmit="return confirm('¿Estás seguro? Las traducciones actuales se sobreescribirán');">
                         <?= csrf_field() ?>
                         <input type="hidden" name="lang" value="es">
-                        <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:var(--text-muted); font-size:13px; text-decoration:none;">
+                        <button type="submit" style="background:none; border:0; padding:0; cursor:pointer; color:#666; font-size:13px; text-decoration:none;">
                             <i data-lucide="rotate-ccw" style="width: 14px; vertical-align: middle;"></i> <?php echo __('restore_defaults'); ?>
                         </button>
                     </form>
@@ -219,11 +219,11 @@
     width: 18px;
 }
 .config-tab:hover {
-    background: var(--bg-light);
+    background: #f1f5f9;
     color: var(--text-main);
 }
 .config-tab.active {
-    background: var(--white);
+    background: white;
     box-shadow: var(--shadow);
     color: var(--brand-orange);
     border: 1px solid var(--border-color);
@@ -247,12 +247,12 @@
 .form-control {
     width: 100%;
     padding: 12px;
-    border: 1px solid var(--border-color);
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 14px;
     color: var(--text-main);
     transition: border-color 0.2s;
-    background: var(--white);
+    background: white;
 }
 .form-control:focus {
     outline: none;

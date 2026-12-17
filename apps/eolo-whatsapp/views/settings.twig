@@ -16,11 +16,11 @@
 {% import _self as ui %}
 <div class="seo-page-head">
     <div>
-        <h1><i data-lucide="message-circle"></i> Botón WhatsApp</h1>
-        <p>Botón flotante con saludo, pre-chat, horario de atención, reglas de visibilidad y analítica de clics.</p>
+        <h1><i data-lucide="message-circle"></i> {{ t('whatsapp_title') }}</h1>
+        <p>{{ t('whatsapp_intro') }}</p>
     </div>
     <a href="{{ preview_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 16px;">
-        <i data-lucide="external-link" style="width:15px;"></i> Ver sitio
+        <i data-lucide="external-link" style="width:15px;"></i> {{ t('whatsapp_view_site') }}
     </a>
 </div>
 
@@ -36,28 +36,28 @@
 <div class="seo-stat-grid">
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value" style="color:#25d366;">{{ stats.total }}</div>
-        <div class="seo-stat__label">Clics totales</div>
+        <div class="seo-stat__label">{{ t('whatsapp_total_clicks') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ stats.d7 }}</div>
-        <div class="seo-stat__label">Últimos 7 días</div>
+        <div class="seo-stat__label">{{ t('whatsapp_last_7_days') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ stats.d30 }}</div>
-        <div class="seo-stat__label">Últimos 30 días</div>
+        <div class="seo-stat__label">{{ t('whatsapp_last_30_days') }}</div>
     </div>
     <div class="seo-glass-card is-interactive seo-stat">
         <div class="seo-stat__value">{{ cfg.enabled ? 'ON' : 'OFF' }}</div>
-        <div class="seo-stat__label">Estado del botón</div>
+        <div class="seo-stat__label">{{ t('whatsapp_button_status') }}</div>
     </div>
 </div>
 
 {% if stats.top is not empty %}
 <div class="seo-glass-card">
-    <h3 class="seo-section-title"><i data-lucide="bar-chart-2"></i> Páginas con más clics</h3>
+    <h3 class="seo-section-title"><i data-lucide="bar-chart-2"></i> {{ t('whatsapp_top_pages') }}</h3>
     <table style="width:100%; border-collapse:collapse; font-size:14px;">
         <thead><tr style="text-align:left; color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,.1);">
-            <th style="padding:6px;">Página</th><th style="padding:6px; width:90px;">Clics</th></tr></thead>
+            <th style="padding:6px;">{{ t('whatsapp_page') }}</th><th style="padding:6px; width:90px;">{{ t('whatsapp_clicks') }}</th></tr></thead>
         <tbody>
         {% for r in stats.top %}
             <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
@@ -74,23 +74,23 @@
 
     {# ── General ─────────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="settings"></i> General</h3>
-        <div style="margin-bottom:18px;">{{ ui.seo_switch('enabled', cfg.enabled, 'Activar el botón flotante') }}</div>
+        <h3 class="seo-section-title"><i data-lucide="settings"></i> {{ t('general') }}</h3>
+        <div style="margin-bottom:18px;">{{ ui.seo_switch('enabled', cfg.enabled, t('whatsapp_enable_button')) }}</div>
         <div class="seo-form-grid">
             <div class="seo-field">
-                <label>Número de WhatsApp (con código de país)</label>
+                <label>{{ t('whatsapp_number') }}</label>
                 <input type="text" name="number" value="{{ cfg.number }}" placeholder="584120000000" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Texto junto al botón (opcional)</label>
-                <input type="text" name="button_text" value="{{ cfg.button_text }}" placeholder="¡Chatea con nosotros!" class="seo-input">
+                <label>{{ t('whatsapp_button_text') }}</label>
+                <input type="text" name="button_text" value="{{ cfg.button_text }}" placeholder="{{ t('whatsapp_button_text_placeholder') }}" class="seo-input">
             </div>
             <div class="seo-field seo-col-full">
-                <label>Mensaje predeterminado</label>
+                <label>{{ t('whatsapp_default_message') }}</label>
                 <textarea name="message" rows="2" class="seo-input">{{ cfg.message }}</textarea>
             </div>
             <div class="seo-field">
-                <label>Retraso de aparición (seg)</label>
+                <label>{{ t('whatsapp_appearance_delay') }}</label>
                 <input type="number" name="appearance_delay" min="0" max="60" value="{{ cfg.appearance_delay }}" class="seo-input">
             </div>
         </div>
@@ -98,66 +98,66 @@
 
     {# ── Apariencia ──────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="palette"></i> Apariencia</h3>
+        <h3 class="seo-section-title"><i data-lucide="palette"></i> {{ t('whatsapp_appearance') }}</h3>
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
             <div class="seo-field">
-                <label>Posición</label>
+                <label>{{ t('whatsapp_position') }}</label>
                 <select name="position">
                     {% for p in ['left','center','right'] %}
-                        <option value="{{ p }}" {{ cfg.position == p ? 'selected' }}>{{ p }}</option>
+                        <option value="{{ p }}" {{ cfg.position == p ? 'selected' }}>{{ t('whatsapp_position_' ~ p) }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="seo-field">
-                <label>Color</label>
+                <label>{{ t('whatsapp_color') }}</label>
                 <input type="color" name="color" value="{{ cfg.color }}" class="seo-input" style="height:42px; padding:4px;">
             </div>
             <div class="seo-field">
-                <label>Tamaño icono (px)</label>
+                <label>{{ t('whatsapp_icon_size') }}</label>
                 <input type="number" name="icon_size" min="40" max="100" value="{{ cfg.icon_size }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Margen inferior (px)</label>
+                <label>{{ t('whatsapp_bottom_margin') }}</label>
                 <input type="number" name="offset_bottom" min="0" max="200" value="{{ cfg.offset_bottom }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Margen lateral (px)</label>
+                <label>{{ t('whatsapp_side_margin') }}</label>
                 <input type="number" name="offset_side" min="0" max="200" value="{{ cfg.offset_side }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Avatar (URL, opcional)</label>
+                <label>{{ t('whatsapp_avatar_url') }}</label>
                 <input type="text" name="avatar_url" value="{{ cfg.avatar_url }}" placeholder="/imag/agente.png" class="seo-input">
             </div>
         </div>
-        <div style="margin-top:18px;">{{ ui.seo_switch('pulse', cfg.pulse, 'Animación de pulso') }}</div>
+        <div style="margin-top:18px;">{{ ui.seo_switch('pulse', cfg.pulse, t('whatsapp_pulse_animation')) }}</div>
     </div>
 
     {# ── Saludo & Pre-chat ───────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="message-square"></i> Saludo y pre-chat</h3>
-        <div style="margin-bottom:16px;">{{ ui.seo_switch('greeting_enabled', cfg.greeting_enabled, 'Mostrar burbuja de saludo') }}</div>
+        <h3 class="seo-section-title"><i data-lucide="message-square"></i> {{ t('whatsapp_greeting_prechat') }}</h3>
+        <div style="margin-bottom:16px;">{{ ui.seo_switch('greeting_enabled', cfg.greeting_enabled, t('whatsapp_show_greeting')) }}</div>
         <div style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
             <div class="seo-field">
-                <label>Texto del saludo</label>
+                <label>{{ t('whatsapp_greeting_text') }}</label>
                 <input type="text" name="greeting_text" value="{{ cfg.greeting_text }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Retraso saludo (seg)</label>
+                <label>{{ t('whatsapp_greeting_delay') }}</label>
                 <input type="number" name="greeting_delay" min="0" max="120" value="{{ cfg.greeting_delay }}" class="seo-input">
             </div>
         </div>
-        <div style="margin:18px 0 16px;">{{ ui.seo_switch('prechat_enabled', cfg.prechat_enabled, 'Mostrar tarjeta pre-chat al pulsar') }}</div>
+        <div style="margin:18px 0 16px;">{{ ui.seo_switch('prechat_enabled', cfg.prechat_enabled, t('whatsapp_show_prechat')) }}</div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
             <div class="seo-field">
-                <label>Nombre del agente</label>
+                <label>{{ t('whatsapp_agent_name') }}</label>
                 <input type="text" name="agent_name" value="{{ cfg.agent_name }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Subtítulo / estado</label>
+                <label>{{ t('whatsapp_agent_role') }}</label>
                 <input type="text" name="agent_role" value="{{ cfg.agent_role }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Avatar agente (URL)</label>
+                <label>{{ t('whatsapp_agent_avatar') }}</label>
                 <input type="text" name="agent_avatar" value="{{ cfg.agent_avatar }}" class="seo-input">
             </div>
         </div>
@@ -165,11 +165,11 @@
 
     {# ── Horario ─────────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="clock"></i> Horario de atención</h3>
-        <div style="margin-bottom:16px;">{{ ui.seo_switch('schedule_enabled', cfg.schedule_enabled, 'Activar horario') }}</div>
+        <h3 class="seo-section-title"><i data-lucide="clock"></i> {{ t('whatsapp_schedule') }}</h3>
+        <div style="margin-bottom:16px;">{{ ui.seo_switch('schedule_enabled', cfg.schedule_enabled, t('whatsapp_enable_schedule')) }}</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:end; margin-bottom:16px;">
             <div class="seo-field">
-                <label>Zona horaria</label>
+                <label>{{ t('timezone') }}</label>
                 <select name="timezone">
                     {% for tz in timezones %}
                         <option value="{{ tz }}" {{ cfg.timezone == tz ? 'selected' }}>{{ tz }}</option>
@@ -177,18 +177,18 @@
                 </select>
             </div>
             <div style="padding-bottom:10px;">
-                {{ ui.seo_switch('offline_hide', cfg.offline_hide, 'Ocultar fuera de horario (si no, muestra mensaje)') }}
+                {{ ui.seo_switch('offline_hide', cfg.offline_hide, t('whatsapp_hide_offline')) }}
             </div>
         </div>
         <div class="seo-field">
-            <label>Mensaje fuera de horario</label>
+            <label>{{ t('whatsapp_offline_message') }}</label>
             <input type="text" name="offline_message" value="{{ cfg.offline_message }}" class="seo-input">
         </div>
         <p style="font-size:12.5px; color:var(--text-muted); margin:16px 0 8px;">
-            Rangos por día (formato <code>HH:MM-HH:MM</code>, uno por línea; vacío = cerrado):
+            {{ t('whatsapp_hours_help') }} <code>HH:MM-HH:MM</code>{{ t('whatsapp_hours_help_suffix') }}
         </p>
         <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:10px;">
-            {% set day_labels = {'mon':'Lun','tue':'Mar','wed':'Mié','thu':'Jue','fri':'Vie','sat':'Sáb','sun':'Dom'} %}
+            {% set day_labels = {'mon':t('whatsapp_day_mon'),'tue':t('whatsapp_day_tue'),'wed':t('whatsapp_day_wed'),'thu':t('whatsapp_day_thu'),'fri':t('whatsapp_day_fri'),'sat':t('whatsapp_day_sat'),'sun':t('whatsapp_day_sun')} %}
             {% for day in days %}
                 <div class="seo-field">
                     <label style="text-align:center;">{{ day_labels[day] }}</label>
@@ -202,30 +202,30 @@
 
     {# ── Visibilidad ─────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="eye"></i> Reglas de visibilidad</h3>
+        <h3 class="seo-section-title"><i data-lucide="eye"></i> {{ t('whatsapp_visibility_rules') }}</h3>
         <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px;">
             <div class="seo-field">
-                <label>Mostrar en</label>
+                <label>{{ t('whatsapp_show_on') }}</label>
                 <select name="show_mode">
-                    <option value="all"     {{ cfg.show_mode == 'all' ? 'selected' }}>Todas las páginas</option>
-                    <option value="include" {{ cfg.show_mode == 'include' ? 'selected' }}>Solo estas rutas</option>
-                    <option value="exclude" {{ cfg.show_mode == 'exclude' ? 'selected' }}>Todas excepto estas rutas</option>
+                    <option value="all"     {{ cfg.show_mode == 'all' ? 'selected' }}>{{ t('whatsapp_show_all') }}</option>
+                    <option value="include" {{ cfg.show_mode == 'include' ? 'selected' }}>{{ t('whatsapp_show_include') }}</option>
+                    <option value="exclude" {{ cfg.show_mode == 'exclude' ? 'selected' }}>{{ t('whatsapp_show_exclude') }}</option>
                 </select>
             </div>
             <div class="seo-field">
-                <label>Rutas (una por línea, sin dominio. Ej: <code>contacto</code>, <code>blog</code>)</label>
+                <label>{{ t('whatsapp_paths_label') }} <code>contact</code>, <code>blog</code></label>
                 <textarea name="paths" rows="3" class="seo-input" style="font-family:monospace; font-size:13px;">{{ cfg.paths|join('\n') }}</textarea>
             </div>
         </div>
         <div style="display:flex; gap:32px; margin-top:18px; flex-wrap:wrap;">
-            {{ ui.seo_switch('show_desktop', cfg.show_desktop, 'Visible en escritorio') }}
-            {{ ui.seo_switch('show_mobile', cfg.show_mobile, 'Visible en móvil') }}
+            {{ ui.seo_switch('show_desktop', cfg.show_desktop, t('whatsapp_visible_desktop')) }}
+            {{ ui.seo_switch('show_mobile', cfg.show_mobile, t('whatsapp_visible_mobile')) }}
         </div>
     </div>
 
     <div class="seo-form-actions">
         <button type="submit" class="btn btn-primary" style="padding:11px 26px;">
-            <i data-lucide="save" style="width:16px;"></i> Guardar configuración
+            <i data-lucide="save" style="width:16px;"></i> {{ t('whatsapp_save_settings') }}
         </button>
     </div>
 </form>

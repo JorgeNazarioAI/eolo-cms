@@ -1,0 +1,52 @@
+<details class="pb-form-details" data-responsive-design>
+    <summary>{{ t('responsive_design_title') }}</summary>
+    <p>{{ t('responsive_design_help') }}</p>
+    <p>{{ t('responsive_design_gradient_help') }}</p>
+    <button type="button" class="btn btn-outline" data-design-undo disabled>{{ t('responsive_design_undo') }}</button>
+    <button type="button" class="btn btn-outline" data-design-redo disabled>{{ t('responsive_design_redo') }}</button>
+    <p role="status" data-design-status></p>
+    <input type="hidden" name="settings[responsive_design_present]" value="1">
+    {% for device in ['desktop', 'tablet', 'mobile'] %}
+        {% set device_label = t('responsive_design_device_' ~ device) %}
+        <details class="pb-form-details">
+            <summary>{{ device_label }}</summary>
+            <fieldset>
+                <legend>{{ device_label }}</legend>
+                {% for property, choices in responsive_design_fields() %}
+                    {% set value = section.settings.responsive_design[device][property]|default('') %}
+                    {% set property_key = property|replace({'-': '_', ' ': '_'}) %}
+                    <div class="form-group" data-design-field data-device="{{ device }}" data-device-label="{{ device_label }}" data-property="{{ property }}"
+                         data-local-label="{{ t('responsive_design_override_local') }}"
+                         data-inherited-label="{{ t('responsive_design_override_inherited') }}"
+                         data-from-label="{{ t('responsive_design_override_from') }}">
+                        {% set control_id = 'responsive_' ~ device ~ '_' ~ property_key %}
+                        <label for="{{ control_id }}">{{ t('responsive_design_field_' ~ property_key) }}</label>
+                        {% if choices == 'media' %}
+                            <select id="{{ control_id }}" class="media-picker" data-kind="image" name="settings[responsive_design][{{ device }}][{{ property }}]">
+                                <option value="">{{ t('responsive_design_inherit') }}</option>
+                                {% for file in media|filter(file => file.kind == 'image') %}
+                                    <option value="{{ file.id }}" data-url="{{ file.url }}"{% if value == file.id %} selected{% endif %}>{{ file.title|default(file.url) }}</option>
+                                {% endfor %}
+                            </select>
+                        {% elseif choices is iterable %}
+                            <select id="{{ control_id }}" name="settings[responsive_design][{{ device }}][{{ property }}]">
+                                <option value="">{{ t('responsive_design_inherit') }}</option>
+                                {% for choice in choices %}
+                                    {% set choice_key = choice|replace({'-': '_', ' ': '_'}) %}
+                                    <option value="{{ choice }}"{% if value == choice %} selected{% endif %}>{{ t('responsive_design_choice_' ~ choice_key) }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input id="{{ control_id }}" type="text" name="settings[responsive_design][{{ device }}][{{ property }}]" value="{{ value }}" maxlength="{{ property == 'gradient-stops' ? 256 : 16 }}" placeholder="{{ property == 'gradient-stops' ? '#123456@0%,#abcdef@50%,#ffffff@100%' : t('responsive_design_inherit') }}">
+                        {% endif %}
+                        <div class="responsive-design-inheritance">
+                            <span role="status" data-override-status>{{ value ? t('responsive_design_override_local') : t('responsive_design_override_inherited') }}</span>
+                            <button type="button" class="btn btn-outline" data-clear-override aria-label="{{ t('responsive_design_override_clear_aria') }}: {{ t('responsive_design_field_' ~ property_key) }} ({{ device_label }})"{% if not value %} disabled{% endif %}>{{ t('responsive_design_use_inherited') }}</button>
+                        </div>
+                    </div>
+                {% endfor %}
+                <button type="button" class="btn btn-outline" data-reset-device>{{ t('responsive_design_reset') }} {{ device_label }}</button>
+            </fieldset>
+        </details>
+    {% endfor %}
+</details>

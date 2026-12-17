@@ -18,7 +18,7 @@
         body {
             background-color: var(--bg-light);
             display: flex; align-items: center; justify-content: center;
-            min-height: 100vh; color: var(--text-main);
+            min-height: 100vh; color: var(--brand-navy);
         }
         .login-card {
             background: var(--brand-navy); padding: 40px; border-radius: 16px;
@@ -66,9 +66,9 @@
     </style>
 </head>
 <body>
-    <main class="login-card">
+    <div class="login-card">
         <div class="login-header">
-            <img src="{{ asset('imag/logo-eolo-web-white.svg') }}" alt="{{ SITENAME }}" width="400" height="100">
+            <img src="{{ asset('imag/logo-eolo-web-white.svg') }}" alt="{{ SITENAME }}">
             <h1>Panel Administrativo</h1>
         </div>
 
@@ -90,6 +90,6 @@
             <button type="submit" class="btn-login">Iniciar Sesión</button>
         </form>
         <p style="margin-top:18px;text-align:center;font-size:13px;"><a href="{{ url('admin/forgot-password') }}" style="color:#c8e1f4;">¿Olvidaste tu contraseña?</a></p>
-    </main>
+    </div>
 </body>
 </html>

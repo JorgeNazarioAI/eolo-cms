@@ -1,0 +1,20 @@
+{# Resolve the initial theme before the browser's preload scanner selects an image. #}
+{% set themed = not primary %}
+{% set dark = primary or public_theme|default('light') == 'dark' %}
+{% set compact = mobile_logo.mobile_logo_mode == 'compact' %}
+{% set small_dark = compact ? mobile_dark : site_logo_dark %}
+{% set small_light = compact ? mobile_light : site_logo_light %}
+<picture>
+    {% if hidden_mobile %}
+        <source media="(max-width: 992px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+    {% else %}
+        {% if themed and public_theme|default('light') == 'auto' %}
+            <source data-auto media="(max-width: 992px) and (prefers-color-scheme: dark)" srcset="{{ small_dark }}">
+        {% endif %}
+        <source data-mobile media="(max-width: 992px)" srcset="{{ dark ? small_dark : small_light }}" data-dark="{{ small_dark }}" data-light="{{ small_light }}">
+    {% endif %}
+    {% if themed and public_theme|default('light') == 'auto' %}
+        <source data-auto media="(prefers-color-scheme: dark)" srcset="{{ site_logo_dark }}">
+    {% endif %}
+    <img {% if classic %}id="header-logo"{% endif %} src="{{ dark ? site_logo_dark : site_logo_light }}" width="240" height="{{ height }}" alt="{{ SITENAME }}">
+</picture>

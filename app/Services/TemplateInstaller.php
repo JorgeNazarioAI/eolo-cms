@@ -96,6 +96,9 @@ final class TemplateInstaller
 
             $database = $this->loadDatabaseJson($tmp, $manifest);
             $errors = TemplateValidator::validateDatabase($database);
+            if (TemplateValidator::usesComposition($database) && !$this->supportsCompositionStorage()) {
+                $errors[] = 'destination_schema_missing_composition';
+            }
             if ($errors) {
                 return ['ok' => false, 'manifest' => $manifest, 'counts' => [], 'warnings' => [], 'errors' => $errors];
             }
@@ -161,6 +164,9 @@ final class TemplateInstaller
                 $database = $this->loadDatabaseJson($tmp, $manifest);
 
                 $errors = TemplateValidator::validateDatabase($database);
+                if (TemplateValidator::usesComposition($database) && !$this->supportsCompositionStorage()) {
+                    $errors[] = 'destination_schema_missing_composition';
+                }
                 if ($errors) throw new \RuntimeException('Contenido de plantilla inválido: ' . implode(', ', $errors));
 
                 // Take the automatic pre-install backup.
@@ -208,7 +214,7 @@ final class TemplateInstaller
                         $this->idMap['reusable_sections'][(int) $block['id']] = $this->insertReusable($block);
                         $inserted['reusable_sections']++;
                     }
-                    foreach ($database['sections'] ?? [] as $section) {
+                    foreach ($this->sectionsForInsert($database['sections'] ?? []) as $section) {
                         $newId = $this->insertSection($section);
                         if (!$newId) throw new \RuntimeException('No se pudo importar el bloque #' . (int) ($section['id'] ?? 0));
                         $this->idMap['sections'][(int) $section['id']] = $newId;
@@ -224,6 +230,14 @@ final class TemplateInstaller
                     }
                     // 6. settings — REPLACE INTO; per scope these are design-only
                     foreach (TemplateValidator::designSettings($database['settings'] ?? []) as $key => $jsonValue) {
+                        if ($key === BrandColorLibrary::KEY) {
+                            $query = $pdo->prepare('SELECT value FROM settings WHERE `key` = ? FOR UPDATE');
+                            $query->execute([$key]);
+                            $stored = $query->fetchColumn();
+                            $current = BrandColorLibrary::fromStorage(is_string($stored) ? json_decode($stored, true) : null);
+                            $imported = BrandColorLibrary::normalize(json_decode((string) $jsonValue, true, 32, JSON_THROW_ON_ERROR));
+                            $jsonValue = json_encode(BrandColorLibrary::merge($current, $imported), JSON_THROW_ON_ERROR);
+                        }
                         if ($this->upsertSetting((string) $key, (string) $jsonValue)) {
                             $inserted['settings']++;
                         }
@@ -236,8 +250,10 @@ final class TemplateInstaller
                     throw $e;
                 }
 
-                // Refresh custom icon manifest so frontend picks up new icons.
-                (new CustomIconModel())->regenerateManifest();
+                // Refresh the manifest only when this package imported icons.
+                if ($inserted['custom_icons'] > 0) {
+                    (new CustomIconModel())->regenerateManifest();
+                }
 
                 // Caches.
                 (new \App\Core\CacheService())->clearAll();
@@ -556,15 +572,32 @@ final class TemplateInstaller
         $newPageId = $this->idMap['pages'][(int) ($s['page_id'] ?? 0)] ?? null;
         if (!$newPageId) return null;
 
+        $hasCompositionStorage = $this->supportsCompositionStorage();
+        $parentSourceId = ($s['parent_section_id'] ?? null) === null || ($s['parent_section_id'] ?? '') === ''
+            ? null : (int) $s['parent_section_id'];
+        if ($parentSourceId !== null && !$hasCompositionStorage) {
+            throw new \RuntimeException('La base de destino no admite filas de composición.');
+        }
+        $parentId = null;
+        if ($parentSourceId !== null) {
+            $parentId = $this->idMap['sections'][$parentSourceId] ?? null;
+            if (!$parentId) throw new \RuntimeException('No se pudo resolver la fila padre #' . $parentSourceId);
+        }
+
         // Rewrite media_id refs in content_json/settings_json via idMap.
         $contentRewritten  = $this->sectionContent($s);
         $settingsRewritten = SectionMedia::remapJson((string) ($s['settings_json'] ?? '{}'), $this->idMap['media']);
 
+        $columns = '(page_id, reusable_id, title, type, sort_order, is_enabled, content_json, settings_json';
+        $values = '(:pid, :reusable_id, :title, :type, :order, :enabled, :content, :settings';
+        if ($hasCompositionStorage) {
+            $columns .= ', parent_section_id, parent_slot';
+            $values .= ', :parent_section_id, :parent_slot';
+        }
+        $columns .= ')';
+        $values .= ')';
         $this->db->query(
-            "INSERT INTO sections
-                (page_id, reusable_id, title, type, sort_order, is_enabled, content_json, settings_json)
-             VALUES
-                (:pid, :reusable_id, :title, :type, :order, :enabled, :content, :settings)"
+            "INSERT INTO sections {$columns} VALUES {$values}"
         );
         $this->db->bind(':pid',     $newPageId);
         $this->db->bind(':reusable_id', $this->idMap['reusable_sections'][(int) ($s['reusable_id'] ?? 0)] ?? null);
@@ -574,7 +607,61 @@ final class TemplateInstaller
         $this->db->bind(':enabled', (int) ($s['is_enabled'] ?? 1));
         $this->db->bind(':content', $contentRewritten);
         $this->db->bind(':settings', $settingsRewritten);
+        if ($hasCompositionStorage) {
+            $this->db->bind(':parent_section_id', $parentId);
+            $this->db->bind(':parent_slot', $parentId === null ? null : (string) ($s['parent_slot'] ?? ''));
+        }
         return $this->db->execute() ? (int) $this->db->lastInsertId() : null;
+    }
+
+    private function supportsCompositionStorage(): bool
+    {
+        try {
+            $columns = [];
+            foreach ($this->db->getPdo()->query('SHOW COLUMNS FROM sections')->fetchAll(\PDO::FETCH_ASSOC) as $column) {
+                $columns[(string) $column['Field']] = true;
+            }
+            return isset($columns['parent_section_id'], $columns['parent_slot']);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Keep input order within sibling groups while ensuring every parent is inserted first. */
+    private function sectionsForInsert(array $sections): array
+    {
+        $byId = [];
+        foreach ($sections as $section) {
+            if (is_array($section) && isset($section['id'])) $byId[(int) $section['id']] = $section;
+        }
+        $depthOf = static function (array $section) use ($byId): int {
+            $depth = 0;
+            $parent = (int) ($section['parent_section_id'] ?? 0);
+            $seen = [];
+            while ($parent > 0 && isset($byId[$parent]) && !isset($seen[$parent])) {
+                $seen[$parent] = true;
+                $depth++;
+                $parent = (int) ($byId[$parent]['parent_section_id'] ?? 0);
+            }
+            return $depth;
+        };
+        $indexed = [];
+        foreach (array_values($sections) as $index => $section) {
+            if (!is_array($section)) continue;
+            $indexed[] = ['index' => $index, 'row' => $section, 'depth' => $depthOf($section)];
+        }
+        usort($indexed, static fn (array $a, array $b): int =>
+            [
+                (int) ($a['row']['page_id'] ?? 0), $a['depth'],
+                (int) ($a['row']['parent_section_id'] ?? 0), (string) ($a['row']['parent_slot'] ?? ''),
+                (int) ($a['row']['sort_order'] ?? 0), (int) ($a['row']['id'] ?? $a['index']),
+            ] <=> [
+                (int) ($b['row']['page_id'] ?? 0), $b['depth'],
+                (int) ($b['row']['parent_section_id'] ?? 0), (string) ($b['row']['parent_slot'] ?? ''),
+                (int) ($b['row']['sort_order'] ?? 0), (int) ($b['row']['id'] ?? $b['index']),
+            ]
+        );
+        return array_column($indexed, 'row');
     }
 
     private function insertNavMenu(array $n): ?int
@@ -682,29 +769,22 @@ final class TemplateInstaller
         }
 
         $pdo = $this->db->getPdo();
-        // Fixed allowlist: the JSON on disk never decides which tables or
-        // columns reach the SQL string.
-        $allowedTables = ['sections', 'pages', 'nav_menus', 'custom_icons', 'media', 'settings', 'custom_form_fields', 'custom_forms', 'reusable_sections'];
         $pdo->beginTransaction();
         try {
             // Order matters: child tables first.
             $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
-            foreach ($allowedTables as $tbl) {
+            foreach (['sections', 'pages', 'nav_menus', 'custom_icons', 'media', 'settings', 'custom_form_fields', 'custom_forms', 'reusable_sections'] as $tbl) {
                 if (!array_key_exists($tbl, $data['tables'])) continue;
-                $pdo->exec("DELETE FROM `$tbl`");
+                $pdo->exec("DELETE FROM $tbl");
             }
             foreach ($data['tables'] as $tbl => $rows) {
-                if (!in_array($tbl, $allowedTables, true) || !is_array($rows)) continue;
-                $existingColumns = $pdo->query("SHOW COLUMNS FROM `$tbl`")->fetchAll(\PDO::FETCH_COLUMN, 0);
+                if (!is_array($rows)) continue;
                 foreach ($rows as $row) {
-                    if (!is_array($row)) continue;
-                    $cols = array_values(array_intersect(array_keys($row), $existingColumns));
-                    if (!$cols) continue;
+                    $cols = array_keys($row);
                     $colsSql = '`' . implode('`,`', $cols) . '`';
                     $vals = ':' . implode(', :', $cols);
-                    $params = [];
-                    foreach ($cols as $c) $params[':' . $c] = $row[$c];
-                    $pdo->prepare("INSERT INTO `$tbl` ($colsSql) VALUES ($vals)")->execute($params);
+                    $pdo->prepare("INSERT INTO `$tbl` ($colsSql) VALUES ($vals)")
+                        ->execute(array_combine(array_map(fn($c) => ':' . $c, $cols), array_values($row)));
                 }
             }
             $pdo->exec("SET FOREIGN_KEY_CHECKS=1");

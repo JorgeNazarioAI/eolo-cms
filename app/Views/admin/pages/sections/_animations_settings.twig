@@ -3,12 +3,12 @@
 
 {% set sp = settings.spacing|default({}) %}
 {% set spOpts = {'none':'Ninguno','sm':'Pequeño','md':'Mediano','lg':'Grande','xl':'Extra Grande'} %}
-<div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-        <i data-lucide="move-vertical" class="u-icon-18"></i> Altura y Espaciado (Relleno)
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="move-vertical" style="width: 18px;"></i> Altura y Espaciado (Relleno)
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Relleno Superior (Padding Top)</label>
             {% set padTop = settings.padding_top|default('') %}
             <select name="settings[padding_top]">
@@ -19,7 +19,7 @@
                 <option value="large"  {{ padTop == 'large'  ? 'selected' }}>Grande (120px)</option>
             </select>
         </div>
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Relleno Inferior (Padding Bottom)</label>
             {% set padBottom = settings.padding_bottom|default('') %}
             <select name="settings[padding_bottom]">
@@ -33,12 +33,12 @@
     </div>
 </div>
 
-<div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-        <i data-lucide="monitor-smartphone" class="u-icon-18"></i> Visibilidad y Espaciado (Responsive)
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="monitor-smartphone" style="width: 18px;"></i> Visibilidad y Espaciado (Responsive)
     </h4>
 
-    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Ocultar esta sección en…</label>
+    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Ocultar esta sección en…</label>
     <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:18px;">
         <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
             <input type="checkbox" name="settings[hide][desktop]" value="1" {{ settings.hide.desktop|default(false) ? 'checked' }}> Escritorio
@@ -53,13 +53,13 @@
 
     <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; margin-bottom:18px;">
         <input type="checkbox" name="settings[reverse_mobile]" value="1" {{ settings.reverse_mobile|default(false) ? 'checked' }}>
-        Invertir orden de columnas en móvil <span style="color:var(--text-muted);">(para secciones de dos columnas)</span>
+        Invertir orden de columnas en móvil <span style="color:#94a3b8;">(para secciones de dos columnas)</span>
     </label>
 
-    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Márgenes y rellenos extra</label>
+    <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:8px;">Márgenes y rellenos extra</label>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
         {% for edge, lbl in {'pt':'Relleno arriba','pb':'Relleno abajo','mt':'Margen arriba','mb':'Margen abajo'} %}
-            <div class="form-group u-mb-0">
+            <div class="form-group" style="margin-bottom:0;">
                 <label style="font-size:12px;">{{ lbl }}</label>
                 {% set cur = attribute(sp, edge)|default('none') %}
                 <select name="settings[spacing][{{ edge }}]">
@@ -72,11 +72,12 @@
     </div>
 </div>
 
-<div data-editor-group="design" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-        <i data-lucide="palette" class="u-icon-18"></i> Color de Fondo
+{% if not skip_section_background|default(false) %}
+<div data-editor-group="design" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="palette" style="width: 18px;"></i> Color de Fondo
     </h4>
-    <div class="form-group u-mb-0">
+    <div class="form-group" style="margin-bottom:0;">
         <label>Color (Hex, RGB o Nombre)</label>
         <div style="display: flex; align-items: center; gap: 10px;">
             <input type="color"
@@ -89,16 +90,17 @@
                    class="bg-color-text">
             <button type="button" class="btn btn-outline bg-color-clear" style="padding: 8px 12px; font-size: 13px;">Borrar</button>
         </div>
-        <p style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">Selecciona el color de fondo para esta sección. Si lo dejas vacío, usará el fondo por defecto.</p>
+        <p style="font-size: 11px; color: #666; margin-top: 5px;">Selecciona el color de fondo para esta sección. Si lo dejas vacío, usará el fondo por defecto.</p>
     </div>
 </div>
+{% endif %}
 
-<div data-editor-group="advanced" style="background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 30px;">
-    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-        <i data-lucide="sparkles" class="u-icon-18"></i> Animaciones de Entrada
+<div data-editor-group="advanced" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-top: 30px;">
+    <h4 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-navy);">
+        <i data-lucide="sparkles" style="width: 18px;"></i> Animaciones de Entrada
     </h4>
     <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Tipo</label>
             {% set animType = settings.animation.type|default('') %}
             <select name="settings[animation][type]">
@@ -109,17 +111,17 @@
                 <option value="zoom"      {{ animType == 'zoom'      ? 'selected' }}>Zoom In</option>
             </select>
         </div>
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Duración (ms)</label>
             <input type="number" name="settings[animation][duration_ms]"
                    value="{{ settings.animation.duration_ms|default(800) }}" step="100" min="0">
         </div>
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Retraso (ms)</label>
             <input type="number" name="settings[animation][delay_ms]"
                    value="{{ settings.animation.delay_ms|default(0) }}" step="100" min="0">
         </div>
-        <div class="form-group u-mb-0">
+        <div class="form-group" style="margin-bottom:0;">
             <label>Repetir</label>
             {% set once = settings.animation.once is defined ? settings.animation.once : true %}
             <select name="settings[animation][once]">

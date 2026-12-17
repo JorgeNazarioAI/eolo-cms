@@ -13,6 +13,10 @@
  */
 namespace App\Core;
 
+use App\Core\Apps\AppManager;
+use App\Core\Apps\HookManager;
+use PDOException;
+
 /**
  * Cross-namespace slug collision detector for the CMS.
  *
@@ -46,11 +50,19 @@ class SlugValidator
     public function __construct(?\App\Core\Router $router = null)
     {
         $this->db = \App\Core\Database::getInstance();
-        $r = $router ?? \App\Core\Router::current();
-        if (!$r) {
-            throw new \RuntimeException('SlugValidator requires a live Router instance.');
+        $this->router = $router ?? Router::current() ?? $this->loadRoutesForCli();
+    }
+
+    /** Register the same routes without dispatching a request or altering App status. */
+    private function loadRoutesForCli(): Router
+    {
+        $router = new Router(false);
+        $router->registerCoreRoutes();
+        if ($this->db->getPdo()->query("SHOW TABLES LIKE 'apps'")->fetchColumn()) {
+            (new AppManager())->boot($router, new HookManager(), deactivateOnFailure: false);
         }
-        $this->router = $r;
+        $router->add('maintenance-access', 'HomeController@maintenanceAccess');
+        return $router;
     }
 
     /** Normalize a slug: lowercase, kebab-case, ascii-ish. */
@@ -112,17 +124,23 @@ class SlugValidator
 
         // 2. Already owned in this namespace's table (UNIQUE-backed: check ALL
         //    rows incl. soft-deleted, since the DB constraint blocks them too).
-        $this->db->query("SELECT id FROM {$cfg['table']} WHERE LOWER(slug) = :s"
+        $pdo = $this->db->getPdo();
+        $query = $pdo->prepare("SELECT id FROM {$cfg['table']} WHERE LOWER(slug) = :s"
             . ($excludeId !== null ? " AND id != :ex" : "") . " LIMIT 1");
-        $this->db->bind(':s', $slug);
-        if ($excludeId !== null) $this->db->bind(':ex', $excludeId);
-        if ($this->db->single()) return 'taken';
+        $params = $excludeId === null ? ['s' => $slug] : ['s' => $slug, 'ex' => $excludeId];
+        $query->execute($params);
+        if ($query->fetchColumn() !== false) return 'taken';
 
         // 3. An enabled redirect already claims this full path.
         $fullPath = '/' . ($prefix . $slug);
-        $this->db->query("SELECT id FROM redirects WHERE from_path = :p AND is_enabled = 1 LIMIT 1");
-        $this->db->bind(':p', $fullPath);
-        if ($this->db->single()) return 'redirect';
+        try {
+            $query = $pdo->prepare('SELECT id FROM redirects WHERE from_path = ? AND is_enabled = 1 LIMIT 1');
+            $query->execute([$fullPath]);
+            if ($query->fetchColumn() !== false) return 'redirect';
+        } catch (PDOException $e) {
+            // The redirects table is optional until the schema migration is applied.
+            if ($e->getCode() !== '42S02') throw $e;
+        }
 
         return null;
     }
@@ -145,7 +163,10 @@ class SlugValidator
         if (isset($semantic[$slug])) $seed = $semantic[$slug];
 
         // Numeric fallbacks always available.
-        foreach (range(2, 50) as $n) $seed[] = $slug . '-' . $n;
+        foreach (range(2, 50) as $n) {
+            $suffix = '-' . $n;
+            $seed[] = rtrim(substr($slug, 0, 200 - strlen($suffix)), '-') . $suffix;
+        }
 
         foreach ($seed as $cand) {
             $cand = self::normalize($cand);
@@ -164,10 +185,16 @@ class SlugValidator
      */
     public function resolve(string $rawSlug, string $type = 'page', ?int $excludeId = null): string
     {
-        $r = $this->check($rawSlug, $type, $excludeId);
+        $type = isset(self::TYPES[$type]) ? $type : 'page';
+        $r = $this->check(substr(self::normalize($rawSlug), 0, 200), $type, $excludeId);
         if ($r['available']) return $r['slug'];
         if (!empty($r['suggested'])) return $r['suggested'][0];
-        // Last-resort unique suffix (mirrors PageModel::dedupSlug fallback).
-        return self::normalize($r['slug']) . '-' . bin2hex(random_bytes(3));
+        // Check even randomly generated candidates before returning one.
+        $base = rtrim(substr($r['slug'], 0, 193), '-') ?: $type;
+        for ($i = 0; $i < 5; $i++) {
+            $candidate = $base . '-' . bin2hex(random_bytes(3));
+            if ($this->collision($candidate, $type, $excludeId) === null) return $candidate;
+        }
+        throw new \DomainException('No se encontró un slug disponible.');
     }
 }

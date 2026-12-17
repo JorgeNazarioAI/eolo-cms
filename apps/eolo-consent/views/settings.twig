@@ -20,14 +20,15 @@
 {% endmacro %}
 
 {% block content %}
+<p><a class="btn btn-outline" href="{{ url('admin/apps/eolo-consent/measurement') }}">{{ t('consent_measurement_link') }}</a></p>
 {% import _self as ui %}
 <div class="seo-page-head">
     <div>
-        <h1><i data-lucide="cookie"></i> Cookies / RGPD</h1>
-        <p>Banner de consentimiento conforme al RGPD con preferencias granulares e inyección condicional de scripts de seguimiento.</p>
+        <h1><i data-lucide="cookie"></i> {{ t('consent_title') }}</h1>
+        <p>{{ t('consent_intro') }}</p>
     </div>
     <a href="{{ preview_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 16px;">
-        <i data-lucide="external-link" style="width:15px;"></i> Ver sitio
+        <i data-lucide="external-link" style="width:15px;"></i> {{ t('consent_view_site') }}
     </a>
 </div>
 
@@ -44,16 +45,16 @@
 
     {# ── General ─────────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="settings"></i> General</h3>
-        <div style="margin-bottom:18px;">{{ ui.seo_switch('enabled', cfg.enabled, 'Mostrar el banner de cookies en la web pública') }}</div>
+        <h3 class="seo-section-title"><i data-lucide="settings"></i> {{ t('general') }}</h3>
+        <div style="margin-bottom:18px;">{{ ui.seo_switch('enabled', cfg.enabled, t('consent_show_banner')) }}</div>
         <div class="seo-form-grid">
             <div class="seo-field">
-                <label>Posición</label>
+                <label>{{ t('consent_position') }}</label>
                 <select name="position">
-                    <option value="right"  {{ cfg.position == 'right'  ? 'selected' }}>Abajo derecha</option>
-                    <option value="left"   {{ cfg.position == 'left'   ? 'selected' }}>Abajo izquierda</option>
-                    <option value="center" {{ cfg.position == 'center' ? 'selected' }}>Abajo centrado</option>
-                    <option value="full"   {{ cfg.position == 'full'   ? 'selected' }}>Barra ancho completo</option>
+                    <option value="right"  {{ cfg.position == 'right'  ? 'selected' }}>{{ t('consent_position_bottom_right') }}</option>
+                    <option value="left"   {{ cfg.position == 'left'   ? 'selected' }}>{{ t('consent_position_bottom_left') }}</option>
+                    <option value="center" {{ cfg.position == 'center' ? 'selected' }}>{{ t('consent_position_bottom_center') }}</option>
+                    <option value="full"   {{ cfg.position == 'full'   ? 'selected' }}>{{ t('consent_position_full_width') }}</option>
                 </select>
             </div>
         </div>
@@ -61,65 +62,65 @@
 
     {# ── Colores ─────────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="palette"></i> Colores del banner</h3>
+        <h3 class="seo-section-title"><i data-lucide="palette"></i> {{ t('consent_banner_colors') }}</h3>
         <div class="seo-form-grid">
-            {{ ui.color_field('accent_color',   'Acento (botones, enlaces, interruptor)', cfg.accent_color) }}
-            {{ ui.color_field('btn_text_color', 'Texto del botón principal', cfg.btn_text_color) }}
-            {{ ui.color_field('title_color',    'Color del título', cfg.title_color) }}
-            {{ ui.color_field('text_color',     'Color del texto', cfg.text_color) }}
-            {{ ui.color_field('bg_color',       'Fondo del banner', cfg.bg_color) }}
-            {{ ui.color_field('border_color',   'Marco / bordes', cfg.border_color) }}
+            {{ ui.color_field('accent_color',   t('consent_color_accent'), cfg.accent_color) }}
+            {{ ui.color_field('btn_text_color', t('consent_color_button_text'), cfg.btn_text_color) }}
+            {{ ui.color_field('title_color',    t('consent_color_title'), cfg.title_color) }}
+            {{ ui.color_field('text_color',     t('consent_color_text'), cfg.text_color) }}
+            {{ ui.color_field('bg_color',       t('consent_color_background'), cfg.bg_color) }}
+            {{ ui.color_field('border_color',   t('consent_color_border'), cfg.border_color) }}
             <div class="seo-field">
-                <label>Opacidad del fondo: <strong id="bg-op-val">{{ cfg.bg_opacity }}%</strong></label>
+                <label>{{ t('consent_background_opacity') }}: <strong id="bg-op-val">{{ cfg.bg_opacity }}%</strong></label>
                 <input type="range" name="bg_opacity" min="0" max="100" value="{{ cfg.bg_opacity }}"
                        class="seo-input" data-value-target="bg-op-val" data-value-suffix="%">
             </div>
             <div class="seo-field">
-                <label>Opacidad del marco: <strong id="bd-op-val">{{ cfg.border_opacity }}%</strong></label>
+                <label>{{ t('consent_border_opacity') }}: <strong id="bd-op-val">{{ cfg.border_opacity }}%</strong></label>
                 <input type="range" name="border_opacity" min="0" max="100" value="{{ cfg.border_opacity }}"
                        class="seo-input" data-value-target="bd-op-val" data-value-suffix="%">
             </div>
         </div>
         <p style="font-size:12.5px; color:var(--text-muted); margin:14px 0 0;">
             <i data-lucide="info" style="width:14px;vertical-align:-2px;"></i>
-            El fondo conserva el desenfoque tipo cristal; baja su opacidad para que se vea más translúcido.
+            {{ t('consent_opacity_help') }}
         </p>
     </div>
 
     {# ── Textos del banner ───────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="type"></i> Textos del banner</h3>
+        <h3 class="seo-section-title"><i data-lucide="type"></i> {{ t('consent_banner_texts') }}</h3>
         <div class="seo-form-grid">
             <div class="seo-field seo-col-full">
-                <label>Título</label>
+                <label>{{ t('consent_field_title') }}</label>
                 <input type="text" name="title" value="{{ cfg.title }}" class="seo-input">
             </div>
             <div class="seo-field seo-col-full">
-                <label>Mensaje</label>
+                <label>{{ t('consent_field_message') }}</label>
                 <textarea name="message" rows="3" class="seo-input">{{ cfg.message }}</textarea>
             </div>
             <div class="seo-field">
-                <label>Texto "Aceptar todo"</label>
+                <label>{{ t('consent_field_accept_all') }}</label>
                 <input type="text" name="accept_label" value="{{ cfg.accept_label }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Texto "Rechazar todo"</label>
+                <label>{{ t('consent_field_reject_all') }}</label>
                 <input type="text" name="reject_label" value="{{ cfg.reject_label }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Texto "Configurar"</label>
+                <label>{{ t('consent_field_settings') }}</label>
                 <input type="text" name="settings_label" value="{{ cfg.settings_label }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Texto "Guardar preferencias"</label>
+                <label>{{ t('consent_field_save_preferences') }}</label>
                 <input type="text" name="save_label" value="{{ cfg.save_label }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>Texto del enlace de política</label>
+                <label>{{ t('consent_field_policy_label') }}</label>
                 <input type="text" name="policy_label" value="{{ cfg.policy_label }}" class="seo-input">
             </div>
             <div class="seo-field">
-                <label>URL de la política de privacidad</label>
+                <label>{{ t('consent_field_policy_url') }}</label>
                 <input type="text" name="policy_url" value="{{ cfg.policy_url }}" placeholder="/politica-de-privacidad" class="seo-input">
             </div>
         </div>
@@ -127,18 +128,18 @@
 
     {# ── Categorías ──────────────────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="sliders-horizontal"></i> Descripciones de categorías</h3>
+        <h3 class="seo-section-title"><i data-lucide="sliders-horizontal"></i> {{ t('consent_category_descriptions') }}</h3>
         <div class="seo-form-grid">
             <div class="seo-field seo-col-full">
-                <label>Necesarias <span style="color:var(--text-muted);font-weight:400;">(siempre activas)</span></label>
+                <label>{{ t('consent_category_necessary') }} <span style="color:var(--text-muted);font-weight:400;">({{ t('consent_always_active') }})</span></label>
                 <textarea name="cat_necessary_desc" rows="2" class="seo-input">{{ cfg.cat_necessary_desc }}</textarea>
             </div>
             <div class="seo-field seo-col-full">
-                <label>Analíticas</label>
+                <label>{{ t('consent_category_analytics') }}</label>
                 <textarea name="cat_analytics_desc" rows="2" class="seo-input">{{ cfg.cat_analytics_desc }}</textarea>
             </div>
             <div class="seo-field seo-col-full">
-                <label>Marketing</label>
+                <label>{{ t('consent_category_marketing') }}</label>
                 <textarea name="cat_marketing_desc" rows="2" class="seo-input">{{ cfg.cat_marketing_desc }}</textarea>
             </div>
         </div>
@@ -146,24 +147,24 @@
 
     {# ── Scripts condicionales ───────────────────────────────────────── #}
     <div class="seo-glass-card">
-        <h3 class="seo-section-title"><i data-lucide="code-2"></i> Scripts de seguimiento</h3>
+        <h3 class="seo-section-title"><i data-lucide="code-2"></i> {{ t('consent_tracking_scripts') }}</h3>
         <p style="font-size:13px; color:var(--text-muted); margin:-6px 0 16px;">
-            Pega aquí el código completo (incluyendo las etiquetas <code>&lt;script&gt;</code>). Solo se inyectará si el visitante acepta la categoría correspondiente. No se carga nada antes del consentimiento.
+            {{ t('consent_scripts_help_before') }} <code>&lt;script&gt;</code> {{ t('consent_scripts_help_after') }}
         </p>
         <div class="seo-field seo-col-full">
-            <label>Analíticas — ej. Google Analytics 4 (GA4)</label>
+            <label>{{ t('consent_analytics_example') }}</label>
             <textarea name="analytics_scripts" rows="6" class="seo-input" style="font-family:monospace; font-size:12.5px;" placeholder="&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXX&quot;&gt;&lt;/script&gt;
 &lt;script&gt;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXX');&lt;/script&gt;">{{ cfg.analytics_scripts }}</textarea>
         </div>
         <div class="seo-field seo-col-full" style="margin-top:14px;">
-            <label>Marketing — ej. Meta (Facebook) Pixel</label>
+            <label>{{ t('consent_marketing_example') }}</label>
             <textarea name="marketing_scripts" rows="6" class="seo-input" style="font-family:monospace; font-size:12.5px;" placeholder="&lt;script&gt;!function(f,b,e,v,n,t,s){...}&lt;/script&gt;">{{ cfg.marketing_scripts }}</textarea>
         </div>
     </div>
 
     <div class="seo-form-actions">
         <button type="submit" class="btn btn-primary" style="padding:11px 26px;">
-            <i data-lucide="save" style="width:16px;"></i> Guardar configuración
+            <i data-lucide="save" style="width:16px;"></i> {{ t('consent_save_settings') }}
         </button>
     </div>
 </form>

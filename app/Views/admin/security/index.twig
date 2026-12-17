@@ -3,7 +3,7 @@
 {% block content %}
     <div class="page-header">
         <h1>Security Dashboard</h1>
-        <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
+        <button type="button" class="btn btn-outline" data-open-modal="sec-help"
                 style="font-size: 13px;">
             <i data-lucide="help-circle" style="width:14px; vertical-align: middle;"></i> ¿Qué protege cada parte?
         </button>
@@ -16,7 +16,7 @@
                 <i data-lucide="shield" style="width:22px; height: 22px;"></i>
             </div>
             <div style="flex: 1;">
-                <strong style="font-size: 14px; color: var(--text-main);">Cómo te protege Eolo Web</strong>
+                <strong style="font-size: 14px;">Cómo te protege Eolo Web</strong>
                 <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0;">
                     Este panel agrupa las tres capas activas en este sitio:
                     <strong>integridad</strong> (detecta archivos manipulados),
@@ -26,7 +26,7 @@
                 </p>
             </div>
             <div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn btn-outline btn-contrast" data-open-modal="sec-help"
+                <button type="button" class="btn btn-outline" data-open-modal="sec-help"
                         style="font-size: 12px; padding: 6px 12px; white-space: nowrap;">
                     Ver guía completa
                 </button>
@@ -55,7 +55,11 @@
                     </p>
                 </div>
                 <div style="display: flex; gap: 10px;">
-                    <a href="{{ url('admin/security/run-scan') }}" class="btn btn-primary">Iniciar Escaneo</a>
+                    <form action="{{ url('admin/security/run-scan') }}" method="post">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-primary">Iniciar Escaneo</button>
+                    </form>
+                    <a href="{{ url('admin/security/report') }}" class="btn btn-outline">Último informe</a>
                     {% if is_super_admin %}
                         <form action="{{ url('admin/security/set-baseline') }}" method="post" data-confirm-submit="¿Actualizar la línea base con el estado actual de los archivos?">
                             {{ csrf_field() }}
@@ -70,9 +74,12 @@
                     </p>
                 </div>
                 {% if is_super_admin %}
-                    <a href="{{ url('admin/security/set-baseline') }}" class="btn btn-primary">Establecer Línea Base</a>
+                    <form action="{{ url('admin/security/set-baseline') }}" method="post">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-primary">Establecer Línea Base</button>
+                    </form>
                 {% else %}
-                    <p style="color: var(--text-muted); font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
+                    <p style="color: #666; font-size: 13px;">Se requiere un SUPER_ADMIN para inicializar la seguridad.</p>
                 {% endif %}
             {% endif %}
         </div>
@@ -115,11 +122,11 @@
                 <i data-lucide="key"></i> Seguridad de Acceso
             </h3>
             <ul style="list-style: none; padding: 0;">
-                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
                     <span style="font-size: 14px;">Protección Brute-Force</span>
                     <span class="tag tag-success">ACTIVO</span>
                 </li>
-                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                <li style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee;">
                     <span style="font-size: 14px;">Secure Sessions (HTTPOnly)</span>
                     <span class="tag tag-success">ACTIVO</span>
                 </li>
@@ -156,7 +163,7 @@
                 <p>El panel de seguridad cubre tres capas independientes. Cada una protege contra ataques distintos:</p>
 
                 <table class="tpl-table">
-                    <thead><tr><th scope="col">Sección</th><th scope="col">Qué protege</th><th scope="col">Tipo de ataque que detiene</th></tr></thead>
+                    <thead><tr><th>Sección</th><th>Qué protege</th><th>Tipo de ataque que detiene</th></tr></thead>
                     <tbody>
                         <tr>
                             <td><strong>Integridad de archivos</strong></td>
@@ -196,7 +203,7 @@
 
                 <h3>Qué detecta</h3>
                 <table class="tpl-table">
-                    <thead><tr><th scope="col">Tipo</th><th scope="col">Significa</th><th scope="col">Severidad típica</th></tr></thead>
+                    <thead><tr><th>Tipo</th><th>Significa</th><th>Severidad típica</th></tr></thead>
                     <tbody>
                         <tr><td><strong>Modificado</strong></td><td>Un archivo del baseline tiene un hash distinto</td><td>🟠 Alta si no hubo update legítimo</td></tr>
                         <tr><td><strong>Añadido</strong></td><td>Existe un archivo nuevo que no estaba</td><td>🟡 Media. Puede ser un asset legítimo o un webshell</td></tr>
@@ -255,7 +262,7 @@
                 <h3>Otros headers activos</h3>
                 <ul>
                     <li><code>Referrer-Policy: strict-origin-when-cross-origin</code> — no filtra URLs internas a sitios externos</li>
-                    <li><code>Strict-Transport-Security</code> (en producción HTTPS) — fuerza HTTPS; empieza en 5 minutos mientras se valida en este sitio, para subirse gradualmente después</li>
+                    <li><code>Strict-Transport-Security</code> (en producción HTTPS) — publica el max-age configurado por Eolo Web CMS</li>
                 </ul>
 
                 <h3>SVG y HTML enviados por usuarios</h3>
@@ -307,12 +314,12 @@
     </div>
 
     <style nonce="{{ csp_nonce() }}">
-    .sec-help-banner { background: rgba(59,130,246,.12); border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
+    .sec-help-banner { background: #eff6ff; border-left: 4px solid #2563eb; padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; }
     .sec-help-banner[hidden] { display: none !important; }
     .tpl-modal { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; }
     .tpl-modal[hidden] { display: none !important; }
     .tpl-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); }
-    .tpl-modal-card { position: relative; background: var(--white); padding: 22px; border-radius: 10px; max-height: 88vh; overflow:auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .tpl-modal-card { position: relative; background: var(--card-bg, #fff); padding: 22px; border-radius: 10px; max-height: 88vh; overflow:auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
     .tpl-help-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; overflow-x: auto; }
     .tpl-tab { background: none; border: none; padding: 10px 14px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
     .tpl-tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
@@ -322,10 +329,10 @@
     .tpl-tab-panel p { margin: 0 0 10px; color: var(--text-muted); }
     .tpl-tab-panel ul, .tpl-tab-panel ol { padding-left: 20px; margin: 0 0 12px; color: var(--text-muted); }
     .tpl-tab-panel li { margin-bottom: 4px; }
-    .tpl-tab-panel code { background: var(--bg-light); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    .tpl-tab-panel code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
     .tpl-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
     .tpl-table th, .tpl-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
-    .tpl-table th { background: var(--bg-light); font-weight: 600; }
+    .tpl-table th { background: #f8fafc; font-weight: 600; }
     </style>
 
     <script nonce="{{ csp_nonce() }}">
@@ -385,31 +392,24 @@
             <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
                 <i data-lucide="package-check"></i> Dependencias
             </h3>
-            {% if composer.ok %}
-                <p style="color: #059669; font-size: 14px; margin: 0 0 12px;"><strong>✓ Sin vulnerabilidades</strong></p>
-            {% else %}
-                <p style="color: #991b1b; font-size: 14px; margin: 0 0 12px;">
-                    <strong>{{ composer.advisories|length }} aviso(s) detectado(s)</strong>
-                </p>
-                <ul style="font-size: 12px; padding-left: 18px; margin: 0 0 12px;">
+            <p>{{ composer.summary }}</p>
+            {% if composer.stale|default(false) %}
+                <p><strong>Resultado vencido o de otro archivo composer.lock.</strong></p>
+            {% endif %}
+            {% if composer.advisories %}
+                <ul>
                     {% for a in composer.advisories|slice(0, 5) %}
-                        <li>
-                            <code>{{ a.package }}</code> — {{ a.cve ?: 'sin CVE' }}
-                            {% if a.link %}(<a href="{{ a.link }}" target="_blank" rel="noopener">detalles</a>){% endif %}
+                        <li><code>{{ a.package }}</code> — {{ a.cve ?: 'sin CVE' }}
+                            {% if a.link starts with 'https://' %}(<a href="{{ a.link }}" target="_blank" rel="noopener">detalles</a>){% endif %}
                         </li>
                     {% endfor %}
                 </ul>
             {% endif %}
-            <p style="font-size: 11px; color: var(--text-muted);">
-                {% if composer.cached %}Caché de 24h{% else %}Recién ejecutado{% endif %} · {{ composer.ran_at|slice(0,16)|replace({'T':' '}) }}
-            </p>
+            {% if composer.ran_at %}
+                <p>Última ejecución: {{ composer.ran_at|slice(0,16)|replace({'T':' '}) }} UTC</p>
+            {% endif %}
             {% if is_super_admin %}
-                <form method="POST" action="{{ url('admin/security/composer/refresh') }}" style="margin-top:10px;">
-                    {{ csrf_field() }}
-                    <button type="submit" class="btn btn-outline" style="font-size: 12px;">
-                        <i data-lucide="refresh-cw" style="width:13px;"></i> Re-ejecutar
-                    </button>
-                </form>
+                <p>Actualiza el resultado desde CLI con <code>php app/Commands/composer-audit.php</code>.</p>
             {% endif %}
         </div>
 
@@ -424,6 +424,9 @@
                 <p style="color: #991b1b; font-size: 14px; margin: 0 0 8px;"><strong>✗ Sitio sin HTTPS</strong></p>
             {% endif %}
             <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 8px;">{{ https_check.summary }}</p>
+            {% if https_check.hsts_max_age is defined and https_check.hsts_max_age is not null %}
+                <p>HSTS de Eolo Web CMS: {{ https_check.hsts_max_age }} s. Comprueba en la respuesta pública los encabezados añadidos por Apache o el proxy.</p>
+            {% endif %}
             {% if https_check.cert_expires_in_days is not null %}
                 <p style="font-size: 12px; color: {{ https_check.cert_expires_in_days <= 14 ? '#991b1b' : 'var(--text-muted)' }};">
                     Certificado: <code>{{ https_check.cert_subject }}</code><br>
@@ -453,20 +456,31 @@
     </div>
 
     {# ── Auditoría de filesystem ────────────────────────────────────────── #}
-    <div class="card" style="margin-top: 30px;">
+    <div id="filesystem-diagnostic" class="card" style="margin-top: 30px;">
         <h3 style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
             <i data-lucide="folder-lock"></i> Permisos del filesystem
-            {% if fs_audit.ok %}
+            {% if not fs_audit %}
+                <span class="tag">{{ t('security.filesystem_pending') }}</span>
+            {% elseif fs_audit.ok %}
                 <span class="tag tag-success">OK</span>
             {% else %}
-                <span class="tag" style="background:#fecaca; color:#991b1b;">FALLAS</span>
+                <span class="tag" style="background:#fecaca; color:#991b1b;">{{ t('security.filesystem_review') }}</span>
             {% endif %}
         </h3>
+        <form action="{{ url('admin/security/filesystem') }}" method="post">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-outline">{{ t('security.filesystem_check') }}</button>
+        </form>
+        {% if app.query.filesystem_error is defined %}
+            <p role="alert">{{ t('security.filesystem_save_error') }}</p>
+        {% endif %}
+        {% if fs_audit %}
+        <p>{{ t('security.filesystem_checked_at') }} <time datetime="{{ fs_audit.checked_at }}">{{ fs_audit.checked_at|date('Y-m-d H:i:s', 'UTC') }} UTC</time></p>
         <table style="width: 100%; font-size: 13px;">
-            <tr style="background:var(--bg-light);">
-                <th scope="col" style="padding: 8px; text-align: left;">Comprobación</th>
-                <th scope="col" style="padding: 8px; text-align: left;">Estado</th>
-                <th scope="col" style="padding: 8px; text-align: left;">Detalle</th>
+            <tr style="background:#f9fafb;">
+                <th style="padding: 8px; text-align: left;">Comprobación</th>
+                <th style="padding: 8px; text-align: left;">Estado</th>
+                <th style="padding: 8px; text-align: left;">Detalle</th>
             </tr>
             {% for c in fs_audit.checks %}
                 <tr style="border-top: 1px solid var(--border-color);">
@@ -482,6 +496,7 @@
                 </tr>
             {% endfor %}
         </table>
+        {% endif %}
     </div>
 
     {# ── Sesiones activas ───────────────────────────────────────────────── #}
@@ -500,13 +515,13 @@
             <p style="color: var(--text-muted); font-size: 13px; padding: 14px;">No hay sesiones activas registradas.</p>
         {% else %}
             <table style="width: 100%; font-size: 12px;">
-                <tr style="background:var(--bg-light);">
-                    <th scope="col" style="padding: 8px; text-align: left;">Usuario</th>
-                    <th scope="col" style="padding: 8px; text-align: left;">Rol</th>
-                    <th scope="col" style="padding: 8px; text-align: left;">IP hash</th>
-                    <th scope="col" style="padding: 8px; text-align: left;">User-Agent</th>
-                    <th scope="col" style="padding: 8px; text-align: left;">Última actividad</th>
-                    <th scope="col" style="padding: 8px;"></th>
+                <tr style="background:#f9fafb;">
+                    <th style="padding: 8px; text-align: left;">Usuario</th>
+                    <th style="padding: 8px; text-align: left;">Rol</th>
+                    <th style="padding: 8px; text-align: left;">IP hash</th>
+                    <th style="padding: 8px; text-align: left;">User-Agent</th>
+                    <th style="padding: 8px; text-align: left;">Última actividad</th>
+                    <th style="padding: 8px;"></th>
                 </tr>
                 {% for s in active_sessions %}
                     <tr style="border-top: 1px solid var(--border-color);">
@@ -517,7 +532,7 @@
                         <td style="padding: 8px;">{{ s.last_seen_at }}</td>
                         <td style="padding: 8px; text-align: right;">
                             <form method="POST" action="{{ url('admin/security/sessions/kill/' ~ s.id) }}"
-                                  data-confirm-submit="¿Cerrar esta sesión?" class="u-inline">
+                                  data-confirm-submit="¿Cerrar esta sesión?" style="display:inline;">
                                 {{ csrf_field() }}
                                 <button type="submit" class="btn btn-outline" style="border-color:#ef4444; color:#ef4444; padding:4px 8px; font-size:11px;">
                                     Cerrar
@@ -591,9 +606,9 @@
     {% endif %}
 
     <div class="card" style="margin-top: 30px;">
-        <h3 class="u-mb-20">Seguridad de Encabezados (HTTP Headers)</h3>
+        <h3 style="margin-bottom: 20px;">Seguridad de Encabezados (HTTP Headers)</h3>
         <table style="width: 100%; font-size: 14px;">
-            <tr style="background: var(--bg-light);">
+            <tr style="background: #f9fafb;">
                 <td style="padding: 10px; font-weight: 600;">Header</td>
                 <td style="padding: 10px; font-weight: 600;">Estado</td>
             </tr>

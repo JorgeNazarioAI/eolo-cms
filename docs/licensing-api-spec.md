@@ -126,41 +126,17 @@ o
   ("Opción B descartada"): un servidor caído nunca debe equivaler a
   suspensión inmediata.
 
-## 5. `POST /api/update` (declarado en el plan original, no implementado por `LicenseService` todavía)
+## 5. POST /api/update
 
-Prevista en la sección 9 del plan (pasos 2–4 del diagrama de actualización
-segura) para autorizar la descarga de un paquete de actualización y devolver
-su hash + firma. **No forma parte del alcance ya construido** — hoy
-`UpdateService`/`UpdateSignatureService` verifican localmente un ZIP que el
-propio administrador sube o cuya URL pega manualmente; la integración con un
-endpoint remoto que autorice y entregue esa URL queda pendiente de diseño
-cuando se implemente. Se documenta aquí como continuación esperada del
-contrato, no como algo ya consumido por el CMS.
+Eolo Web CMS 2.6.0-RC1 consulta el catálogo desde una acción POST del panel, con rol `SUPER_ADMIN` y una licencia activa. El panel muestra el enlace y la evidencia verificable de la actualización. La aplicación del ZIP conserva el flujo de carga con SHA-256 y Ed25519, incluida la verificación de los bytes recibidos.
 
-### Request (propuesto, no verificado contra código real)
-```json
-{
-  "license_key": "EOLO-XXXX-YYYY-ZZZZ",
-  "installation_id": "inst_7c89b2c34a5d",
-  "current_version": "2.0.0"
-}
-```
+La versión del catálogo admite `x.y`, `x.y.z` y `x.y.z-RCn`. A efectos de comparación, `x.y` equivale a `x.y.0`, y cada RC precede a su versión final. Por ejemplo, `2.5 < 2.6.0-RC1 < 2.6.0-RC2 < 2.6`. Usa catálogos de pruebas para los candidatos. Los clientes que solo acepten formatos numéricos requieren la carga manual del ZIP firmado.
 
-### Response (propuesto)
-```json
-{
-  "download_url": "https://cdn.eolohosting.com/releases/eolo-web-cms-v2.1.0.zip?token=...",
-  "version": "2.1.0",
-  "sha256": "...",
-  "signature": "<base64, Ed25519 sobre el sha256 hex, misma convención que UpdateSignatureService::verifyHash()>"
-}
-```
-El campo `signature` debe verificar contra `CMS_UPDATE_PUBLIC_KEY` (clave de
-**actualizaciones**, no la de licenciamiento) usando el mismo esquema que
-`UpdateSignatureService::verifyHash()` ya implementa: firma sobre el hash
-SHA-256 en hexadecimal minúscula del ZIP, no sobre el ZIP completo.
+El cuerpo lleva `license_key`, `installation_id`, `current_version` y un `nonce` aleatorio hexadecimal. La respuesta es un sobre con `payload` y `signature` Base64. El JSON firmado tiene `purpose: update_catalogue`, instalación, versión solicitada, nonce y `available`. Si hay actualización incluye `version`, `download_url` HTTPS, `sha256` y `signature` del ZIP. La firma del sobre usa la clave de licencias. La firma del digest usa la clave de actualizaciones.
 
----
+Los documentos de activación con `expires_at` omitido o nulo representan licencias perpetuas. Una fecha firmada RFC 3339 limita la vigencia al instante indicado. La renovación requiere un documento firmado nuevo. La gracia por desconexión se aplica dentro de la vigencia y respeta una suspensión registrada. Para rehabilitar una licencia vigente, el servicio confirma el estado activo.
+
+El stub admite un catálogo de prueba en `data/update.json` con los cuatro campos de publicación. Una instancia de pruebas puede firmar el sobre con su clave de licencias y verificar un ZIP firmado con una clave de actualizaciones independiente.
 
 ## 6. Lo que este documento NO cubre (fuera de alcance de este repositorio)
 

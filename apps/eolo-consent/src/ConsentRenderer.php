@@ -64,6 +64,7 @@ final class ConsentRenderer
 .eoc-root.eoc-pos-center{left:50%;right:auto;transform:translateX(-50%);}
 .eoc-root.eoc-pos-full{left:24px;right:24px;width:auto;max-width:1180px;margin:0 auto;}
 .eoc-root [hidden],.eoc-root[hidden]{display:none!important;}
+.eoc-manage{position:fixed;left:12px;bottom:12px;z-index:99998;min-height:44px;padding:10px 14px;border:1px solid #555;border-radius:8px;background:#11131f;color:#fff;font:600 13px system-ui;cursor:pointer;}
 body:has(.eoc-root:not([hidden])) .ewa-wrap{visibility:hidden;}
 .eoc-banner{background:var(--eoc-bg);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--eoc-border);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.3);padding:20px 22px;max-height:calc(100dvh - 48px - env(safe-area-inset-bottom));overflow:auto;animation:eoc-in .35s cubic-bezier(.2,.8,.2,1);}
 @keyframes eoc-in{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
@@ -110,7 +111,8 @@ body:has(.eoc-root:not([hidden])) .ewa-wrap{visibility:hidden;}
 CSS;
 
         // ── HTML ─────────────────────────────────────────────────────────
-        $html = '<div class="eoc-root ' . $posClass . '" id="eoc-root" role="region" aria-label="Consentimiento de cookies">'
+        $html = '<button type="button" id="eoc-manage" class="eoc-manage" hidden>Configurar cookies</button>'
+            . '<div class="eoc-root ' . $posClass . '" id="eoc-root" role="region" aria-label="Consentimiento de cookies">'
             . '<div class="eoc-banner">'
             . '<div class="eoc-copy">'
             . '<p class="eoc-title">' . $e($cfg['title']) . '</p>'
@@ -183,15 +185,48 @@ CSS;
   }
 
   var saved = read();
-  if(saved){ apply(saved); hide(); return; }
-
   var prefs   = document.getElementById("eoc-prefs");
   var saveBtn = document.getElementById("eoc-save");
+  var manage = document.getElementById("eoc-manage");
+  var language = (document.documentElement.lang || "es").slice(0,2).toLowerCase();
+  var words = {
+    es:{manage:"Configurar cookies",region:"Consentimiento de cookies",necessary:"Necesarias",analytics:"Analíticas",marketing:"Marketing"},
+    en:{manage:"Cookie settings",region:"Cookie consent",necessary:"Necessary",analytics:"Analytics",marketing:"Marketing"},
+    pt:{manage:"Preferências de cookies",region:"Consentimento de cookies",necessary:"Necessários",analytics:"Análise",marketing:"Marketing"}
+  }[language] || {manage:"Configurar cookies",region:"Consentimiento de cookies",necessary:"Necesarias",analytics:"Analíticas",marketing:"Marketing"};
+  manage.textContent = words.manage;
+  root.setAttribute("aria-label", words.region);
+  ["necessary","analytics","marketing"].forEach(function(key){
+    var label=document.getElementById("eoc-name-"+key);
+    if(label) label.textContent=words[key];
+  });
+  manage.hidden = !saved;
+  function updateVendors(p){
+    try{if(typeof window.gtag === "function") window.gtag("consent","update",{analytics_storage:p.analytics?"granted":"denied",ad_storage:p.marketing?"granted":"denied",ad_user_data:p.marketing?"granted":"denied",ad_personalization:p.marketing?"granted":"denied"});}catch(e){}
+    try{if(typeof window.fbq === "function") window.fbq("consent",p.marketing?"grant":"revoke");}catch(e){}
+  }
+  if(saved){ apply(saved); }
+  manage.addEventListener("click", function(){
+    root.hidden = false;
+    prefs.hidden = false;
+    document.getElementById("eoc-config").setAttribute("aria-expanded","true");
+    var current = read() || {};
+    document.getElementById("eoc-cat-analytics").checked = !!current.analytics;
+    document.getElementById("eoc-cat-marketing").checked = !!current.marketing;
+    saveBtn.focus();
+  });
   document.getElementById("eoc-config").addEventListener("click", function(){
     prefs.hidden = !prefs.hidden;
     this.setAttribute("aria-expanded", String(!prefs.hidden));
   });
-  function commit(p){ store(p); apply(p); hide(); }
+  function commit(p){
+    store(p);
+    updateVendors(p);
+    apply(p);
+    hide();
+    manage.hidden = false;
+    manage.focus();
+  }
   document.getElementById("eoc-accept").addEventListener("click", function(){ commit({analytics:true, marketing:true}); });
   document.getElementById("eoc-reject").addEventListener("click", function(){ commit({analytics:false, marketing:false}); });
   saveBtn.addEventListener("click", function(){
@@ -200,6 +235,7 @@ CSS;
       marketing: document.getElementById("eoc-cat-marketing").checked
     });
   });
+  if(saved){ hide(); }
 })();
 JS;
 

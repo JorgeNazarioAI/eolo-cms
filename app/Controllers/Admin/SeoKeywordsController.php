@@ -39,7 +39,7 @@ class SeoKeywordsController extends BaseAdminController
 
         $this->twig('admin/seo/keywords', $this->adminLayoutData([
             'active_key'      => 'seo.keywords',
-            'title'           => 'Palabras clave',
+            'title'           => \App\Core\LanguageService::translate('seo_keywords_title'),
             'keywords'        => $this->keywords->getAll(),
             'cannibalization' => $this->keywords->cannibalization(),
             'intents'         => SeoKeywordModel::INTENTS,

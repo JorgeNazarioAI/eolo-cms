@@ -23,6 +23,11 @@ Options +FollowSymLinks
 # Hide Apache version/signature from responses and error pages.
 ServerSignature Off
 
+# Private paths and friendly routes both depend on these rewrite rules.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     # No RewriteBase: mod_rewrite infers it from the directory containing this
@@ -36,10 +41,13 @@ ServerSignature Off
     # installer.sql/checks.php from being downloaded directly while the
     # folder still exists. index.php itself gates on config/install.enable
     # and config/config.php, responding 404 when not active.
-    RewriteRule ^(?:app|bin|config|database|dist|docs|image-generation|migrations|reports|scratch|scripts|security|storage|tests|tools|vendor)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:app|bin|config|database|dist|docs|image-generation|migrations|reports|scratch|scripts|security|storage|tests|tools|vendor|preview-jorge|mockup-jorge(?:-v[0-9]+)?)(?:/|$) - [F,L,NC]
     RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
     RewriteRule ^eolo-setup/(?!(?:index\.php)?$) - [F,L,NC]
-    RewriteRule ^apps/.+\.(?:php[0-9]*|phtml|phar)(?:/|$) - [F,L,NC]
+    # Only App assets are public. Never serve sources, migrations or templates.
+    RewriteRule ^apps(?:$|/(?![a-z0-9_-]+/assets/)) - [F,L,NC]
+    # Apache can associate handlers with any extension in a multi-extension name.
+    RewriteRule ^(?:apps/|uploads/).+\.(?:php[0-9]*|pht(?:ml)?|phar|phps|cgi|fcgi|pl|py|sh|shtml)(?:[./]|$) - [F,L,NC]
 
     # 2. Allow real files and directories
     RewriteCond %{REQUEST_FILENAME} !-f

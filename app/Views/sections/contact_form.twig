@@ -1,23 +1,22 @@
 {# Contact form section. Posts to /contact/submit via fetch. #}
+{% set detail_level = section.content.title|default('') ? {h1: 'h2', h2: 'h3', h3: 'h4'}[section.title_level|default('h2')]|default('h3') : 'h2' %}
 <section class="section contact-section {{ section.custom_class }}"
-         style="background-color: {{ section.bg_color }} !important; color: {{ section.text_color }}; {{ section.padding_style|default('padding: 100px 0;') }}">
+         style="background-color: {{ section.bg_color }}; color: {{ section.text_color }}; {{ section.padding_style|default('padding: 100px 0;') }}">
     <div class="container">
         {% if section.content.title|default('') %}
             <div class="section-title text-center" style="margin-bottom: 60px;">
-                <h2 style="color: {{ section.dark_mode ? 'var(--brand-accent)' : 'var(--text-heading, var(--brand-primary))' }};">
+                <{{ section.title_level|default('h2') }} class="section-title-size--{{ section.title_size|default('normal') }}" style="color: {{ section.dark_mode ? 'var(--brand-accent)' : 'var(--text-heading, var(--brand-primary))' }};">
                     {{ section.content.title }}
-                </h2>
+                </{{ section.title_level|default('h2') }}>
                 {% if section.content.subtitle|default('') %}
-                    <p style="color: {{ section.muted_color }}; max-width: 600px; margin: 20px auto 0;">
-                        {{ section.content.subtitle }}
-                    </p>
+                    <div class="eolo-rich-content section-body-size--{{ section.body_size|default('normal') }}" style="color: {{ section.muted_color }}; max-width: 600px; margin: 20px auto 0;">
+                        {{ section.content.subtitle|rich_text(section.content.subtitle_format|default('')) }}
+                    </div>
                 {% endif %}
             </div>
         {% endif %}
 
-        <div class="contact-grid"
-             style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: start;
-                    direction: {{ section.swap_columns ? 'rtl' : 'ltr' }};">
+        <div class="contact-grid" style="direction: {{ section.swap_columns ? 'rtl' : 'ltr' }};">
             <div class="contact-info" style="direction: ltr;">
                 {% if section.content.address|default('') %}
                     <div class="info-item" style="margin-bottom: 40px; display: flex; gap: 20px;">
@@ -25,7 +24,7 @@
                             {{ icon('fa:solid:location-dot') }}
                         </div>
                         <div>
-                            <h4 style="margin-bottom: 10px; font-size: 18px;">Nuestra Oficina</h4>
+                            <{{ detail_level }} style="margin-bottom: 10px; font-size: 18px;">{{ t('contact.office') }}</{{ detail_level }}>
                             <p style="color: {{ section.muted_color }}; line-height: 1.6;">
                                 {{ section.content.address|nl2br_safe }}
                             </p>
@@ -39,7 +38,7 @@
                             {{ icon('fa:solid:phone') }}
                         </div>
                         <div>
-                            <h4 style="margin-bottom: 10px; font-size: 18px;">Teléfono</h4>
+                            <{{ detail_level }} style="margin-bottom: 10px; font-size: 18px;">{{ t('contact.phone') }}</{{ detail_level }}>
                             <p style="color: {{ section.muted_color }}; line-height: 1.6;">{{ section.content.phone }}</p>
                         </div>
                     </div>
@@ -51,7 +50,7 @@
                             {{ icon('fa:solid:envelope') }}
                         </div>
                         <div>
-                            <h4 style="margin-bottom: 10px; font-size: 18px;">Correo Electrónico</h4>
+                            <{{ detail_level }} style="margin-bottom: 10px; font-size: 18px;">{{ t('contact.field_email') }}</{{ detail_level }}>
                             <p style="color: {{ section.muted_color }}; line-height: 1.6;">{{ section.content.email_public }}</p>
                         </div>
                     </div>
@@ -59,7 +58,7 @@
             </div>
 
             <div class="contact-form-card"
-                 style="background: var(--bg-card, #fff); padding: 40px; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); color: var(--text-heading, var(--brand-primary)); direction: ltr;">
+                 style="background: var(--bg-card, #fff); border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); color: var(--text-heading, var(--brand-primary)); direction: ltr;">
                 <form id="web-contact-form-{{ section.id }}" action="{{ url('contact/submit') }}" method="POST">
                     <input type="hidden" name="section_id" value="{{ section.id }}">
                     {{ csrf_field() }}
@@ -70,38 +69,38 @@
                         <input type="text" name="hp_phone" value="">
                     </div>
 
-                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="form-row">
                         <div class="form-group">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">Nombre Completo</label>
-                            <input type="text" name="name" required
+                            <label for="contact-{{ section.id }}-name" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">{{ t('contact.field_name') }}</label>
+                            <input type="text" id="contact-{{ section.id }}-name" name="name" required
                                    style="width: 100%; padding: 12px 15px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; transition: 0.3s;">
                         </div>
                         <div class="form-group">
-                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">Empresa</label>
-                            <input type="text" name="company"
+                            <label for="contact-{{ section.id }}-company" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">{{ t('contact.field_company') }}</label>
+                            <input type="text" id="contact-{{ section.id }}-company" name="company"
                                    style="width: 100%; padding: 12px 15px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; transition: 0.3s;">
                         </div>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">Correo Electrónico</label>
-                        <input type="email" name="email" required
+                        <label for="contact-{{ section.id }}-email" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">{{ t('contact.field_email') }}</label>
+                        <input type="email" id="contact-{{ section.id }}-email" name="email" required
                                style="width: 100%; padding: 12px 15px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; transition: 0.3s;">
                     </div>
 
                     <div class="form-group" style="margin-bottom: 30px;">
-                        <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">Mensaje</label>
-                        <textarea name="message" required
+                        <label for="contact-{{ section.id }}-message" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">{{ t('contact.field_message') }}</label>
+                        <textarea id="contact-{{ section.id }}-message" name="message" required
                                   style="width: 100%; height: 120px; padding: 12px 15px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; transition: 0.3s; resize: none;"></textarea>
                     </div>
 
                     <button type="submit" class="btn btn-primary"
+                            data-sending="{{ t('contact.sending') }}" data-network-error="{{ t('contact.network_error') }}"
                             style="width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 16px; background: var(--btn-primary-bg, var(--brand-primary)); color: var(--btn-primary-text, #fff); border: none; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                        Enviar Mensaje {{ icon('fa:solid:paper-plane', {style: 'width:18px;'}) }}
+                        {{ t('contact.send') }} {{ icon('fa:solid:paper-plane', {style: 'width:18px;'}) }}
                     </button>
 
-                    <div id="form-message-{{ section.id }}"
-                         style="margin-top: 20px; display: none; padding: 15px; border-radius: 10px; text-align: center; font-size: 14px;"></div>
+                    <div id="form-message-{{ section.id }}" class="contact-form-message" role="status" aria-atomic="true"></div>
                 </form>
             </div>
         </div>
@@ -112,11 +111,21 @@
     .contact-form-card input:focus,
     .contact-form-card textarea:focus {
         border-color: var(--btn-primary-bg, var(--brand-accent)) !important;
-        box-shadow: 0 0 0 4px rgba(32, 201, 151, 0.15);
+        outline: 2px solid var(--text-heading, var(--brand-primary)) !important;
+        outline-offset: 2px;
     }
+    .contact-form-message:not(:empty) { margin-top: 20px; padding: 15px; border-radius: 10px; text-align: center; font-size: 14px; }
+    .contact-form-message[data-result="success"] { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .contact-form-message[data-result="error"] { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 60px); align-items: start; }
+    .contact-form-card { padding: clamp(20px, 4vw, 40px); }
+    .contact-form-card .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
     @media (max-width: 992px) {
-        .contact-grid    { grid-template-columns: 1fr !important; gap: 40px !important; }
+        .contact-grid    { grid-template-columns: minmax(0, 1fr); gap: 40px; }
         .contact-section { padding: 60px 0 !important; }
+    }
+    @media (max-width: 480px) {
+        .contact-form-card .form-row { grid-template-columns: minmax(0, 1fr); }
     }
 </style>
 
@@ -130,30 +139,21 @@
         e.preventDefault();
         const btn = form.querySelector('button[type="submit"]');
         const originalText = btn.innerHTML;
+        if (btn.disabled) return;
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Enviando...';
+        btn.textContent = btn.dataset.sending;
+        msgDiv.textContent = btn.dataset.sending;
 
         fetch(form.action, { method: 'POST', body: new FormData(form) })
             .then(r => r.json())
             .then(data => {
-                msgDiv.style.display = 'block';
-                msgDiv.textContent = data.message; // textContent: server text never injected as HTML
-                if (data.status === 'success') {
-                    msgDiv.style.background = '#f0fdf4';
-                    msgDiv.style.color = '#166534';
-                    msgDiv.style.border = '1px solid #bbf7d0';
-                    form.reset();
-                } else {
-                    msgDiv.style.background = '#fef2f2';
-                    msgDiv.style.color = '#991b1b';
-                    msgDiv.style.border = '1px solid #fecaca';
-                }
+                msgDiv.dataset.result = data.status === 'success' ? 'success' : 'error';
+                msgDiv.textContent = data.message || btn.dataset.networkError;
+                if (data.status === 'success') form.reset();
             })
             .catch(() => {
-                msgDiv.style.display = 'block';
-                msgDiv.textContent = 'Error de conexión. Inténtalo de nuevo.';
-                msgDiv.style.background = '#fef2f2';
-                msgDiv.style.color = '#991b1b';
+                msgDiv.dataset.result = 'error';
+                msgDiv.textContent = btn.dataset.networkError;
             })
             .finally(() => {
                 btn.disabled = false;

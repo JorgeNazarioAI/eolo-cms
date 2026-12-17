@@ -26,25 +26,25 @@
 <div class="card" style="display: flex; gap: 30px; align-items: center;">
     <div style="flex: 1;">
         <h3 style="margin-bottom: 10px; color: var(--text-main);">Estado Actual</h3>
-        <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--text-main);"><?php echo $current_version; ?></strong></p>
+        <p style="color: var(--text-muted); font-size: 14px;">Versión instalada: <strong style="color: var(--brand-navy);"><?php echo $current_version; ?></strong></p>
     </div>
     <div style="text-align: right;">
-        <span class="tag" style="background: var(--bg-light); color: var(--text-muted); padding: 8px 12px; font-size: 13px;">
+        <span class="tag" style="background: #f1f5f9; color: #64748b; padding: 8px 12px; font-size: 13px;">
             <i data-lucide="info" style="width: 14px; height: 14px; display: inline-block; vertical-align: text-bottom;"></i> Modo de actualización manual por ZIP
         </span>
     </div>
 </div>
 
 <div class="card" style="border-top: 4px solid var(--brand-orange);">
-    <h3 class="u-mb-20">Subir Paquete de Actualización</h3>
+    <h3 style="margin-bottom: 20px;">Subir Paquete de Actualización</h3>
     
-    <div style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+    <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
         <h4 style="font-size: 14px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-main);">Arquitectura de Actualización Segura:</h4>
         
-        <div class="u-mb-15">
-            <div style="background: var(--white); border: 1px solid var(--border-color); padding: 15px; border-radius: 6px;">
+        <div style="margin-bottom: 15px;">
+            <div style="background: #fff; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px;">
                 <h5 style="color: #0369a1; margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;">
-                    <i data-lucide="refresh-cw" class="u-icon-14"></i> Carpetas Actualizadas (Core)
+                    <i data-lucide="refresh-cw" style="width: 14px;"></i> Carpetas Actualizadas (Core)
                 </h5>
                 <ul style="padding-left: 20px; font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.6;">
                     <li><code>app/</code> - Lógica PHP (Controladores, Modelos, Vistas del admin)</li>
@@ -68,11 +68,11 @@
 
     <form action="<?php echo URLROOT; ?>/admin/update/upload" method="POST" enctype="multipart/form-data" id="updateForm" <?= empty($upload_enabled) ? 'style="opacity:.5;pointer-events:none;"' : '' ?>>
         <?= csrf_field() ?>
-        <div class="form-group u-mb-20">
+        <div class="form-group" style="margin-bottom: 20px;">
             <label>Seleccionar archivo .zip de actualización</label>
             <input type="file" name="update_zip" accept=".zip" required style="width: 100%; padding: 10px; border: 1px dashed #ccc; border-radius: 6px;" <?= empty($upload_enabled) ? 'disabled' : '' ?>>
         </div>
-        <div class="form-group u-mb-20">
+        <div class="form-group" style="margin-bottom: 20px;">
             <label>SHA-256 oficial del paquete (64 caracteres hex)</label>
             <input type="text" name="expected_sha256" pattern="[a-fA-F0-9]{64}" placeholder="ej: 9f2c…" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: monospace;" <?= empty($upload_enabled) ? 'disabled' : '' ?>>
             <small style="color: var(--text-muted); display:block; margin-top:6px;">El sistema rechazará el ZIP si su hash no coincide exactamente con este valor.</small>

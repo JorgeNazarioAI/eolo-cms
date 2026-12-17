@@ -18,11 +18,8 @@ namespace App\Core;
  * "white-labeling" no autorizado (ver plan de arquitectura de seguridad y
  * licenciamiento, sección 3).
  *
- * SYSTEM_VERSION deriva de CMS_VERSION (definida en config/config.php) en
- * vez de duplicarla como literal: CMS_VERSION es la única fuente de verdad
- * de versión — UpdateService::bumpVersion() la reescribe en cada
- * actualización — así que un valor fijo aquí se habría desincronizado tras
- * el primer update.
+ * La versión mostrada corresponde a la instalación registrada por el
+ * instalador o el actualizador.
  */
 class Identity
 {
@@ -43,7 +40,7 @@ class Identity
 
     public static function version(): string
     {
-        return \defined('CMS_VERSION') && CMS_VERSION !== '' ? (string) CMS_VERSION : 'desconocida';
+        return CmsVersion::installed();
     }
 
     public static function copyright(): string
