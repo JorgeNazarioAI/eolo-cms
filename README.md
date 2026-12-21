@@ -2,7 +2,7 @@
 
 Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un hosting con cPanel. Desde el panel web puedes editar páginas por secciones, organizar menús y configurar la identidad visual del sitio. Está pensado para administradores de sitios, desarrolladores PHP y proveedores de hosting.
 
-**[Descargar el instalador de Eolo Web CMS 2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip)** · [Notas de la versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6)
+**[Última versión · Latest release · Versão mais recente](https://github.com/JorgeNazarioAI/eolo-cms/releases/latest)**
 
 ## Qué incluye
 
@@ -15,7 +15,7 @@ Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un ho
 
 Necesitas un hosting con **Apache y `mod_rewrite`**, **PHP 8.3 o superior** y una **base MySQL vacía**. El asistente comprueba las extensiones y los permisos necesarios.
 
-1. Descarga el instalador ZIP y comprueba su [huella SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip.sha256).
+1. En el enlace de arriba, descarga el instalador completo y comprueba el SHA-256 adjunto en la misma Release.
 2. Extrae el ZIP en la carpeta pública de tu sitio desde el administrador de archivos de cPanel.
 3. Crea el archivo vacío `config/install.enable` y abre `/eolo-setup/` dentro de la URL pública del sitio.
 4. Completa el asistente y entra al panel en `/admin`.
@@ -28,7 +28,7 @@ Guías completas: [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUI
 
 **¿Funciona en hosting compartido?** Sí, si el plan ofrece cPanel y cumple los requisitos indicados en la guía.
 
-**¿Qué archivo debo descargar?** En la versión 2.6, elige `eolo-cms-2.6.zip`. Los archivos «Source code» que genera GitHub corresponden al repositorio de distribución.
+**¿Qué archivo debo descargar?** Para un sitio nuevo, elige el instalador completo. Para un CMS existente, elige el ZIP de actualización firmado y comprueba en las notas qué versión de origen admite. Los archivos «Source code» son los que genera GitHub.
 
 **¿Qué verifica la firma?** El asistente verifica la integridad de los archivos antes de instalar. El PHP de esta edición se distribuye sin cifrado.
 
@@ -37,11 +37,11 @@ Guías completas: [Español](LEEME-INSTALACION.md) · [English](INSTALLATION-GUI
 
 ---
 
-## English — Eolo Web CMS 2.6 for cPanel
+## English — Eolo Web CMS for cPanel
 
 Eolo Web CMS is a PHP and MySQL content management system for creating and managing websites on cPanel hosting. Use the web dashboard to edit pages by section, manage menus, and customize your site branding. It is designed for site administrators, PHP developers, and hosting providers.
 
-**[Download Eolo Web CMS 2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip)** · [Release notes](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6)
+Use the release link at the top of this page for both fresh installations and updates.
 
 ### What’s included
 
@@ -54,7 +54,7 @@ Eolo Web CMS is a PHP and MySQL content management system for creating and manag
 
 You need Apache with `mod_rewrite`, PHP 8.3 or later, and an empty MySQL database. The wizard checks the required extensions and permissions.
 
-1. Download the ZIP and verify its [SHA-256 checksum](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v2.6/eolo-cms-2.6.zip.sha256).
+1. From the release linked above, download the full installer and verify the accompanying SHA-256.
 2. Extract it into your site’s public folder using cPanel File Manager.
 3. Create an empty `config/install.enable` file and open `/eolo-setup/` at your site’s public URL.
 4. Complete the wizard and open the dashboard at `/admin`.
@@ -67,8 +67,20 @@ Prefer Docker? The repository ships a `Dockerfile` and `docker-compose.yml`; see
 
 **Can I use shared hosting?** Yes, if your cPanel plan meets the requirements in the guide.
 
-**Which file should I download?** Choose the signed installer ZIP under Assets. GitHub’s automatic “Source code” archives contain the distribution repository.
+**Which file should I download?** For a new site, choose the full installer. For an existing CMS, choose the signed update ZIP and check the supported starting version in the release notes. GitHub generates the “Source code” archives automatically.
 
 **What does the signature verify?** The wizard checks the package files before installation. This edition ships PHP without encryption.
 
 **What license applies?** The download is public. Use is subject to Eolo Hosting’s commercial license, included as `LICENSE` in the ZIP.
+
+---
+
+## Português — Eolo Web CMS para cPanel
+
+O Eolo Web CMS permite montar páginas por seções, organizar menus e configurar a identidade visual do site pelo painel.
+
+Use o link no topo desta página para acessar a versão mais recente. Para um site novo, baixe o instalador completo e confira o SHA-256 na mesma publicação. Para atualizar um CMS existente, baixe o ZIP de atualização assinado e confirme nas notas qual versão de origem é compatível.
+
+Para instalar, use Apache com `mod_rewrite`, PHP 8.3 ou posterior e um banco MySQL vazio. Extraia o instalador na pasta pública, crie o arquivo vazio `config/install.enable` e abra `/eolo-setup/` para iniciar o assistente.
+
+Consulte o [guia de instalação em português](GUIA-DE-INSTALACAO.md). O uso está sujeito à licença comercial da Eolo Hosting, incluída como `LICENSE` no ZIP.
