@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'eolo-web/cms',
-        'pretty_version' => '1.0.0+no-version-set',
-        'version' => '1.0.0.0',
-        'reference' => null,
+        'pretty_version' => 'dev-master',
+        'version' => 'dev-master',
+        'reference' => '517ed8d297fdd9fa46b8c557149925e1e7ab2a26',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'eolo-web/cms' => array(
-            'pretty_version' => '1.0.0+no-version-set',
-            'version' => '1.0.0.0',
-            'reference' => null,
+            'pretty_version' => 'dev-master',
+            'version' => 'dev-master',
+            'reference' => '517ed8d297fdd9fa46b8c557149925e1e7ab2a26',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -101,9 +101,9 @@
             'dev_requirement' => false,
         ),
         'twig/twig' => array(
-            'pretty_version' => 'v3.31.1',
-            'version' => '3.31.1.0',
-            'reference' => '6f6ec372231b53d1d564567a78beb8844cafa132',
+            'pretty_version' => 'v3.32.1',
+            'version' => '3.32.1.0',
+            'reference' => '8e37d923b298a6a82023b741ec49db46bf443689',
             'type' => 'library',
             'install_path' => __DIR__ . '/../twig/twig',
             'aliases' => array(),
