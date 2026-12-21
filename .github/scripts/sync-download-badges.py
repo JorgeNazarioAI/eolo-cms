@@ -31,18 +31,28 @@ for prefix, label in (
 
 release_pages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 installer_name = re.compile(r"eolo-(?:web-)?cms-[0-9][0-9.]*(?:-[a-z0-9-]+)?\.zip")
-installer_downloads = {}
+update_name = re.compile(r"eolo-(?:web-)?(?:cms-)?update-[0-9][0-9.]*(?:-[a-z0-9-]+)?\.zip")
+downloads_by_release = {}
 for page in release_pages:
     for published in page:
         if published["draft"]:
             continue
-        installer_downloads[published["tag_name"]] = sum(
+        installer_downloads = sum(
             asset["download_count"]
             for asset in published["assets"]
             if installer_name.fullmatch(asset["name"])
         )
+        update_downloads = [
+            asset["download_count"]
+            for asset in published["assets"]
+            if update_name.fullmatch(asset["name"])
+        ]
+        downloads_by_release[published["tag_name"]] = (
+            installer_downloads,
+            sum(update_downloads) if update_downloads else "—",
+        )
 
-total = sum(installer_downloads.values())
+total = sum(installer for installer, _ in downloads_by_release.values())
 history_label = "Descargas históricas de instaladores"
 history_badge = (
     f"https://img.shields.io/badge/{quote(history_label, safe='')}-{total}-blue"
@@ -54,12 +64,13 @@ original = readme.read_text(encoding="utf-8")
 start = "<!-- latest-download-badges:start -->"
 end = "<!-- latest-download-badges:end -->"
 table = [
-    "| Versión | Descargas del instalador |",
-    "| --- | ---: |",
+    "| Versión | Descargas del instalador | Descargas de la actualización |",
+    "| --- | ---: | ---: |",
 ]
-for release_tag, downloads in installer_downloads.items():
+for release_tag, (installer, update) in downloads_by_release.items():
     release_url = f"https://github.com/{repository}/releases/tag/{quote(release_tag, safe='')}"
-    table.append(f"| [{release_tag}]({release_url}) | {downloads} |")
+    table.append(f"| [{release_tag}]({release_url}) | {installer} | {update} |")
+table.extend(["", "— indica que la versión no tiene un ZIP de actualización adjunto."])
 
 replacement = "\n".join([start, *badges, "", *table, end])
 updated, count = re.subn(

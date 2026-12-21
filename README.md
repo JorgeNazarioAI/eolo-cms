@@ -9,13 +9,15 @@ Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un ho
 [![Descargas de la actualización](https://img.shields.io/github/downloads/JorgeNazarioAI/eolo-cms/v3.0.1/eolo-update-3.0.1.zip?displayAssetName=false&label=Descargas%20de%20la%20actualizaci%C3%B3n)](https://github.com/JorgeNazarioAI/eolo-cms/releases/latest)
 [![Descargas históricas de instaladores](https://img.shields.io/badge/Descargas%20hist%C3%B3ricas%20de%20instaladores-33-blue)](https://github.com/JorgeNazarioAI/eolo-cms/releases)
 
-| Versión | Descargas del instalador |
-| --- | ---: |
-| [v3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.1) | 0 |
-| [v3.0.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.0) | 4 |
-| [v2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6) | 5 |
-| [v2.5](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.5) | 4 |
-| [v2.2](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.2) | 20 |
+| Versión | Descargas del instalador | Descargas de la actualización |
+| --- | ---: | ---: |
+| [v3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.1) | 0 | 0 |
+| [v3.0.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.0) | 4 | — |
+| [v2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6) | 5 | — |
+| [v2.5](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.5) | 4 | — |
+| [v2.2](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.2) | 20 | — |
+
+— indica que la versión no tiene un ZIP de actualización adjunto.
 <!-- latest-download-badges:end -->
 
 ## Qué incluye
