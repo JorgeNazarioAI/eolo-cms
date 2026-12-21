@@ -49,11 +49,11 @@ for page in release_pages:
         ]
         downloads_by_release[published["tag_name"]] = (
             installer_downloads,
-            sum(update_downloads) if update_downloads else "—",
+            sum(update_downloads) if update_downloads else None,
         )
 
 installer_total = sum(installer for installer, _ in downloads_by_release.values())
-update_total = sum(update for _, update in downloads_by_release.values() if isinstance(update, int))
+update_total = sum(update for _, update in downloads_by_release.values() if update is not None)
 history_label = "Descargas históricas de instaladores"
 history_badge = (
     f"https://img.shields.io/badge/{quote(history_label, safe='')}-{installer_total}-blue"
@@ -65,13 +65,18 @@ original = readme.read_text(encoding="utf-8")
 start = "<!-- latest-download-badges:start -->"
 end = "<!-- latest-download-badges:end -->"
 table = [
-    "| Versión | Descargas del instalador | Descargas de la actualización |",
-    "| --- | ---: | ---: |",
+    "| Versión | Descargas del instalador | Descargas de la actualización | Total por versión |",
+    "| --- | ---: | ---: | ---: |",
 ]
 for release_tag, (installer, update) in downloads_by_release.items():
     release_url = f"https://github.com/{repository}/releases/tag/{quote(release_tag, safe='')}"
-    table.append(f"| [{release_tag}]({release_url}) | {installer} | {update} |")
-table.append(f"| **Total histórico** | **{installer_total}** | **{update_total}** |")
+    update_cell = "—" if update is None else str(update)
+    version_total = installer + (update or 0)
+    table.append(f"| [{release_tag}]({release_url}) | {installer} | {update_cell} | {version_total} |")
+table.append(
+    f"| **Total histórico** | **{installer_total}** | **{update_total}** | "
+    f"**{installer_total + update_total}** |"
+)
 table.extend(["", "— indica que la versión no tiene un ZIP de actualización adjunto."])
 
 replacement = "\n".join([start, *badges, "", *table, end])
