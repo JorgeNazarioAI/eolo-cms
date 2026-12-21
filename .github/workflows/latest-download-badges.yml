@@ -25,7 +25,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-release.json"
-          python3 .github/scripts/sync-download-badges.py < "$RUNNER_TEMP/latest-release.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 .github/scripts/sync-download-badges.py "$RUNNER_TEMP/releases.json" < "$RUNNER_TEMP/latest-release.json"
           if git diff --quiet -- README.md; then
             exit 0
           fi

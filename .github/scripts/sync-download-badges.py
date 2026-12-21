@@ -1,4 +1,4 @@
-"""Refresh the README badge targets from GitHub's latest stable release."""
+"""Refresh the README badges from GitHub Releases."""
 
 import json
 import os
@@ -28,6 +28,22 @@ for prefix, label in (
     else:
         badge = f"https://img.shields.io/badge/{quote(label, safe='')}-sin%20ZIP-lightgrey"
     badges.append(f"[![{label}]({badge})]({latest_url})")
+
+release_pages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+installer_name = re.compile(r"eolo-(?:web-)?cms-[0-9][0-9.]*(?:-[a-z0-9-]+)?\.zip")
+total = sum(
+    asset["download_count"]
+    for page in release_pages
+    for published in page
+    if not published["draft"]
+    for asset in published["assets"]
+    if installer_name.fullmatch(asset["name"])
+)
+history_label = "Descargas históricas de instaladores"
+history_badge = (
+    f"https://img.shields.io/badge/{quote(history_label, safe='')}-{total}-blue"
+)
+badges.append(f"[![{history_label}]({history_badge})](https://github.com/{repository}/releases)")
 
 readme = Path("README.md")
 original = readme.read_text(encoding="utf-8")
