@@ -52,10 +52,11 @@ for page in release_pages:
             sum(update_downloads) if update_downloads else "—",
         )
 
-total = sum(installer for installer, _ in downloads_by_release.values())
+installer_total = sum(installer for installer, _ in downloads_by_release.values())
+update_total = sum(update for _, update in downloads_by_release.values() if isinstance(update, int))
 history_label = "Descargas históricas de instaladores"
 history_badge = (
-    f"https://img.shields.io/badge/{quote(history_label, safe='')}-{total}-blue"
+    f"https://img.shields.io/badge/{quote(history_label, safe='')}-{installer_total}-blue"
 )
 badges.append(f"[![{history_label}]({history_badge})](https://github.com/{repository}/releases)")
 
@@ -70,6 +71,7 @@ table = [
 for release_tag, (installer, update) in downloads_by_release.items():
     release_url = f"https://github.com/{repository}/releases/tag/{quote(release_tag, safe='')}"
     table.append(f"| [{release_tag}]({release_url}) | {installer} | {update} |")
+table.append(f"| **Total histórico** | **{installer_total}** | **{update_total}** |")
 table.extend(["", "— indica que la versión no tiene un ZIP de actualización adjunto."])
 
 replacement = "\n".join([start, *badges, "", *table, end])

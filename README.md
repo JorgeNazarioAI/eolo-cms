@@ -16,6 +16,7 @@ Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un ho
 | [v2.6](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.6) | 5 | — |
 | [v2.5](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.5) | 4 | — |
 | [v2.2](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v2.2) | 20 | — |
+| **Total histórico** | **33** | **0** |
 
 — indica que la versión no tiene un ZIP de actualización adjunto.
 <!-- latest-download-badges:end -->
