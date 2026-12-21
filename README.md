@@ -4,6 +4,11 @@ Eolo Web CMS es un gestor de contenidos para crear y administrar sitios en un ho
 
 **[Última versión · Latest release · Versão mais recente](https://github.com/JorgeNazarioAI/eolo-cms/releases/latest)**
 
+<!-- latest-download-badges:start -->
+[![Descargas del instalador](https://img.shields.io/github/downloads/JorgeNazarioAI/eolo-cms/v3.0.1/eolo-cms-3.0.1.zip?displayAssetName=false&label=Descargas%20del%20instalador)](https://github.com/JorgeNazarioAI/eolo-cms/releases/latest)
+[![Descargas de la actualización](https://img.shields.io/github/downloads/JorgeNazarioAI/eolo-cms/v3.0.1/eolo-update-3.0.1.zip?displayAssetName=false&label=Descargas%20de%20la%20actualizaci%C3%B3n)](https://github.com/JorgeNazarioAI/eolo-cms/releases/latest)
+<!-- latest-download-badges:end -->
+
 ## Qué incluye
 
 - Constructor de páginas por secciones y gestor de menús.
