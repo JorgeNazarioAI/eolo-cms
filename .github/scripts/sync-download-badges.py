@@ -1,4 +1,4 @@
-"""Refresh the README badges from GitHub Releases."""
+"""Refresh the README download counters and table from GitHub Releases."""
 
 import json
 import os
@@ -31,14 +31,18 @@ for prefix, label in (
 
 release_pages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 installer_name = re.compile(r"eolo-(?:web-)?cms-[0-9][0-9.]*(?:-[a-z0-9-]+)?\.zip")
-total = sum(
-    asset["download_count"]
-    for page in release_pages
-    for published in page
-    if not published["draft"]
-    for asset in published["assets"]
-    if installer_name.fullmatch(asset["name"])
-)
+installer_downloads = {}
+for page in release_pages:
+    for published in page:
+        if published["draft"]:
+            continue
+        installer_downloads[published["tag_name"]] = sum(
+            asset["download_count"]
+            for asset in published["assets"]
+            if installer_name.fullmatch(asset["name"])
+        )
+
+total = sum(installer_downloads.values())
 history_label = "Descargas históricas de instaladores"
 history_badge = (
     f"https://img.shields.io/badge/{quote(history_label, safe='')}-{total}-blue"
@@ -49,7 +53,15 @@ readme = Path("README.md")
 original = readme.read_text(encoding="utf-8")
 start = "<!-- latest-download-badges:start -->"
 end = "<!-- latest-download-badges:end -->"
-replacement = "\n".join([start, *badges, end])
+table = [
+    "| Versión | Descargas del instalador |",
+    "| --- | ---: |",
+]
+for release_tag, downloads in installer_downloads.items():
+    release_url = f"https://github.com/{repository}/releases/tag/{quote(release_tag, safe='')}"
+    table.append(f"| [{release_tag}]({release_url}) | {downloads} |")
+
+replacement = "\n".join([start, *badges, "", *table, end])
 updated, count = re.subn(
     rf"{re.escape(start)}.*?{re.escape(end)}",
     lambda _: replacement,
