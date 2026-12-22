@@ -1,5 +1,7 @@
 # Eolo Web CMS 3.0.1 para cPanel
 
+<img src="docs/brand/eolo-icon.png" alt="Logotipo de Eolo Web CMS" width="56" height="56">
+
 Eolo Web CMS es un gestor de contenidos PHP y MySQL para crear sitios web en hosting cPanel. Incluye un constructor de páginas por secciones, gestión de menús, blog e identidad visual.
 
 **[Descargar instalador 3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip.sha256) · [Notas de versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.1)
