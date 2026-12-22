@@ -1,8 +1,10 @@
-# Eolo Web CMS 3.0 para cPanel
+# Eolo Web CMS 3.0.1 para cPanel
 
 Eolo Web CMS es un gestor de contenidos PHP y MySQL para crear sitios web en hosting cPanel. Incluye un constructor de páginas por secciones, gestión de menús, blog e identidad visual.
 
-**[Descargar instalador 3.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256) · [Notas de versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.0)
+**[Descargar instalador 3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip.sha256) · [Notas de versión](https://github.com/JorgeNazarioAI/eolo-cms/releases/tag/v3.0.1)
+
+[Actualización incremental 3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip) · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sha256) · [Ed25519](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sig)
 
 ## Requisitos
 
@@ -27,15 +29,19 @@ La distribución incluye el diseño de ejemplo Nissan 350Z. El asistente crea la
 - [English guide](docs/instalacion-3.0/INSTALLATION-GUIDE.md)
 - [Guia em português](docs/instalacion-3.0/GUIA-DE-INSTALACAO.md)
 
-La descarga es pública. Consulta `LICENSE` para las condiciones de uso. El ZIP de Releases contiene el paquete de instalación; los archivos Source code de GitHub corresponden a la rama del repositorio.
+Los dos paquetes de la publicación 3.0.1 incluyen Twig 3.32.1. Usa el instalador para un sitio nuevo y consulta la [guía de actualización](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/ACTUALIZAR-EN-CPANEL.md) para una instalación existente. Los archivos «Source code» corresponden a la etiqueta de GitHub.
+
+La descarga es pública. Consulta `LICENSE` para las condiciones de uso.
 
 ---
 
-## English — Eolo Web CMS 3.0 for cPanel
+## English — Eolo Web CMS 3.0.1 for cPanel
 
 Eolo Web CMS is a PHP and MySQL content management system for cPanel hosting. It includes a section-based page builder, menus, a blog and site branding.
 
-**[Download the 3.0 installer](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256)
+**[Download the 3.0 installer](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip.sha256)
+
+[3.0.1 incremental update](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip) · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sha256) · [Ed25519](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sig)
 
 Use Apache with mod_rewrite, PHP 8.3 or later, the required PHP extensions and an empty MySQL database. Extract the ZIP into your site's public directory, create an empty `config/install.enable` file and open `/eolo-setup/` under your site URL. Follow the wizard to create your administrator and configure branding. Open `/admin` when finished.
 
@@ -43,11 +49,13 @@ Use Apache with mod_rewrite, PHP 8.3 or later, the required PHP extensions and a
 
 ---
 
-## Português — Eolo Web CMS 3.0 para cPanel
+## Português — Eolo Web CMS 3.0.1 para cPanel
 
 CMS em PHP e MySQL para criar sites em hospedagem cPanel. Inclui construtor de páginas por seções, menus, blog e identidade visual.
 
-**[Baixar o instalador 3.0](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.0/eolo-web-cms-3.0-cpanel.zip.sha256)
+**[Baixar o instalador 3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip)** · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-cms-3.0.1.zip.sha256)
+
+[Atualização incremental 3.0.1](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip) · [SHA-256](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sha256) · [Ed25519](https://github.com/JorgeNazarioAI/eolo-cms/releases/download/v3.0.1/eolo-update-3.0.1.zip.sig)
 
 Use Apache com mod_rewrite, PHP 8.3 ou superior, as extensões necessárias e um banco MySQL vazio. Extraia o ZIP na pasta pública do site, crie `config/install.enable` vazio e abra `/eolo-setup/` na URL do site. Crie o administrador e configure a identidade visual no assistente. Depois acesse `/admin`.
 
